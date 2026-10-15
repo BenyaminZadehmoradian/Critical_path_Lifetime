@@ -1,0 +1,13 @@
+mode,n_stages,startpoint,endpoint,group,corner,requirement_ns,datapath_delay_ns,slack_ns,skew_ns,uncertainty_ns,logic_levels,n_lut,n_carry,n_dsp,n_bram,n_clock,n_other,logic_ns,route_ns
+free,4,launch_ff_reg/C,capture_ff_reg/D,clk,Slow,20.000,2.981,16.988,-0.025,0.035,5,0,0,0,0,0,7,1.076,1.905
+free,8,launch_ff_reg/C,capture_ff_reg/D,clk,Slow,20.000,6.335,13.633,-0.025,0.035,9,0,0,0,0,0,11,1.572,4.763
+free,16,launch_ff_reg/C,capture_ff_reg/D,clk,Slow,20.000,10.893,9.078,-0.022,0.035,17,0,0,0,0,0,19,3.464,7.429
+column,4,launch_ff_reg/C,capture_ff_reg/D,clk,Slow,20.000,2.981,16.988,-0.025,0.035,5,0,0,0,0,0,7,1.076,1.905
+column,8,launch_ff_reg/C,capture_ff_reg/D,clk,Slow,20.000,6.335,13.633,-0.025,0.035,9,0,0,0,0,0,11,1.572,4.763
+column,16,launch_ff_reg/C,capture_ff_reg/D,clk,Slow,20.000,10.893,9.078,-0.022,0.035,17,0,0,0,0,0,19,3.464,7.429
+one_per_slice,4,launch_ff_reg/C,capture_ff_reg/D,clk,Slow,20.000,2.981,16.988,-0.025,0.035,5,0,0,0,0,0,7,1.076,1.905
+one_per_slice,8,launch_ff_reg/C,capture_ff_reg/D,clk,Slow,20.000,6.335,13.633,-0.025,0.035,9,0,0,0,0,0,11,1.572,4.763
+one_per_slice,16,launch_ff_reg/C,capture_ff_reg/D,clk,Slow,20.000,10.893,9.078,-0.022,0.035,17,0,0,0,0,0,19,3.464,7.429
+spread,4,launch_ff_reg/C,capture_ff_reg/D,clk,Slow,20.000,4.035,15.841,-0.022,0.035,5,0,0,0,0,0,7,1.138,2.897
+spread,8,launch_ff_reg/C,capture_ff_reg/D,clk,Slow,20.000,6.256,13.614,-0.027,0.035,9,0,0,0,0,0,11,1.634,4.622
+spread,16,launch_ff_reg/C,capture_ff_reg/D,clk,Slow,20.000,9.658,10.209,-0.030,0.035,17,0,0,0,0,0,19,2.626,7.032

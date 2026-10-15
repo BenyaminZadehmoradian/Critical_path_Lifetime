@@ -1,0 +1,98 @@
+vivado_version: 2025.2.1
+part: xc7a35tcpg236-1
+ro_chain mode=free n=4
+  chain sites: SLICE_X0Y0 SLICE_X0Y1 SLICE_X0Y1 SLICE_X0Y1
+ro_chain mode=free n=8
+  chain sites: SLICE_X1Y1 SLICE_X1Y1 SLICE_X0Y0 SLICE_X1Y1 SLICE_X0Y1 SLICE_X0Y1 SLICE_X0Y1 SLICE_X0Y1
+ro_chain mode=free n=16
+  chain sites: SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X0Y1 SLICE_X0Y1 SLICE_X0Y2 SLICE_X1Y2 SLICE_X0Y2 SLICE_X0Y2 SLICE_X0Y2 SLICE_X0Y1 SLICE_X0Y1
+ro_chain mode=column n=4
+  missing site SLICE_X20Y50 for stage 0 (column): left unplaced
+  missing site SLICE_X20Y50 for stage 1 (column): left unplaced
+  missing site SLICE_X20Y50 for stage 2 (column): left unplaced
+  missing site SLICE_X20Y50 for stage 3 (column): left unplaced
+  chain sites: SLICE_X0Y0 SLICE_X0Y1 SLICE_X0Y1 SLICE_X0Y1
+ro_chain mode=column n=8
+  missing site SLICE_X20Y50 for stage 0 (column): left unplaced
+  missing site SLICE_X20Y50 for stage 1 (column): left unplaced
+  missing site SLICE_X20Y50 for stage 2 (column): left unplaced
+  missing site SLICE_X20Y50 for stage 3 (column): left unplaced
+  missing site SLICE_X20Y51 for stage 4 (column): left unplaced
+  missing site SLICE_X20Y51 for stage 5 (column): left unplaced
+  missing site SLICE_X20Y51 for stage 6 (column): left unplaced
+  missing site SLICE_X20Y51 for stage 7 (column): left unplaced
+  chain sites: SLICE_X1Y1 SLICE_X1Y1 SLICE_X0Y0 SLICE_X1Y1 SLICE_X0Y1 SLICE_X0Y1 SLICE_X0Y1 SLICE_X0Y1
+ro_chain mode=column n=16
+  missing site SLICE_X20Y50 for stage 0 (column): left unplaced
+  missing site SLICE_X20Y50 for stage 1 (column): left unplaced
+  missing site SLICE_X20Y50 for stage 2 (column): left unplaced
+  missing site SLICE_X20Y50 for stage 3 (column): left unplaced
+  missing site SLICE_X20Y51 for stage 4 (column): left unplaced
+  missing site SLICE_X20Y51 for stage 5 (column): left unplaced
+  missing site SLICE_X20Y51 for stage 6 (column): left unplaced
+  missing site SLICE_X20Y51 for stage 7 (column): left unplaced
+  missing site SLICE_X20Y52 for stage 8 (column): left unplaced
+  missing site SLICE_X20Y52 for stage 9 (column): left unplaced
+  missing site SLICE_X20Y52 for stage 10 (column): left unplaced
+  missing site SLICE_X20Y52 for stage 11 (column): left unplaced
+  missing site SLICE_X20Y53 for stage 12 (column): left unplaced
+  missing site SLICE_X20Y53 for stage 13 (column): left unplaced
+  missing site SLICE_X20Y53 for stage 14 (column): left unplaced
+  missing site SLICE_X20Y53 for stage 15 (column): left unplaced
+  chain sites: SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X0Y1 SLICE_X0Y1 SLICE_X0Y2 SLICE_X1Y2 SLICE_X0Y2 SLICE_X0Y2 SLICE_X0Y2 SLICE_X0Y1 SLICE_X0Y1
+ro_chain mode=one_per_slice n=4
+  missing site SLICE_X20Y50 for stage 0 (one_per_slice): left unplaced
+  missing site SLICE_X20Y51 for stage 1 (one_per_slice): left unplaced
+  missing site SLICE_X20Y52 for stage 2 (one_per_slice): left unplaced
+  missing site SLICE_X20Y53 for stage 3 (one_per_slice): left unplaced
+  chain sites: SLICE_X0Y0 SLICE_X0Y1 SLICE_X0Y1 SLICE_X0Y1
+ro_chain mode=one_per_slice n=8
+  missing site SLICE_X20Y50 for stage 0 (one_per_slice): left unplaced
+  missing site SLICE_X20Y51 for stage 1 (one_per_slice): left unplaced
+  missing site SLICE_X20Y52 for stage 2 (one_per_slice): left unplaced
+  missing site SLICE_X20Y53 for stage 3 (one_per_slice): left unplaced
+  missing site SLICE_X20Y54 for stage 4 (one_per_slice): left unplaced
+  missing site SLICE_X20Y55 for stage 5 (one_per_slice): left unplaced
+  missing site SLICE_X20Y56 for stage 6 (one_per_slice): left unplaced
+  missing site SLICE_X20Y57 for stage 7 (one_per_slice): left unplaced
+  chain sites: SLICE_X1Y1 SLICE_X1Y1 SLICE_X0Y0 SLICE_X1Y1 SLICE_X0Y1 SLICE_X0Y1 SLICE_X0Y1 SLICE_X0Y1
+ro_chain mode=one_per_slice n=16
+  missing site SLICE_X20Y50 for stage 0 (one_per_slice): left unplaced
+  missing site SLICE_X20Y51 for stage 1 (one_per_slice): left unplaced
+  missing site SLICE_X20Y52 for stage 2 (one_per_slice): left unplaced
+  missing site SLICE_X20Y53 for stage 3 (one_per_slice): left unplaced
+  missing site SLICE_X20Y54 for stage 4 (one_per_slice): left unplaced
+  missing site SLICE_X20Y55 for stage 5 (one_per_slice): left unplaced
+  missing site SLICE_X20Y56 for stage 6 (one_per_slice): left unplaced
+  missing site SLICE_X20Y57 for stage 7 (one_per_slice): left unplaced
+  missing site SLICE_X20Y58 for stage 8 (one_per_slice): left unplaced
+  missing site SLICE_X20Y59 for stage 9 (one_per_slice): left unplaced
+  missing site SLICE_X20Y60 for stage 10 (one_per_slice): left unplaced
+  missing site SLICE_X20Y61 for stage 11 (one_per_slice): left unplaced
+  missing site SLICE_X20Y62 for stage 12 (one_per_slice): left unplaced
+  missing site SLICE_X20Y63 for stage 13 (one_per_slice): left unplaced
+  missing site SLICE_X20Y64 for stage 14 (one_per_slice): left unplaced
+  missing site SLICE_X20Y65 for stage 15 (one_per_slice): left unplaced
+  chain sites: SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X1Y1 SLICE_X0Y1 SLICE_X0Y1 SLICE_X0Y2 SLICE_X1Y2 SLICE_X0Y2 SLICE_X0Y2 SLICE_X0Y2 SLICE_X0Y1 SLICE_X0Y1
+ro_chain mode=spread n=4
+  missing site SLICE_X20Y50 for stage 0 (spread): left unplaced
+  missing site SLICE_X20Y51 for stage 2 (spread): left unplaced
+  chain sites: SLICE_X50Y110 SLICE_X50Y110 SLICE_X51Y110 SLICE_X50Y111
+ro_chain mode=spread n=8
+  missing site SLICE_X20Y50 for stage 0 (spread): left unplaced
+  missing site SLICE_X20Y51 for stage 2 (spread): left unplaced
+  missing site SLICE_X20Y52 for stage 4 (spread): left unplaced
+  missing site SLICE_X20Y53 for stage 6 (spread): left unplaced
+  chain sites: SLICE_X50Y110 SLICE_X50Y110 SLICE_X51Y110 SLICE_X50Y111 SLICE_X51Y112 SLICE_X50Y112 SLICE_X51Y112 SLICE_X50Y113
+ro_chain mode=spread n=16
+  missing site SLICE_X20Y50 for stage 0 (spread): left unplaced
+  missing site SLICE_X20Y51 for stage 2 (spread): left unplaced
+  missing site SLICE_X20Y52 for stage 4 (spread): left unplaced
+  missing site SLICE_X20Y53 for stage 6 (spread): left unplaced
+  missing site SLICE_X20Y54 for stage 8 (spread): left unplaced
+  missing site SLICE_X20Y55 for stage 10 (spread): left unplaced
+  missing site SLICE_X20Y56 for stage 12 (spread): left unplaced
+  missing site SLICE_X20Y57 for stage 14 (spread): left unplaced
+  chain sites: SLICE_X50Y110 SLICE_X50Y110 SLICE_X51Y110 SLICE_X50Y111 SLICE_X51Y112 SLICE_X50Y112 SLICE_X51Y112 SLICE_X50Y113 SLICE_X51Y113 SLICE_X50Y114 SLICE_X51Y114 SLICE_X50Y115 SLICE_X51Y116 SLICE_X50Y116 SLICE_X51Y116 SLICE_X50Y117
+logic_mesh
+done
