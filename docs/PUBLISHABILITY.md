@@ -9,6 +9,9 @@ reference below was verified on Crossref, arXiv or the publisher's page.
 |---|---|---|---|
 | Measurement on commercial FPGAs | Stott 2009/2010 (Cyclone III); Naouss 2016 (Cyclone III); Slimani 2017 (Artix-7, 17 devices); Coutet 2020/2023 (Artix-7); Li 2022 (7-series, 24 devices); Sobas 2023–2026 (Zynq US+); Lanzieri 2024 (298 Virtex-6 in the field) | measured drift, some with V/T/t models | no application to the slack of an implemented design; RO ≠ application path |
 | Design-level ageing estimation | Amouri & Tahoori, FPL 2012; Amouri PhD 2015 (KIT) | the idea of combining vendor timing/power reports with BTI/HCI models | parameters from PTM 22 nm + literature + a calibration constant (10 % at 3 years assumed), not from measurements on the target device |
+| RO-to-circuit mapping (ASIC) | Sengupta & Sapatnekar, ASP-DAC 2014 (DOI 10.1109/ASPDAC.2014.6742929) | infers circuit delay shift from on-chip RO measurements through a pre-computed table of RO/circuit degradation ratios — the ASIC analogue of our factor K | ratios computed from transistor-level ageing models, which commercial FPGAs do not expose; ASIC, not FPGA |
+| Fine-grained FPGA resource ageing | Cook & Goeders, FPL 2024 (DOI 10.1109/FPL64840.2024.00033) | RapidWright stressors/characterisers for individual LUTs and routing resources on a 28 nm FPGA; signal/LUT configuration changes the ageing rate by > 2× | no V/T/t model, no path-level or STA use; it is evidence that one RO ratio cannot represent every path |
+| Long-time validation of the 16 nm model | Sobas & Marc, Microelectron. Reliab. 179:116048, 2026 (20,000 h, same 9 FPGAs) | shows that a fit on the first 1,000 h over-predicts the 30-year drift by 50 % (LUT) / 210 % (routing) and that the Arrhenius law fitted at ≥ 65 °C over-predicts the 25 °C drift by ~200 % | measurement-only; still no path or slack; confirms the direction (conservative) of our 16 nm margins |
 | Academic-architecture simulation | Khaleghi et al., TVLSI 2019 (COFFE/VTR) | transistor-level routing ageing | not a commercial device |
 | Vendor practice | Intel WP-01139; Altera US 8,977,998 (2015), US 12,216,150 (2025); Xilinx US 7,979,834 (2011); AMD UG116; DS181 | end-of-life degradation is *inside* the delay databases; vendors have internal degradation data | nothing is public: no parameters, no size of the guardband |
 
@@ -39,8 +42,10 @@ reference below was verified on Crossref, arXiv or the publisher's page.
   fitted-range checking, and a parameter trail to page/table/equation.
 - The reframing from "time to failure" to **required end-of-life margin**, which is
   robust (linear in the drift amplitude) where the lifetime is not (power −1/n ≈ −3.8).
-  Headline: ≤ +3.3 % delay in 20 years at the Artix-7 data-sheet limit; ≤ +1.2 % at
-  16 nm; both well inside a customary 10 % design margin.
+  Headline (after §3b): +3.3 % delay in 20 years at the Artix-7 data-sheet limit with the
+  RO-mean mapping, **+5.2 % with the measured edge factor**, +6.7 % at the single-edge limit,
+  envelope 1.6–14.1 %; at 16 nm 1.2 % / 2.5 % (K = 1 / 2). The central value is inside a
+  customary 10 % design margin; the upper envelope is not.
 - Two devices under the same criterion (28 nm planar vs 16 nm FinFET).
 - A verified erratum-level finding: the MTTF values in Coutet Tables 30 and 35 equal
   t50·e^(σ/4), not t50·e^(σ²/2) as the thesis's own Eq. (112) states; the quantiles
@@ -69,11 +74,30 @@ reference below was verified on Crossref, arXiv or the publisher's page.
   value is K = 2: 3.8–4.6 % at 85–100 °C and 1.0–1.05 V, i.e. 3.3–3.9 times less. The
   28 nm model reaches 15 % (K = 2) only at 1.38–1.46 V. Amouri does not state a temperature.
 
+## 3c. Re-check of 2026-10-15 (second literature pass)
+
+- Searched again for "RO → path/STA margin" and "end-of-life timing guardband" work on
+  FPGAs. Nothing found that maps a *measured* commercial-FPGA drift model onto STA slack.
+  The closest items are now in the table above: Sengupta & Sapatnekar 2014 (ASIC, same idea,
+  transistor-model ratios) and Cook & Goeders 2024 (28 nm per-resource ageing, no model).
+- Sobas & Marc 2026 was already cited by DOI but had not been read; its content is now in the
+  paper (Second Device section, Limitations) and in `params/sobas2023_zynqusp_16nm.yaml`
+  (`sobas2026_long_window`, reference only, with a test). It strengthens rather than weakens
+  the case: the authors of the model themselves quantify the extrapolation risk, and the
+  direction is over-prediction, i.e. our margins are conservative. It also shows that the
+  routing and LUT time exponents differ (0.20 vs 0.24), which makes our ρ factor slowly
+  time-dependent (≈ −12 % over 20 years, inside the r range used).
+- A trade-magazine article (Electronic Design, July 2026) describes a simulated aging-aware
+  frequency controller for FinFET FPGAs with a 15 % static guardband baseline; not peer
+  reviewed, no measurement, not a competitor.
+
 ## 4. What is NOT new, and what a reviewer will say
 
 - The physics and every parameter are Coutet's and Sobas's. The arithmetic (power-law
   inversion) is elementary.
-- The design-level estimation concept is Amouri & Tahoori's (2012).
+- The design-level estimation concept is Amouri & Tahoori's (2012); the RO-to-circuit ratio
+  concept is Sengupta & Sapatnekar's (2014) for ASICs. What is ours is bounding that ratio for
+  an FPGA from published measurements instead of transistor models.
 - No new measurement; the edge factor is read from a published figure at 1.10 V, the
   routing share of the reference RO is unknown (envelope 0.47–4.22); static-stress models
   are worst cases; clock-network ageing, HCI at cold, and process variation are not

@@ -115,6 +115,50 @@ so t1 = 6–7 y (shutdown pair) and 6–7.5 y (continuous); window centres 250 d
 f_RO of Coutet's ROs unknown, taken in [0, 1]; κ restricted to [1, 2] for the data-sheet
 voltage range; κ read from a figure (±1 ps).
 
+## Third independent audit (whole project, 2026-10-15)
+
+A fresh reviewer agent, given the repository and the PDFs but not the earlier audits,
+re-ran the tests and the LaTeX build, recomputed every headline number from the code, and
+spot-checked ~45 page/table/equation citations against the sources. No parameter in
+`params/*.yaml` disagreed with the PDFs; no number in the paper, README or SUMMARY
+disagreed with `results/*.csv`. Sixteen wording/consistency findings, all fixed:
+
+1. "connects a measured model to the timing report of an implemented design" → to the
+   slack of a Vivado-exported / static-timing path (no bitstream was aged).
+2. Coutet "reached −10 %" quote is on printed p.184, not p.183.
+3. Appendix said Table 30 is reproduced "exact to the printed digits"; t50 is 0.06 % off.
+4. HCI MTTF check: σ = 1.527 (inferred) vs 1.5 (Table 33) now both stated.
+5. PUBLISHABILITY §3 still carried the pre-bounds headline (≤ 3.3 %) → updated.
+6. SUMMARY device table was evaluated at the 2.986 % grid point → exactly 3.000 %.
+7. tab:margin source line cited DS181 for the UltraScale+ rows → Sobas's fitted range.
+8. "−30 to 120 °C" is the chamber range; junction range is −30 to 115 °C (p.119).
+9. Sobas p.52 attributes the long-path RO to Stott FPGA 2010 *and* FPL 2010 → both cited.
+10. Sobas Table 4.4 printed scale factors (×10², ×10³) noted as mutually inconsistent.
+11. "K = 0.47" → 0.474 (733 y corresponds to k_min = 0.4737).
+12. Table row "47.9 y" → 47.94 y (300.0 ps / 0.0 ps hold only at 47.94).
+13. BUILD.txt figure list was missing two figures.
+14. Title date "June 2026" → October 2026.
+15. "model consistent with the data at the edge of its range" softened: the single −10 %
+    extreme is under-predicted by 12 % relative (≈ 3 fit residuals).
+16. DC0 fit "weakly constrained near nominal voltage" (p.165) now carried into Limitations,
+    since it governs every headline number.
+Also: stale "UG906 p.235" in `scripts/lifetime_from_vivado.py` and `vivado/export_timing_paths.tcl`
+→ p.236; two `\texorpdfstring` fixes for hyperref.
+
+### Newly read source: Sobas & Marc 2026 (DOI 10.1016/j.microrel.2026.116048)
+The entry was in the bibliography from Crossref metadata but had not been read. Downloaded
+the CC-BY copy from HAL (hal-05596876), read in full. Its Tables 1–4 and findings are now in
+`params/sobas2023_zynqusp_16nm.yaml` (`sobas2026_long_window`, reference only) with a test
+(`test_sobas2026_long_window_vs_thesis_fit`) showing the thesis 8,000 h fit sits between the
+1,000 h and 20,000 h fits (−1.70 / −1.14 / −0.94 % at 100 °C, 0.90 V, 20 y). Recomputing
+its Table 2 from its Table 1 gives 0.37/0.74 % vs printed 0.44/0.89 %: explained by the
+printed precision of Ea (±0.005 eV ≙ ×1.19 at 338 K); stated in the yaml, not hidden.
+
+### New related work added (Crossref-verified)
+- Sengupta & Sapatnekar, ASP-DAC 2014, pp. 430–435, DOI 10.1109/ASPDAC.2014.6742929.
+- Cook & Goeders, FPL 2024, pp. 178–186, DOI 10.1109/FPL64840.2024.00033.
+- Stott, Wong & Cheung, FPL 2010, pp. 428–433, DOI 10.1109/FPL.2010.88.
+
 ## Problems found in the sources themselves
 
 1. **Published MTTF values are inconsistent with Eq. (112).** Coutet Table 30 and

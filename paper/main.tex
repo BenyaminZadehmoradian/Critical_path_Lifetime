@@ -107,7 +107,7 @@ Second device (comparison) & Zynq UltraScale+ ZU3EG, 16 nm FinFET, Sobas (2023) 
 Design objective & Estimate the time at which aging consumes a path's initial timing slack \\
 \end{tabularx}
 \vfill
-{\large Revised June 2026\par}
+{\large Revised October 2026\par}
 \end{titlepage}
 
 \tableofcontents
@@ -122,7 +122,7 @@ The Naouss model predicts the rise and fall delay increments of one LUT as funct
 
 The Coutet model predicts relative ring-oscillator frequency drift as a function of time, junction temperature, and supply voltage. The coefficients were extracted directly from 28 nm Artix-7 devices. Coutet also provides the physical bridge between ring-oscillator frequency drift and stage propagation delay. For the illustrative path used in this report, the exact inverse frequency-delay mapping predicts a BTI-only lifetime of approximately \SI{47.94}{years}. At \SI{70}{\celsius}, \SI{1.0}{V}, and a deliberately conservative continuous \SI{100}{MHz} toggle assumption, HCI changes the estimate only to approximately \SI{47.66}{years}.
 
-A review of the prior literature (\cref{sec:related}) shows that measured ageing models for commercial FPGAs and design-level ageing estimators have so far been published separately; this report connects a measured, page-cited 28 nm model to the timing report of an implemented design with an exact frequency-to-delay mapping and explicit validity ranges. FPGA vendors state that end-of-life degradation is already built into their timing models (\cref{sec:vendor}), so the lifetime computed here is a lower bound relative to a beginning-of-life delay, and its most useful form is the \emph{required} end-of-life delay margin (\cref{sec:margin}).
+A review of the prior literature (\cref{sec:related}) shows that measured ageing models for commercial FPGAs and design-level ageing estimators have so far been published separately; this report connects a measured, page-cited 28 nm model to the slack of a Vivado-exported timing path with an exact frequency-to-delay mapping and explicit validity ranges. FPGA vendors state that end-of-life degradation is already built into their timing models (\cref{sec:vendor}), so the lifetime computed here is a lower bound relative to a beginning-of-life delay, and its most useful form is the \emph{required} end-of-life delay margin (\cref{sec:margin}).
 
 A ring oscillator measures the \emph{mean} of rise and fall delay, whereas static timing analysis uses the slower edge, and under static stress mainly one edge degrades (\cref{sec:bounds}). Coutet's per-edge measurements at 28 nm (Fig.~105) give a worst-edge factor $\kappa\approx1.56$ at \SI{1.10}{V}. After 20 years at the Artix-7 data-sheet limit of \SI{100}{\celsius} and \SI{1.05}{V}, the required delay margin is $+3.3\%$ with Coutet's identical-edge assumption ($K=1$), $+5.2\%$ with the measured edge factor, and $+6.7\%$ at the single-edge limit ($K=2$), all below the customary 10\% design margin. If the unknown routing share of Coutet's oscillators is also allowed its full range, the bound widens to $1.6$--$14.1\%$. For the 16 nm Zynq UltraScale+ the values are $1.2\%$ ($K=1$), $2.5\%$ ($K=2$) and $0.6$--$5.2\%$. For the illustrative path the lifetime falls from \SI{47.9}{years} ($K=1$) to \SI{9.2}{years} ($K=1.56$) and \SI{3.6}{years} ($K=2$). Field increments measured on 298 naturally aged Virtex-6 devices (\cref{sec:field}) are not inconsistent with the published BTI time exponent, although the test is weak. The worst-case degradation assumed in the case study of a published design-level ageing estimator is 3.3--3.9 times the measured 28 nm worst-edge value (\cref{sec:amouri}).
 
@@ -151,11 +151,11 @@ Published work on FPGA ageing falls into three groups that have remained largely
 
 \paragraph{Measurement on commercial devices.} Stott et al.\ aged Altera Cyclone III (65 nm) devices with ring oscillators and modelled LUT degradation~\cite{stott2009,stott2010}. Naouss and Marc isolated NBTI and HCI at LUT level on the same family~\cite{naouss2016,naouss2016hci,naouss2016thesis}. Slimani et al.\ aged 17 Artix-7 devices and identified NBTI as the main cause of LUT timing degradation, without publishing a parametrised model~\cite{slimani2017}. Coutet extracted the first complete time--temperature--voltage drift and lifetime models for 28 nm Artix-7 ring oscillators~\cite{coutet2020,coutet2023}. Li et al.\ measured 24 7-series devices for 1000 h and fitted machine-learning predictors rather than physical parameters~\cite{li2022}. For 16 nm FinFET devices, Sobas and Marc published drift, LUT/routing and recovery models and compared 8,000--20,000 h of measurement with extrapolation~\cite{sobas2023thesis,sobas2024micromachines,sobas2023mr,sobas2026mr}; Bender et al.\ applied multi-temperature life testing~\cite{bender2020}. Lanzieri et al.\ reported field degradation of 298 Virtex-6 devices after seven years at the European XFEL~\cite{lanzieri2024xfel,lanzieri2024prognosis} and reviewed ageing-monitoring techniques~\cite{lanzieri2024review}; that review notes that most evidence comes from short accelerated tests and that ring oscillators do not measure the routing and placement of synthesised circuits.
 
-\paragraph{Design-level estimation.} Amouri and Tahoori proposed estimating the ageing of an FPGA-mapped design from the vendor's timing and power reports combined with device-level BTI/HCI models~\cite{amouri2012,amouri2015thesis}. Their model parameters came from a 22 nm predictive transistor model and the literature, with a calibration constant chosen so that a 50\%-probability inverter degrades by 10\% in three years; hardware was used for monitoring, not for calibrating the estimator. Khaleghi et al.\ simulated routing-network ageing on an academic (COFFE/VTR) architecture~\cite{khaleghi2019}.
+\paragraph{Design-level estimation.} Amouri and Tahoori proposed estimating the ageing of an FPGA-mapped design from the vendor's timing and power reports combined with device-level BTI/HCI models~\cite{amouri2012,amouri2015thesis}. Their model parameters came from a 22 nm predictive transistor model and the literature, with a calibration constant chosen so that a 50\%-probability inverter degrades by 10\% in three years; hardware was used for monitoring, not for calibrating the estimator. Khaleghi et al.\ simulated routing-network ageing on an academic (COFFE/VTR) architecture~\cite{khaleghi2019}. For ASICs, Sengupta and Sapatnekar inferred circuit delay shifts from on-chip ring-oscillator measurements through a pre-computed table of degradation ratios between oscillator and circuit~\cite{sengupta2014}; that ratio is the ASIC counterpart of the factor $K$ bounded in \cref{sec:bounds}, but it was computed from transistor-level ageing models that commercial FPGAs do not expose. Cook and Goeders used RapidWright to stress and characterise individual LUTs and routing resources on a 28 nm FPGA and showed that the signal and LUT configuration change the ageing rate by more than a factor of two~\cite{cook2024}, which is direct evidence that a single ring-oscillator ratio cannot represent every path.
 
 \paragraph{Vendor practice.} Intel states that end-of-life degradation is captured in its delay databases~\cite{intelwp01139}; Altera patents describe removing end-of-life pessimism per timing arc from signal probabilities~\cite{altera2015patent} and replacing a fixed lifetime guardband by on-die ageing measurement~\cite{altera2025patent}. A Xilinx patent predicts device-level timing degradation from resource usage with look-up tables measured on real devices~\cite{xilinx2011patent}. Publicly, AMD/Xilinx reports only pass/fail HTOL reliability for the 7 series (447 devices, 894,000 device hours at \SI{125}{\celsius}, no failures, 11 FIT)~\cite{ug116}; the Artix-7 data sheet characterises timing at worst-case voltage and temperature and makes no statement about time~\cite{ds181}.
 
-\paragraph{Gap addressed here.} No published work applies a measured, same-technology, voltage- and temperature-resolved model to the slack of an implemented path on a commercial FPGA with an exact drift-to-delay mapping, explicit validity ranges, and a verifiable parameter trail. The reasons are structural: vendor timing models are closed and already contain an undisclosed end-of-life margin, so designers have had no need to compute one; the only measured 28 nm model with separate $V$ and $T_J$ acceleration appeared in 2020 in a French doctoral thesis; and the step from ring-oscillator drift to an application path is an assumption that measurement campaigns do not need to make. This report makes that assumption explicit, bounds it with published per-edge and per-resource measurements (\cref{sec:bounds}), and checks the time dependence against independent field data (\cref{sec:field}).
+\paragraph{Gap addressed here.} No published work applies a measured, same-technology, voltage- and temperature-resolved model to the slack of a static-timing path on a commercial FPGA with an exact drift-to-delay mapping, explicit validity ranges, and a verifiable parameter trail. The reasons are structural: vendor timing models are closed and already contain an undisclosed end-of-life margin, so designers have had no need to compute one; the only measured 28 nm model with separate $V$ and $T_J$ acceleration appeared in 2020 in a French doctoral thesis; and the step from ring-oscillator drift to an application path is an assumption that measurement campaigns do not need to make. This report makes that assumption explicit, bounds it with published per-edge and per-resource measurements (\cref{sec:bounds}), and checks the time dependence against independent field data (\cref{sec:field}).
 
 \section{Failure Definition and Physical Chain}
 
@@ -345,7 +345,7 @@ Item & Coutet FPGA campaign \\
 \midrule
 Device & Xilinx Artix-7, 28 nm HKMG (p.~117); part number not stated in the thesis text \\
 Devices and samples & 45 FPGA devices (Tables 20--22); 96 or 192 ring oscillators per FPGA, 9 or 17 LUT stages (p.~120) \\
-Temperature range & \SI{-30}{\celsius} to \SI{120}{\celsius} across test groups (Tables 20--22) \\
+Temperature range & chamber \SI{-30}{\celsius} to \SI{120}{\celsius} (Tables 20--22); junction \SI{-30}{\celsius} to \SI{115}{\celsius} (p.~119) \\
 Core voltage range & \SI{1.0}{V} ($V_{\mathrm{nom}}$) to \SI{1.5}{V} (p.~119) \\
 Duration & 5,038, 8,123 and 11,650 h per device for the three test matrices (Tables 20--22); HCI drifts reported after more than 16,000 h (p.~178) \\
 Measurement precision & 0.42\% relative (850 kHz on $\approx$200 MHz, p.~123) \\
@@ -492,7 +492,7 @@ Operating time (yr) & Frequency loss & Exact path-delay increase & Residual slac
 10 & 1.990\% & 196.9 ps & 103.1 ps \\
 20 & 2.386\% & 237.1 ps & 62.9 ps \\
 40 & 2.861\% & 285.7 ps & 14.3 ps \\
-47.9 & 3.000\% & 300.0 ps & 0.0 ps \\
+47.94 & 3.000\% & 300.0 ps & 0.0 ps \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -603,7 +603,7 @@ Mean time to failure & 124,425 years \\
 Failure rate at 50 years & $1.83\times10^{-3}$ FIT \\
 \bottomrule
 \end{tabularx}
-\source{Coutet~\cite{coutet2020}, Table 35, p. 181. The HCI statistical fit had 80\% censoring and very small measured drifts, so its dispersion is less precise than the BTI fit. The ratio $t_{0.1\%}/t_{50\%}$ implies $\sigma=1.527$, consistent with Table 34 (1.52). The published mean time to failure is not consistent with the thesis's own Eq.~(112), $\mathrm{MTTF}=t_{50\%}\,e^{\sigma^2/2}$, which gives about 272,500 years; the published value equals $t_{50\%}\,e^{\sigma/4}$. The same pattern appears in Table 30 (see \cref{sec:stat}).}
+\source{Coutet~\cite{coutet2020}, Table 35, p. 181. The HCI statistical fit had 80\% censoring and very small measured drifts, so its dispersion is less precise than the BTI fit. The ratio $t_{0.1\%}/t_{50\%}$ implies $\sigma=1.527$, consistent with Table 34 (1.52); Table 33 prints $\sigma=1.5$. The published mean time to failure is not consistent with the thesis's own Eq.~(112), $\mathrm{MTTF}=t_{50\%}\,e^{\sigma^2/2}$, which gives about 272,500 years with $\sigma=1.527$ (261,600 with $\sigma=1.5$); the published value equals $t_{50\%}\,e^{\sigma/4}$ with $\sigma=1.527$ (0.7\% off with $\sigma=1.5$). The same pattern appears in Table 30 (see \cref{sec:stat}).}
 \end{table}
 
 Even under this severe HCI condition, the projected HCI lifetime is far beyond practical mission durations. This is the strongest direct evidence in the thesis that HCI is not the lifetime-limiting mechanism for ordinary 28 nm Artix-7 operation.
@@ -706,10 +706,12 @@ $E_a$ (eV) & 0.275 & 0.268 & 0.089 & 0.160 \\
 $\gamma$ ($\mathrm{V}^{-1}$) & 2.957 & 3.156 & 1.231 & 4.804 \\
 \bottomrule
 \end{tabular}
-\source{Sobas~\cite{sobas2023thesis}, Table 4.4. Units were verified by reproducing the two amplitude rows $a(V,T)$ of the same table for all four columns with $V_{\mathrm{nom}}=\SI{0.85}{V}$ (Zynq) and \SI{1.0}{V} (Artix). Fitted range: \SI{25}{\celsius}--\SI{115}{\celsius}, $V_{\mathrm{nom}}$--$1.3V_{\mathrm{nom}}$ (p.~156).}
+\source{Sobas~\cite{sobas2023thesis}, Table 4.4. Units were verified by reproducing the two amplitude rows $a(V,T)$ of the same table for all four columns with $V_{\mathrm{nom}}=\SI{0.85}{V}$ (Zynq) and \SI{1.0}{V} (Artix). The printed column headers carry scale factors ($\times10^{2}$ for $A$, $\times10^{3}$ for $a(V,T)$) that are mutually inconsistent; the values reproduce only when $A$ is read in \%$\cdot$h$^{-n}$ as in Coutet and $a(V,T)$ in $10^{-3}$\,\%$\cdot$h$^{-n}$. Fitted range: \SI{25}{\celsius}--\SI{115}{\celsius}, $V_{\mathrm{nom}}$--$1.3V_{\mathrm{nom}}$ (p.~156).}
 \end{table}
 
 For the same 3\% slack path at nominal voltage, the static-stress BTI estimate is \SI{47.9}{years} for Artix-7 and about 25,600 years for Zynq UltraScale+ at \SI{70}{\celsius}; at \SI{100}{\celsius} it is 19.1 and 1,302 years. The very large ratio follows from the power law: lifetime scales as $|a(V,T)|^{-1/n}\approx|a|^{-4}$, so the 4.2-fold smaller drift amplitude of the FinFET device at \SI{70}{\celsius} becomes a factor of about 530 in lifetime. The same exponent makes every estimate in this report very sensitive to the amplitude parameters. Sobas also reports that dynamic stress degrades about three times less than static stress on this device (p.~156), so the static models are worst cases.
+
+\paragraph{Extrapolation risk measured by the model's authors.} Sobas and Marc later extended the same campaign to 20,000 h~\cite{sobas2026mr}. Comparing a model fitted on the first 1,000 h with one fitted on the full record, they observe a change of slope at about 1,000 h, which they attribute to saturation of the mechanism: the short-window fit over-predicts the 30-year drift by 50\% for LUT-dominated oscillators and by 210\% for routing-dominated ones, while the long-window fit tracks the measurements (their Tables 2 and 4). They also find that the Arrhenius law identified at \SI{65}{\celsius}--\SI{115}{\celsius} over-predicts the drift measured at \SI{25}{\celsius} by about 200\%, and that the long-time exponent differs between LUT-dominated (0.24) and routing-dominated (0.20) oscillators. Three consequences follow for this report. First, the 16 nm parameters used here (thesis Table 4.4, 8,000 h) sit between the two windows, so the 16 nm margins in \cref{tab:margin} are more likely over- than under-estimates; evaluated at \SI{100}{\celsius} and \SI{0.90}{V} for 20 years, the thesis DC1 fit gives $-1.14\%$ and the 20,000 h long-window fit $-0.94\%$. Second, Coutet's 28 nm fits used records of up to 11,650 h, well beyond the 1,000 h slope change, so the same bias is not expected there, although no 28 nm comparison of this kind has been published. Third, the resource-mix factor $\rho$ of \cref{sec:bounds} treats the routing-to-LUT ratio $r$ as constant in time; with different exponents it drifts slowly ($r\propto t^{-0.04}$, about $-12\%$ between the 8,000 h fit window and 20 years), a shift smaller than the spread of $r$ already used (0.47--0.67). Both findings act in the conservative direction for the margins reported here and both are confined to the published fitted ranges.
 
 \begin{figure}[H]
 \centering
@@ -749,14 +751,14 @@ Zynq UltraScale+ 16 nm & \SI{55}{\celsius}  & 0.85 V & $+0.27\%$ & $+0.33\%$ \\
               & \SI{100}{\celsius} & 0.90 V & $+1.03\%$ & $+1.23\%$ \\
 \bottomrule
 \end{tabular}
-\source{Computed from Coutet~\cite{coutet2020} Tables 26--27 and Sobas~\cite{sobas2023thesis} Table 4.4; \texttt{results/required\_eol\_margin.csv}. Operating limits from~\cite{ds181}.}
+\source{Computed from Coutet~\cite{coutet2020} Tables 26--27 and Sobas~\cite{sobas2023thesis} Table 4.4; \texttt{results/required\_eol\_margin.csv}. Artix-7 operating limits from~\cite{ds181}; the Zynq UltraScale+ rows use Sobas's fitted range (\SI{0.85}{V} nominal, p.~138).}
 \end{table}
 
 Coutet notes that designers habitually keep a 10\% frequency margin (p.~167). With the ring-oscillator mean mapping ($K=1$) used in \cref{tab:margin}, static-stress BTI consumes about a third of that margin in 20 years at the 28 nm data-sheet limit, and about an eighth at 16 nm; \cref{sec:bounds} shows that the worst edge of a path can degrade twice as much. Toggling logic ages less than this (a factor of about three on the 16 nm device, Sobas p.~156), so these values are upper bounds for the mechanism they describe. They do not cover HCI at low temperature, clock-network ageing, or process variation.
 
 \subsection{Self-check against the source's own extreme condition}
 
-Coutet reports that after more than 12,000 h at \SI{115}{\celsius}, $V_{\mathrm{nom}}+50\%$ and constant stress the drifts ``reached $-10\%$'' (p.~183). The DC1 fit evaluated at that point gives $-8.8\%$ (exponential form) and $-8.8\%$ (power form). A mean model fitted with a residual of 0.35\% per point (p.~162) sitting below the reported extreme is the expected behaviour; the model is consistent with the data at the edge of its range.
+Coutet reports that after more than 12,000 h at \SI{115}{\celsius}, $V_{\mathrm{nom}}+50\%$ and constant stress the drifts ``reached $-10\%$'' (p.~184). The DC1 fit evaluated at that point gives $-8.8\%$ (exponential form) and $-8.8\%$ (power form). The model under-predicts this single reported extreme by about 12\% relative, or roughly three times the 0.35\% fit residual (p.~162); a mean model sitting below the worst observed drift is not surprising, but the only check available at the edge of the fitted range is a loose one.
 
 \subsection{Sensitivity of the predicted lifetime}
 
@@ -793,7 +795,7 @@ The required-margin formulation is therefore the robust output of this method; a
 
 Every lifetime in this report rests on Coutet's extension of Eq.~(105) to application paths (p.~168). Two published observations show that the extension is not neutral. We write the path delay increase as $K$ times the ring-oscillator mean delay increase, $K=\kappa\,\rho$, and bound each factor from the sources.
 
-\subsection{Edge factor $\kappa$}
+\subsection{Edge factor \texorpdfstring{$\kappa$}{kappa}}
 
 A ring-oscillator period is the sum of rise and fall delays, so its drift is the mean of the two edge drifts; Sobas states that this ``tends to under-estimate the apparent degradation, in particular when one of the two propagation times improves'' (\cite{sobas2023thesis}, p.~134, our translation). Static timing analysis uses the slower edge (Sobas p.~134; Amouri~\cite{amouri2015thesis}, p.~36). Under static stress only the conducting transistor ages: in an inverter the opposite edge improves, in a pass gate it does not change significantly (Sobas p.~135). Coutet observes the same asymmetry at 28 nm: at low voltage DC0 mainly degrades the fall time and DC1 the rise time, and at high voltage some transitions improve (\cite{coutet2020}, pp.~146--147). With equal nominal edges, the worst-edge increase is $2\times$ the mean plus the improvement of the other edge. Hence $\kappa=1$ is Coutet's identical-edge assumption, $\kappa=2$ is the single-edge limit, $\kappa>2$ needs the other edge to improve and $\kappa<2$ needs it to degrade too.
 
@@ -818,9 +820,9 @@ $V_{CCINT}$ & Stress & Rise & Fall & $\kappa=\max/\mathrm{mean}$ & Range ($\pm1$
 
 At \SI{1.10}{V}, the measured condition closest to the data-sheet range, both edges degrade and $\kappa\approx1.56$ (1.37--1.79 with reading uncertainty). At \SI{1.50}{V} the opposite edge improves and $\kappa$ exceeds 2. For operation within the data sheet ($V_{CCINT}\le\SI{1.05}{V}$) we therefore use $\kappa\in[1,2]$, with the measured $\kappa=1.56$ as the best estimate and $\kappa=2$ as a conservative value above every reading at \SI{1.10}{V}. For a path held at a static value, the transition back into the stressed state is slow at every stage, as Coutet notes (p.~147), so the factor applies to the whole path. Writing $K=\kappa\rho$ assumes the same $\kappa$ for LUTs and routing; Sobas's larger improvements in routing (p.~143) suggest that $\kappa$ is higher in routing, which this assumption does not capture.
 
-\subsection{Resource-mix factor $\rho$}
+\subsection{Resource-mix factor \texorpdfstring{$\rho$}{rho}}
 
-Routing degrades less than LUT logic relative to its own delay. The ratio $r$ of the two relative degradations is $1.8/3.8=0.47$ from Sobas's maximum degradations (p.~143), $0.01/0.02=0.50$ from his mean degradations under the duty-cycle model with recovery (p.~151), and $10/15=0.67$ from the long-path versus classic ring oscillators of Stott et al.~\cite{stott2010} as reported by Sobas (p.~52). The last value is a ratio between oscillators, and long-path oscillators still contain LUTs, so the routing-only ratio is lower; the extremes of $K$ depend only on the lower end of $r$. With routing shares $f_{\mathrm{path}}$ and $f_{\mathrm{RO}}$,
+Routing degrades less than LUT logic relative to its own delay. The ratio $r$ of the two relative degradations is $1.8/3.8=0.47$ from Sobas's maximum degradations (p.~143), $0.01/0.02=0.50$ from his mean degradations under the duty-cycle model with recovery (p.~151), and $10/15=0.67$ from the long-path versus classic ring oscillators of Stott et al.~\cite{stott2010,stott2010fpl} as reported by Sobas (p.~52). The last value is a ratio between oscillators, and long-path oscillators still contain LUTs, so the routing-only ratio is lower; the extremes of $K$ depend only on the lower end of $r$. With routing shares $f_{\mathrm{path}}$ and $f_{\mathrm{RO}}$,
 \[
 \rho=\frac{1-f_{\mathrm{path}}(1-r)}{1-f_{\mathrm{RO}}(1-r)}.
 \]
@@ -848,7 +850,7 @@ Zynq UltraScale+ 16 nm & \SI{85}{\celsius}  & 0.90 V & 0.41\% & 0.86\% & -- & 1.
 \source{\texttt{results/bounded\_eol\_margin.csv}; factors in \texttt{params/path\_mapping\_factors.yaml}. $K=1.56$ is a 28 nm value and is not applied to the 16 nm device.}
 \end{table}
 
-For the illustrative path (\SI{70}{\celsius}, \SI{1.0}{V}, 3\% slack) the time to zero slack is 733, 47.9, 9.2, 3.6 and 0.2 years for $K=0.47$, 1, 1.56, 2 and 4.22. Because lifetime scales roughly as $K^{-1/n}$, the measured edge factor alone shortens it about fivefold.
+For the illustrative path (\SI{70}{\celsius}, \SI{1.0}{V}, 3\% slack) the time to zero slack is 733, 47.9, 9.2, 3.6 and 0.2 years for $K=0.474$, 1, 1.56, 2 and 4.22. Because lifetime scales roughly as $K^{-1/n}$, the measured edge factor alone shortens it about fivefold.
 
 \begin{figure}[H]
 \centering
@@ -963,13 +965,13 @@ A first-order thermal estimate is
   \item Coutet characterizes ring oscillators; mapping aggregate RO drift to a heterogeneous application path is a proxy.
   \item Routing, carry chains, DSP blocks, BRAMs, spatial thermal gradients, process variation, recovery, and workload changes add uncertainty.
   \item The per-LUT model is calibrated only over \SI{3000}{h} and under accelerated 65 nm conditions. Long extrapolation and technology transfer are not defensible without new data.
-  \item Coutet's power-law models are empirical. Very-long-term extrapolation may differ from field behavior; results should be reported as model estimates rather than guaranteed failure dates.
+  \item Coutet's power-law models are empirical. Very-long-term extrapolation may differ from field behavior; results should be reported as model estimates rather than guaranteed failure dates. On the 16 nm device the model's authors measured that a fit restricted to the first 1,000 h over-predicts the 30-year drift by 50--210\% and that the Arrhenius extrapolation to \SI{25}{\celsius} over-predicts by about 200\%~\cite{sobas2026mr}; the fits used here cover 8,000 h (16 nm) and up to 11,650 h (28 nm) and are applied only inside their fitted temperature ranges.
   \item BTI timing erosion and catastrophic hard-failure FIT metrics describe different failure modes and should not be added directly.
   \item Coutet's HCI statistical dataset had 80\% censoring and very small extracted drifts. HCI dispersion is therefore less certain than BTI, although the projected magnitude is clearly non-limiting.
   \item The HCI drift model is stated by its author to give a trend rather than a model usable as is, and was fitted for $T_J<\SI{60}{\celsius}$ (pp.~176--177).
   \item The drift models are fitted to static (DC) stress and are worst cases for toggling logic; no published Artix-7 parameters exist for the AC reduction, and for the 16 nm device it is about a factor of three (Sobas, p.~156).
   \item No confidence intervals or covariances are published for the drift parameters (Tables 26--27, Table 4.4), so parameter uncertainty cannot be propagated without new data. The two published voltage forms give a model-form spread of $-11\%$ to $+17\%$ in lifetime at \SI{70}{\celsius}.
-  \item Lifetime scales roughly as the drift amplitude to the power $-1/n\approx-4$; small parameter errors produce large lifetime changes.
+  \item Lifetime scales roughly as the drift amplitude to the power $-1/n\approx-4$; small parameter errors produce large lifetime changes. The headline margins and the illustrative lifetime are governed by the DC0 fit at 1.00--1.05 V, where Coutet's measured drifts are close to the 0.42\% noise floor (p.~165); the amplitude at nominal voltage is therefore the least constrained input of this report.
   \item The ring-oscillator-to-path factor $K$ is only partly measured: the edge factor is read from Coutet Fig.~105 at \SI{1.10}{V} ($\kappa\approx1.56$), not at nominal voltage, and the routing share of the reference oscillators is not published. The envelope $K\in[0.47,4.22]$ assumes $\kappa\le2$ (\cref{sec:bounds}) and one $\kappa$ for LUTs and routing.
   \item The field check (\cref{sec:field}) is weak: it tests the time exponent on a different technology (40 nm), relies on a used-versus-unused gap of unknown bias, and cannot validate amplitudes.
 \end{itemize}
@@ -1026,7 +1028,7 @@ $D(t_1)$ & Field consistency & Power law with Lanzieri~\cite{lanzieri2024xfel,la
 
 All numbers in this report are generated by the Python package in \texttt{src/fpga\_aging} from the parameter files in \texttt{params/}, where every value carries its source page, table and equation. The test suite in \texttt{tests/} checks the transcription against independent numbers printed in the sources:
 \begin{itemize}
-  \item Coutet Table 30 quantiles from Table 29 and Eq.~(108) (exact to the printed digits).
+  \item Coutet Table 30 quantiles from Table 29 and Eq.~(108) ($t_{50\%}$ to within 0.06\%, the other quantiles to the printed digits).
   \item Sobas Table 4.4 amplitude rows $a(V,T)$ for both devices (within print rounding).
   \item The DC1 values quoted after Eq.~(111) (\SI{0.6}{eV}, \SI{18}{V^{-1}}).
   \item The maximum observed HCI drift of about 0.7\% (fixes the time unit of Eq.~115).

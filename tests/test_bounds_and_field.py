@@ -134,3 +134,33 @@ def test_slack_at_honours_delay_factor():
     r = solve_lifetime(PATH, EXP, T70, 1.0, delay_factor=2.0)
     nu = float(ART.bti["DC0_exp"].drift_percent(r.t_fail_h, T70, 1.0))
     assert float(PATH.slack_at_ns(nu, delay_factor=2.0)) == pytest.approx(0.0, abs=1e-9)
+
+
+# ---- Sobas & Marc 2026: extrapolation risk of the 16 nm parameters ----------------------
+def test_sobas2026_long_window_vs_thesis_fit():
+    import math
+    from fpga_aging.constants import KB_EV_PER_K as KB
+
+    y = load_yaml("sobas2023_zynqusp_16nm.yaml")
+    ref = y["sobas2026_long_window"]["short_path_DC1"]
+    long_ = ref["HT_long_20000h"]
+    T, V, t = celsius_to_kelvin(100), 0.90, 20 * 8760
+
+    def drift(p):
+        return p["A"] * math.exp(p["gamma_per_V"] * V) * math.exp(-p["Ea_eV"] / (KB * T)) * t ** p["n"]
+
+    d_long = drift(long_)
+    d_short = drift(ref["HT_short_1000h"])
+    d_thesis = float(load_device("zynq_usp").bti["DC1_exp"].drift_percent(t, T, V))
+    assert d_long == pytest.approx(-0.94, abs=0.01)
+    assert d_thesis == pytest.approx(-1.14, abs=0.01)
+    assert d_short < d_thesis < d_long < 0          # 8,000 h fit sits between the two windows
+    # Table 2 reproduces from the printed Table 1 parameters only within the rounding of Ea
+    T65, V13 = celsius_to_kelvin(65), 1.105
+    def drift65(p, tt):
+        return -p["A"] * math.exp(p["gamma_per_V"] * V13) * math.exp(-p["Ea_eV"] / (KB * T65)) * tt ** p["n"]
+    tab = ref["table2_65C_1p3Vnom_percent"]
+    assert drift65(long_, 15000) == pytest.approx(tab["h15000"]["long"], rel=0.2)
+    assert drift65(long_, 30 * 8760) == pytest.approx(tab["y30"]["long"], rel=0.2)
+    # the printed ratio short/long at 30 y is the quoted ~50 % overestimation
+    assert tab["y30"]["short"] / tab["y30"]["long"] == pytest.approx(1.5, abs=0.05)

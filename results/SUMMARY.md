@@ -14,11 +14,11 @@ The timing path (T_req = 10 ns, d0 = 9.70 ns) is the report's illustrative input
   - HCI Eq.(115): V = 1.000 V is outside the fitted range 1.1–1.5 V
   - HCI Eq.(115): the author states it gives the trend of the drifts, not a model usable as is (Coutet 2020, p.177)
 
-## Two devices at their own Vnom, slack = 2.99 % of T_req
+## Two devices at their own Vnom, slack = 3.000 % of T_req
 | Device | 70 °C | 100 °C |
 |---|---|---|
-| Artix-7 28 nm (1.00 V) | 47.1 y | 18.8 y |
-| Zynq UltraScale+ 16 nm (0.85 V) | 25126.0 y | 1277.8 y |
+| Artix-7 28 nm (1.00 V) | 47.9 y | 19.1 y |
+| Zynq UltraScale+ 16 nm (0.85 V) | 25599.9 y | 1301.9 y |
 
 ## Published voltage-form spread at 70 °C (Eq. 104 / Eq. 103 lifetime ratio)
 - min 0.89, max 1.17 over 1.0–1.5 V

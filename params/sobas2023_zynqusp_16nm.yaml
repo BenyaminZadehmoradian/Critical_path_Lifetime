@@ -63,3 +63,28 @@ bti_drift:
     lut_vs_routing: >
       Sobas also fits separate LUT and routing degradation models with recovery
       (Eq. 4.12 p.150, Eqs. 4.13-4.15 p.151, Table 4.3 p.152). Not implemented here.
+
+# Reference only (not used by the models above): the same campaign extended to 20,000 h.
+# Sobas & Marc, Microelectron. Reliab. 179:116048, 2026 (CC-BY, HAL hal-05596876),
+# Eq. (3): Δf(t,V,T) = A·exp(γV)·exp(−Ea/kT)·t^b, DC1 stress, high-temperature (HT) groups.
+# "HT short" = fit on the first 1000 h; "HT long" = fit on up to 20,000 h.
+sobas2026_long_window:
+  source: "Sobas & Marc 2026, Tables 1 and 3; Tables 2 and 4 for the extrapolations"
+  short_path_DC1:               # LUT-dominated RO (13 LUTs in one slice), Table 1
+    HT_short_1000h: {A: -25.9, gamma_per_V: 2.57, Ea_eV: 0.29, n: 0.33}
+    HT_long_20000h: {A: -13.8, gamma_per_V: 2.09, Ea_eV: 0.24, n: 0.24}
+    table2_65C_1p3Vnom_percent: {h15000: {short: 0.53, long: 0.44, measured: 0.45}, y30: {short: 1.37, long: 0.89}}
+  long_path_DC1:                # routing-dominated RO (2 LUTs far apart), Table 3
+    HT_short_1000h: {A: -6.6, gamma_per_V: 3.37, Ea_eV: 0.29, n: 0.35}
+    HT_long_20000h: {A: -1.9, gamma_per_V: 1.16, Ea_eV: 0.15, n: 0.20}
+    table4_65C_1p3Vnom_percent: {h15000: {short: 0.40, long: 0.29, measured: 0.27}, y30: {short: 1.08, long: 0.51}}
+  findings:
+    slope_change_h: 1000          # Sec. 4.3: saturation of the mechanism at ~1000 h
+    overestimation_30y_percent: {short_path: 50, long_path: 210}   # Sec. 4.1 / 4.2
+    arrhenius_25C_overestimation_percent: 200   # Sec. 5: HT model (>=65 °C) vs measurement at 25 °C
+    max_drift_20000h_percent: 1.0 # Sec. 3 / conclusion
+  notes: >
+    Parameters are printed to 2-3 significant digits; recomputing Table 2 from Table 1 gives
+    0.37 % / 0.74 % instead of 0.44 % / 0.89 %, a difference explained by the rounding of
+    Ea (±0.005 eV at 338 K is a factor 1.19). Used in this project only to quantify the
+    extrapolation risk of the thesis (8,000 h) parameters; see paper Sec. 'Second Device'.

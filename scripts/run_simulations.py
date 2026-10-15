@@ -70,7 +70,8 @@ def report_example():
 
 # 2. Lifetime vs slack, two devices --------------------------------------------------
 def device_comparison():
-    frac = np.geomspace(0.005, 0.15, 60)  # slack / T_req
+    frac = np.append(np.geomspace(0.005, 0.15, 60), 0.03)  # slack / T_req, plus exactly 3 %
+    frac.sort()
     cases = [
         ("Artix-7 28 nm", ART, ART.vnom_V, 70, S.BLUE, "-"),
         ("Artix-7 28 nm", ART, ART.vnom_V, 100, S.BLUE, "--"),
@@ -207,7 +208,7 @@ def summary(rep, cmp_rows, spread, stat, margin, bounded, field, amouri):
                 return r[4]
         return None
 
-    fr = min({r[3] for r in cmp_rows}, key=lambda x: abs(x - 3.0))
+    fr = 3.0  # exactly 3 % slack, the report's illustrative path (included in the grid)
     sp = [r for r in spread if r[0] == 70]
     lines = [
         "# Simulation results",
@@ -224,7 +225,7 @@ def summary(rep, cmp_rows, spread, stat, margin, bounded, field, amouri):
         "- Validity warnings for BTI+HCI:",
         *[f"  - {w}" for w in rep["bti_plus_hci"]["warnings"]],
         "",
-        f"## Two devices at their own Vnom, slack = {fr:.2f} % of T_req",
+        f"## Two devices at their own Vnom, slack = {fr:.3f} % of T_req",
         "| Device | 70 °C | 100 °C |",
         "|---|---|---|",
         f"| Artix-7 28 nm (1.00 V) | {get('Artix-7 28 nm', 70, fr):.1f} y | {get('Artix-7 28 nm', 100, fr):.1f} y |",

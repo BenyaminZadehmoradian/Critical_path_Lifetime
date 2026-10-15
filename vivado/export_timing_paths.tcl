@@ -13,7 +13,7 @@
 # report_timing -of_objects <path> -return_string (both options documented in UG835
 # v2022.2, report_timing). The exact text of that line is not documented in UG835/UG906,
 # so the regexp is tolerant and leaves the columns empty if it does not match.
-# UG906 v2022.2 p.235: on 7 series the variable part of LUT delay is reported as NET
+# UG906 v2022.2 p.236: on 7 series the variable part of LUT delay is reported as NET
 # delay, so route_ns overstates the true routing share.
 #
 # NOT TESTED HERE: this script has not been run against Vivado in this project

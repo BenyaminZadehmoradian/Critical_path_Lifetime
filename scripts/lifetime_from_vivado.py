@@ -13,7 +13,7 @@ Two lifetimes are reported per path (see params/path_mapping_factors.yaml):
     years_ro_mean     K = 1  RO-mean mapping (Coutet's assumption: identical edges)
     years_worst_edge  K = 2  single-edge limit: STA uses the slower of rise/fall
 Paths are sorted by years_worst_edge. route_share_vivado is informational only: on
-7 series Vivado books part of the LUT delay as net delay (UG906 v2022.2 p.235).
+7 series Vivado books part of the LUT delay as net delay (UG906 v2022.2 p.236).
 """
 
 import argparse
