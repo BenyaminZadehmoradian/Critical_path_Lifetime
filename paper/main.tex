@@ -101,8 +101,9 @@ HCI drift, statistical lifetime, and BTI--HCI combination: Coutet (2020), Equati
 \vspace{0.8cm}
 \begin{tabularx}{0.9\textwidth}{>{\bfseries}p{0.34\textwidth}Y}
 Target family & Xilinx Artix-7, Kintex-7, Virtex-7, Spartan-7, and Zynq-7000 \\
-Process & TSMC 28 nm HPL, High-$\kappa$ Metal Gate (HKMG) \\
-Direct 28 nm calibration source & Artix-7 XC7A15T ring-oscillator aging data in Coutet (2020) \\
+Process & 28 nm planar High-$\kappa$ Metal Gate (HKMG) \\
+Direct 28 nm calibration source & Artix-7 ring-oscillator aging data in Coutet (2020); the part number is not stated in the thesis \\
+Second device (comparison) & Zynq UltraScale+ ZU3EG, 16 nm FinFET, Sobas (2023) \\
 Design objective & Estimate the time at which aging consumes a path's initial timing slack \\
 \end{tabularx}
 \vfill
@@ -180,7 +181,7 @@ Test structures & 56 circuits under test; 9 LUT buffers per circuit \\
 Modelled mechanism & NBTI in PMOS devices; PBTI was excluded for this 65 nm technology \\
 \bottomrule
 \end{tabularx}
-\source{Naouss and Marc~\cite{naouss2016}, Sections II--IV.}
+\source{Naouss and Marc~\cite{naouss2016}, Sections II--IV. The FPL paper could not be retrieved; conditions and coefficients were verified in the author's thesis~\cite{naouss2016thesis}, p.~58 (1.8~V, $\approx$316~K, 3000~h, 120 circuits of which the DC and 25~Hz groups give $7\times8=56$), Eqs.~(4.8) and (4.11), pp.~64 and~66.}
 \end{table}
 
 A crucial implication is that voltage and temperature do not appear explicitly in the final per-LUT equations. Their effects are embedded in the fitted coefficients. The published coefficients are therefore both condition-specific and technology-specific.
@@ -218,7 +219,9 @@ C(\alpha T)^{2m}
 }
 \source{Naouss and Marc~\cite{naouss2016}, Eq. (9).}
 
-The squared power-law terms were introduced empirically after the authors observed that DC0 fall-delay degradation was proportional to the square of DC1 fall-delay degradation, with a corresponding construction for rise delay. They should not be interpreted as a published NBTI--PBTI interaction term: the tested 65 nm device was treated as NBTI-dominated.
+The squared power-law terms were introduced empirically after the authors observed that DC0 fall-delay degradation was proportional to the square of DC1 fall-delay degradation, with a corresponding construction for rise delay. They should not be interpreted as a published NBTI--PBTI interaction term: the tested 65 nm device was treated as NBTI-dominated. The published fall coefficients satisfy that relation exactly: $A = z\,(B+K_f)^2$ with $z=\SI{1.7}{ps^{-1}}$~\cite{naouss2016thesis}, Eq.~(4.5), p.~63.
+
+Negative increments are not only a fitting artefact: the author reports that a duty cycle near zero slightly improves the rise time and a duty cycle near one slightly improves the fall time~\cite{naouss2016thesis}, p.~72.
 
 \begin{table}[H]
 \centering
@@ -323,16 +326,17 @@ The \SI{2868}{h} result is tied to the 65 nm coefficients and accelerated condit
 \toprule
 Item & Coutet FPGA campaign \\
 \midrule
-Device & Xilinx Artix-7 XC7A15T, 28 nm \\
-Devices and samples & 45 FPGA devices; 192 ring oscillators per FPGA in the broader campaign \\
-Temperature range & Approximately \SI{-30}{\celsius} to \SI{120}{\celsius} across test groups \\
-Core voltage range & \SI{1.0}{V} to \SI{1.5}{V} \\
-Duration & Up to approximately 12,000--16,000 h depending on test group \\
+Device & Xilinx Artix-7, 28 nm HKMG (p.~117); part number not stated in the thesis text \\
+Devices and samples & 45 FPGA devices (Tables 20--22); 96 or 192 ring oscillators per FPGA, 9 or 17 LUT stages (p.~120) \\
+Temperature range & \SI{-30}{\celsius} to \SI{120}{\celsius} across test groups (Tables 20--22) \\
+Core voltage range & \SI{1.0}{V} ($V_{\mathrm{nom}}$) to \SI{1.5}{V} (p.~119) \\
+Duration & 5,038, 8,123 and 11,650 h per device for the three test matrices (Tables 20--22); HCI drifts reported after more than 16,000 h (p.~178) \\
+Measurement precision & 0.42\% relative (850 kHz on $\approx$200 MHz, p.~123) \\
 Measured quantity & Relative ring-oscillator frequency drift \\
 BTI drift section & Thesis Section 3.4.1.1, pp. 161--165 \\
 \bottomrule
 \end{tabularx}
-\source{Coutet~\cite{coutet2020}, Chapter 3.}
+\source{Coutet~\cite{coutet2020}, Chapter 3. Page numbers are printed thesis pages.}
 \end{table}
 
 \subsection{Exact drift equation and parameters}
@@ -359,11 +363,15 @@ DC0 & -0.5915 & 0.2620 & 0.08870 & 1.231 & Table 27 \\
 \source{Coutet~\cite{coutet2020}, Tables 26--27, pp. 163 and 165.}
 \end{table}
 
+The thesis also gives a power-law voltage form, Eq.~(104), $\nu_f=A\,V^{\alpha}\exp(-E_a/k_BT_J)\,T^n$, with DC1 parameters $A=-6.733$, $n=0.2652$, $E_a=\SI{0.1621}{eV}$, $\alpha=6.474$ and DC0 parameters $A=-2.005$, $n=0.2609$, $E_a=\SI{0.08916}{eV}$, $\alpha=1.594$ (Tables 26--27). The author keeps both forms because neither can be rejected on 1.0--1.5~V (p.~163). For the illustrative path below, the power form gives 55.9 instead of 47.9 years; over 1.0--1.5~V at \SI{70}{\celsius} the ratio stays between 0.89 and 1.17. This is a sourced model-form uncertainty.
+
+The fits are stated to be valid for buffer-chain ring oscillators under static stress, $T_J$ from \SI{55}{\celsius} to \SI{115}{\celsius} (p.~164) and 1.0--1.5~V. At low voltage the DC0 drifts are close to the 0.42\% measurement noise (p.~165), so the DC0 fit is weakly constrained near nominal voltage.
+
 Coutet associates DC1 with PBTI-like behavior at elevated voltage and DC0 with NBTI-like behavior. The thesis also states that the mechanisms cannot be separated with certainty using the ring-oscillator measurements alone. A robust implementation should therefore evaluate both models and retain the larger degradation under the specified operating conditions.
 
 \subsection{Selecting the governing stress model}
 
-At nominal \SI{1.0}{V} and \SI{70}{\celsius}, DC0 predicts the larger degradation. At sufficiently elevated voltage, the stronger voltage coefficient of DC1 can make DC1 governing. At \SI{70}{\celsius}, the fitted curves cross at approximately \SI{1.29}{V}. This is why software should evaluate both parameter sets instead of hard-coding one mode.
+At nominal \SI{1.0}{V} and \SI{70}{\celsius}, DC0 predicts the larger degradation. At sufficiently elevated voltage, the stronger voltage coefficient of DC1 can make DC1 governing. At \SI{70}{\celsius}, the fitted curves cross at \SI{1.284}{V} (evaluated at $10^5$~h). This is why software should evaluate both parameter sets instead of hard-coding one mode.
 
 \section{Exact Frequency-to-Delay Mapping and Path Lifetime}
 
@@ -377,7 +385,7 @@ The relative frequency drift is
 \reporteq{R15}{
 \nu_f=\frac{f-f_0}{f_0}=\frac{\tau_0}{\tau}-1.
 }
-\source{Equivalent form of Coutet~\cite{coutet2020}, Eq. (105), p. 167.}
+\source{Equivalent form of Coutet~\cite{coutet2020}, Eq. (105), p. 167. Coutet extends the stage relation to any path of the system (p.~168): a given RO drift implies the same drift of the maximum frequency of any path. Applying it to a path made of routing, carry, DSP or BRAM elements is therefore the author's assumption, not a measurement.}
 
 Solving for the exact relative delay increase gives
 \reporteq{R16}{
@@ -417,7 +425,7 @@ The first-order method instead uses approximately $-s_0/d_0$. The values are clo
 \toprule
 Input & Value \\
 \midrule
-FPGA & Artix-7 XC7A15T technology basis \\
+FPGA & Artix-7 28 nm technology basis (illustrative inputs) \\
 Timing requirement, $T_{\mathrm{req}}$ & \SI{10.00}{ns} \\
 Beginning-of-life path delay, $d_0$ & \SI{9.70}{ns} \\
 Initial slack, $s_0$ & \SI{0.30}{ns} = \SI{300}{ps} \\
@@ -441,7 +449,7 @@ Using the DC0 parameters,
 }
 \source{Direct substitution into Coutet~\cite{coutet2020}, Eq. (103), using Table 27.}
 
-With $k_B=8.617330\times10^{-5}\ \mathrm{eV/K}$,
+With $k_B=8.617333262\times10^{-5}\ \mathrm{eV/K}$~\cite{codata2018kb},
 \reporteq{R22}{
 |\nu_f(T)|=0.1008906\,T^{0.2620}\quad[\%],
 }
@@ -516,7 +524,11 @@ $\alpha_H$ & 16 & V & Takeda voltage-acceleration parameter \\
 \source{Coutet~\cite{coutet2020}, Table 31.}
 \end{table}
 
-Coutet defines $f$ in hertz. Accordingly, $t$ must be expressed in seconds inside $ft$, so that the product represents the cumulative number of switching events. For an application path, $f$ should be the effective toggle frequency, not automatically the clock frequency. A SAIF-derived toggle rate is preferable.
+Coutet defines $f$ in hertz (p.~176) but does not state the unit of $t$ in Eq.~(115). Seconds are used here, so that $ft$ is the cumulative number of switching events. This choice is checked against the thesis: with $t$ in seconds, Eq.~(115) at the worst HCI condition (\SI{-30}{\celsius}, \SI{1.5}{V}, \SI{800}{MHz}, 16,000~h) gives 0.72\%, matching the stated maximum observed HCI drift of about 0.7\% (p.~178); with $t$ in hours it would give 0.017\%. For an application path, $f$ should be the effective toggle frequency, not automatically the clock frequency. A SAIF-derived toggle rate is preferable.
+
+\begin{warningbox}[Validity of the HCI drift model]
+The HCI fit uses AC-stressed ring oscillators with $T_J<\SI{60}{\celsius}$ after subtraction of the BTI part (p.~176), and the author states that it gives the trend of the drifts rather than a model usable as is (p.~177). The \SI{70}{\celsius}, \SI{1.0}{V} corner used below is outside both its temperature range and the 1.1--1.5~V range of the HCI test population (Table 32). The HCI numbers below are therefore an order-of-magnitude check only.
+\end{warningbox}
 
 \subsection{Numerical comparison at a representative application corner}
 
@@ -556,7 +568,7 @@ F_{\mathrm{HCI}}(t,f,T,V)=
 -E_{a,\mathrm{stat},H}/(k_BT)}{\sigma_H}
 \right).
 }
-\source{Coutet~\cite{coutet2020}, Eq. (116), p. 179; parameters in Table 33.}
+\source{Coutet~\cite{coutet2020}, Eq. (116), p. 179; parameters in Table 33: $\mu_{0,H}=6.4$, $\sigma_H=1.5$, $E_{a,\mathrm{stat},H}=\SI{-0.076}{eV}$, $\alpha_{\mathrm{stat},H}=\SI{19}{V}$. The units of $tf$ are not stated, and Table 35 below cannot be reproduced from these rounded values under any of Hz/MHz/GHz combined with s/h/years. Eq.~(116) is therefore not used quantitatively in this report.}
 
 For a deliberately severe HCI corner---$T_J=\SI{-40}{\celsius}$, $V=V_{\mathrm{nom}}+5\%$, $f=\SI{800}{MHz}$, and a 10\% drift criterion---Coutet reports the values in \Cref{tab:hci-lifetime}.
 
@@ -574,7 +586,7 @@ Mean time to failure & 124,425 years \\
 Failure rate at 50 years & $1.83\times10^{-3}$ FIT \\
 \bottomrule
 \end{tabularx}
-\source{Coutet~\cite{coutet2020}, Table 35, p. 181. The HCI statistical fit had 80\% censoring and very small measured drifts, so its dispersion is less precise than the BTI fit.}
+\source{Coutet~\cite{coutet2020}, Table 35, p. 181. The HCI statistical fit had 80\% censoring and very small measured drifts, so its dispersion is less precise than the BTI fit. The ratio $t_{0.1\%}/t_{50\%}$ implies $\sigma=1.527$, consistent with Table 34 (1.52). The published mean time to failure is not consistent with the thesis's own Eq.~(112), $\mathrm{MTTF}=t_{50\%}\,e^{\sigma^2/2}$, which gives about 272,500 years; the published value equals $t_{50\%}\,e^{\sigma/4}$. The same pattern appears in Table 30 (see \cref{sec:stat}).}
 \end{table}
 
 Even under this severe HCI condition, the projected HCI lifetime is far beyond practical mission durations. This is the strongest direct evidence in the thesis that HCI is not the lifetime-limiting mechanism for ordinary 28 nm Artix-7 operation.
@@ -598,6 +610,7 @@ Coutet explicitly warns that summing independently estimated BTI and HCI failure
 For the illustrative path at \SI{70}{\celsius}, \SI{1.0}{V}, and continuous \SI{100}{MHz} toggling, the combined drift equation gives approximately \SI{47.66}{years}, compared with \SI{47.94}{years} for BTI alone. HCI shortens the prediction by only about 0.58\%, confirming that BTI controls this example.
 
 \section{Coutet Statistical Lifetime Models}
+\label{sec:stat}
 
 The drift model answers: \emph{How much does frequency change after a specified time?} Coutet also developed separate population models that answer: \emph{What fraction of a device population reaches a chosen failure criterion by time $t$?} The parameter sets must not be mixed.
 
@@ -632,13 +645,61 @@ E_{a,\mathrm{stat}}=\frac{E_{a,\mathrm{drift}}}{n},
 \qquad
 \gamma_{\mathrm{stat}}=\frac{\gamma_{\mathrm{drift}}}{n}.
 }
-\source{Coutet~\cite{coutet2020}, Eq. (111), p. 172.}
+\source{Coutet~\cite{coutet2020}, Eq. (111), p. 172. Applied to the DC1 drift parameters, Eq.~(111) gives about \SI{0.6}{eV} and \SI{18}{V^{-1}}, as the author states; these are of the same order as, but not equal to, the Table~29 values. The author attributes the difference to fitting whole drift slopes in one case and censored failure times in the other.}
+
+\begin{table}[H]
+\centering
+\caption{Coutet Table 30 recomputed from Table 29 and Eq.~(108): \SI{100}{\celsius}, \SI{1.05}{V}, 10\% criterion, years.}
+\label{tab:table30}
+\begin{tabular}{lrr}
+\toprule
+Quantity & Published (Table 30) & Recomputed \\
+\midrule
+$t_{50\%}$ & 1298 & 1297 \\
+$t_{10\%}$ & 464 & 464 \\
+$t_{1\%}$ & 201 & 201 \\
+$t_{0.1\%}$ & 109 & 109 \\
+MTTF, Eq.~(112) & 1586 & 1789 \\
+\bottomrule
+\end{tabular}
+\source{Recomputed with the verification code of this project (\texttt{tests/test\_sources.py}). All quantiles reproduce with $t$ in hours and a 365-day year ($t_{50\%}$ to within 0.06\%, the others to the printed digits). The published MTTF equals $t_{50\%}\,e^{\sigma/4}$ to within 0.1\%, not $t_{50\%}\,e^{\sigma^2/2}$ as written in Eq.~(112). Quantiles are therefore the reliable outputs of this model.}
+\end{table}
 
 Coutet used a 10\% frequency-drift criterion for the population lifetime analysis. That criterion is not automatically suitable for a specific application path. A path with only 3\% frequency margin fails at 3\%, so the path-specific drift model is the appropriate primary tool. The statistical model is valuable for population confidence and device-level percentiles only after a compatible failure criterion has been defined.
 
 \begin{warningbox}[Important distinction]
 Do not insert $E_{a,\mathrm{stat}}=\SI{0.8126}{eV}$ into the drift equation. Equation (103) uses BTI drift parameters from Tables 26--27; Equation (108) uses BTI statistical parameters from Table 29; Equations (115)--(116) use separate HCI parameters.
 \end{warningbox}
+
+\section{Second Device: Zynq UltraScale+ 16 nm FinFET}
+
+Sobas~\cite{sobas2023thesis} aged nine Zynq UltraScale+ FPGAs (ZU3EG on Avnet Ultra96-V2 boards, p.~58) for nearly 10,000 hours, with results analysed for 8,000 hours (pp.~89--90), with the same ring-oscillator logic architectures as Coutet, and fitted Coutet's drift equation with absolute voltage (Eq.~4.16, p.~156). The nominal core voltage is \SI{0.85}{V} (p.~138). Related peer-reviewed results are in~\cite{sobas2024micromachines,sobas2023mr,sobas2026mr}.
+
+\begin{table}[H]
+\centering
+\caption{BTI drift parameters, Sobas Table 4.4 (p.~157), same form and units as Coutet Eq.~(103).}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Zynq UltraScale+ 16 nm} & \multicolumn{2}{c}{Artix-7 28 nm} \\
+ & DC0 & DC1 & DC0 & DC1 \\
+\midrule
+$A$ (\%$\cdot\mathrm{h}^{-n}$) & $-21.3$ & $-15.3$ & $-0.592$ & $-0.066$ \\
+$n$ & 0.251 & 0.240 & 0.262 & 0.265 \\
+$E_a$ (eV) & 0.275 & 0.268 & 0.089 & 0.160 \\
+$\gamma$ ($\mathrm{V}^{-1}$) & 2.957 & 3.156 & 1.231 & 4.804 \\
+\bottomrule
+\end{tabular}
+\source{Sobas~\cite{sobas2023thesis}, Table 4.4. Units were verified by reproducing the two amplitude rows $a(V,T)$ of the same table for all four columns with $V_{\mathrm{nom}}=\SI{0.85}{V}$ (Zynq) and \SI{1.0}{V} (Artix). Fitted range: \SI{25}{\celsius}--\SI{115}{\celsius}, $V_{\mathrm{nom}}$--$1.3V_{\mathrm{nom}}$ (p.~156).}
+\end{table}
+
+For the same 3\% slack path at nominal voltage, the static-stress BTI estimate is \SI{47.9}{years} for Artix-7 and about 25,600 years for Zynq UltraScale+ at \SI{70}{\celsius}; at \SI{100}{\celsius} it is 19.1 and 1,302 years. The very large ratio follows from the power law: lifetime scales as $|a(V,T)|^{-1/n}\approx|a|^{-4}$, so the 4.2-fold smaller drift amplitude of the FinFET device at \SI{70}{\celsius} becomes a factor of about 530 in lifetime. The same exponent makes every estimate in this report very sensitive to the amplitude parameters. Sobas also reports that dynamic stress degrades about three times less than static stress on this device (p.~156), so the static models are worst cases.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/lifetime_vs_slack_devices.png}
+\caption{Static-stress BTI lifetime versus initial slack, both devices at their own nominal voltage.}
+\source{Calculated from Coutet~\cite{coutet2020} Tables 26--27 and Sobas~\cite{sobas2023thesis} Table 4.4 with the exact mapping of Eq.~(105).}
+\end{figure}
 
 \section{Model Comparison and Recommended Choice}
 
@@ -707,6 +768,10 @@ A first-order thermal estimate is
   \item Coutet's power-law models are empirical. Very-long-term extrapolation may differ from field behavior; results should be reported as model estimates rather than guaranteed failure dates.
   \item BTI timing erosion and catastrophic hard-failure FIT metrics describe different failure modes and should not be added directly.
   \item Coutet's HCI statistical dataset had 80\% censoring and very small extracted drifts. HCI dispersion is therefore less certain than BTI, although the projected magnitude is clearly non-limiting.
+  \item The HCI drift model is stated by its author to give a trend rather than a model usable as is, and was fitted for $T_J<\SI{60}{\celsius}$ (pp.~176--177).
+  \item The drift models are fitted to static (DC) stress and are worst cases for toggling logic; no published Artix-7 parameters exist for the AC reduction, and for the 16 nm device it is about a factor of three (Sobas, p.~156).
+  \item No confidence intervals or covariances are published for the drift parameters (Tables 26--27, Table 4.4), so parameter uncertainty cannot be propagated without new data. The two published voltage forms give a model-form spread of $-11\%$ to $+17\%$ in lifetime at \SI{70}{\celsius}.
+  \item Lifetime scales roughly as the drift amplitude to the power $-1/n\approx-4$; small parameter errors produce large lifetime changes.
 \end{itemize}
 
 \subsection{Final conclusion}
@@ -752,6 +817,19 @@ R32 & Junction-temperature estimate & Standard thermal relation; background~\cit
 \bottomrule
 \end{longtable}
 \normalsize
+
+\section{Reproducibility and Verification}
+
+All numbers in this report are generated by the Python package in \texttt{src/fpga\_aging} from the parameter files in \texttt{params/}, where every value carries its source page, table and equation. The test suite in \texttt{tests/} checks the transcription against independent numbers printed in the sources:
+\begin{itemize}
+  \item Coutet Table 30 quantiles from Table 29 and Eq.~(108) (exact to the printed digits).
+  \item Sobas Table 4.4 amplitude rows $a(V,T)$ for both devices (within print rounding).
+  \item The DC1 values quoted after Eq.~(111) (\SI{0.6}{eV}, \SI{18}{V^{-1}}).
+  \item The maximum observed HCI drift of about 0.7\% (fixes the time unit of Eq.~115).
+  \item Naouss Eq.~(4.5) relation $A=z(B+K_f)^2$ and the sign behaviour reported on p.~72.
+  \item Every numerical result of this report.
+\end{itemize}
+The method flow is shown in \texttt{docs/figures/methodology\_flow.svg}. Corrections made to the earlier bibliography and text are listed in \texttt{docs/VERIFICATION.md}.
 
 \clearpage
 \printbibliography[title={References}]

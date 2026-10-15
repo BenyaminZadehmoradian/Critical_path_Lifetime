@@ -1,0 +1,241 @@
+device,Tj_C,V,slack_percent_of_Treq,years,governing
+Artix-7 28 nm,70,1.0,0.5,0.0513594552874299,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,0.5297,0.06399963296316487,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,0.5611,0.07975070990331672,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,0.5944,0.09937831571226995,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,0.6297,0.12383651061890669,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,0.667,0.15431416051234717,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,0.7066,0.19229272542979509,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,0.7486,0.23961827048438145,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,0.793,0.2985911995453772,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,0.84,0.37207807345289007,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,0.8899,0.46365094803599877,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,0.9427,0.5777610048872917,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,0.9986,0.7199549147529367,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,1.0579,0.8971444505466706,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,1.1207,1.1179424553590873,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,1.1872,1.3930814962213403,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,1.2576,1.7359355535799552,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,1.3322,2.1631701048049603,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,1.4113,2.6955522010434927,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,1.495,3.3589599136980848,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,1.5838,4.1856402177866245,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,1.6777,5.215776455475589,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,1.7773,6.499441571181973,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,1.8828,8.09903206125001,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,1.9945,10.092300947821897,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,2.1129,12.576137203942496,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,2.2382,15.671275340487757,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,2.3711,19.528164078903217,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,2.5118,24.334279374653345,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,2.6608,30.323237263426794,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,2.8187,37.78614948802707,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,2.986,47.08577388119428,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,3.1632,58.67414732727504,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,3.3509,73.11455840715905,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,3.5497,91.10892777454688,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,3.7604,113.53192717108107,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,3.9835,141.4734955401501,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,4.2199,176.2918188659677,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,4.4703,219.67934898626194,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,4.7356,273.74507042620445,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,5.0166,341.11701408644717,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,5.3143,425.07000077877507,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,5.6296,529.6848239773864,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,5.9637,660.046609353564,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,6.3176,822.4919929700374,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,6.6925,1024.917132992103,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,7.0896,1277.1615267737,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,7.5103,1591.4862899296572,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,7.956,1983.1701456215678,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,8.4281,2471.252093952037,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,8.9283,3079.4568612005446,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,9.4581,3837.348113210775,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,10.0194,4781.765488418505,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,10.6139,5958.61530193528,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,11.2438,7425.101963375466,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,11.911,9252.508573362009,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,12.6178,11529.661858167894,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,13.3666,14367.24986631265,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,14.1597,17903.2023020543,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,70,1.0,15.0,22309.395023457324,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,0.5,0.020458380522381664,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,0.5297,0.025493433236891114,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,0.5611,0.03176767278782741,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,0.5944,0.03958607791178424,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,0.6297,0.0493286862687116,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,0.667,0.061469067342818096,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,0.7066,0.07659734174578446,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,0.7486,0.09544886584660203,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,0.793,0.1189399760325887,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,0.84,0.14821253006156687,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,0.8899,0.18468941057490226,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,0.9427,0.23014368869038127,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,0.9986,0.28678480958460134,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,1.0579,0.3573659893803222,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,1.1207,0.4453180436954433,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,1.1872,0.5549161530021197,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,1.2576,0.6914876709403509,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,1.3322,0.8616710767485771,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,1.4113,1.0737386589921292,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,1.495,1.3379986156255144,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,1.5838,1.667296115701237,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,1.6777,2.07763767837146,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,1.7773,2.5889692190479776,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,1.8828,3.2261455820497145,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,1.9945,4.020138686857668,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,2.1129,5.009543013648493,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,2.2382,6.242451606864743,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,2.3711,7.778793785756659,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,2.5118,9.693248193511254,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,2.6608,12.07887278270027,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,2.8187,15.051628183659021,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,2.986,18.75601432805806,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,3.1632,23.372094313108217,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,3.3509,29.12424692295471,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,3.5497,36.29207325051329,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,3.7604,45.223987569700114,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,3.9835,56.35415308425659,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,4.2199,70.22358576737997,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,4.4703,87.5064521093157,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,4.7356,109.04283905589125,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,5.0166,135.87958902179375,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,5.3143,169.32118489016835,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,5.6296,210.9931584206721,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,5.9637,262.92110422689706,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,6.3176,327.6291400409657,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,6.6925,408.2625992295679,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,7.0896,508.7409194091905,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,7.5103,633.9481587824232,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,7.956,789.9704008286687,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,8.4281,984.3915871354105,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,8.9283,1226.6621582359164,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,9.4581,1528.5584213764726,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,10.0194,1904.754974198509,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,10.6139,2373.538008751305,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,11.2438,2957.6941681738795,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,11.911,3685.618161662382,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,12.6178,4592.692976759811,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,13.3666,5723.009778437041,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,14.1597,7131.511095956854,Xilinx Artix-7 DC0_exp
+Artix-7 28 nm,100,1.0,15.0,8886.661473719407,Xilinx Artix-7 DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,0.5,20.32517746675478,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,0.5297,25.572852918684294,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,0.5611,32.17540449378113,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,0.5944,40.48264218428324,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,0.6297,50.93469201101845,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,0.667,64.08531435394082,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,0.7066,80.63124274814615,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,0.7486,101.4490975452406,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,0.793,127.64183016367457,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,0.84,160.59715859242488,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,0.8899,202.06109012139154,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,0.9427,254.23042660836182,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,0.9986,319.8691533072538,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,1.0579,402.454877657562,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,1.1207,506.36307651332737,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,1.1872,637.0989134195372,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,1.2576,801.5889078548897,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,1.3322,1008.5479093775767,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,1.4113,1268.94081934335,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,1.495,1596.5635226881814,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,1.5838,2008.773808141515,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,1.6777,2527.411001775368,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,1.7773,3179.953037024647,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,1.8828,4000.9722639410124,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,1.9945,5033.9671279555805,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,2.1129,6333.666762382636,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,2.2382,7968.93059434842,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,2.3711,10026.396588262456,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,2.5118,12615.071414527101,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,2.6608,15872.105735367291,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,2.8187,19970.06058836649,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,2.986,25126.049848218026,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,3.1632,31613.243143734097,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,3.3509,39775.33866652566,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,3.5497,50044.772655676396,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,3.7604,62965.630315700866,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,3.9835,79222.47201184926,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,4.2199,99676.60198429087,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,4.4703,125411.70113511026,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,4.7356,157791.2415601911,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,5.0166,198530.72470712502,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,5.3143,249788.57041124726,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,5.6296,314280.472204697,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,5.9637,395423.27756065,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,6.3176,497516.0159965956,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,6.6925,625967.66609208,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,7.0896,787583.7287526606,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,7.5103,990926.7896669699,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,7.956,1246770.1739278324,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,8.4281,1568668.7279071682,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,8.9283,1973676.9689971479,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,9.4581,2483252.6515313173,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,10.0194,3124393.6207406027,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,10.6139,3931068.1864387924,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,11.2438,4946014.799111054,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,11.911,6223006.377100521,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,12.6178,7829699.251282869,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,13.3666,9851217.667256055,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,14.1597,12394663.755668035,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,70,0.85,15.0,15594791.913562763,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,0.5,1.03362327788598,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,0.5297,1.3004902959367315,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,0.5611,1.6362586311763874,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,0.5944,2.0587176363132182,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,0.6297,2.590249625158508,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,0.667,3.259015710697751,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,0.7066,4.100447809898795,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,0.7486,5.159125863220746,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,0.793,6.491139725837191,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,0.84,8.167060866011745,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,0.8899,10.275681314276568,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,0.9427,12.928717956785567,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,0.9986,16.2667314111696,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,1.0579,20.46657307302856,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,1.1207,25.750754885275864,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,1.1872,32.39923825036303,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,1.2576,40.764266674140025,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,1.3322,51.289027990088535,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,1.4113,64.53113490784256,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,1.495,81.19216790964786,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,1.5838,102.15484570793517,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,1.6777,128.52979259310993,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,1.7773,161.7143804539529,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,1.8828,203.4667629815237,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,1.9945,255.9990244650242,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,2.1129,322.0943782990097,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,2.2382,405.25462449954307,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,2.3711,509.8856786808335,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,2.5118,641.5310020085711,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,2.6608,807.1652994901316,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,2.8187,1015.5640470392766,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,2.986,1277.768425241124,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,3.1632,1607.6702924872493,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,3.3509,2022.7481899612387,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,3.5497,2544.9933727775688,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,3.7604,3202.0749293591757,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,3.9835,4028.805718280023,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,4.2199,5068.986789417141,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,4.4703,6377.7280087496665,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,4.7356,8024.3678358978705,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,5.0166,10096.146947228688,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,5.3143,12702.830336868383,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,5.6296,15982.522779302419,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,5.9637,20108.98576276563,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,6.3176,25300.84355210707,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,6.6925,31833.16612782511,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,7.0896,40052.04267734075,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,7.5103,50392.91775709846,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,7.956,63403.66159427776,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,8.4281,79773.5968164966,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,8.9283,100370.01947558495,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,9.4581,126284.14928692239,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,10.0194,158888.94357543704,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,10.6139,199911.83797072724,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,11.2438,251526.26772837676,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,11.911,316466.81857144943,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,12.6178,398174.1078625162,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,13.3666,500977.0720601368,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,14.1597,630322.318237238,Xilinx Zynq UltraScale+ DC0_exp
+Zynq UltraScale+ 16 nm,100,0.85,15.0,793062.690941423,Xilinx Zynq UltraScale+ DC0_exp

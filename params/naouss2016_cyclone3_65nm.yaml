@@ -1,0 +1,57 @@
+# Naouss — per-LUT NBTI delay model, Altera Cyclone III 65 nm.
+#
+# The FPL 2016 paper (doi:10.1109/FPL.2016.7577328) could not be retrieved. Every
+# number here was checked against the author's PhD thesis, which contains the same
+# model (thesis Eqs. 4.8 and 4.11 = paper Eqs. 6 and 9 as cited in the report).
+# Page numbers are PRINTED page numbers of the thesis (PDF page = printed + 17).
+#
+# Source: M. Naouss, "Conception et exploitation d'un banc d'auto-caractérisation pour
+#         la prévision de la fiabilité des circuits numériques programmables",
+#         PhD thesis, Université de Bordeaux, 2016. NNT 2016BORD0159. HAL tel-01412351.
+#         https://theses.hal.science/tel-01412351
+#         SHA-256 of the PDF used: bec29170324843fc7b57672cd0db6af5e239a553e501203b075de9ff7649494e
+
+source_key: naouss2016thesis
+
+device:
+  family: Altera Cyclone III
+  technology: 65 nm                 # p.58
+test_conditions:                    # p.58
+  core_voltage_V: 1.8
+  junction_temperature_K: 316
+  duration_h: 3000
+  circuits: 120                     # 15 stress types x 8 CUTs; 9 LUT buffers each
+  stress_frequencies: ["DC0", "DC1", "25 Hz", "100 MHz", "402 MHz"]
+
+# Delta t_fall = A((1-alpha)T)^(2m) + B(alpha T)^m + Kf T^m      Eq. (4.8), p.64
+# Delta t_rise = C(alpha T)^(2m) + D((1-alpha)T)^m + Kr T^m      Eq. (4.11), p.66
+# T in hours, delays in ps, alpha = duty cycle of the LUT input stress signal.
+nbti_lut:
+  time_unit: hour
+  delay_unit: ps
+  m: 0.3                     # p.64
+  A: 0.0492                  # ps/h^(2m), p.64
+  B: -0.1902                 # ps/h^m,    p.64
+  Kf: 0.02                   # ps/h^m,    p.64
+  C: 0.03787                 # ps/h^(2m), p.66
+  D: -0.2146                 # ps/h^m,    p.66
+  Kr: 0.05                   # ps/h^m,    p.66
+  z_fall_per_ps: 1.7         # Eq. (4.5), p.63: dt_fall,DC0 = z * dt_fall,DC1^2
+  z_rise_per_ps: 0.85        # Eq. (4.9), p.65
+  validity:
+    conditions: "only the accelerated condition above (1.8 V, ~316 K); V and T are not model variables"
+    time_h: [0, 3000]
+  observed_sign_behaviour: >
+    Negative values are not a fitting artefact only: the author reports that a duty
+    cycle near 0 slightly IMPROVES the rise time and a duty cycle near 1 slightly
+    improves the fall time (conclusion, p.72).
+
+# HCI terms, Eqs. (4.13)-(4.17), pp.69-71. The unit of f x T is ambiguous in the
+# source (Fig. 4.15 axis range is inconsistent with f in Hz and T in h), so these
+# are recorded but not used.
+hci_lut:
+  X: 4.6e-9                  # p.69
+  q: 0.6
+  Y: 3.45e-9                 # p.71
+  q_prime: 0.6
+  quantitative_use: false

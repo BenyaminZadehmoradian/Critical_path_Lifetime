@@ -1,0 +1,120 @@
+"""Path-level lifetime: map RO frequency drift to path delay and solve slack = 0.
+
+Mapping (Coutet 2020 Eq. 105, p.167): nu_f = tau0/tau - 1, hence
+    d(t) = d0 / (1 + nu_f(t))          with nu_f dimensionless.
+Failure when d(t) = T_req, i.e. nu_f = d0/T_req - 1 = -s0/T_req.
+Applying the RO ratio to a whole application path is the author's own
+extension (p.168) and is an assumption, not a measurement.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+from scipy.optimize import brentq
+
+from .constants import HOURS_PER_YEAR, SECONDS_PER_HOUR
+from .models import BTIDrift, HCIDrift
+
+
+@dataclass(frozen=True)
+class TimingPath:
+    T_req_ns: float
+    d0_ns: float
+
+    @property
+    def slack_ns(self) -> float:
+        return self.T_req_ns - self.d0_ns
+
+    @property
+    def failure_drift_percent(self) -> float:
+        """Exact allowable RO drift (negative), from Eq. (105)."""
+        if self.d0_ns <= 0 or self.T_req_ns <= 0:
+            raise ValueError("delays must be positive")
+        return 100.0 * (self.d0_ns / self.T_req_ns - 1.0)
+
+    def delay_ns(self, drift_percent):
+        nu = np.asarray(drift_percent, dtype=float) / 100.0
+        return self.d0_ns / (1.0 + nu)
+
+    def slack_at_ns(self, drift_percent):
+        return self.T_req_ns - self.delay_ns(drift_percent)
+
+
+def relative_delay_increase(drift_percent):
+    """Exact Delta tau / tau0 = -nu/(1+nu) (dimensionless), from Eq. (105)."""
+    nu = np.asarray(drift_percent, dtype=float) / 100.0
+    return -nu / (1.0 + nu)
+
+
+@dataclass
+class LifetimeResult:
+    t_fail_h: float
+    governing: str
+    criterion_percent: float
+    warnings: list[str] = field(default_factory=list)
+
+    @property
+    def t_fail_years(self) -> float:
+        return self.t_fail_h / HOURS_PER_YEAR
+
+
+def bti_envelope_drift(models: list[BTIDrift], t_h, T_K: float, V: float):
+    """Pointwise most negative drift among the given BTI models (DC0/DC1 envelope)."""
+    stack = np.vstack([np.atleast_1d(m.drift_percent(t_h, T_K, V)) for m in models])
+    return stack.min(axis=0)
+
+
+def total_drift(models, hci, t_h, T_K, V, f_Hz):
+    d = bti_envelope_drift(models, t_h, T_K, V)
+    if hci is not None and f_Hz:
+        d = d + np.atleast_1d(hci.drift_percent(np.asarray(t_h) * SECONDS_PER_HOUR, T_K, V, f_Hz))
+    return d
+
+
+def solve_lifetime(
+    path: TimingPath,
+    models: list[BTIDrift],
+    T_K: float,
+    V: float,
+    hci: HCIDrift | None = None,
+    f_Hz: float = 0.0,
+    t_max_h: float = 1e12,
+) -> LifetimeResult:
+    """Solve total_drift(t) = failure criterion (Coutet Eqs. 118-119 with a path criterion)."""
+    crit = path.failure_drift_percent
+    warnings: list[str] = []
+    for m in models:
+        warnings += m.check(T_K, V)
+    if hci is not None and f_Hz:
+        warnings += hci.check(T_K, V)
+
+    if hci is None or not f_Hz:
+        times = {m.name: m.time_to_drift_h(crit, T_K, V) for m in models}
+        gov = min(times, key=times.get)
+        return LifetimeResult(times[gov], gov, crit, sorted(set(warnings)))
+
+    def g(log_t):
+        return float(total_drift(models, hci, 10.0**log_t, T_K, V, f_Hz)[0]) - crit
+
+    lo, hi = -6.0, math.log10(t_max_h)
+    if g(hi) > 0:
+        return LifetimeResult(math.inf, "not reached", crit, sorted(set(warnings)))
+    log_t = brentq(g, lo, hi, xtol=1e-12, rtol=1e-12)
+    t = 10.0**log_t
+    per = {m.name: float(m.drift_percent(t, T_K, V)) for m in models}
+    gov = min(per, key=per.get) + " + HCI"
+    return LifetimeResult(t, gov, crit, sorted(set(warnings)))
+
+
+def crossover_voltage(m1: BTIDrift, m2: BTIDrift, T_K: float, V_lo: float, V_hi: float, t_h: float = 1e5):
+    """Voltage at which two BTI models give equal drift at time t_h (None if no sign change)."""
+
+    def f(V):
+        return float(m1.drift_percent(t_h, T_K, V) - m2.drift_percent(t_h, T_K, V))
+
+    if f(V_lo) * f(V_hi) > 0:
+        return None
+    return brentq(f, V_lo, V_hi, xtol=1e-12)

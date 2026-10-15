@@ -1,0 +1,57 @@
+# Critical-path lifetime modelling for FPGAs
+
+Estimate **when transistor ageing (BTI, HCI) consumes the timing slack of an FPGA
+critical path**, by simulation only, using empirical models whose every parameter
+is traced to a page, table and equation of a published source.
+
+![Method flow](docs/figures/methodology_flow.png)
+
+## Repository layout
+
+```
+paper/        LaTeX technical report (main.tex, references.bib, figures/, BUILD.txt)
+params/       Model parameters as YAML, each value with source page/table/equation
+  coutet2020_artix7_28nm.yaml     Artix-7 28 nm: BTI (DC0/DC1, 2 voltage forms), HCI, statistics
+  sobas2023_zynqusp_16nm.yaml     Zynq UltraScale+ 16 nm: BTI (DC0/DC1)
+  naouss2016_cyclone3_65nm.yaml   Cyclone III 65 nm: per-LUT NBTI (research only)
+src/fpga_aging/   Python implementation of the published equations
+scripts/      estimate_lifetime.py (CLI), run_simulations.py, make_paper_figures.py,
+              make_flow_diagram.py, fetch_sources.sh
+tests/        44 checks: reproduce numbers printed in the sources and in the report
+results/      Simulation outputs (CSV, JSON, PNG) and SUMMARY.md
+docs/         VERIFICATION.md (source audit, errors found), figures/methodology_flow.{svg,png}
+sources/      Download manifest and SHA-256 of the primary-source PDFs
+```
+
+## Quick start
+
+```bash
+pip install numpy scipy matplotlib pyyaml pytest cairosvg
+make test                      # verify the models against the sources
+make sim                       # run all simulations -> results/
+python scripts/estimate_lifetime.py --device artix7 --treq 10 --d0 9.70 --tj 70 --vccint 1.0
+make paper                     # needs latexmk + biber
+```
+
+## What you supply from your design
+
+| Input | Where it comes from |
+|---|---|
+| `T_req`, `d0` | Vivado `report_timing` on the post-route critical path |
+| `Tj` | Vivado `report_power` or a validated thermal model |
+| `VCCINT` | the voltage actually applied (absolute volts) |
+| toggle rate (optional, HCI) | SAIF from a functional simulation |
+
+## Which FPGAs can be modelled
+
+| Device | Source | Status |
+|---|---|---|
+| Xilinx 7-series 28 nm (Artix-7 measured) | Coutet 2020 | supported; fit 55–115 °C, 1.0–1.5 V |
+| Zynq UltraScale+ 16 nm FinFET (ZU3EG measured) | Sobas 2023 | supported; fit 25–115 °C, 0.85–1.105 V |
+| Altera Cyclone III 65 nm | Naouss 2016 | per-LUT research model only (no V/T terms) |
+| Others (UltraScale 20 nm, Versal, Intel, Lattice …) | — | no published parameters |
+
+Applying a ring-oscillator drift to a whole application path follows the source
+author's own assumption (Coutet 2020, p.168). Static-stress models are worst cases.
+See `docs/VERIFICATION.md` for every limitation and the errors found in the
+original bibliography and in the sources.
