@@ -6,7 +6,15 @@ of a real critical path (`f_path`). Vivado's static timing gives both. This fold
 that analysis. It needs Vivado (the free ML Standard edition is enough for xc7a35t) and no
 board.
 
-## Run (script version 2)
+## Results
+
+Run 3 (Vivado 2025.2.1, xc7a35tcpg236-1) is in `results_run3/` and in the paper
+(Sec. "Composition factor estimated by static timing"); the numbers are pinned in
+`params/path_mapping_factors.yaml` (`vivado_sta_run3`) and checked by
+`tests/test_local_vivado_run.py`. Run 1 is kept in `results_run1/` with `NOTE.md`; run 2
+stopped at once (`get_sites` before any design was open) and produced no data.
+
+## Run (script version 2.1)
 
 From the repository root, in a shell where Vivado is on the PATH:
 

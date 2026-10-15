@@ -1,0 +1,8 @@
+kind,name,lut_ns,net_mean_ns,share_median,share_p10,share_p90,n
+ro_chain,free,0.124,0.2213,0.6409,,,25
+ro_chain,column,0.124,0.2947,0.7039,,,25
+ro_chain,one_per_slice,0.124,0.4020,0.7643,,,25
+ro_chain,spread,0.124,1.4735,0.9224,,,25
+design_crit50,picorv32,,,0.7356,0.6976,0.7578,50
+design_crit50,aes,,,0.8294,0.8047,0.8442,50
+design_crit50,sha256,,,0.5439,0.5302,0.5598,50

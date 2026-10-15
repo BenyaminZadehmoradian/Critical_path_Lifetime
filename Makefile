@@ -12,6 +12,7 @@ sim:
 
 figures:
 	$(PY) scripts/make_paper_figures.py
+	$(PY) scripts/make_vivado_figure.py
 
 diagram:
 	$(PY) scripts/make_flow_diagram.py

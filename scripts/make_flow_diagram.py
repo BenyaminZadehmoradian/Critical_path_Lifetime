@@ -180,7 +180,7 @@ for i, (t, ls) in enumerate(outs):
     arrow(x + ow / 2, 782, x + ow / 2, 828, C["out_s"])
 
 # Verification band
-box(30, 940, W - 60, 76, "#f6f6f4", C["muted"], "Verification  (tests/, 64 checks)", [
+box(30, 940, W - 60, 76, "#f6f6f4", C["muted"], "Verification  (tests/, 72 checks)", [
     "Reproduces Coutet Table 30 and Sobas Table 4.4 from the transcribed parameters; HCI time unit vs the 0.7 % maximum;",
     "field check: two XFEL increments (298 Virtex-6) imply the same 2.2–3.0 % drift with the BTI exponent; every report number."],
     dashed=True, size=11.5)

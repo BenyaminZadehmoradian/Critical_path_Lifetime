@@ -159,6 +159,22 @@ printed precision of Ea (±0.005 eV ≙ ×1.19 at 338 K); stated in the yaml, no
 - Cook & Goeders, FPL 2024, pp. 178–186, DOI 10.1109/FPL64840.2024.00033.
 - Stott, Wong & Cheung, FPL 2010, pp. 428–433, DOI 10.1109/FPL.2010.88.
 
+## Vivado static-timing runs (2026-10-15)
+
+Run on the user's machine (Vivado 2025.2.1, xc7a35tcpg236-1); scripts in `vivado/local_run/`.
+- Run 1: fixed sites did not exist on xc7a35t → silent fallback to free placement; random
+  logic mesh degenerate; LUT/FDRE classified as OTHER. Kept in `results_run1/` with NOTE.md,
+  not used.
+- Run 2: stopped at once ("No open project": `get_sites` before a design was open). The test
+  mock answered without an open design and missed it; the mock now rejects such calls and
+  reproduces the failure on the old script.
+- Run 3: all 36 fixed placements applied (`run_info.txt`, `placed_stages` column); no ERROR.
+  Vivado warnings are the usual out-of-context ones (no HD.PARTPIN_LOCS / HD.CLK_SRC, which
+  affect port and clock-skew estimates, not register-to-register data-path delays), unloaded
+  picorv32 ports, and "router estimated timing not met" at the tight periods. Per-stage
+  delays were read from the full reports; the linear fit of totals agrees within 0.03.
+  Numbers pinned in `params/path_mapping_factors.yaml` and tests.
+
 ## Problems found in the sources themselves
 
 1. **Published MTTF values are inconsistent with Eq. (112).** Coutet Table 30 and

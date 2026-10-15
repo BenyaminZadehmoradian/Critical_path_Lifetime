@@ -54,3 +54,24 @@ ro_routing_share_range: [0.0, 1.0]
 # Dynamic (toggling) stress, 16 nm only: degradations about three times lower than under
 # static stress (Sobas 2023 p.156). Not used to reduce any bound.
 dynamic_over_static_16nm: 0.333
+
+# Static-timing estimate of the composition factor rho (paper Sec. "Composition factor
+# estimated by static timing"). NOT a measurement of ageing: Vivado slow-corner delays.
+# Vivado 2025.2.1, xc7a35tcpg236-1, vivado/local_run/results_run3 (run on 2026-10-15).
+# Caveat: 7-series Vivado books the variable part of LUT delay as net delay (UG906 p.236),
+# so these are "Vivado net shares", used as a proxy for physical routing shares.
+vivado_sta_run3:
+  lut1_delay_ns: 0.124
+  ro_chain_net_share:           # mean net / (net + LUT) per stage, N = 4, 8, 16 pooled
+    free: 0.641
+    column: 0.704
+    one_per_slice: 0.764
+    spread: 0.922
+  critical_path_net_share:      # 50 most critical paths per design, out of context
+    picorv32: {period_ns: 6.692, median: 0.736, p10: 0.698, p90: 0.758}
+    aes:      {period_ns: 9.896, median: 0.829, p10: 0.805, p90: 0.844}
+    sha256:   {period_ns: 12.127, median: 0.544, p10: 0.530, p90: 0.560}
+    pooled_p10_p90: [0.539, 0.831]
+  rho_compact: [0.894, 1.198]   # f_RO in {column, one_per_slice}, f_path pooled p10-p90, r range
+  rho_all_placements: [0.849, 1.392]
+  rho_at_medians: 1.00

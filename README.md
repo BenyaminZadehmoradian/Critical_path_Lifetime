@@ -18,7 +18,8 @@ src/fpga_aging/   Python implementation of the published equations
 scripts/      estimate_lifetime.py (one path), lifetime_from_vivado.py (many paths),
               run_simulations.py, make_paper_figures.py, make_flow_diagram.py, fetch_sources.sh
 vivado/       export_timing_paths.tcl — exports the worst setup paths to CSV
-tests/        64 checks: reproduce numbers printed in the sources and in the report
+              local_run/ — Vivado static-timing estimate of routing shares (run 3 results)
+tests/        72 checks: reproduce numbers printed in the sources and in the report
 results/      Simulation outputs (CSV, JSON, PNG) and SUMMARY.md
 docs/         VERIFICATION.md (source audit), PUBLISHABILITY.md (related work, novelty, verdict),
               figures/methodology_flow.{svg,png}
@@ -74,7 +75,11 @@ per-edge and per-resource data, `params/path_mapping_factors.yaml`).
 | Artix-7, 100 °C, 1.05 V | 3.3 % | **5.2 %** | 6.7 % | 1.6–14.1 % |
 | Zynq US+, 100 °C, 0.90 V | 1.2 % | — (28 nm value) | 2.5 % | 0.6–5.2 % |
 
-K = 1.56 is read from Coutet's per-edge data (Fig. 105, 1.10 V). Illustrative path
+K = 1.56 is read from Coutet's per-edge data (Fig. 105, 1.10 V). Vivado static timing
+(2025.2.1, xc7a35t; `vivado/local_run/`) gives the same routing share for a compact
+ring-oscillator chain (0.73) and for the critical paths of picorv32 / AES / SHA-256
+(median 0.74), so the composition factor is ρ ≈ 1.0 (0.89–1.20) and the 28 nm margin with
+the measured edge factor is 4.7–6.2 %, conditional on Vivado's net delay as a routing proxy. Illustrative path
 (70 °C, 1.0 V, 3 % slack): 47.9 y at K = 1, **9.2 y at K = 1.56**, 3.6 y at K = 2.
 Field data from 298 Virtex-6 devices (European XFEL) are not inconsistent with the BTI
 time exponent (a weak test). See `results/SUMMARY.md` and `docs/PUBLISHABILITY.md`.

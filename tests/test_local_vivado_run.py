@@ -114,3 +114,46 @@ def test_measured_ro_range_narrows_envelope():
     assert base.k_min <= narrow.k_min <= narrow.k_max <= base.k_max
     with pytest.raises(ValueError):
         factor_bounds(f_ro_range=(0.8, 0.2))
+
+
+# ---- real Vivado 2025.2.1 run 3 (committed data) --------------------------------------
+RUN3 = LOCAL / "results_run3"
+
+
+def test_run3_placements_applied_and_no_errors():
+    info = (RUN3 / "run_info.txt").read_text()
+    assert "ERROR" not in info and "done" in info and "script_version: 2.1" in info
+    for line in (RUN3 / "ro_chain_paths.csv").read_text().splitlines()[1:]:
+        mode, n, placed = line.split(",")[:3]
+        assert int(placed) == (0 if mode == "free" else int(n))
+
+
+def test_run3_values_match_params_and_paper():
+    import numpy as np
+    from analyze_local import design_shares, ro_shares
+    from fpga_aging import resource_factor
+    from fpga_aging.params import load_yaml
+
+    p = load_yaml("path_mapping_factors.yaml")
+    ref = p["vivado_sta_run3"]
+    ro = ro_shares(RUN3)
+    for m, v in ref["ro_chain_net_share"].items():
+        assert ro[m]["f_ro"] == pytest.approx(v, abs=5e-4)
+        assert ro[m]["lut_ns"] == pytest.approx(ref["lut1_delay_ns"])
+    des = design_shares(RUN3 / "design_paths.csv")
+    for n, v in ref["critical_path_net_share"].items():
+        if n == "pooled_p10_p90":
+            continue
+        assert float(np.median(des[n]["crit"])) == pytest.approx(v["median"], abs=5e-4)
+    cc = np.concatenate([d["crit"] for d in des.values()])
+    fp = (np.quantile(cc, 0.1), np.quantile(cc, 0.9))
+    assert fp == pytest.approx(ref["critical_path_net_share"]["pooled_p10_p90"], abs=5e-4)
+    r = p["routing_to_lut_ratio"]["range_used"]
+    fro = (ref["ro_chain_net_share"]["column"], ref["ro_chain_net_share"]["one_per_slice"])
+    rho = [resource_factor(a, b, c) for a in fp for b in fro for c in r]
+    assert (min(rho), max(rho)) == pytest.approx(ref["rho_compact"], abs=2e-3)
+    # margin range quoted in the paper: K = 1.56 rho, 20 y, 100 °C, 1.05 V
+    from fpga_aging import celsius_to_kelvin, load_device, required_delay_margin_percent
+    m1 = required_delay_margin_percent(load_device("artix7").bti_models("exp"), 20, celsius_to_kelvin(100), 1.05)
+    assert 1.56 * min(rho) * m1 == pytest.approx(4.7, abs=0.05)
+    assert 1.56 * max(rho) * m1 == pytest.approx(6.2, abs=0.05)
