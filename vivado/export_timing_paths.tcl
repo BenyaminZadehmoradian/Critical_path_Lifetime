@@ -29,22 +29,30 @@ proc _csv_escape {s} {
 
 set EXPORT_TIMING_HEADER "startpoint,endpoint,group,corner,requirement_ns,datapath_delay_ns,slack_ns,skew_ns,uncertainty_ns,logic_levels,n_lut,n_carry,n_dsp,n_bram,n_clock,n_other,logic_ns,route_ns"
 
+# Class of a 7-series / UltraScale primitive from its library cell name.
+proc cell_class {ref} {
+    switch -regexp -- $ref {
+        {^LUT[1-6]}                 { return LUT }
+        {^(CARRY4|CARRY8)$}         { return CARRY }
+        {^DSP48}                    { return DSP }
+        {^(RAMB|FIFO)}              { return BRAM }
+        {^(BUFG|BUFH|BUFR|BUFIO|BUFCE|MMCM|PLL)} { return CLOCK }
+        {^(FD|LD)}                  { return REG }
+        default                     { return OTHER }
+    }
+}
+
 # One CSV row (list of fields) for one timing path object.
 proc timing_path_row {p} {
     set counts [dict create LUT 0 CARRY 0 DSP 0 BRAM 0 CLOCK 0 OTHER 0]
-    # Cells on the path; fall back to zero counts if the query is not supported.
+    # Cells on the path, classified by library cell name (REF_NAME, UG953 primitive
+    # names). PRIMITIVE_GROUP values were found not to be the ones assumed in the first
+    # version (a real Vivado 2025.2 run classified LUT1/FDRE as OTHER).
     if {[catch {set cells [get_cells -of_objects $p]}]} { set cells {} }
     foreach c $cells {
-        set grp [get_property PRIMITIVE_GROUP $c]
-        set sub [get_property PRIMITIVE_SUBGROUP $c]
-        if {$grp eq "CLOCK"} {
-            dict incr counts CLOCK
-        } elseif {$sub eq "LUT" || $sub eq "CARRY" || $sub eq "DSP" || $sub eq "BRAM"} {
-            dict incr counts $sub
-        } elseif {$grp ne "REGISTER"} {
-            dict incr counts OTHER
-        }
+        dict incr counts [cell_class [get_property REF_NAME $c]]
     }
+    dict unset counts REG
     set logic_ns ""
     set route_ns ""
     if {![catch {set rpt [report_timing -of_objects $p -return_string]}]} {
