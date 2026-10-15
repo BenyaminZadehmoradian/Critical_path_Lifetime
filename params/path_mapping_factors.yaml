@@ -71,7 +71,18 @@ vivado_sta_run3:
     picorv32: {period_ns: 6.692, median: 0.736, p10: 0.698, p90: 0.758}
     aes:      {period_ns: 9.896, median: 0.829, p10: 0.805, p90: 0.844}
     sha256:   {period_ns: 12.127, median: 0.544, p10: 0.530, p90: 0.560}
-    pooled_p10_p90: [0.539, 0.831]
-  rho_compact: [0.894, 1.198]   # f_RO in {column, one_per_slice}, f_path pooled p10-p90, r range
-  rho_all_placements: [0.849, 1.392]
-  rho_at_medians: 1.00
+    design_medians_range: [0.544, 0.829]   # the 50 paths of a design are mostly one cone
+  dense_placements: [free, column, one_per_slice]   # within one slice column; spread excluded
+  rho_dense: [0.850, 1.194]     # f_RO dense range x design-medians range x r range
+  rho_all_placements: [0.850, 1.387]
+  rho_at_centre: 0.97           # f_RO = 0.70, f_path = 0.74, r = 0.5
+  proxy_bias: >
+    Vivado books the pin-dependent part of the LUT delay as net delay (UG906 v2022.2 p.236).
+    A misbooked delta per LUT is a larger fraction of a 0.42 ns oscillator stage than of a
+    0.9-1.2 ns path level, so the proxy biases rho UPWARD; moving delta = 0.05 ns per LUT
+    from net to logic gives f_RO(column) 0.70 -> 0.58, f_path(picorv32) 0.74 -> 0.69,
+    rho(r=0.5) 0.97 -> 0.92 (analyze_local.py, last table).
+  coutet_packing_note: >
+    Coutet's oscillators were packed two stages per LUT6 (O5/O6) within two adjacent slices
+    and driven through mixed input pins A1-A5 (thesis Fig. 111, p.154); the chain used here
+    is one LUT1 per LUT6 on I0. The sweep (run_sweep.tcl) covers packing and pins.

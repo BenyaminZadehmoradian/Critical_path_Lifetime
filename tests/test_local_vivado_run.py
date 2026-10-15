@@ -86,7 +86,7 @@ def test_analysis_recovers_synthetic_values(out_dir):
         assert sorted(d["crit"]) == pytest.approx([0.5, 0.6, 0.7])
         assert sorted(d["lut_only"]) == pytest.approx([0.5, 0.6])
     text = analyse(out_dir)
-    assert "unconditional (report)" in text and "p10–p90 of critical paths" in text
+    assert "unconditional (report)" in text and "design medians" in text
 
 
 def test_parser_on_real_vivado_report_text():
@@ -142,18 +142,28 @@ def test_run3_values_match_params_and_paper():
         assert ro[m]["lut_ns"] == pytest.approx(ref["lut1_delay_ns"])
     des = design_shares(RUN3 / "design_paths.csv")
     for n, v in ref["critical_path_net_share"].items():
-        if n == "pooled_p10_p90":
+        if n == "design_medians_range":
             continue
         assert float(np.median(des[n]["crit"])) == pytest.approx(v["median"], abs=5e-4)
-    cc = np.concatenate([d["crit"] for d in des.values()])
-    fp = (np.quantile(cc, 0.1), np.quantile(cc, 0.9))
-    assert fp == pytest.approx(ref["critical_path_net_share"]["pooled_p10_p90"], abs=5e-4)
+    meds = sorted(float(np.median(d["crit"])) for d in des.values())
+    fp = (meds[0], meds[-1])
+    assert fp == pytest.approx(ref["critical_path_net_share"]["design_medians_range"], abs=5e-4)
     r = p["routing_to_lut_ratio"]["range_used"]
-    fro = (ref["ro_chain_net_share"]["column"], ref["ro_chain_net_share"]["one_per_slice"])
+    fro_all = [ref["ro_chain_net_share"][m] for m in ref["dense_placements"]]
+    fro = (min(fro_all), max(fro_all))
     rho = [resource_factor(a, b, c) for a in fp for b in fro for c in r]
-    assert (min(rho), max(rho)) == pytest.approx(ref["rho_compact"], abs=2e-3)
+    assert (min(rho), max(rho)) == pytest.approx(ref["rho_dense"], abs=2e-3)
+    assert resource_factor(0.74, 0.70, 0.5) == pytest.approx(ref["rho_at_centre"], abs=0.01)
     # margin range quoted in the paper: K = 1.56 rho, 20 y, 100 °C, 1.05 V
     from fpga_aging import celsius_to_kelvin, load_device, required_delay_margin_percent
     m1 = required_delay_margin_percent(load_device("artix7").bti_models("exp"), 20, celsius_to_kelvin(100), 1.05)
-    assert 1.56 * min(rho) * m1 == pytest.approx(4.7, abs=0.05)
+    assert 1.56 * min(rho) * m1 == pytest.approx(4.4, abs=0.05)
     assert 1.56 * max(rho) * m1 == pytest.approx(6.2, abs=0.05)
+    # direction of the proxy bias: moving LUT delay from net to logic lowers rho
+    from analyze_local import design_shares_shifted
+    fro0 = ro["column"]["f_ro"]
+    fro5 = (ro["column"]["net_ns"] - 0.05) / (ro["column"]["net_ns"] + ro["column"]["lut_ns"])
+    fp0 = design_shares_shifted(RUN3 / "design_paths.csv", "picorv32", 0.0)
+    fp5 = design_shares_shifted(RUN3 / "design_paths.csv", "picorv32", 0.05)
+    assert (fro5, fp5) == pytest.approx((0.584, 0.692), abs=2e-3)
+    assert resource_factor(fp5, fro5, 0.5) < resource_factor(fp0, fro0, 0.5)

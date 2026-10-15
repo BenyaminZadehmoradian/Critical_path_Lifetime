@@ -20,15 +20,23 @@ the reference.
 | aes | 9.896 | 2000 | 0.805 / 0.829 / 0.844 | 0.820 | 0.820 |
 | sha256 | 12.127 | 2000 | 0.530 / 0.544 / 0.560 | 0.855 | 0.864 |
 
-Pooled critical paths: f_path p10–p90 = 0.539–0.831
+Range of the design medians: f_path = 0.544–0.829 (the 50 paths of a design mostly belong to one cone, so the medians are the sample)
 
 ## K envelope and 20-year margin (Artix-7, 100 °C, 1.05 V, static-stress BTI)
 | case | K min | K max | margin range |
 |---|---|---|---|
 | unconditional (report) | 0.474 | 4.222 | 1.6–14.1 % |
 | f_RO all placements, f_path free | 0.715 | 3.887 | 2.4–13.0 % |
-| f_RO compact placements, f_path free | 0.752 | 3.346 | 2.5–11.2 % |
-| f_RO all placements, f_path p10–p90 of critical paths | 0.849 | 2.784 | 2.8–9.3 % |
-| f_RO compact, f_path p10–p90 of critical paths | 0.894 | 2.397 | 3.0–8.0 % |
+| f_RO dense placements, f_path free | 0.715 | 3.346 | 2.4–11.2 % |
+| f_RO all placements, f_path = design medians | 0.850 | 2.774 | 2.8–9.3 % |
+| f_RO dense, f_path = design medians | 0.850 | 2.388 | 2.8–8.0 % |
 
 (K = 1 margin: 3.34 %; κ range [1, 2] unchanged, from Coutet Fig. 105)
+
+## Sensitivity to LUT delay booked as net (δ per LUT moved from net to logic)
+| δ (ns) | f_RO column | f_path picorv32 | ρ at r = 0.5 |
+|---|---|---|---|
+| 0.00 | 0.704 | 0.736 | 0.975 |
+| 0.03 | 0.632 | 0.709 | 0.944 |
+| 0.05 | 0.584 | 0.692 | 0.924 |
+| 0.08 | 0.513 | 0.665 | 0.897 |

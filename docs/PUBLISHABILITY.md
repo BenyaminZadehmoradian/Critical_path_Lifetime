@@ -97,12 +97,23 @@ reference below was verified on Crossref, arXiv or the publisher's page.
   stage 0.64 (free), 0.70 (4 LUTs/slice), 0.76 (1 LUT/slice), 0.92 (distant slices).
 - Critical paths (50 per design) of picorv32 / AES / SHA-256 at their own timing limit:
   median net share 0.74 / 0.83 / 0.54 (SHA-256 is carry-dominated).
-- ρ = 0.89–1.20 for compact oscillators, 1.00 at the medians → K = 1.39–1.87 with κ = 1.56,
-  20-year margin 4.7–6.2 % (was 1.6–14.1 % unconditionally).
-- Conditional on Vivado's net delay as a routing proxy (UG906 p.236), on a compact placement
-  of Coutet's oscillators and on three designs. It answers the reviewer question "why ρ ≈ 1?"
+- ρ = 0.85–1.19 for the three dense placements, 0.97 at the centre → K = 1.33–1.86 with
+  κ = 1.56, 20-year margin 4.4–6.2 %, reported next to the unconditional 1.6–14.1 %, which
+  stays the reference.
+- Conditional on Vivado's net delay as a routing proxy (UG906 p.236; biases ρ upward), on a
+  one-stage-per-LUT6 chain (Coutet packed two stages per LUT6 on mixed pins, Fig. 111 p.154)
+  and on three designs. Run 4 (sensitivity sweep) addresses tool settings, pins, packing,
+  speed grade, corner and period. It answers the reviewer question "why ρ ≈ 1?"
   with data from the vendor tool instead of an assumption, which strengthens the
   bounds-framed paper; it does not replace a silicon measurement.
+
+## 3e. What run 4 (sensitivity sweep) will settle
+
+The reviewer question "is ρ ≈ 1 an artefact of one tool setting?" is answered by
+`run_sweep.tcl`: speed/operating grade (expected to cancel in the ratio), timing corner,
+LUT input pin and two-per-LUT6 packing (expected to move f_RO, because pin delay is booked
+as net), clock period, synthesis/placer/router directives and congestion (move f_path).
+Until run 4 exists, the 4.4–6.2 % range is a one-condition result and is labelled as such.
 
 ## 4. What is NOT new, and what a reviewer will say
 

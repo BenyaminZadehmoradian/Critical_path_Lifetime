@@ -1,4 +1,4 @@
-kind,name,lut_ns,net_mean_ns,share_median,share_p10,share_p90,n
+kind,name,lut_ns,net_mean_ns,share_median,share_p10,share_p90,n_nets_or_paths
 ro_chain,free,0.124,0.2213,0.6409,,,25
 ro_chain,column,0.124,0.2947,0.7039,,,25
 ro_chain,one_per_slice,0.124,0.4020,0.7643,,,25

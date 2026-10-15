@@ -168,12 +168,20 @@ Run on the user's machine (Vivado 2025.2.1, xc7a35tcpg236-1); scripts in `vivado
 - Run 2: stopped at once ("No open project": `get_sites` before a design was open). The test
   mock answered without an open design and missed it; the mock now rejects such calls and
   reproduces the failure on the old script.
-- Run 3: all 36 fixed placements applied (`run_info.txt`, `placed_stages` column); no ERROR.
-  Vivado warnings are the usual out-of-context ones (no HD.PARTPIN_LOCS / HD.CLK_SRC, which
-  affect port and clock-skew estimates, not register-to-register data-path delays), unloaded
-  picorv32 ports, and "router estimated timing not met" at the tight periods. Per-stage
-  delays were read from the full reports; the linear fit of totals agrees within 0.03.
-  Numbers pinned in `params/path_mapping_factors.yaml` and tests.
+- Run 3: all 84 stage placements of the 9 fixed-placement chains applied (`run_info.txt`,
+  `placed_stages` column); no ERROR. Vivado warnings (vivado_run.log): 240× no
+  HD.PARTPIN_LOCS and 12× no HD.CLK_SRC (out-of-context port and clock-skew estimates, not
+  register-to-register data paths), 200× unloaded picorv32 ports, 90× unused sequential
+  element removed (picorv32), 16× unreachable case items, 8× constant-driven ports, 14×
+  "router estimated timing not met" (12 RO chains at the deliberately unmeetable 1 ns clock,
+  2 SHA-256 passes), 2× Netlist 29-101, 1× Constraints 18-8777. None affects data-path
+  delays. Per-stage delays were read from the full reports; the linear fit of totals agrees
+  within 0.031. Numbers pinned in `params/path_mapping_factors.yaml` and tests.
+- Fourth audit of this section (independent agent) found 13 wording/consistency issues, all
+  fixed: Coutet's RO packing IS documented (Fig. 111 p.154: two stages per LUT6, mixed
+  pins); the free placement is the densest and now included (ρ 0.85–1.19, margin 4.4–6.2 %);
+  the 150 pooled paths are three cones, so the design medians are the sample; the Vivado
+  proxy bias is directional (upward), now quantified with δ = 0.05 ns per LUT.
 
 ## Problems found in the sources themselves
 

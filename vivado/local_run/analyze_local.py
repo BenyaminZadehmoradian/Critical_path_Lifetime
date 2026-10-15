@@ -32,8 +32,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from fpga_aging import celsius_to_kelvin, factor_bounds, load_device, required_delay_margin_percent  # noqa: E402
 
-COMPACT_MODES = ("column", "one_per_slice")
-LUT_RE = re.compile(r"LUT\d \(Prop_lut\d_I\d_O\)\s+([0-9.]+)\s+[0-9.]+\s+[rf]\s+g_stage\[(\d+)\]\.u_lut/O")
+DENSE_MODES = ("free", "column", "one_per_slice")   # all within one slice column; "spread" is the extreme
+LUT_RE = re.compile(r"LUT\d(?:_2)? \(Prop_lut\w+_I\d_O[56]?\)\s+([0-9.]+)\s+[0-9.]+\s+[rf]\s+g_stage\[(\d+)\]\.u_lut/O[56]?")
 NET_RE = re.compile(r"net \(fo=\d+, routed\)\s+([0-9.]+)\s+[0-9.]+\s+n\[(\d+)\]")
 N_CRIT = 50
 
@@ -47,12 +47,12 @@ def _f(x):
 
 def parse_chain_report(text: str) -> tuple[list[float], list[float]]:
     """(LUT delays of the chain stages, delays of the internal nets n[1]..n[N-1])."""
-    luts = {int(i): float(d) for d, i in LUT_RE.findall(text)}
+    luts = [float(d) for d, _ in LUT_RE.findall(text)]        # one line per stage (two per LUT6_2 cell)
     nets = {int(i): float(d) for d, i in NET_RE.findall(text)}
     if not luts:
         return [], []
-    n = max(luts) + 1
-    return [luts[i] for i in sorted(luts)], [nets[i] for i in range(1, n) if i in nets]
+    n = len(luts)
+    return luts, [nets[i] for i in range(1, n) if i in nets]
 
 
 def ro_shares(out_dir: Path) -> dict[str, dict]:
@@ -179,20 +179,21 @@ def analyse(out_dir: Path) -> str:
             lut_med = f"{q(d['lut_only'], 0.5):.3f}" if d["lut_only"].size else "—"
             lines.append(f"| {name} | {d['period_ns']:.3f} | {d['n_paths']} | "
                          f"{q(c, .1):.3f} / {q(c, .5):.3f} / {q(c, .9):.3f} | {q(d['all'], .5):.3f} | {lut_med} |")
-        cc = np.concatenate(crit_all)
-        fp_range = (q(cc, 0.1), q(cc, 0.9))
-        lines += ["", f"Pooled critical paths: f_path p10–p90 = {fp_range[0]:.3f}–{fp_range[1]:.3f}", ""]
+        meds = sorted(q(d["crit"], 0.5) for d in des.values())
+        fp_range = (meds[0], meds[-1])
+        lines += ["", f"Range of the design medians: f_path = {fp_range[0]:.3f}–{fp_range[1]:.3f} "
+                  "(the 50 paths of a design mostly belong to one cone, so the medians are the sample)", ""]
 
     base = factor_bounds()
     all_fro = sorted(d["f_ro"] for d in ro.values())
-    compact = sorted(ro[m]["f_ro"] for m in COMPACT_MODES if m in ro)
+    dense = sorted(ro[m]["f_ro"] for m in DENSE_MODES if m in ro)
     cases = [("f_RO all placements, f_path free", None, (all_fro[0], all_fro[-1]))]
-    if compact:
-        cases.append(("f_RO compact placements, f_path free", None, (compact[0], compact[-1])))
+    if dense:
+        cases.append(("f_RO dense placements, f_path free", None, (dense[0], dense[-1])))
     if fp_range:
-        cases.append(("f_RO all placements, f_path p10–p90 of critical paths", fp_range, (all_fro[0], all_fro[-1])))
-        if compact:
-            cases.append(("f_RO compact, f_path p10–p90 of critical paths", fp_range, (compact[0], compact[-1])))
+        cases.append(("f_RO all placements, f_path = design medians", fp_range, (all_fro[0], all_fro[-1])))
+        if dense:
+            cases.append(("f_RO dense, f_path = design medians", fp_range, (dense[0], dense[-1])))
     lines += [
         "## K envelope and 20-year margin (Artix-7, 100 °C, 1.05 V, static-stress BTI)",
         "| case | K min | K max | margin range |",
@@ -204,7 +205,35 @@ def analyse(out_dir: Path) -> str:
         lo, hi = _env(fpr, fro)
         lines.append(f"| {label} | {lo:.3f} | {hi:.3f} | {lo * m1:.1f}–{hi * m1:.1f} % |")
     lines += ["", f"(K = 1 margin: {m1:.2f} %; κ range [1, 2] unchanged, from Coutet Fig. 105)", ""]
+
+    # Direction of the Vivado-proxy bias: move delta ns per LUT from net to logic.
+    if des and "column" in ro:
+        lines += ["## Sensitivity to LUT delay booked as net (δ per LUT moved from net to logic)",
+                  "| δ (ns) | f_RO column | f_path picorv32 | ρ at r = 0.5 |", "|---|---|---|---|"]
+        for delta in (0.0, 0.03, 0.05, 0.08):
+            fro = (ro["column"]["net_ns"] - delta) / (ro["column"]["net_ns"] + ro["column"]["lut_ns"])
+            fpa = design_shares_shifted(out_dir / "design_paths.csv", "picorv32", delta)
+            rho = (1 - fpa * 0.5) / (1 - fro * 0.5)
+            lines.append(f"| {delta:.2f} | {fro:.3f} | {fpa:.3f} | {rho:.3f} |")
+        lines.append("")
     return "\n".join(lines)
+
+
+def design_shares_shifted(path: Path, design: str, delta: float) -> float:
+    """Median net share of the 50 most critical LUT-only-or-carry paths of one design after
+    moving delta ns per LUT from net to logic (total delay unchanged)."""
+    rows = []
+    with open(path, newline="") as fh:
+        for row in csv.DictReader(fh):
+            if row["design"] != design:
+                continue
+            lg, rt, sl = _f(row["logic_ns"]), _f(row["route_ns"]), _f(row["slack_ns"])
+            if lg is None or rt is None or sl is None or lg + rt <= 0:
+                continue
+            n_lut = int(row["n_lut"] or 0)
+            rows.append((sl, max(rt - delta * n_lut, 0.0) / (lg + rt)))
+    rows.sort()
+    return float(np.median([x[1] for x in rows[:N_CRIT]]))
 
 
 if __name__ == "__main__":

@@ -33,16 +33,41 @@ Optional: `-tclargs <part> <out_dir>` (default `xc7a35tcpg236-1`, `vivado/local_
 | 12 runs | `ro_chain.v`: flip-flop → N LUT1 buffers → flip-flop, N = 4, 8, 16; placements `free` (timing-driven, 1 ns clock), `column` (4 LUTs per slice, consecutive slices), `one_per_slice`, `spread` (alternating between two distant slice columns); sites are chosen from the device | per-stage LUT and net delay from the full timing report → `f_RO` per placement |
 | 3 × 2 runs | `designs/`: picorv32 (ISC), secworks AES and SHA-256 (BSD-2), out of context; pass 1 at 10 ns, pass 2 at the period pass 1 just met | route share of the worst path per endpoint (up to 2000) → `f_path` |
 
+## Sensitivity sweep (run 4, script `run_sweep.tcl`)
+
+Measures how much `f_RO`, `f_path` and hence ρ depend on the tool conditions:
+
+| Group | Factors |
+|---|---|
+| Ring-oscillator chain | part / speed grade (-1, -2, -3, 100T), operating grade (commercial, industrial), timing corner (Slow, Fast), chain style (LUT1; LUT6 with the input on physical pin A1 / A3 / A6; two stages per LUT6_2 as in Coutet Fig. 111), placement (free, column, one per slice), length (8, 16) |
+| Designs (picorv32, AES, SHA-256) | synthesis directive (default, AreaOptimized_high, PerformanceOptimized + retiming), full flattening, placer directive (ExtraTimingOpt + phys_opt, SpreadLogic_high, ExtraNetDelay_high), router Explore, period ×0.8 / ×1.0 / ×1.5, pblock at 85 % utilisation, industrial grade, speed grade -2 / -3; every run read at both corners |
+
+```bash
+# quick: RO chains on the first part only, design conditions on picorv32 only (~1.5 h)
+vivado -mode batch -nojournal -log vivado/local_run/vivado_sweep.log -source vivado/local_run/run_sweep.tcl -tclargs quick
+# full: all parts, all three designs (~4-6 h)
+vivado -mode batch -nojournal -log vivado/local_run/vivado_sweep.log -source vivado/local_run/run_sweep.tcl -tclargs full
+python3 vivado/local_run/analyze_sweep.py
+```
+
+Optional after the tier: `<out_dir> <part1> <part2> ...` (default `vivado/local_run/sweep`,
+parts `xc7a35tcpg236-1 xc7a35tcpg236-2 xc7a35tcpg236-3 xc7a100tcsg324-1`; a part that is not
+installed is logged and skipped). Output: `sweep/SUMMARY_sweep.md` (one-factor-at-a-time
+tables, every combination, ρ over the whole sweep), `sweep/sweep_table.csv`, `reports/`.
+
 ## What to send back
 
-The whole `vivado/local_run/out/` folder, including `reports/`, and `vivado_run.log`.
+For run 3: the whole `vivado/local_run/out/` folder, including `reports/`, and `vivado_run.log`.
+For the sweep: the whole `vivado/local_run/sweep/` folder and `vivado_sweep.log`.
 
 ## Limits (stated in the output as well)
 
 - On 7 series, Vivado books the variable part of the LUT delay as net delay (UG906 v2022.2
   p.236). The measured shares are Vivado net shares. The narrowed envelope assumes they
   approximate physical routing shares, and it is reported next to the unconditional one.
-- Coutet's exact oscillator placement is not published, so `f_RO` is a range over placements.
+- Coutet's oscillators were packed two stages per LUT6 on mixed input pins (thesis Fig. 111,
+  p.154); the chain here uses one LUT1 per LUT6 on I0, so `f_RO` is a range over placements
+  and the sweep (`run_sweep.tcl`) adds the packing and pin variants.
 - Static timing gives slow-corner model delays, not ageing. This step only narrows `ρ`;
   `κ` still comes from Coutet Fig. 105.
 - Three open-source designs are a small sample of "real critical paths".
