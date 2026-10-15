@@ -179,7 +179,7 @@ for i, (t, ls) in enumerate(outs):
     arrow(x + ow / 2, 782, x + ow / 2, 828, C["out_s"])
 
 # Verification band
-box(30, 940, W - 60, 76, "#f6f6f4", C["muted"], "Verification  (tests/, 47 checks)", [
+box(30, 940, W - 60, 76, "#f6f6f4", C["muted"], "Verification  (tests/, 50 checks)", [
     "Reproduces Coutet Table 30 quantiles and Sobas Table 4.4 amplitudes from the transcribed parameters; "
     "checks the HCI time unit against the stated 0.7 % maximum drift;",
     "reproduces every number in the report; flags the published-MTTF discrepancy (Eq. 112)."],

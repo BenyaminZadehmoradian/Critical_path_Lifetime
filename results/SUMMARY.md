@@ -32,4 +32,21 @@ The timing path (T_req = 10 ns, d0 = 9.70 ns) is the report's illustrative input
 | t0_1 | 109 | 109 |
 | MTTF (Eq. 112) | 1586 | 1789 |
 
+
+## Required end-of-life delay margin (static-stress BTI, DS181 Tj limits)
+| Device | Tj (°C) | V | 10 y | 20 y |
+|---|---|---|---|---|
+| Artix-7 28 nm | 55 | 1.00 | +1.76 % | +2.12 % |
+| Artix-7 28 nm | 55 | 1.05 | +1.88 % | +2.26 % |
+| Artix-7 28 nm | 85 | 1.00 | +2.31 % | +2.78 % |
+| Artix-7 28 nm | 85 | 1.05 | +2.46 % | +2.96 % |
+| Artix-7 28 nm | 100 | 1.00 | +2.60 % | +3.13 % |
+| Artix-7 28 nm | 100 | 1.05 | +2.77 % | +3.34 % |
+| Zynq UltraScale+ 16 nm | 55 | 0.85 | +0.27 % | +0.33 % |
+| Zynq UltraScale+ 16 nm | 55 | 0.90 | +0.32 % | +0.38 % |
+| Zynq UltraScale+ 16 nm | 85 | 0.85 | +0.62 % | +0.74 % |
+| Zynq UltraScale+ 16 nm | 85 | 0.90 | +0.72 % | +0.86 % |
+| Zynq UltraScale+ 16 nm | 100 | 0.85 | +0.89 % | +1.06 % |
+| Zynq UltraScale+ 16 nm | 100 | 0.90 | +1.03 % | +1.23 % |
+
 Figures: `lifetime_vs_slack_devices.png`, `artix7_lifetime_map.png`, `artix7_model_form_spread.png`.

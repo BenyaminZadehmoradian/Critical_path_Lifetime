@@ -1,0 +1,25 @@
+device,Tj_C,V,years,delay_increase_percent
+Artix-7 28 nm,55,1.0,10,1.765
+Artix-7 28 nm,55,1.0,20,2.124
+Artix-7 28 nm,55,1.05,10,1.88
+Artix-7 28 nm,55,1.05,20,2.262
+Artix-7 28 nm,85,1.0,10,2.308
+Artix-7 28 nm,85,1.0,20,2.781
+Artix-7 28 nm,85,1.05,10,2.458
+Artix-7 28 nm,85,1.05,20,2.962
+Artix-7 28 nm,100,1.0,10,2.598
+Artix-7 28 nm,100,1.0,20,3.132
+Artix-7 28 nm,100,1.05,10,2.768
+Artix-7 28 nm,100,1.05,20,3.337
+Zynq UltraScale+ 16 nm,55,0.85,10,0.274
+Zynq UltraScale+ 16 nm,55,0.85,20,0.327
+Zynq UltraScale+ 16 nm,55,0.9,10,0.318
+Zynq UltraScale+ 16 nm,55,0.9,20,0.379
+Zynq UltraScale+ 16 nm,85,0.85,10,0.622
+Zynq UltraScale+ 16 nm,85,0.85,20,0.741
+Zynq UltraScale+ 16 nm,85,0.9,10,0.721
+Zynq UltraScale+ 16 nm,85,0.9,20,0.86
+Zynq UltraScale+ 16 nm,100,0.85,10,0.892
+Zynq UltraScale+ 16 nm,100,0.85,20,1.063
+Zynq UltraScale+ 16 nm,100,0.9,10,1.035
+Zynq UltraScale+ 16 nm,100,0.9,20,1.234

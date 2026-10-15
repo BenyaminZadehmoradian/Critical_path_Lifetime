@@ -4,6 +4,7 @@ Every numerical parameter lives in params/*.yaml with the page, table and
 equation of its primary source. See docs/VERIFICATION.md.
 """
 
+from .analysis import Sensitivities, required_delay_margin_percent, sensitivities
 from .constants import HOURS_PER_YEAR, KB_EV_PER_K, SECONDS_PER_HOUR, celsius_to_kelvin
 from .models import BTIDrift, HCIDrift, LognormalBTI, NaoussLUT, ValidityRange
 from .params import load_bti_statistical, load_device, load_naouss
@@ -18,6 +19,9 @@ from .path import (
 )
 
 __all__ = [
+    "Sensitivities",
+    "required_delay_margin_percent",
+    "sensitivities",
     "HOURS_PER_YEAR",
     "KB_EV_PER_K",
     "SECONDS_PER_HOUR",

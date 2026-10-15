@@ -18,9 +18,10 @@ src/fpga_aging/   Python implementation of the published equations
 scripts/      estimate_lifetime.py (one path), lifetime_from_vivado.py (many paths),
               run_simulations.py, make_paper_figures.py, make_flow_diagram.py, fetch_sources.sh
 vivado/       export_timing_paths.tcl — exports the worst setup paths to CSV
-tests/        47 checks: reproduce numbers printed in the sources and in the report
+tests/        50 checks: reproduce numbers printed in the sources and in the report
 results/      Simulation outputs (CSV, JSON, PNG) and SUMMARY.md
-docs/         VERIFICATION.md (source audit, errors found), figures/methodology_flow.{svg,png}
+docs/         VERIFICATION.md (source audit), PUBLISHABILITY.md (related work, novelty, verdict),
+              figures/methodology_flow.{svg,png}
 sources/      Download manifest and SHA-256 of the primary-source PDFs
 ```
 
@@ -58,6 +59,14 @@ mocked Vivado commands, so check one row against `report_timing` on first use.
 | `Tj` | Vivado `report_power` or a validated thermal model |
 | `VCCINT` | the voltage actually applied (absolute volts) |
 | toggle rate (optional, HCI) | SAIF from a functional simulation |
+
+## Headline result
+
+Vendors state that end-of-life degradation is already inside their timing models, so the
+robust output of this method is the **required end-of-life delay margin** rather than a date:
+under static-stress BTI, at most **+3.3 %** after 20 years at the Artix-7 data-sheet limit
+(100 °C, 1.05 V) and at most **+1.2 %** for the 16 nm Zynq UltraScale+ — well inside the
+customary 10 % design margin. See `results/required_eol_margin.csv` and `docs/PUBLISHABILITY.md`.
 
 ## Which FPGAs can be modelled
 

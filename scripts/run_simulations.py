@@ -26,6 +26,7 @@ from fpga_aging import (  # noqa: E402
     crossover_voltage,
     load_bti_statistical,
     load_device,
+    required_delay_margin_percent,
     solve_lifetime,
 )
 
@@ -180,7 +181,22 @@ def statistical_check():
     return rows
 
 
-def summary(rep, cmp_rows, spread, stat):
+# 6. Required end-of-life delay margin at data-sheet corners ----------------------------------
+def required_margin():
+    """Static-stress BTI delay increase at DS181 Tj limits; the number a vendor guardband
+    must at least cover. Artix-7 Tj=55 °C is the lower edge of the fit; 1.05 V = DS181 max."""
+    rows = []
+    for label, dev, Vs in (("Artix-7 28 nm", ART, (1.0, 1.05)), ("Zynq UltraScale+ 16 nm", ZUS, (0.85, 0.90))):
+        for tc in (55, 85, 100):
+            for V in Vs:
+                for yrs in (10, 20):
+                    m = required_delay_margin_percent(dev.bti_models("exp"), yrs, celsius_to_kelvin(tc), V)
+                    rows.append([label, tc, V, yrs, round(m, 3)])
+    write_csv("required_eol_margin.csv", ["device", "Tj_C", "V", "years", "delay_increase_percent"], rows)
+    return rows
+
+
+def summary(rep, cmp_rows, spread, stat, margin):
     def get(dev, tc, fr):
         for r in cmp_rows:
             if r[0] == dev and r[1] == tc and abs(r[3] - fr) < 1e-9:
@@ -218,6 +234,13 @@ def summary(rep, cmp_rows, spread, stat):
         "|---|---|---|",
         *[f"| {q} | {p} | {r:.0f} |" for q, p, r in stat],
         "",
+        "",
+        "## Required end-of-life delay margin (static-stress BTI, DS181 Tj limits)",
+        "| Device | Tj (°C) | V | 10 y | 20 y |",
+        "|---|---|---|---|---|",
+        *[f"| {d} | {tc} | {V:.2f} | +{m10:.2f} % | +{m20:.2f} % |"
+          for (d, tc, V, _, m10), (_, _, _, _, m20) in zip(margin[0::2], margin[1::2])],
+        "",
         "Figures: `lifetime_vs_slack_devices.png`, `artix7_lifetime_map.png`, `artix7_model_form_spread.png`.",
     ]
     (OUT / "SUMMARY.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -232,4 +255,5 @@ if __name__ == "__main__":
     artix_map()
     spread = model_form_spread()
     stat = statistical_check()
-    summary(rep, cmp_rows, spread, stat)
+    margin = required_margin()
+    summary(rep, cmp_rows, spread, stat, margin)

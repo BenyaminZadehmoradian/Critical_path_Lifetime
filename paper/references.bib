@@ -114,3 +114,137 @@
   year   = {2026},
   note   = {Version 4, corrected April 27, 2026. Unpublished; not a primary source}
 }
+
+% ---- Related work (all Crossref/arXiv-verified 2026-10-15) ----
+
+@inproceedings{stott2009,
+  author    = {Edward Stott and Pete Sedcole and Peter Y. K. Cheung},
+  title     = {Modelling degradation in {FPGA} lookup tables},
+  booktitle = {2009 International Conference on Field-Programmable Technology},
+  pages     = {443--446},
+  year      = {2009},
+  doi       = {10.1109/FPT.2009.5377640}
+}
+
+@inproceedings{stott2010,
+  author    = {Edward A. Stott and Justin S. J. Wong and Pete Sedcole and Peter Y. K. Cheung},
+  title     = {Degradation in {FPGAs}: measurement and modelling},
+  booktitle = {Proceedings of the 18th Annual ACM/SIGDA International Symposium on Field Programmable Gate Arrays},
+  pages     = {229--238},
+  year      = {2010},
+  doi       = {10.1145/1723112.1723152}
+}
+
+@inproceedings{amouri2012,
+  author    = {Abdulazim Amouri and Mehdi Tahoori},
+  title     = {High-level aging estimation for {FPGA}-mapped designs},
+  booktitle = {22nd International Conference on Field Programmable Logic and Applications (FPL)},
+  pages     = {284--291},
+  year      = {2012},
+  doi       = {10.1109/FPL.2012.6339194}
+}
+
+@phdthesis{amouri2015thesis,
+  author = {Abdulazim Amouri},
+  title  = {Degradation in {FPGAs}: Monitoring, Modeling and Mitigation},
+  school = {Karlsruhe Institute of Technology},
+  year   = {2015},
+  url    = {https://publikationen.bibliothek.kit.edu/1000051435}
+}
+
+@article{slimani2017,
+  author  = {M. Slimani and K. Benkalaia and L. Naviner},
+  title   = {Analysis of ageing effects on {ARTIX7} {XILINX} {FPGA}},
+  journal = {Microelectronics Reliability},
+  volume  = {76--77},
+  pages   = {168--173},
+  year    = {2017},
+  doi     = {10.1016/j.microrel.2017.07.006}
+}
+
+@article{li2022,
+  author  = {Zeyu Li and Zhao Huang and Quan Wang and Junjie Wang and Nan Luo},
+  title   = {Implementation of Aging Mechanism Analysis and Prediction for {XILINX} 7-Series {FPGAs} with a 28-nm Process},
+  journal = {Sensors},
+  volume  = {22},
+  number  = {12},
+  pages   = {4439},
+  year    = {2022},
+  doi     = {10.3390/s22124439}
+}
+
+@article{bender2020,
+  author  = {E. Bender and J. B. Bernstein and A. Bensoussan},
+  title   = {Reliability prediction of {FinFET} {FPGAs} by {MTOL}},
+  journal = {Microelectronics Reliability},
+  volume  = {114},
+  pages   = {113809},
+  year    = {2020},
+  doi     = {10.1016/j.microrel.2020.113809}
+}
+
+@article{lanzieri2024review,
+  author  = {Leandro Lanzieri and Gianluca Martino and Goerschwin Fey and Holger Schlarb and Thomas C. Schmidt and Matthias W\"{a}hlisch},
+  title   = {A Review of Techniques for Ageing Detection and Monitoring on Embedded Systems},
+  journal = {ACM Computing Surveys},
+  volume  = {57},
+  pages   = {1--34},
+  year    = {2024},
+  doi     = {10.1145/3695247}
+}
+
+@misc{lanzieri2024xfel,
+  author        = {Leandro Lanzieri and Lukasz Butkowski and Jiri Kral and Goerschwin Fey and Holger Schlarb and Thomas C. Schmidt},
+  title         = {Studying the Degradation of Propagation Delay on {FPGAs} at the {European} {XFEL}},
+  howpublished  = {arXiv:2407.06643},
+  year          = {2024}
+}
+
+@misc{lanzieri2024prognosis,
+  author        = {Leandro Lanzieri and Lukasz Butkowski and Jiri Kral and Goerschwin Fey and Holger Schlarb and Thomas C. Schmidt},
+  title         = {Switching Frequency as {FPGA} Monitor: Studying Degradation and Ageing Prognosis at Large Scale},
+  howpublished  = {arXiv:2412.15720},
+  year          = {2024}
+}
+
+@misc{intelwp01139,
+  author       = {{Intel Corporation}},
+  title        = {Guaranteeing Silicon Performance with {FPGA} Timing Models},
+  howpublished = {White Paper WP-01139-1.1},
+  note         = {States that end-of-life degradation effects are captured and modelled in the delay databases}
+}
+
+@misc{altera2015patent,
+  author       = {Navid Azizi and Gordon Raymond Chiu and Ian Carlos Kuon and John Curtis Van Dyken},
+  title        = {Timing analysis with end-of-life pessimism removal},
+  howpublished = {US Patent 8,977,998 B1, assigned to Altera Corp.},
+  year         = {2015}
+}
+
+@misc{altera2025patent,
+  author       = {Dheeraj Subbareddy and Ankireddy Nalamalpu and Mahesh A. Iyer and Dhananjay Raghavan},
+  title        = {On-die aging measurements for dynamic timing modeling},
+  howpublished = {US Patent 12,216,150 B2, assigned to Altera Corp.},
+  year         = {2025}
+}
+
+@misc{xilinx2011patent,
+  author       = {Anthony T. Duong},
+  title        = {Predicting timing degradations for data signals in an integrated circuit},
+  howpublished = {US Patent 7,979,834 B1, assigned to Xilinx, Inc.},
+  year         = {2011}
+}
+
+@misc{ug116,
+  author       = {{AMD/Xilinx}},
+  title        = {Device Reliability Report (UG116)},
+  howpublished = {\url{https://www.amd.com/content/dam/xilinx/support/documents/user_guides/ug116.pdf}},
+  note         = {7 series HTOL: 447 devices, 894,000 device hours at $T_J=\SI{125}{\celsius}$, 0 failures, 11 FIT at $T_J=\SI{55}{\celsius}$ with $E_a=\SI{0.7}{eV}$}
+}
+
+@misc{ds181,
+  author       = {{AMD/Xilinx}},
+  title        = {Artix-7 {FPGAs} Data Sheet: {DC} and {AC} Switching Characteristics (DS181)},
+  howpublished = {v1.27, February 2022},
+  note         = {Table 2: $V_{CCINT}$ 0.95--1.05~V (-1/-2), 0.87--0.93~V (-2L at 0.9~V); $T_J$ 0--85 (C), 0--100 (E), $-40$--100~\si{\celsius} (I)}
+}

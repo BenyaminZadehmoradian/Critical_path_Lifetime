@@ -52,6 +52,19 @@ PDF page = printed + 20 (Coutet), + 17 (Naouss), + 19 (Sobas).
 | 7 | main.tex, HCI validity | not mentioned | fitted for Tj < 60 °C; author: "trend, not usable as is" | thesis pp.176–177 |
 | 8 | `paper/BUILD.txt` | manual sequence uses `bibtex` | the document uses `biblatex` with `backend=biber`; use `latexmk` or `biber` | main.tex line 18 |
 
+## Related-work and vendor references (added later, all verified)
+
+Crossref: Stott 2009 (10.1109/FPT.2009.5377640), Stott 2010 (10.1145/1723112.1723152),
+Amouri & Tahoori 2012 (10.1109/FPL.2012.6339194), Slimani 2017 (10.1016/j.microrel.2017.07.006),
+Li 2022 (10.3390/s22124439), Bender 2020 (10.1016/j.microrel.2020.113809),
+Lanzieri review 2024 (10.1145/3695247), Khaleghi 2019 (10.1109/TVLSI.2018.2886326).
+arXiv API: Lanzieri 2407.06643, 2412.15720. Google Patents: US 7,979,834; US 8,977,998;
+US 12,216,150. Vendor documents read directly: Intel WP-01139 (end-of-life degradation
+"captured and modeled in the delay databases"), AMD UG116 (7-series HTOL figures),
+DS181 v1.27 (VCCINT and Tj ranges; no statement about time in the timing specifications).
+Amouri thesis: KIT record 1000051435. Slimani 2017: abstract only (17 Artix-7 devices,
+NBTI dominant); full text not accessible.
+
 ## Problems found in the sources themselves
 
 1. **Published MTTF values are inconsistent with Eq. (112).** Coutet Table 30 and
