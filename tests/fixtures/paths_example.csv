@@ -1,0 +1,4 @@
+startpoint,endpoint,group,corner,requirement_ns,datapath_delay_ns,slack_ns,skew_ns,uncertainty_ns,logic_levels,n_lut,n_carry,n_dsp,n_bram,n_clock,n_other
+a_reg/C,b_reg/D,clk,Slow,10.0,9.70,0.30,0.0,0.0,5,5,0,0,0,0,0
+c_reg/C,d_reg/D,clk,Slow,10.0,9.00,0.80,-0.1,0.1,4,3,1,0,0,0,0
+e_reg/C,f_reg/D,clk,Slow,10.0,10.20,-0.25,0.0,0.05,7,7,0,0,0,0,0

@@ -15,9 +15,10 @@ params/       Model parameters as YAML, each value with source page/table/equati
   sobas2023_zynqusp_16nm.yaml     Zynq UltraScale+ 16 nm: BTI (DC0/DC1)
   naouss2016_cyclone3_65nm.yaml   Cyclone III 65 nm: per-LUT NBTI (research only)
 src/fpga_aging/   Python implementation of the published equations
-scripts/      estimate_lifetime.py (CLI), run_simulations.py, make_paper_figures.py,
-              make_flow_diagram.py, fetch_sources.sh
-tests/        44 checks: reproduce numbers printed in the sources and in the report
+scripts/      estimate_lifetime.py (one path), lifetime_from_vivado.py (many paths),
+              run_simulations.py, make_paper_figures.py, make_flow_diagram.py, fetch_sources.sh
+vivado/       export_timing_paths.tcl — exports the worst setup paths to CSV
+tests/        47 checks: reproduce numbers printed in the sources and in the report
 results/      Simulation outputs (CSV, JSON, PNG) and SUMMARY.md
 docs/         VERIFICATION.md (source audit, errors found), figures/methodology_flow.{svg,png}
 sources/      Download manifest and SHA-256 of the primary-source PDFs
@@ -32,6 +33,22 @@ make sim                       # run all simulations -> results/
 python scripts/estimate_lifetime.py --device artix7 --treq 10 --d0 9.70 --tj 70 --vccint 1.0
 make paper                     # needs latexmk + biber
 ```
+
+## Using your own Vivado design (Artix-7)
+
+In Vivado, with the routed design open:
+```tcl
+source vivado/export_timing_paths.tcl
+export_timing_paths paths.csv 100
+```
+Then:
+```bash
+python scripts/lifetime_from_vivado.py paths.csv --device artix7 --tj 70 --vccint 1.0 -o results/my_design.csv
+```
+Each path is aged with `d0 = DATAPATH_DELAY` and failure budget `DATAPATH_DELAY + SLACK`;
+clock-network ageing is not modelled. Paths containing CARRY, DSP, BRAM or clock cells are
+flagged. The Tcl uses property names from AMD UG912; it was executed here only against
+mocked Vivado commands, so check one row against `report_timing` on first use.
 
 ## What you supply from your design
 

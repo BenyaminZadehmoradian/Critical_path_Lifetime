@@ -1,0 +1,59 @@
+# Export the worst setup timing paths of an open, routed Vivado design to CSV,
+# for scripts/lifetime_from_vivado.py.
+#
+# Usage in the Vivado Tcl console, after opening the routed design:
+#   source vivado/export_timing_paths.tcl
+#   export_timing_paths paths.csv 100
+#
+# Property names are those documented for the TIMING_PATH object in AMD UG912
+# ("Vivado Design Suite Properties Reference Guide") and for leaf cells
+# (PRIMITIVE_SUBGROUP) in UG912/UG953. Delays are in ns, as Vivado reports them.
+#
+# NOT TESTED HERE: this script has not been run against Vivado in this project
+# (no Vivado licence on the build server). Check the first rows of the CSV against
+# report_timing for one path before trusting the output.
+
+proc _csv_escape {s} {
+    if {[string first "," $s] >= 0 || [string first "\"" $s] >= 0} {
+        return "\"[string map {\" \"\"} $s]\""
+    }
+    return $s
+}
+
+proc export_timing_paths {out_file {n_paths 100}} {
+    set paths [get_timing_paths -setup -max_paths $n_paths -nworst 1]
+    set fh [open $out_file w]
+    puts $fh "startpoint,endpoint,group,corner,requirement_ns,datapath_delay_ns,slack_ns,skew_ns,uncertainty_ns,logic_levels,n_lut,n_carry,n_dsp,n_bram,n_clock,n_other"
+    foreach p $paths {
+        set counts [dict create LUT 0 CARRY 0 DSP 0 BRAM 0 CLOCK 0 OTHER 0]
+        # Cells on the path; fall back to zero counts if the query is not supported.
+        if {[catch {set cells [get_cells -of_objects $p]}]} { set cells {} }
+        foreach c $cells {
+            set grp [get_property PRIMITIVE_GROUP $c]
+            set sub [get_property PRIMITIVE_SUBGROUP $c]
+            if {$grp eq "CLOCK"} {
+                dict incr counts CLOCK
+            } elseif {$sub eq "LUT" || $sub eq "CARRY" || $sub eq "DSP" || $sub eq "BRAM"} {
+                dict incr counts $sub
+            } elseif {$grp ne "REGISTER"} {
+                dict incr counts OTHER
+            }
+        }
+        set row [list \
+            [_csv_escape [get_property STARTPOINT_PIN $p]] \
+            [_csv_escape [get_property ENDPOINT_PIN $p]] \
+            [_csv_escape [get_property GROUP $p]] \
+            [get_property CORNER $p] \
+            [get_property REQUIREMENT $p] \
+            [get_property DATAPATH_DELAY $p] \
+            [get_property SLACK $p] \
+            [get_property SKEW $p] \
+            [get_property UNCERTAINTY $p] \
+            [get_property LOGIC_LEVELS $p] \
+            [dict get $counts LUT] [dict get $counts CARRY] [dict get $counts DSP] \
+            [dict get $counts BRAM] [dict get $counts CLOCK] [dict get $counts OTHER]]
+        puts $fh [join $row ","]
+    }
+    close $fh
+    puts "Wrote [llength $paths] paths to $out_file"
+}
