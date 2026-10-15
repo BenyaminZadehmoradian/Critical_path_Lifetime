@@ -27,45 +27,52 @@ proc _csv_escape {s} {
     return $s
 }
 
+set EXPORT_TIMING_HEADER "startpoint,endpoint,group,corner,requirement_ns,datapath_delay_ns,slack_ns,skew_ns,uncertainty_ns,logic_levels,n_lut,n_carry,n_dsp,n_bram,n_clock,n_other,logic_ns,route_ns"
+
+# One CSV row (list of fields) for one timing path object.
+proc timing_path_row {p} {
+    set counts [dict create LUT 0 CARRY 0 DSP 0 BRAM 0 CLOCK 0 OTHER 0]
+    # Cells on the path; fall back to zero counts if the query is not supported.
+    if {[catch {set cells [get_cells -of_objects $p]}]} { set cells {} }
+    foreach c $cells {
+        set grp [get_property PRIMITIVE_GROUP $c]
+        set sub [get_property PRIMITIVE_SUBGROUP $c]
+        if {$grp eq "CLOCK"} {
+            dict incr counts CLOCK
+        } elseif {$sub eq "LUT" || $sub eq "CARRY" || $sub eq "DSP" || $sub eq "BRAM"} {
+            dict incr counts $sub
+        } elseif {$grp ne "REGISTER"} {
+            dict incr counts OTHER
+        }
+    }
+    set logic_ns ""
+    set route_ns ""
+    if {![catch {set rpt [report_timing -of_objects $p -return_string]}]} {
+        regexp {Data Path Delay:[^\n]*?logic\s+([0-9.]+)\s*ns[^\n]*?route\s+([0-9.]+)\s*ns} $rpt -> logic_ns route_ns
+    }
+    return [list \
+        [_csv_escape [get_property STARTPOINT_PIN $p]] \
+        [_csv_escape [get_property ENDPOINT_PIN $p]] \
+        [_csv_escape [get_property GROUP $p]] \
+        [get_property CORNER $p] \
+        [get_property REQUIREMENT $p] \
+        [get_property DATAPATH_DELAY $p] \
+        [get_property SLACK $p] \
+        [get_property SKEW $p] \
+        [get_property UNCERTAINTY $p] \
+        [get_property LOGIC_LEVELS $p] \
+        [dict get $counts LUT] [dict get $counts CARRY] [dict get $counts DSP] \
+        [dict get $counts BRAM] [dict get $counts CLOCK] [dict get $counts OTHER] \
+        $logic_ns $route_ns]
+}
+
 proc export_timing_paths {out_file {n_paths 100}} {
+    global EXPORT_TIMING_HEADER
     set paths [get_timing_paths -setup -max_paths $n_paths -nworst 1]
     set fh [open $out_file w]
-    puts $fh "startpoint,endpoint,group,corner,requirement_ns,datapath_delay_ns,slack_ns,skew_ns,uncertainty_ns,logic_levels,n_lut,n_carry,n_dsp,n_bram,n_clock,n_other,logic_ns,route_ns"
+    puts $fh $EXPORT_TIMING_HEADER
     foreach p $paths {
-        set counts [dict create LUT 0 CARRY 0 DSP 0 BRAM 0 CLOCK 0 OTHER 0]
-        # Cells on the path; fall back to zero counts if the query is not supported.
-        if {[catch {set cells [get_cells -of_objects $p]}]} { set cells {} }
-        foreach c $cells {
-            set grp [get_property PRIMITIVE_GROUP $c]
-            set sub [get_property PRIMITIVE_SUBGROUP $c]
-            if {$grp eq "CLOCK"} {
-                dict incr counts CLOCK
-            } elseif {$sub eq "LUT" || $sub eq "CARRY" || $sub eq "DSP" || $sub eq "BRAM"} {
-                dict incr counts $sub
-            } elseif {$grp ne "REGISTER"} {
-                dict incr counts OTHER
-            }
-        }
-        set logic_ns ""
-        set route_ns ""
-        if {![catch {set rpt [report_timing -of_objects $p -return_string]}]} {
-            regexp {Data Path Delay:[^\n]*?logic\s+([0-9.]+)\s*ns[^\n]*?route\s+([0-9.]+)\s*ns} $rpt -> logic_ns route_ns
-        }
-        set row [list \
-            [_csv_escape [get_property STARTPOINT_PIN $p]] \
-            [_csv_escape [get_property ENDPOINT_PIN $p]] \
-            [_csv_escape [get_property GROUP $p]] \
-            [get_property CORNER $p] \
-            [get_property REQUIREMENT $p] \
-            [get_property DATAPATH_DELAY $p] \
-            [get_property SLACK $p] \
-            [get_property SKEW $p] \
-            [get_property UNCERTAINTY $p] \
-            [get_property LOGIC_LEVELS $p] \
-            [dict get $counts LUT] [dict get $counts CARRY] [dict get $counts DSP] \
-            [dict get $counts BRAM] [dict get $counts CLOCK] [dict get $counts OTHER] \
-            $logic_ns $route_ns]
-        puts $fh [join $row ","]
+        puts $fh [join [timing_path_row $p] ","]
     }
     close $fh
     puts "Wrote [llength $paths] paths to $out_file"
