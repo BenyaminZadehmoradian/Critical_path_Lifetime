@@ -18,7 +18,9 @@
 #   reports/<design>_*.txt   timing summary and worst path of each design
 #   run_info.txt             Vivado version, part, chosen sites, periods, errors
 #
-# History: version 1 (run on Vivado 2025.2.1, 2026-10-15) used fixed site names that
+# History: version 2 (run 2) stopped at once: get_sites needs an open design; the
+# longest chain is now synthesised before the sites are chosen (version 2.1).
+# Version 1 (run on Vivado 2025.2.1, 2026-10-15) used fixed site names that
 # do not exist on xc7a35t, so every fixed placement silently fell back to free
 # placement, and the synthetic random-logic mesh gave degenerate paths. This version
 # picks sites from the device and uses real designs.
@@ -40,7 +42,7 @@ proc log {msg} {
 }
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "part: $part"
-log "script_version: 2"
+log "script_version: 2.1"
 
 set N_LIST {4 8 16}
 set N_MAX 16
@@ -182,7 +184,18 @@ proc chain_sites {} {
 }
 
 # ---------------------------------------------------------------- ring-oscillator chains
-set BASES [pick_bases $N_MAX]
+# Device sites can only be queried with a design open (run 2 failed here with
+# "No open project"), so synthesise the longest chain once before picking the sites.
+if {[catch {
+    fresh
+    read_verilog [file join $here ro_chain.v]
+    synth_design -top ro_chain -part $part -generic N_STAGES=$N_MAX
+    set BASES [pick_bases $N_MAX]
+} err]} {
+    log "ERROR choosing slice sites: $err"
+    close $info_fh
+    error $err
+}
 log "bases (X Y): near [lindex $BASES 0], far [lindex $BASES 1]"
 
 set ro_fh [open [file join $out_dir ro_chain_paths.csv] w]

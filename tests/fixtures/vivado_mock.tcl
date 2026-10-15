@@ -9,6 +9,10 @@
 # Designs: three paths each; route shares 0.50, 0.60 (LUT only), 0.70 (with CARRY4).
 
 set ::MOCK_N 0
+set ::MOCK_OPEN 0
+proc _need_design {} {
+    if {!$::MOCK_OPEN} { error "ERROR: \[Common 17-53\] User Exception: No open project." }
+}
 set ::MOCK_TOP ""
 set ::MOCK_PERIOD 10.0
 array set ::MOCK_PROP {}
@@ -16,18 +20,19 @@ set ::MOCK_STAGE_ROUTE [dict create column 0.15 free 0.30 one_per_slice 0.35 spr
 
 proc version {args} { return "mock" }
 proc create_project {args} {}
-proc close_project {args} {}
-proc close_design {args} {}
+proc close_project {args} { set ::MOCK_OPEN 0 }
+proc close_design {args} { set ::MOCK_OPEN 0 }
 proc read_verilog {f} { if {![file exists $f]} { error "missing $f" } }
 proc synth_design {args} {
     set i [lsearch $args -top];     set ::MOCK_TOP [lindex $args [expr {$i + 1}]]
     set g [lsearch $args -generic]
     if {$g >= 0} { regexp {N_STAGES=(\d+)} [lindex $args [expr {$g + 1}]] -> ::MOCK_N }
     array unset ::MOCK_PROP
+    set ::MOCK_OPEN 1
 }
 proc create_clock {args} { set ::MOCK_PERIOD [lindex $args [expr {[lsearch $args -period] + 1}]] }
 proc get_ports {args} { return [lindex $args end] }
-proc opt_design {args} {}
+proc opt_design {args} { _need_design }
 proc place_design {args} {}
 proc route_design {args} {}
 proc report_utilization {args} {}
@@ -39,6 +44,7 @@ proc _site_ok {x y} {
     return 1
 }
 proc get_sites {args} {
+    _need_design
     if {[lsearch $args -filter] >= 0} {
         set out {}
         for {set x 0} {$x <= 65} {incr x} {
@@ -53,6 +59,7 @@ proc get_sites {args} {
     return {}
 }
 proc get_cells {args} {
+    _need_design
     if {[lsearch $args -of_objects] >= 0} {
         set p [lindex $args end]
         if {$p eq "ro_path"} {
@@ -111,6 +118,7 @@ proc _mock_delays {p} {
     return [list [expr {0.456 + 0.124 * ($n + 1)}] [expr {0.50 + 0.60 + $sr * ($n - 1)}]]
 }
 proc get_timing_paths {args} {
+    _need_design
     if {$::MOCK_TOP eq "ro_chain"} { return ro_path }
     set t $::MOCK_TOP
     return [list ${t}_p0 ${t}_p1 ${t}_carry]
