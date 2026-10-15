@@ -65,6 +65,56 @@ DS181 v1.27 (VCCINT and Tj ranges; no statement about time in the timing specifi
 Amouri thesis: KIT record 1000051435. Slimani 2017: abstract only (17 Artix-7 devices,
 NBTI dominant); full text not accessible.
 
+## Sources added for the bounds, field check and Amouri comparison
+
+| Item | Value | Location | Status |
+|---|---|---|---|
+| RO period = mean of edges, under-estimates degradation | quote | Sobas thesis p.134 | ✅ read in PDF |
+| Static stress: opposite edge improves (inverter) or unchanged (pass gate) | — | Sobas p.135 | ✅ |
+| 28 nm: DC0 mainly fall, DC1 mainly rise; some edges improve at high V | — | Coutet pp.146–147 | ✅ |
+| Only max(rise, fall) used | — | Amouri thesis p.36 | ✅ |
+| Max degradation LUT ≈ 3.8 %, routing ≈ 1.8 % | ratio 0.474 | Sobas p.143 (the thesis swaps the words "dégradations"/"améliorations" in the two bullets; values read in context with Fig. 4.4/4.11) | ✅ |
+| Mean degradation LUT 0.02, routing 0.01 | ratio 0.5 | Sobas p.151 | ✅ |
+| Long-path RO ≈ 10 % vs classic RO ≈ 15 % (Stott 2010, Cyclone III) | ratio 0.667 | Sobas p.52 citing ref. [114] = Stott et al. FPGA 2010 | ✅ |
+| 7-series LUT variable delay reported as net delay | — | UG906 v2022.2 p.236 | ✅ (page corrected by audit) |
+| Per-stage rise/fall drift, 28 nm, 115 °C, 1.10 V and 1.50 V | read from figure | Coutet Fig. 105, p.147 | ✅ (found by audit) |
+| report_timing -of_objects, -return_string | — | UG835 v2022.2, report_timing | ✅ |
+| XFEL: 298 XC6VLX130T, 40 nm, same firmware, 7 years | — | arXiv:2412.15720 p.3 | ✅ |
+| Shutdown pair −0.0496 % over 6 months | — | arXiv:2412.15720 p.4, Fig. 4 | ✅ |
+| Continuous −0.064 % (first vs last 30 of 280 days) | — | arXiv:2412.15720 p.6 | ✅ |
+| Median slope −42.33 Hz / 2 h | — | arXiv:2412.15720 p.7 | ✅ |
+| In operation since 2017; winter shutdown 2023; 7 spare boards; mean 313 MHz, span 270–400 MHz | — | arXiv:2407.06643 p.5 | ✅ |
+| Used vs unused 3–5 % | — | arXiv:2407.06643 p.6 | ✅ |
+| Amouri LUT calibration 10 % in 3 y at SP 50 % | — | Amouri thesis p.32 | ✅ |
+| Amouri case study 15 % in 5 y at SP = 1, Virtex-6, Table 7.1 10.05–14.67 % | — | pp.101, 103, 104 | ✅ |
+
+## Second independent audit (bounds, field check, Amouri)
+
+A separate agent re-checked about 45 new items against the PDFs and recomputed every
+number. Corrections made:
+1. Coutet **does** publish per-edge 28 nm data (Fig. 105, p.147); earlier text said it did
+   not. Values read from the figure (±1 ps) give κ ≈ 1.54/1.58 at 1.10 V and 3.29/2.34 at
+   1.50 V; κ = 1.56 is now the measured near-nominal value and κ = 2 the conservative one.
+2. κ ∈ [1, 2] is now called the range used for the data-sheet voltage range, not a bound;
+   the K envelope is not an absolute maximum.
+3. K = κ·ρ assumes one κ for LUTs and routing (stated).
+4. "only one edge degrades" → "mainly one edge".
+5. Used-vs-unused gap: "upper bound" → "estimate of unknown bias"; field check reworded as
+   weak ("not inconsistent with"; equal rates; disfavours only n ≲ 0.12); firmware change
+   after the first shutdown noted.
+6. UG906 page corrected to p.236.
+7. Amouri comparison made like-for-like at K = 2 (his flow keeps the slower edge):
+   3.3–3.9×, 15 % reached at 1.38–1.46 V; temperature not stated by Amouri.
+8. "only published design-level estimator" → "closest prior work we found".
+9. `TimingPath.slack_at_ns` now honours the delay factor.
+10. Sobas p.151 means come from the duty-cycle model with recovery; the Stott 10/15 ratio
+    is RO-level (stated).
+
+Assumptions introduced (not from a source, stated in the paper): deployment month unknown,
+so t1 = 6–7 y (shutdown pair) and 6–7.5 y (continuous); window centres 250 days apart;
+f_RO of Coutet's ROs unknown, taken in [0, 1]; κ restricted to [1, 2] for the data-sheet
+voltage range; κ read from a figure (±1 ps).
+
 ## Problems found in the sources themselves
 
 1. **Published MTTF values are inconsistent with Eq. (112).** Coutet Table 30 and
@@ -78,7 +128,11 @@ NBTI dominant); full text not accessible.
 3. **Eq. (111) mismatch is acknowledged by the author.** Drift parameters give
    0.6 eV / 18 V⁻¹, Table 29 gives 0.8126 eV / 11.88 V⁻¹; the author explains the
    difference (p.172).
-4. **Naouss HCI terms** (X, Y, q; pp.69–71): the axis of Fig. 4.15 is not consistent
+4. **Sobas p.143 word swap.** The two bullets comparing LUT and routing say
+   "amplitude maximum des améliorations … 3.8 % / 1.8 %" and "… des dégradations … 0.1 % / 1.5 %";
+   from the headings of the bullets and Figs. 4.4/4.11 the words are swapped: degradations are
+   3.8 % / 1.8 %, improvements 0.1 % / 1.5 %.
+5. **Naouss HCI terms** (X, Y, q; pp.69–71): the axis of Fig. 4.15 is not consistent
    with f in Hz and T in hours, so the unit of f·T is ambiguous. Recorded, not used.
 
 ## Independent audit

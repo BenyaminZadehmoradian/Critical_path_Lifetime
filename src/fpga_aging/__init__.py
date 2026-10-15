@@ -4,6 +4,8 @@ Every numerical parameter lives in params/*.yaml with the page, table and
 equation of its primary source. See docs/VERIFICATION.md.
 """
 
+from .bounds import FactorBounds, factor_bounds, kappa_from_edges, measured_kappa_near_nominal, resource_factor
+from .field import FieldCheck, implied_cumulative_drift, implied_exponent, xfel_checks
 from .analysis import Sensitivities, required_delay_margin_percent, sensitivities
 from .constants import HOURS_PER_YEAR, KB_EV_PER_K, SECONDS_PER_HOUR, celsius_to_kelvin
 from .models import BTIDrift, HCIDrift, LognormalBTI, NaoussLUT, ValidityRange
@@ -19,6 +21,15 @@ from .path import (
 )
 
 __all__ = [
+    "FactorBounds",
+    "factor_bounds",
+    "resource_factor",
+    "kappa_from_edges",
+    "measured_kappa_near_nominal",
+    "FieldCheck",
+    "implied_cumulative_drift",
+    "implied_exponent",
+    "xfel_checks",
     "Sensitivities",
     "required_delay_margin_percent",
     "sensitivities",

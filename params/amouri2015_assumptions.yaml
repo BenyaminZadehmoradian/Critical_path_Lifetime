@@ -1,0 +1,22 @@
+# Degradation magnitudes ASSUMED (not measured) in the design-level ageing estimator of
+# Amouri & Tahoori (FPL 2012) / Amouri PhD thesis (KIT, 2015). Printed thesis pages.
+#
+# A. Amouri, "Degradation in FPGAs: Monitoring, Modeling and Mitigation", PhD thesis,
+# Karlsruhe Institute of Technology, 2015. https://publikationen.bibliothek.kit.edu/1000051435
+
+source_key: amouri2015thesis
+
+lut_study_calibration:            # Chapter 3, 22 nm PTM HSPICE
+  delay_increase_percent: 10.0
+  years: 3.0
+  condition: "inverter with signal probability 50 %, NBTI and PBTI"   # p.32 and p.36
+  only_max_of_rise_and_fall: true                                       # p.36
+
+design_level_case_study:          # Chapter 7, target Virtex-6 (xc6vlx75t), p.101
+  delay_increase_percent: 15.0
+  years: 5.0
+  condition: "SP = 1 (PMOS always on, worst-case NBTI); temperature not stated"   # p.103
+  compare_with: "worst edge (K = 2): the flow keeps only max(rise, fall) (p.36)"
+  values_are: "user-supplied worst case; may be taken from measurements (footnote, p.100)"
+  resulting_critical_path_degradation_percent: [10.05, 14.67]   # Table 7.1 NBTI column, p.104
+  author_caveat: "abstracted model alone may not be enough for accurate design margin determination (p.101)"

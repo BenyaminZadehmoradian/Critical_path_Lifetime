@@ -9,6 +9,13 @@
 # ("Vivado Design Suite Properties Reference Guide") and for leaf cells
 # (PRIMITIVE_SUBGROUP) in UG912/UG953. Delays are in ns, as Vivado reports them.
 #
+# The logic/route split is parsed from the "Data Path Delay:" line of
+# report_timing -of_objects <path> -return_string (both options documented in UG835
+# v2022.2, report_timing). The exact text of that line is not documented in UG835/UG906,
+# so the regexp is tolerant and leaves the columns empty if it does not match.
+# UG906 v2022.2 p.235: on 7 series the variable part of LUT delay is reported as NET
+# delay, so route_ns overstates the true routing share.
+#
 # NOT TESTED HERE: this script has not been run against Vivado in this project
 # (no Vivado licence on the build server). Check the first rows of the CSV against
 # report_timing for one path before trusting the output.
@@ -23,7 +30,7 @@ proc _csv_escape {s} {
 proc export_timing_paths {out_file {n_paths 100}} {
     set paths [get_timing_paths -setup -max_paths $n_paths -nworst 1]
     set fh [open $out_file w]
-    puts $fh "startpoint,endpoint,group,corner,requirement_ns,datapath_delay_ns,slack_ns,skew_ns,uncertainty_ns,logic_levels,n_lut,n_carry,n_dsp,n_bram,n_clock,n_other"
+    puts $fh "startpoint,endpoint,group,corner,requirement_ns,datapath_delay_ns,slack_ns,skew_ns,uncertainty_ns,logic_levels,n_lut,n_carry,n_dsp,n_bram,n_clock,n_other,logic_ns,route_ns"
     foreach p $paths {
         set counts [dict create LUT 0 CARRY 0 DSP 0 BRAM 0 CLOCK 0 OTHER 0]
         # Cells on the path; fall back to zero counts if the query is not supported.
@@ -39,6 +46,11 @@ proc export_timing_paths {out_file {n_paths 100}} {
                 dict incr counts OTHER
             }
         }
+        set logic_ns ""
+        set route_ns ""
+        if {![catch {set rpt [report_timing -of_objects $p -return_string]}]} {
+            regexp {Data Path Delay:[^\n]*?logic\s+([0-9.]+)\s*ns[^\n]*?route\s+([0-9.]+)\s*ns} $rpt -> logic_ns route_ns
+        }
         set row [list \
             [_csv_escape [get_property STARTPOINT_PIN $p]] \
             [_csv_escape [get_property ENDPOINT_PIN $p]] \
@@ -51,7 +63,8 @@ proc export_timing_paths {out_file {n_paths 100}} {
             [get_property UNCERTAINTY $p] \
             [get_property LOGIC_LEVELS $p] \
             [dict get $counts LUT] [dict get $counts CARRY] [dict get $counts DSP] \
-            [dict get $counts BRAM] [dict get $counts CLOCK] [dict get $counts OTHER]]
+            [dict get $counts BRAM] [dict get $counts CLOCK] [dict get $counts OTHER] \
+            $logic_ns $route_ns]
         puts $fh [join $row ","]
     }
     close $fh

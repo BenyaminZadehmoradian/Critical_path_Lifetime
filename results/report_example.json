@@ -9,16 +9,16 @@
   },
   "failure_drift_percent": -3.0000000000000027,
   "bti_only": {
-    "years": 47.93617193625326,
+    "years": 47.9361719362535,
     "governing": "Xilinx Artix-7 DC0_exp",
     "warnings": []
   },
   "bti_only_power_law_AFV": {
-    "years": 55.89192068762486,
+    "years": 55.89192068762514,
     "governing": "Xilinx Artix-7 DC0_pow"
   },
   "bti_plus_hci": {
-    "years": 47.656023174506025,
+    "years": 47.65602317450632,
     "warnings": [
       "HCI Eq.(115): Tj = 70.0 °C is outside the fitted range -30–60 °C",
       "HCI Eq.(115): V = 1.000 V is outside the fitted range 1.1–1.5 V",

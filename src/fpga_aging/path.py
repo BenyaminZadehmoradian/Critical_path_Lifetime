@@ -35,12 +35,23 @@ class TimingPath:
             raise ValueError("delays must be positive")
         return 100.0 * (self.d0_ns / self.T_req_ns - 1.0)
 
-    def delay_ns(self, drift_percent):
-        nu = np.asarray(drift_percent, dtype=float) / 100.0
-        return self.d0_ns / (1.0 + nu)
+    def failure_drift_percent_for(self, delay_factor: float = 1.0) -> float:
+        """Allowable RO drift (negative) when the path delay increases K times faster
+        than the RO-mean delay: d(t) = d0 * (1 + K * g_RO(t)), g_RO = -nu/(1+nu).
+        K = 1 reduces exactly to `failure_drift_percent` (Eq. 105)."""
+        if delay_factor <= 0:
+            raise ValueError("delay_factor must be positive")
+        g_star = self.slack_ns / (delay_factor * self.d0_ns)
+        return -100.0 * g_star / (1.0 + g_star)
 
-    def slack_at_ns(self, drift_percent):
-        return self.T_req_ns - self.delay_ns(drift_percent)
+    def delay_ns(self, drift_percent, delay_factor: float = 1.0):
+        nu = np.asarray(drift_percent, dtype=float) / 100.0
+        if delay_factor == 1.0:
+            return self.d0_ns / (1.0 + nu)
+        return self.d0_ns * (1.0 + delay_factor * (-nu / (1.0 + nu)))
+
+    def slack_at_ns(self, drift_percent, delay_factor: float = 1.0):
+        return self.T_req_ns - self.delay_ns(drift_percent, delay_factor)
 
 
 def relative_delay_increase(drift_percent):
@@ -82,9 +93,13 @@ def solve_lifetime(
     hci: HCIDrift | None = None,
     f_Hz: float = 0.0,
     t_max_h: float = 1e12,
+    delay_factor: float = 1.0,
 ) -> LifetimeResult:
-    """Solve total_drift(t) = failure criterion (Coutet Eqs. 118-119 with a path criterion)."""
-    crit = path.failure_drift_percent
+    """Solve total_drift(t) = failure criterion (Coutet Eqs. 118-119 with a path criterion).
+
+    delay_factor K maps RO-mean delay increase to path delay increase (see bounds.py);
+    K = 1 is Coutet's own assumption (identical edges, path composition = RO)."""
+    crit = path.failure_drift_percent_for(delay_factor)
     warnings: list[str] = []
     for m in models:
         warnings += m.check(T_K, V)

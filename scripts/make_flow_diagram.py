@@ -157,8 +157,9 @@ arrow(MX + hw + 20 + hw / 2, 538, MX + hw + 20 + hw / 2, 584, C["warn_s"], dashe
 
 # 5 criterion (under timing input)
 box(xs[3], 412, bw, 248, C["pro_f"], C["pro_s"], "Criterion", [
-    "RO → path mapping,", "Coutet Eq. 105:", "d(t) = d0/(1+ν)", "", "zero slack when", "ν_fail = −s0/T_req", "",
-    "Applying the RO ratio", "to a whole path is the", "author's assumption", "(p.168)"], num="5", size=11.5, mono=(2, 5))
+    "Eq. 105 + path factor", "d = d0(1 + K·g_RO)", "g_RO = −ν/(1+ν)", "",
+    "K = κ·ρ", "κ: worst edge; 1.56", "  (Coutet Fig. 105)", "ρ: routing mix", "K = 2 conservative", "",
+    "zero slack ⇒ ν_fail(K)"], num="5", size=11.5, mono=(1, 2, 4, 10))
 arrow(xs[3] + bw / 2, 242, xs[3] + bw / 2, 410)
 
 # 6 solve
@@ -171,7 +172,7 @@ arrow(xs[3] + bw / 2, 660, xs[3] + bw / 2, 706)
 # 7 outputs
 ow = (xs[3] + bw - MX - 2 * 20) / 3
 outs = [("Lifetime", ["T_fail in years", "per operating point"]),
-        ("Residual slack", ["s(t) = T_req − d0/(1+ν)", "over the mission"]),
+        ("Residual slack", ["s(t) = T_req − d(t)", "over the mission"]),
         ("Diagnostics", ["governing mechanism", "+ every validity warning"])]
 for i, (t, ls) in enumerate(outs):
     x = MX + i * (ow + 20)
@@ -179,10 +180,9 @@ for i, (t, ls) in enumerate(outs):
     arrow(x + ow / 2, 782, x + ow / 2, 828, C["out_s"])
 
 # Verification band
-box(30, 940, W - 60, 76, "#f6f6f4", C["muted"], "Verification  (tests/, 50 checks)", [
-    "Reproduces Coutet Table 30 quantiles and Sobas Table 4.4 amplitudes from the transcribed parameters; "
-    "checks the HCI time unit against the stated 0.7 % maximum drift;",
-    "reproduces every number in the report; flags the published-MTTF discrepancy (Eq. 112)."],
+box(30, 940, W - 60, 76, "#f6f6f4", C["muted"], "Verification  (tests/, 63 checks)", [
+    "Reproduces Coutet Table 30 and Sobas Table 4.4 from the transcribed parameters; HCI time unit vs the 0.7 % maximum;",
+    "field check: two XFEL increments (298 Virtex-6) imply the same 2.2–3.0 % drift with the BTI exponent; every report number."],
     dashed=True, size=11.5)
 
 svg = (

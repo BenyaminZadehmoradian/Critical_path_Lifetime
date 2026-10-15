@@ -18,7 +18,7 @@ src/fpga_aging/   Python implementation of the published equations
 scripts/      estimate_lifetime.py (one path), lifetime_from_vivado.py (many paths),
               run_simulations.py, make_paper_figures.py, make_flow_diagram.py, fetch_sources.sh
 vivado/       export_timing_paths.tcl — exports the worst setup paths to CSV
-tests/        50 checks: reproduce numbers printed in the sources and in the report
+tests/        63 checks: reproduce numbers printed in the sources and in the report
 results/      Simulation outputs (CSV, JSON, PNG) and SUMMARY.md
 docs/         VERIFICATION.md (source audit), PUBLISHABILITY.md (related work, novelty, verdict),
               figures/methodology_flow.{svg,png}
@@ -47,6 +47,7 @@ Then:
 python scripts/lifetime_from_vivado.py paths.csv --device artix7 --tj 70 --vccint 1.0 -o results/my_design.csv
 ```
 Each path is aged with `d0 = DATAPATH_DELAY` and failure budget `DATAPATH_DELAY + SLACK`;
+both the RO-mean (K = 1) and worst-edge (K = 2) lifetimes are reported, sorted by the latter;
 clock-network ageing is not modelled. Paths containing CARRY, DSP, BRAM or clock cells are
 flagged. The Tcl uses property names from AMD UG912; it was executed here only against
 mocked Vivado commands, so check one row against `report_timing` on first use.
@@ -63,10 +64,20 @@ mocked Vivado commands, so check one row against `report_timing` on first use.
 ## Headline result
 
 Vendors state that end-of-life degradation is already inside their timing models, so the
-robust output of this method is the **required end-of-life delay margin** rather than a date:
-under static-stress BTI, at most **+3.3 %** after 20 years at the Artix-7 data-sheet limit
-(100 °C, 1.05 V) and at most **+1.2 %** for the 16 nm Zynq UltraScale+ — well inside the
-customary 10 % design margin. See `results/required_eol_margin.csv` and `docs/PUBLISHABILITY.md`.
+robust output is the **required end-of-life delay margin** rather than a date. A ring
+oscillator measures the *mean* of rise and fall delay, while STA uses the slower edge, so
+the path delay increase is `K` times the RO-mean increase (`K = κ·ρ`, bounded from published
+per-edge and per-resource data, `params/path_mapping_factors.yaml`).
+
+| 20 years, static-stress BTI | K = 1 (RO mean) | **K = 1.56 (measured edges)** | K = 2 (single edge) | envelope |
+|---|---|---|---|---|
+| Artix-7, 100 °C, 1.05 V | 3.3 % | **5.2 %** | 6.7 % | 1.6–14.1 % |
+| Zynq US+, 100 °C, 0.90 V | 1.2 % | — (28 nm value) | 2.5 % | 0.6–5.2 % |
+
+K = 1.56 is read from Coutet's per-edge data (Fig. 105, 1.10 V). Illustrative path
+(70 °C, 1.0 V, 3 % slack): 47.9 y at K = 1, **9.2 y at K = 1.56**, 3.6 y at K = 2.
+Field data from 298 Virtex-6 devices (European XFEL) are not inconsistent with the BTI
+time exponent (a weak test). See `results/SUMMARY.md` and `docs/PUBLISHABILITY.md`.
 
 ## Which FPGAs can be modelled
 

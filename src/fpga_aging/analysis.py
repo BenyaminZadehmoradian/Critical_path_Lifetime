@@ -19,10 +19,13 @@ from .models import BTIDrift
 from .path import bti_envelope_drift, relative_delay_increase
 
 
-def required_delay_margin_percent(models: list[BTIDrift], years: float, T_K: float, V: float) -> float:
-    """Exact relative delay increase (%) after `years` under the DC0/DC1 envelope (Eq. 105)."""
+def required_delay_margin_percent(
+    models: list[BTIDrift], years: float, T_K: float, V: float, delay_factor: float = 1.0
+) -> float:
+    """Relative path-delay increase (%) after `years` under the DC0/DC1 envelope.
+    delay_factor K maps the RO-mean increase (exact Eq. 105) to the path (bounds.py)."""
     d = float(bti_envelope_drift(models, years * HOURS_PER_YEAR, T_K, V)[0])
-    return 100.0 * float(relative_delay_increase(d))
+    return 100.0 * delay_factor * float(relative_delay_increase(d))
 
 
 @dataclass(frozen=True)

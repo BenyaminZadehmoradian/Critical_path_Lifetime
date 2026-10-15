@@ -49,4 +49,31 @@ The timing path (T_req = 10 ns, d0 = 9.70 ns) is the report's illustrative input
 | Zynq UltraScale+ 16 nm | 100 | 0.85 | +0.89 % | +1.06 % |
 | Zynq UltraScale+ 16 nm | 100 | 0.90 | +1.03 % | +1.23 % |
 
-Figures: `lifetime_vs_slack_devices.png`, `artix7_lifetime_map.png`, `artix7_model_form_spread.png`.
+
+## Bounded RO-to-path mapping (K = edge factor x resource-mix factor)
+K range: 0.474 – 4.222; K = 2 is the single-edge limit.
+| Device | Tj (°C) | V | 20 y, K_min | K = 1 (RO mean) | K = 1.56 (Fig. 105) | K = 2 (single edge) | K_max |
+|---|---|---|---|---|---|---|---|
+| Artix-7 28 nm | 85 | 1.05 | 1.40 % | 2.96 % | 4.62 % | 5.92 % | 12.51 % |
+| Artix-7 28 nm | 100 | 1.05 | 1.58 % | 3.34 % | 5.21 % | 6.67 % | 14.09 % |
+| Zynq UltraScale+ 16 nm | 85 | 0.90 | 0.41 % | 0.86 % | n/a (28 nm value) | 1.72 % | 3.63 % |
+| Zynq UltraScale+ 16 nm | 100 | 0.90 | 0.58 % | 1.23 % | n/a (28 nm value) | 2.47 % | 5.21 % |
+
+Report path (70 °C, 1.0 V, 3 % slack): K_min: 733 y, K1_RO_mean: 47.9 y, K_measured_1.56: 9.15 y, K2_single_edge: 3.6 y, K_max: 0.215 y
+
+## Field consistency (European XFEL, 298 Virtex-6)
+| Increment | Delta (%) | dt (y) | implied cumulative drift (%) | n if whole 3–5 % gap were ageing |
+|---|---|---|---|---|
+| shutdown_pair | 0.0496 | 0.500 | 2.31–2.97 | 0.123–0.238 |
+| continuous_endpoint_windows | 0.0640 | 0.684 | 2.20–3.02 | 0.118–0.242 |
+| continuous_linear_slope | 0.0406 | 0.684 | 1.40–1.92 | 0.075–0.154 |
+
+## Amouri case-study assumption (15 % in 5 y) vs measured Artix-7
+| Tj (°C) | V | 5 y, K = 1 | 5 y, K = 2 (like-for-like) | assumed | ratio |
+|---|---|---|---|---|---|
+| 85 | 1.00 | 1.92 % | 3.83 % | 15 % | 3.9x |
+| 100 | 1.00 | 2.16 % | 4.32 % | 15 % | 3.5x |
+| 100 | 1.05 | 2.30 % | 4.59 % | 15 % | 3.3x |
+
+Figures: `lifetime_vs_slack_devices.png`, `artix7_lifetime_map.png`, `artix7_model_form_spread.png`,
+`bounded_margin_artix7.png`, `field_consistency_xfel.png`.

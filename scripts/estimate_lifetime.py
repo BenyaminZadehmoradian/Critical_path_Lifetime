@@ -28,6 +28,9 @@ def main(argv=None):
     ap.add_argument("--vccint", type=float, help="core voltage, V (default: device Vnom)")
     ap.add_argument("--form", choices=["exp", "pow"], default="exp",
                     help="voltage acceleration form (pow exists for Artix-7 only)")
+    ap.add_argument("--delay-factor", type=float, default=2.0,
+                    help="K: path delay increase / RO-mean increase. 2 = single-edge limit (default), "
+                         "1 = Coutet's identical-edge assumption; see params/path_mapping_factors.yaml")
     ap.add_argument("--toggle-hz", type=float, default=0.0,
                     help="effective toggle rate for HCI (Artix-7 only); 0 disables HCI")
     a = ap.parse_args(argv)
@@ -41,11 +44,13 @@ def main(argv=None):
     if a.toggle_hz and hci is None:
         ap.error(f"no HCI model for {a.device}")
     path = TimingPath(a.treq, a.d0)
-    r = solve_lifetime(path, models, celsius_to_kelvin(a.tj), V, hci=hci, f_Hz=a.toggle_hz)
+    r = solve_lifetime(path, models, celsius_to_kelvin(a.tj), V, hci=hci, f_Hz=a.toggle_hz,
+                       delay_factor=a.delay_factor)
 
     print(f"Device            : {dev.family}")
     print(f"Operating point   : Tj = {a.tj:g} °C, VCCINT = {V:g} V" +
           (f", toggle = {a.toggle_hz:g} Hz" if a.toggle_hz else ""))
+    print(f"Delay factor K    : {a.delay_factor:g}")
     print(f"Initial slack     : {path.slack_ns * 1000:.1f} ps  ->  failure at {r.criterion_percent:.3f} % RO drift")
     print(f"Time to zero slack: {r.t_fail_years:.4g} years  ({r.t_fail_h:.4g} h)")
     print(f"Governing model   : {r.governing}")

@@ -8,6 +8,12 @@ Mapping from Vivado quantities to the model (an explicit assumption):
                                              uncertainty, setup time — clock-network
                                              ageing is NOT modelled)
     failure when d(t) = budget  ->  nu_fail = -SLACK / budget
+
+Two lifetimes are reported per path (see params/path_mapping_factors.yaml):
+    years_ro_mean     K = 1  RO-mean mapping (Coutet's assumption: identical edges)
+    years_worst_edge  K = 2  single-edge limit: STA uses the slower of rise/fall
+Paths are sorted by years_worst_edge. route_share_vivado is informational only: on
+7 series Vivado books part of the LUT delay as net delay (UG906 v2022.2 p.235).
 """
 
 import argparse
@@ -36,20 +42,25 @@ def analyse(rows, device, tj_c, vccint, form="exp"):
         rec = dict(r)
         notes = []
         if slack <= 0:
-            rec.update(years=0.0, criterion_percent=float("nan"), governing="already failing")
+            rec.update(years_ro_mean=0.0, years_worst_edge=0.0, criterion_percent=float("nan"),
+                       governing="already failing")
             notes.append("negative or zero slack at beginning of life")
         else:
             path = TimingPath(T_req_ns=d0 + slack, d0_ns=d0)
             res = solve_lifetime(path, dev.bti_models(form), T, V)
-            rec.update(years=res.t_fail_years, criterion_percent=res.criterion_percent,
-                       governing=res.governing)
+            res2 = solve_lifetime(path, dev.bti_models(form), T, V, delay_factor=2.0)
+            rec.update(years_ro_mean=res.t_fail_years, years_worst_edge=res2.t_fail_years,
+                       criterion_percent=res.criterion_percent, governing=res.governing)
             notes += res.warnings
+        lg, rt = r.get("logic_ns", ""), r.get("route_ns", "")
+        rec["route_share_vivado"] = (float(rt) / (float(lg) + float(rt))) if lg not in ("", None) and rt not in ("", None) \
+            and float(lg) + float(rt) > 0 else ""
         flagged = [c[2:].upper() for c in FLAG_COLUMNS if c in r and r[c] not in ("", "0")]
         if flagged:
             notes.append("contains " + "/".join(flagged) + ": ageing not resolved by the RO-based model")
         rec["notes"] = "; ".join(sorted(set(notes)))
         out.append(rec)
-    out.sort(key=lambda x: x["years"])
+    out.sort(key=lambda x: x["years_worst_edge"])
     return out
 
 
@@ -75,10 +86,11 @@ def main(argv=None):
             w.writerows(res)
 
     print(f"{len(res)} paths, Tj = {a.tj:g} °C, device = {a.device}")
+    print("  worst-edge (K=2) / RO-mean (K=1) years to zero slack")
     for r in res[:10]:
-        yrs = r["years"]
-        ys = "inf" if math.isinf(yrs) else f"{yrs:.4g}"
-        print(f"  {ys:>10} y  slack {float(r['slack_ns'])*1000:7.1f} ps  "
+        fmt = lambda y: "inf" if math.isinf(y) else f"{y:.4g}"  # noqa: E731
+        ys = f"{fmt(r['years_worst_edge'])} / {fmt(r['years_ro_mean'])}"
+        print(f"  {ys:>18} y  slack {float(r['slack_ns'])*1000:7.1f} ps  "
               f"d0 {float(r['datapath_delay_ns']):6.3f} ns  {r['endpoint']}"
               + (f"  [{r['notes']}]" if r["notes"] else ""))
     return res

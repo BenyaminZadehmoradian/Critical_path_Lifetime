@@ -1,0 +1,56 @@
+# Factors that bound the step "RO frequency drift -> application-path delay".
+#
+# Path relative delay increase = K * (RO-mean relative delay increase),  K = kappa * rho.
+#
+# kappa (edge factor). A ring-oscillator frequency measures the MEAN of rise and fall
+# delay; static timing analysis uses the larger of the two.
+#   - Sobas 2023 thesis p.134: "La période d'oscillation d'un RO ne donnant que la moyenne
+#     (tau_rise+tau_fall)/2, elle tend à minorer la valeur apparente de la dégradation".
+#   - Sobas p.135: under static stress only the conducting transistor ages; the opposite
+#     edge improves (inverter) or does not change significantly (pass gate).
+#   - Coutet 2020 thesis pp.146-147 and Fig. 105 (p.147, 28 nm): per-stage rise and fall
+#     drift of 9-stage buffer ROs at 115 °C; at 1.10 V both edges degrade, one mainly; at
+#     1.50 V the opposite edge improves.
+#   - Amouri 2015 thesis p.36: only the maximum of rise and fall delay is considered.
+# With equal nominal edges, worst-edge increase = 2 * mean + (improvement of the other
+# edge). kappa = 1 is Coutet's own assumption (Eq. 105, identical edges); kappa = 2 is the
+# single-edge limit (other edge unchanged); kappa > 2 when the other edge improves.
+# K = kappa * rho assumes one kappa for LUT and routing alike (an assumption: Sobas p.143
+# reports larger improvements in routing than in LUTs).
+edge_factor:
+  coutet_assumption: 1.0
+  single_edge_limit: 2.0
+  # Read from Coutet Fig. 105 (p.147) at 12,000 h, 115 °C, reading precision +/- 1 ps.
+  # Values are per-stage drifts in ps (rise, fall). kappa = max / mean.
+  coutet_fig105_read:
+    "1.10V_DC0": {rise_ps: 3.0,   fall_ps: 10.0, kappa: 1.538, kappa_range: [1.38, 1.69]}
+    "1.10V_DC1": {rise_ps: 7.5,   fall_ps: 2.0,  kappa: 1.579, kappa_range: [1.37, 1.79]}
+    "1.50V_DC0": {rise_ps: -10.0, fall_ps: 25.5, kappa: 3.290, kappa_range: [3.03, 3.63]}
+    "1.50V_DC1": {rise_ps: 62.0,  fall_ps: -9.0, kappa: 2.340, kappa_range: [2.29, 2.39]}
+  measured_near_nominal: 1.56        # mean of the two 1.10 V values (closest to 1.0-1.05 V)
+  measured_near_nominal_range: [1.37, 1.79]
+  # Range used for the operating-voltage bound: [1, 2]. kappa = 2 exceeds every value read
+  # at 1.10 V; kappa > 2 occurs at 1.50 V, outside the data-sheet range (DS181 max 1.05 V).
+  range_used: [1.0, 2.0]
+
+# rho (resource-mix factor). Routing ages less than LUTs (relative to its own delay):
+#   r = (relative degradation of routing) / (relative degradation of LUT logic)
+routing_to_lut_ratio:
+  sobas_max:   {value: 0.4737, from: "1.8 % / 3.8 % maximum degradations", source: "Sobas 2023 p.143"}
+  sobas_mean:  {value: 0.5,    from: "mean relative degradations 0.01 / 0.02",
+                source: "Sobas 2023 p.151 (section 4.3, duty-cycle model with recovery)"}
+  stott_ro:    {value: 0.6667, from: "long-path RO max ~10 % vs classic RO ~15 % (RO-level ratio;
+                long-path ROs still contain LUTs, so the routing-only ratio is lower)",
+                source: "Stott et al. 2010, as reported by Sobas 2023 p.52 (device not named there)"}
+  range_used: [0.4737, 0.6667]
+# rho = (1 - f_path*(1-r)) / (1 - f_RO*(1-r)), f = routing share of the delay.
+# f_RO of Coutet's ring oscillators is NOT published -> treated as unknown in [0, 1].
+# Sobas separates LUT and routing delays for RO architectures identical to Coutet's, but
+# at 16 nm only (Sobas pp.113-118); no 28 nm value exists.
+# Vivado caveat (UG906 v2022.2 p.236): on 7 series the variable part of LUT delay is
+# reported as net delay, so Vivado's net fraction OVERSTATES the true routing share.
+ro_routing_share_range: [0.0, 1.0]
+
+# Dynamic (toggling) stress, 16 nm only: degradations about three times lower than under
+# static stress (Sobas 2023 p.156). Not used to reduce any bound.
+dynamic_over_static_16nm: 0.333

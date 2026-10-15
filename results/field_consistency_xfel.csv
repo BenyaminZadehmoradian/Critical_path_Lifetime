@@ -1,0 +1,4 @@
+increment,delta_percent,dt_years,implied_D_min,implied_D_max,implied_n_min_if_gap_is_ageing,implied_n_max_if_gap_is_ageing
+shutdown_pair,0.0496,0.5,2.314,2.971,0.123,0.238
+continuous_endpoint_windows,0.064,0.6845,2.204,3.021,0.118,0.242
+continuous_linear_slope,0.0406,0.6845,1.397,1.915,0.075,0.154

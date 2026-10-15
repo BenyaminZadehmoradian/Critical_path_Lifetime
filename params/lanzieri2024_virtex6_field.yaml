@@ -1,0 +1,48 @@
+# Field degradation of 298 Xilinx Virtex-6 FPGAs at the European XFEL (naturally aged).
+#
+# Used ONLY as an amplitude-free consistency check of the power-law time dependence
+# (Virtex-6 is 40 nm; the Artix-7/Zynq amplitudes are NOT applied to it).
+# Page numbers are the PDF pages of the arXiv versions.
+#
+# [A] L. Lanzieri et al., "Studying the Degradation of Propagation Delay on FPGAs at the
+#     European XFEL", Proc. 27th Euromicro DSD, 2024. arXiv:2407.06643.
+# [B] L. Lanzieri et al., "Switching Frequency as FPGA Monitor: Studying Degradation and
+#     Ageing Prognosis at Large Scale", arXiv:2412.15720, 2024.
+
+source_keys: [lanzieri2024xfel, lanzieri2024prognosis]
+
+device:
+  part: XC6VLX130T, speed grade -2      # [B] p.3, [A] p.5
+  technology_nm: 40                      # [B] p.3
+  n_devices: 298                         # [B] p.3
+  same_firmware_whole_period: true       # [B] p.3, BUT [B] p.4 notes firmware changes after the
+                                         # first shutdown (logic moved; some ROs recover, positive shifts)
+  in_operation_since: 2017               # [A] p.5 ("in operation since 2017"); month not given
+  first_measurement: "winter shutdown 2023"   # [A] p.5
+
+# Cumulative difference between deployed and 7 never-deployed spare boards, per RO
+# location: "mostly ranging between 3 % and 5 %" ([A] p.6). This is an estimate of
+# cumulative ageing with UNKNOWN BIAS: board-to-board variation is large (270-400 MHz
+# around 313 MHz, [A] p.5) and of unknown sign for 7 boards; measurements at shutdown
+# (stress removed) may include recovery.
+used_vs_unused_percent: [3.0, 5.0]
+n_unused_boards: 7                       # [A] p.5
+
+increments:
+  shutdown_pair:                         # [B] p.4, Fig. 4: two shutdowns six months apart
+    median_shift_percent: -0.0496
+    dt_years: 0.5
+    t1_years: [6.0, 7.0]                 # from "since 2017" to winter 2023 (month unknown)
+  continuous_endpoint_windows:           # [B] p.6: median of first vs last 30 days of 280 days
+    median_shift_percent: -0.064
+    dt_years: 0.6845                     # 250 days between the centres of the two 30-day windows
+    t1_years: [6.0, 7.5]
+  continuous_linear_slope:               # [B] p.7: median linear-regression slope
+    median_slope_hz_per_2h: -42.33       # value p.7; unit "Hz/2 hours" on p.8 (Fig. 10a)
+    mean_frequency_mhz: 313.0            # [A] p.5
+    dt_years: 0.6845
+    t1_years: [6.0, 7.5]
+
+# Published BTI time exponents used for the check (not fitted to these data):
+# Coutet Tables 26-27 (0.2620, 0.2645), Sobas Table 4.4 (0.240, 0.251).
+bti_exponent_range: [0.24, 0.265]

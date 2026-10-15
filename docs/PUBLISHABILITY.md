@@ -48,12 +48,34 @@ reference below was verified on Crossref, arXiv or the publisher's page.
 - An open, tested tool chain from Vivado (`export_timing_paths.tcl` → CSV →
   per-path lifetime with validity warnings).
 
+## 3b. Added after the simulation-only strengthening (2026-10-15, later)
+
+- **The RO→path step is now bounded, not just stated.** A ring oscillator measures the mean
+  of rise and fall delay; STA uses the slower edge; static stress degrades one edge and
+  improves or leaves the other (Sobas pp.134–135; Coutet pp.146–147). With the sourced
+  routing/LUT ratio r = 0.47–0.67 (Sobas pp.143, 151; Stott 2010 via Sobas p.52), the path
+  factor K lies in 0.47–4.22 within the data-sheet voltage range (not an absolute maximum).
+  Coutet's own per-edge data (Fig. 105, p.147) give κ ≈ 1.56 at 1.10 V and κ > 2 at 1.50 V.
+  This *corrects* the earlier headline: the identical-edge assumption is optimistic.
+  Artix-7, 20 y at 100 °C / 1.05 V: 3.3 % (K = 1) → **5.2 % (K = 1.56)** → 6.7 % (K = 2);
+  envelope 1.6–14.1 %. Illustrative path: 47.9 y → **9.2 y** (K = 1.56) → 3.6 y (K = 2).
+- **Independent field check (weak).** Two increments measured on 298 naturally aged
+  Virtex-6 devices at the European XFEL (Lanzieri 2024) imply the same cumulative drift
+  (2.2–3.0 %) with the published BTI exponent, of the same order as the 3–5 %
+  used-vs-unused gap (an estimate of unknown bias). It shows equal rates in both campaigns
+  and disfavours only n ≲ 0.12; amplitude-free, time dependence only.
+- **Quantified comparison with the closest design-level estimator.** Amouri's case study
+  assumed 15 % in 5 years; his flow keeps the slower edge, so the like-for-like measured
+  value is K = 2: 3.8–4.6 % at 85–100 °C and 1.0–1.05 V, i.e. 3.3–3.9 times less. The
+  28 nm model reaches 15 % (K = 2) only at 1.38–1.46 V. Amouri does not state a temperature.
+
 ## 4. What is NOT new, and what a reviewer will say
 
 - The physics and every parameter are Coutet's and Sobas's. The arithmetic (power-law
   inversion) is elementary.
 - The design-level estimation concept is Amouri & Tahoori's (2012).
-- No new measurement; no validation of the RO→path assumption; static-stress models
+- No new measurement; the edge factor is read from a published figure at 1.10 V, the
+  routing share of the reference RO is unknown (envelope 0.47–4.22); static-stress models
   are worst cases; clock-network ageing, HCI at cold, and process variation are not
   covered; no parameter covariances exist, so no honest confidence interval on
   lifetime can be given.
@@ -64,14 +86,16 @@ reference below was verified on Crossref, arXiv or the publisher's page.
 
 | Target | Chance as simulation-only | What it would need |
 |---|---|---|
-| Full paper in Microelectronics Reliability / IEEE TDMR / TVLSI | low | one measured critical path on an aged Artix-7 board compared with the prediction (even one board, a few thousand hours at elevated V/T) |
-| Short paper / letter (e.g. IEEE Electron Device Letters is out of scope; Microelectronics Reliability short communication, ESREF, IOLTS, DDECS, FPL poster) | fair | present it as "required end-of-life timing margin from measured BTI models, 28 nm vs 16 nm" with the open tool; keep the erratum as a paragraph |
+| Full paper in Microelectronics Reliability / IEEE TDMR, framed as *bounds* ("End-of-life timing margins for FPGA paths from measured BTI models: edge asymmetry, resource mix and field consistency") | **fair** (was low) | what exists now: per-edge factor from published data, sourced envelope, field consistency check, quantified comparison with prior estimator, open tool. A reviewer may still ask for silicon; the answer is that every input is measured data and the envelope is explicit |
+| Same, framed as *prediction* of a failure date | low | one measured critical path on an aged board (section 6) |
+| Short paper / conference (ESREF, IOLTS, DDECS, FPL) | good | the bounds table + field check fit in 4–6 pages |
 | Comment/erratum on Coutet Table 30/35 MTTF | fair, but minor | a short note to the author or journal |
 | Tool/reproducibility paper (e.g. workshop, arXiv + Zenodo DOI) | good | what exists now |
 | Technical report / thesis chapter | ready | — |
 
 **Recommendation.** Publish the repository (Zenodo DOI) and an arXiv preprint now
-under the required-margin framing. If one aged board can be measured, the same
+under the required-margin-with-bounds framing; submit the bounds + field check as a
+conference paper (ESREF/IOLTS) or a Microelectronics Reliability article. If one aged board can be measured, the same
 material becomes a full paper: the comparison "predicted vs measured slack loss on a
 real design" is the validation every prior work lacks.
 
@@ -84,3 +108,6 @@ real design" is the validation every prior work lacks.
   the clock (the method of Stott 2010 and Naouss 2016).
 - Compare the measured slack loss with the DC-envelope prediction and the RO drift.
   Either outcome (agreement, or a measured RO→path factor) is publishable.
+- The two quantities that would close the K bound are exactly what this experiment
+  measures: per-edge drift (duty-cycle measurement of the RO, as Coutet and Sobas did)
+  and the routing share of the reference oscillator.

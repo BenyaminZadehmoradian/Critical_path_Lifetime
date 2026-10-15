@@ -26,9 +26,13 @@ from fpga_aging import (  # noqa: E402
     crossover_voltage,
     load_bti_statistical,
     load_device,
+    factor_bounds,
+    measured_kappa_near_nominal,
     required_delay_margin_percent,
     solve_lifetime,
+    xfel_checks,
 )
+from fpga_aging.params import load_yaml  # noqa: E402
 
 plt = S.plt
 OUT = ROOT / "results"
@@ -196,7 +200,7 @@ def required_margin():
     return rows
 
 
-def summary(rep, cmp_rows, spread, stat, margin):
+def summary(rep, cmp_rows, spread, stat, margin, bounded, field, amouri):
     def get(dev, tc, fr):
         for r in cmp_rows:
             if r[0] == dev and r[1] == tc and abs(r[3] - fr) < 1e-9:
@@ -241,10 +245,127 @@ def summary(rep, cmp_rows, spread, stat, margin):
         *[f"| {d} | {tc} | {V:.2f} | +{m10:.2f} % | +{m20:.2f} % |"
           for (d, tc, V, _, m10), (_, _, _, _, m20) in zip(margin[0::2], margin[1::2])],
         "",
-        "Figures: `lifetime_vs_slack_devices.png`, `artix7_lifetime_map.png`, `artix7_model_form_spread.png`.",
+        "",
+        "## Bounded RO-to-path mapping (K = edge factor x resource-mix factor)",
+        f"K range: {bounded[2].k_min:.3f} – {bounded[2].k_max:.3f}; K = 2 is the single-edge limit.",
+        "| Device | Tj (°C) | V | 20 y, K_min | K = 1 (RO mean) | K = 1.56 (Fig. 105) | K = 2 (single edge) | K_max |",
+        "|---|---|---|---|---|---|---|---|",
+        *[f"| {d} | {tc} | {V:.2f} | {a:.2f} % | {b1:.2f} % | {(f'{bm:.2f} %' if bm != '' else 'n/a (28 nm value)')} | {b2:.2f} % | {c:.2f} % |"
+          for d, tc, V, _, a, b1, bm, b2, c in bounded[0]],
+        "",
+        "Report path (70 °C, 1.0 V, 3 % slack): " + ", ".join(f"{k}: {v:.3g} y" for k, v in bounded[1].items()),
+        "",
+        "## Field consistency (European XFEL, 298 Virtex-6)",
+        "| Increment | Delta (%) | dt (y) | implied cumulative drift (%) | n if whole 3–5 % gap were ageing |",
+        "|---|---|---|---|---|",
+        *[f"| {c.name} | {c.delta_percent:.4f} | {c.dt_years:.3f} | {c.implied_D_min:.2f}–{c.implied_D_max:.2f} | "
+          f"{c.implied_n_min:.3f}–{c.implied_n_max:.3f} |" for c in field],
+        "",
+        "## Amouri case-study assumption (15 % in 5 y) vs measured Artix-7",
+        "| Tj (°C) | V | 5 y, K = 1 | 5 y, K = 2 (like-for-like) | assumed | ratio |",
+        "|---|---|---|---|---|---|",
+        *[f"| {tc} | {V:.2f} | {m1:.2f} % | {m2:.2f} % | {a:.0f} % | {q:.1f}x |" for tc, V, _, m1, m2, a, q in amouri],
+        "",
+        "Figures: `lifetime_vs_slack_devices.png`, `artix7_lifetime_map.png`, `artix7_model_form_spread.png`,",
+        "`bounded_margin_artix7.png`, `field_consistency_xfel.png`.",
     ]
     (OUT / "SUMMARY.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
+
+
+# 7. Bounded required margin and lifetime (edge factor kappa, resource-mix factor rho) -------
+def bounded_margin():
+    b = factor_bounds()
+    km, _ = measured_kappa_near_nominal()
+    rows = []
+    for label, dev, V in (("Artix-7 28 nm", ART, 1.05), ("Zynq UltraScale+ 16 nm", ZUS, 0.90)):
+        for tc in (85, 100):
+            m = required_delay_margin_percent(dev.bti_models("exp"), 20, celsius_to_kelvin(tc), V)
+            # kappa read from Coutet Fig. 105 is a 28 nm value: not applied to the 16 nm device
+            km_val = round(km * m, 3) if dev is ART else ""
+            rows.append([label, tc, V, 20, round(b.k_min * m, 3), round(m, 3), km_val,
+                         round(2 * m, 3), round(b.k_max * m, 3)])
+    write_csv("bounded_eol_margin.csv",
+              ["device", "Tj_C", "V", "years", "K_min", "K1_RO_mean", "K_measured_fig105", "K2_single_edge",
+               "K_max"], rows)
+
+    T = celsius_to_kelvin(70)
+    life = {}
+    for name, K in (("K_min", b.k_min), ("K1_RO_mean", 1.0), ("K_measured_1.56", km), ("K2_single_edge", 2.0),
+                    ("K_max", b.k_max)):
+        life[name] = solve_lifetime(REPORT_PATH, ART.bti_models("exp"), T, 1.0, delay_factor=K).t_fail_years
+
+    # figure: margin vs mission time, Artix-7 at the data-sheet limit, with the K band
+    yrs = np.linspace(0.25, 25, 200)
+    m = np.array([required_delay_margin_percent(ART.bti_models("exp"), y, celsius_to_kelvin(100), 1.05) for y in yrs])
+    fig, ax = plt.subplots(figsize=(7.2, 3.8))
+    ax.fill_between(yrs, b.k_min * m, b.k_max * m, color=S.BLUE, alpha=0.12, lw=0,
+                    label=f"Full bound, K = {b.k_min:.2f}–{b.k_max:.2f}")
+    ax.plot(yrs, 2 * m, color=S.BLUE, label="K = 2, single-edge limit (conservative)")
+    ax.plot(yrs, km * m, color=S.AQUA, label=f"K = {km:.2f}, edges read from Coutet Fig. 105 (1.10 V)")
+    ax.plot(yrs, m, color=S.BLUE, ls="--", label="K = 1, RO mean (Coutet assumption)")
+    ax.axhline(10, color=S.INK2, lw=1, ls=":")
+    ax.text(0.6, 10.3, "customary 10 % design margin (Coutet p.167)", color=S.INK2, fontsize=8)
+    ax.set_xlabel("Mission time (years)")
+    ax.set_ylabel("Path delay increase (%)")
+    ax.set_title("Artix-7 at the data-sheet limit (100 °C, 1.05 V), static-stress BTI", loc="left")
+    ax.set_ylim(0, 16)
+    ax.legend(loc="upper left")
+    fig.tight_layout()
+    fig.savefig(OUT / "bounded_margin_artix7.png")
+    fig.savefig(ROOT / "paper" / "figures" / "bounded_margin_artix7.png")
+    plt.close(fig)
+    return rows, life, b
+
+
+# 8. Field consistency check (European XFEL, Virtex-6) --------------------------------------
+def field_check():
+    checks = xfel_checks()
+    rows = [[c.name, round(c.delta_percent, 4), c.dt_years, round(c.implied_D_min, 3), round(c.implied_D_max, 3),
+             round(c.implied_n_min, 3), round(c.implied_n_max, 3)] for c in checks]
+    write_csv("field_consistency_xfel.csv",
+              ["increment", "delta_percent", "dt_years", "implied_D_min", "implied_D_max",
+               "implied_n_min_if_gap_is_ageing", "implied_n_max_if_gap_is_ageing"], rows)
+
+    p = load_yaml("lanzieri2024_virtex6_field.yaml")
+    gap = p["used_vs_unused_percent"]
+    fig, ax = plt.subplots(figsize=(7.2, 3.6))
+    labels = {"shutdown_pair": "Shutdown pair (6 months)",
+              "continuous_endpoint_windows": "Continuous, endpoint windows",
+              "continuous_linear_slope": "Continuous, median linear slope"}
+    for i, c in enumerate(checks):
+        ax.plot([c.implied_D_min, c.implied_D_max], [i, i], color=S.BLUE, lw=6, solid_capstyle="butt")
+        ax.text(c.implied_D_max + 0.08, i, f"{c.implied_D_min:.1f}–{c.implied_D_max:.1f} %", va="center",
+                fontsize=8.5, color=S.INK)
+    ax.axvspan(gap[0], gap[1], color=S.ORANGE, alpha=0.15, lw=0)
+    ax.text(gap[0] + 0.05, len(checks) - 0.45, "used − unused boards: 3–5 %\n(estimate, unknown bias)",
+            fontsize=8, color=S.INK2, va="top")
+    ax.set_yticks(range(len(checks)))
+    ax.set_yticklabels([labels[c.name] for c in checks])
+    ax.set_ylim(-0.6, len(checks) - 0.3)
+    ax.set_xlim(0, 6)
+    ax.set_xlabel("Cumulative drift implied after 6–7.5 years (%)")
+    fig.suptitle("European XFEL, 298 Virtex-6: field increments with published BTI exponent n = 0.24–0.265",
+                 x=0.02, ha="left", fontsize=10.5, color=S.INK)
+    ax.grid(axis="y", visible=False)
+    fig.tight_layout()
+    fig.savefig(OUT / "field_consistency_xfel.png")
+    fig.savefig(ROOT / "paper" / "figures" / "field_consistency_xfel.png")
+    plt.close(fig)
+    return checks
+
+
+# 9. Amouri case-study assumption versus measured models ---------------------------------------
+def amouri_comparison():
+    a = load_yaml("amouri2015_assumptions.yaml")["design_level_case_study"]
+    rows = []
+    for tc, V in ((85, 1.0), (100, 1.0), (100, 1.05)):
+        m = required_delay_margin_percent(ART.bti_models("exp"), a["years"], celsius_to_kelvin(tc), V)
+        rows.append([tc, V, a["years"], round(m, 3), round(2 * m, 3), a["delay_increase_percent"],
+                     round(a["delay_increase_percent"] / (2 * m), 2)])
+    write_csv("amouri_vs_measured.csv",
+              ["Tj_C", "V", "years", "artix7_K1", "artix7_K2", "amouri_assumed", "ratio_assumed_over_K2"], rows)
+    return rows
 
 
 if __name__ == "__main__":
@@ -256,4 +377,7 @@ if __name__ == "__main__":
     spread = model_form_spread()
     stat = statistical_check()
     margin = required_margin()
-    summary(rep, cmp_rows, spread, stat, margin)
+    bounded = bounded_margin()
+    field = field_check()
+    amouri = amouri_comparison()
+    summary(rep, cmp_rows, spread, stat, margin, bounded, field, amouri)
