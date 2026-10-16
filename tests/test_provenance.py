@@ -105,11 +105,15 @@ def test_archive_refuses_sealed_complete_study(tmp_path):
     assert not (dst / "late.txt").exists()
 
 
-def test_analysis_of_sealed_study_writes_outside_it():
-    target = P.analysis_target(LOCAL / "results_run3", "SUMMARY_local.md")
-    assert LOCAL / "results_run3" not in target.parents
-    assert target.parent == ROOT / "results" / "studies" / "run3"
-    assert P.analysis_target(LOCAL / "results_run4", "x.md").parent == LOCAL / "results_run4"  # in progress
+def test_analysis_of_sealed_study_writes_outside_it(tmp_path):
+    for run in ("run3", "run4"):
+        target = P.analysis_target(LOCAL / f"results_{run}", "SUMMARY.md")
+        assert LOCAL / f"results_{run}" not in target.parents
+        assert target.parent == ROOT / "results" / "studies" / run
+    live = tmp_path / "live"                                 # a study still in progress
+    live.mkdir()
+    P.write_manifest(live, {"run_id": "live", "status": "in_progress"})
+    assert P.analysis_target(live, "x.md").parent == live
 
 
 def test_results_provenance_recorded():

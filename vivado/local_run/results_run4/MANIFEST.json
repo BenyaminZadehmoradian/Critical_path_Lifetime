@@ -1599,10 +1599,15 @@
       "bytes": 13286530
     }
   },
-  "used_by": [],
+  "used_by": [
+    "paper/main.tex sec:sta-sweep",
+    "params/path_mapping_factors.yaml vivado_sta_run4",
+    "tests/test_run4_sweep.py"
+  ],
   "notes": [
     "Scripts on the run machine verified byte-identical to commit 2169838 (SHA-256 of run_sweep.tcl, lib.tcl, ro_chain.v, export_timing_paths.tcl, run_vivado.tcl compared on 2026-10-16 08:50 UTC).",
-    "Backed up from ~/Critical_path_Lifetime/vivado/local_run/sweep while running; STATUS.md lists the snapshots."
+    "Backed up from ~/Critical_path_Lifetime/vivado/local_run/sweep while running; STATUS.md lists the snapshots.",
+    "Analysis: results/studies/run4/SUMMARY_sweep.md (analyze_sweep.py). 11 design/condition pairs ended pass 2 with negative WNS (sha256 mostly); kept and also reported separately."
   ],
   "sealed_utc": "2026-10-16T17:39:05+00:00"
 }

@@ -182,6 +182,23 @@ Run on the user's machine (Vivado 2025.2.1, xc7a35tcpg236-1); scripts in `vivado
   pins); the free placement is the densest and now included (ρ 0.85–1.19, margin 4.4–6.2 %);
   the 150 pooled paths are three cones, so the design medians are the sample; the Vivado
   proxy bias is directional (upward), now quantified with δ = 0.05 ns per LUT.
+- Run 4 (sensitivity sweep, 2026-10-16, ~8 h): 150 RO and 84 design runs, 0 ERROR lines,
+  `done`. Warning inventory (vivado_sweep.log): 3446× Route 35-198 and 86× Route 35-197 /
+  180× Timing 38-242 (out-of-context port/clock constraints, as in run 3); 2800× Synth 8-7129,
+  1260× Synth 8-6014, 224× Synth 8-151, 112× Synth 8-3917 (unused ports / removed registers /
+  case items / constant ports in the vendored designs); 253× DRC 23-814 (OOC); 173× Route
+  35-328 and 2× CRITICAL Route 35-39 (timing not met: RO chains at 1 ns and the designs listed
+  in the summary); 32× Netlist 29-101; 192× Timing 38-434 "all corners disabled" — transient,
+  issued once per switch to the Fast corner while `select_corner` disables Slow before enabling
+  Fast (192 = 150 + 42 Fast reads); every Fast report contains the full path. 6× Place 46-18:
+  `SpreadLogic_high` is mapped by Vivado 2025.2.1 to `SSI_SpreadLogic_high`, so the condition
+  "place_spread" ran with that directive (its results differ from base, so it took effect).
+- Run-4 analysis checks: the run-3 baseline is reproduced (design medians identical; LUT1
+  column f_RO 0.709 vs 0.704 with N = 8, 16 instead of 4–16); the industrial grade gives
+  identical delays to commercial in every run; the LUT cell delay is identical on A1/A3/A6, the
+  pin difference appears as net. Numbers pinned in `vivado_sta_run4` and
+  `tests/test_run4_sweep.py` (6 tests). The analyze_sweep baseline was first taken as the
+  alphabetically first part (xc7a100t); fixed to the first part in run_info (xc7a35t-1).
 
 ## Problems found in the sources themselves
 

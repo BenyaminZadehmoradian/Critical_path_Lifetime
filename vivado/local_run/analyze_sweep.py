@@ -90,19 +90,78 @@ def design_table(sweep: Path) -> dict[tuple, dict]:
     return out
 
 
-def baseline_key(ro: dict) -> tuple:
-    parts = sorted({k[0] for k in ro})
-    cands = [k for k in ro if k[0] == parts[0] and k[1] == "commercial" and k[2] == "Slow"
+def parts_order(ro: dict, info: str = "") -> list[str]:
+    """Parts in the order run_sweep.tcl used them (run_info 'parts:' line), else sorted."""
+    for line in info.splitlines():
+        if line.startswith("parts:"):
+            listed = [p for p in line.split(":", 1)[1].split() if any(k[0] == p for k in ro)]
+            if listed:
+                return listed
+    return sorted({k[0] for k in ro})
+
+
+def baseline_key(ro: dict, info: str = "") -> tuple:
+    first = parts_order(ro, info)[0]
+    cands = [k for k in ro if k[0] == first and k[1] == "commercial" and k[2] == "Slow"
              and k[3] == "lut1" and k[5] == "column"]
     if not cands:
         raise SystemExit("baseline (first part, commercial, Slow, lut1, column) missing")
     return cands[0]
 
 
-def main_effects_ro(ro: dict) -> list[tuple[str, str, float, float]]:
+def pin_separation(ro: dict) -> list[dict]:
+    """LUT6 chains on pins A1/A3/A6 at the same part, grade, corner and placement.
+
+    Vivado reports the same LUT cell delay for every pin and books the pin-dependent part
+    as net delay (UG906 v2022.2 p.236), so net(A1) - net(A6) and net(A3) - net(A6) per
+    stage are the extra input-pin delay of A1 and A3 over A6, as modelled by Vivado."""
+    out = []
+    for k, a1 in sorted(ro.items()):
+        if k[3] != "lut6" or k[4] != "A1":
+            continue
+        a3 = ro.get(k[:4] + ("A3", k[5]))
+        a6 = ro.get(k[:4] + ("A6", k[5]))
+        l1 = ro.get(k[:3] + ("lut1", "-", k[5]))
+        if not (a3 and a6):
+            continue
+        out.append(dict(part=k[0], grade=k[1], corner=k[2], mode=k[5],
+                        lut_ns=a1["lut_ns"], lut_spread_ns=max(a1["lut_ns"], a3["lut_ns"], a6["lut_ns"])
+                        - min(a1["lut_ns"], a3["lut_ns"], a6["lut_ns"]),
+                        a1_minus_a6=a1["net_ns"] - a6["net_ns"], a3_minus_a6=a3["net_ns"] - a6["net_ns"],
+                        net_a6=a6["net_ns"], net_lut1=l1["net_ns"] if l1 else float("nan")))
+    return out
+
+
+RO_SUBSETS = (
+    ("all chain styles", lambda k: True),
+    ("two stages per LUT6_2 (Coutet Fig. 111 packing)", lambda k: k[3] == "dual"),
+    ("LUT1 (router picks the pin)", lambda k: k[3] == "lut1"),
+    ("LUT6 on A6", lambda k: k[3] == "lut6" and k[4] == "A6"),
+    ("LUT6 on A1", lambda k: k[3] == "lut6" and k[4] == "A1"),
+)
+
+
+def rho_range(fro: list[float], fpath: list[float], r_lo: float, r_hi: float) -> tuple[float, float]:
+    v = [resource_factor(a, b, c) for a in (min(fpath), max(fpath))
+         for b in (min(fro), max(fro)) for c in (r_lo, r_hi)]
+    return min(v), max(v)
+
+
+def identical_to_base(des: dict) -> list[tuple]:
+    """Conditions whose result equals the base run exactly (same period and f_path)."""
+    out = []
+    for k, v in sorted(des.items()):
+        b = des.get((k[0], "base", k[2]))
+        if b and k[1] != "base" and v["period_ns"] == b["period_ns"] and v["f_path"] == b["f_path"] \
+                and v["wns_ns"] == b["wns_ns"]:
+            out.append(k)
+    return out
+
+
+def main_effects_ro(ro: dict, info: str = "") -> list[tuple[str, str, float, float]]:
     """(factor, level, f_ro, delta) for each single-factor change from the baseline; the
     input-pin factor is taken relative to the LUT6 chain on pin A1."""
-    base = baseline_key(ro)
+    base = baseline_key(ro, info)
     fb = ro[base]["f_ro"]
     out = [("baseline", " / ".join(base), fb, 0.0)]
 
@@ -161,9 +220,22 @@ def analyse(sweep: Path) -> tuple[str, list[list]]:
 
     # ---- RO main effects
     L += ["## Ring-oscillator chain: one factor at a time", "| factor | level | f_RO | Δ vs baseline |", "|---|---|---|---|"]
-    for fac, lvl, f, d in main_effects_ro(ro):
+    for fac, lvl, f, d in main_effects_ro(ro, info):
         L.append(f"| {fac} | {lvl} | {f:.3f} | {d:+.3f} |")
     L.append("")
+
+    # ---- input-pin delay separated from routing
+    ps = pin_separation(ro)
+    if ps:
+        L += ["## Input-pin delay at identical placement (LUT6 on A1 / A3 / A6)",
+              "Same part, grade, corner and placement; Vivado gives every pin the same LUT cell delay and books",
+              "the pin-dependent part as net delay, so the differences below are input-pin delay, not routing.", "",
+              "| part | grade | corner | placement | LUT ns (spread over pins) | net A6 ns | net LUT1 ns | A1 − A6 ns | A3 − A6 ns |",
+              "|---|---|---|---|---|---|---|---|---|"]
+        for r in ps:
+            L.append(f"| {r['part']} | {r['grade']} | {r['corner']} | {r['mode']} | {r['lut_ns']:.3f} ({r['lut_spread_ns']:.3f}) | "
+                     f"{r['net_a6']:.3f} | {r['net_lut1']:.3f} | {r['a1_minus_a6']:.3f} | {r['a3_minus_a6']:.3f} |")
+        L.append("")
 
     # ---- RO full table
     L += ["## Ring-oscillator chain: every combination", "| part | grade | corner | style | pin | placement | LUT ns | net ns | f_RO |", "|---|---|---|---|---|---|---|---|---|"]
@@ -203,7 +275,40 @@ def analyse(sweep: Path) -> tuple[str, list[list]]:
             if dc and fc:
                 rr = [resource_factor(a, b, c) for a in (min(fc), max(fc)) for b in (min(dc), max(dc)) for c in (r_lo, r_hi)]
                 L.append(f"- {corner} corner only: f_RO {min(dc):.3f}–{max(dc):.3f}, f_path {min(fc):.3f}–{max(fc):.3f}, ρ {min(rr):.3f}–{max(rr):.3f}")
-        rows = [[lo, hi, fro[0], fro[1], fpa[0], fpa[1]]]
+        rows = []
+
+        # by chain style, and with only the design runs that met timing
+        met = [v["f_path"] for v in des.values() if v["wns_ns"] is not None and v["wns_ns"] >= 0]
+        failed = sorted({(k[0], k[1]) for k, v in des.items() if v["wns_ns"] is not None and v["wns_ns"] < 0})
+        L += ["", "### ρ by oscillator chain style (all corners, dense placements)",
+              "| chain style | f_RO | ρ, all design runs | ρ, design runs that met timing | K = 1.56·ρ (all) | 20-year margin, κ = 1.56 (all) |",
+              "|---|---|---|---|---|---|"]
+        for name, flt in RO_SUBSETS:
+            f = [d["f_ro"] for k, d in ro.items() if k[5] != "spread" and flt(k)]
+            if not f:
+                continue
+            a = rho_range(f, fpaths, r_lo, r_hi)
+            b = rho_range(f, met, r_lo, r_hi) if met else (float("nan"),) * 2
+            L.append(f"| {name} | {min(f):.3f}–{max(f):.3f} | {a[0]:.3f}–{a[1]:.3f} | {b[0]:.3f}–{b[1]:.3f} | "
+                     f"{1.56*a[0]:.2f}–{1.56*a[1]:.2f} | {1.56*a[0]*m1:.1f}–{1.56*a[1]*m1:.1f} % |")
+            rows.append([name, "all", a[0], a[1], min(f), max(f), min(fpaths), max(fpaths)])
+            if met:
+                rows.append([name, "timing met", b[0], b[1], min(f), max(f), min(met), max(met)])
+        if failed:
+            L += ["", f"Design runs with negative WNS after pass 2 ({len(failed)} design/condition pairs; their paths are "
+                  "still valid static timing, but of a design that did not close): "
+                  + ", ".join(f"{d} {c}" for d, c in failed) + "."]
+            if met:
+                L.append(f"f_path over the {len(met)} runs that met timing: {min(met):.3f}–{max(met):.3f}.")
+        same = identical_to_base(des)
+        if same:
+            L += ["", "Conditions that reproduce the base run exactly (same period, WNS and f_path), i.e. the "
+                  "setting did not change the implementation of that design: "
+                  + ", ".join(sorted({f"{d} {c}" for d, c, _ in same})) + "."]
+        L += ["", "Per design (all conditions, both corners): "
+              + "; ".join(f"{d} {min(v):.3f}–{max(v):.3f} (median {float(np.median(v)):.3f})"
+                          for d in sorted({k[0] for k in des})
+                          for v in [[x['f_path'] for k, x in des.items() if k[0] == d]]) + "."]
     L.append("")
     return "\n".join(L), rows
 
@@ -217,6 +322,6 @@ if __name__ == "__main__":
     print("wrote", target)
     with open(target.with_name("sweep_table.csv"), "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["rho_min", "rho_max", "f_ro_min", "f_ro_max", "f_path_min", "f_path_max"])
+        w.writerow(["ro_subset", "design_subset", "rho_min", "rho_max", "f_ro_min", "f_ro_max", "f_path_min", "f_path_max"])
         w.writerows(rows)
     print(text)

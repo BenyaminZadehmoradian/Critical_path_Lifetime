@@ -88,3 +88,36 @@ vivado_sta_run3:
     Coutet's oscillators were packed two stages per LUT6 (O5/O6) within two adjacent slices
     and driven through mixed input pins A1-A5 (thesis Fig. 111, p.154); the chain used here
     is one LUT1 per LUT6 on I0. The sweep (run_sweep.tcl) covers packing and pins.
+
+vivado_sta_run4:                # sensitivity sweep over synthesis/implementation conditions
+  source_run: run4                                   # vivado/local_run/results_run4 (see RUNS.md)
+  source_manifest_sha256: 303801cca2cc4a215315310ed3eee774d10873a76c23f9ae0b0428f32e6c1a75
+  analysis: results/studies/run4/SUMMARY_sweep.md    # analyze_sweep.py
+  ro_combinations: 150          # 5 part/grade pairs x {Slow, Fast} x 5 chain variants x 3 dense placements
+  design_runs: 84               # 3 designs x 14 conditions x {Slow, Fast}
+  f_ro_range: [0.598, 0.884]
+  f_path_range: [0.538, 0.868]
+  f_path_per_design:            # all conditions, both corners
+    aes:      [0.769, 0.868]
+    picorv32: [0.727, 0.818]
+    sha256:   [0.538, 0.634]
+  rho_all_styles: [0.793, 1.341]
+  rho_coutet_packing: [0.911, 1.251]   # two stages per LUT6_2, f_RO 0.767-0.811
+  rho_lut1: [0.799, 1.200]
+  rho_timing_met_only: [0.793, 1.337]  # 62 of 84 design runs; f_path 0.542-0.868
+  lut_cell_delay_same_for_all_pins: true   # Slow -1: 0.124 ns on A1, A3, A6
+  pin_delay_a1_minus_a6_ns:     # extra net delay of pin A1 over A6 at identical placement, Slow corner
+    xc7a35tcpg236-1: [0.510, 0.539]
+    xc7a35tcpg236-2: [0.430, 0.466]
+    xc7a35tcpg236-3: [0.393, 0.413]
+    xc7a100tcsg324-1: [0.510, 0.566]
+  no_effect: [grade_industrial]        # identical delays to commercial for every RO and design run
+  timing_not_met: >
+    11 design/condition pairs ended pass 2 with negative WNS (sha256 in 9 conditions, aes
+    period_tight and place_timing); they are kept, and rho_timing_met_only excludes them.
+  proxy_bias_note: >
+    The pin-dependent part of the LUT delay is booked as net (UG906 v2022.2 p.236) and is
+    large: up to 0.57 ns per stage for pin A1 against a 0.124 ns LUT cell delay. The
+    0.05 ns shift used for run 3 is therefore a lower bound on the misbooking; how much of
+    it falls on oscillator stages versus path levels depends on the pins the router chose,
+    which the timing reports do not show for the designs.
