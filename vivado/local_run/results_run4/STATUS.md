@@ -9,3 +9,4 @@ the state of the last snapshot.
 |---|---|---|---|
 | 2026-10-16 08:40 | 150 / 150 (300 reports, 4 parts) | 2 / 42 (picorv32: base, synth_area) | 0 |
 | 2026-10-16 09:47 | 150 / 150 | 10 / 42 (picorv32: base … period_relaxed; density_85 in progress) | 0 |
+| 2026-10-16 10:47 | 150 / 150 | 15 / 42 (picorv32 all 14 done; aes: base done, synth_area in progress) | 0 |

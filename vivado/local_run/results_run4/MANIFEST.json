@@ -43,12 +43,24 @@
   },
   "outputs": {
     "STATUS.md": {
-      "sha256": "03718a9f2a4d3531572d7169a4ccd372382725a3b5ae07dddda8d68156b5b5c3",
-      "bytes": 654
+      "sha256": "0b2c84d6cd21e599eb511baa03b6dcc8a988b8395d2b3d89701f00da28d785b2",
+      "bytes": 764
     },
     "design_sweep.csv": {
-      "sha256": "a83c546ccb284a327dc0530396cd9f02083a34fd537da2c087a943659ae5f8d8",
-      "bytes": 5374651
+      "sha256": "1dc763dbdc3955f55a09fbc6b5c93b0fd6b7ffc95c98494a6abcc83ae23934c1",
+      "bytes": 8775938
+    },
+    "reports/aes_base_Fast.txt": {
+      "sha256": "acfc9a167614e04b9a906094ebe78ada1c3650983415d400eef17afb8e2cceb4",
+      "bytes": 7016
+    },
+    "reports/aes_base_Slow.txt": {
+      "sha256": "4a78c51b336bb0b0a7cb755bf4908de0251807e47d1221c1fb1036e3abb097a6",
+      "bytes": 6979
+    },
+    "reports/aes_synth_area_Slow.txt": {
+      "sha256": "f104c6d266bc820c0a72550e0007c1407cc6dc7951419e7be6e72b0c9c81731a",
+      "bytes": 7151
     },
     "reports/picorv32_base_Fast.txt": {
       "sha256": "52a442af68c3b8209427cad9312a940175b7ae0ef967ad90036d56ef35f1a711",
@@ -58,12 +70,28 @@
       "sha256": "781c3200f9147915739ee1db5334f1ff46f4a83f50cb7add30ab933de18edd45",
       "bytes": 5243
     },
+    "reports/picorv32_density_85_Fast.txt": {
+      "sha256": "fa60f43af5bd7337f1b0d4207ccd29118e8bd8a724b89ea657873db63fa597ac",
+      "bytes": 6099
+    },
+    "reports/picorv32_density_85_Slow.txt": {
+      "sha256": "b571dff4081077b141414251a6c0f9ebc5ba8be05d1bf2b8ae329fb19bb0516e",
+      "bytes": 8649
+    },
     "reports/picorv32_flatten_full_Fast.txt": {
       "sha256": "19558e93dbb06d4ebf2c9f6996dbb336cabe42f1198f51d3285e37f42eff0103",
       "bytes": 4178
     },
     "reports/picorv32_flatten_full_Slow.txt": {
       "sha256": "b176c6f5397f537477474cdb0e27e5bde4c708e74eb9209ced63135547e619ff",
+      "bytes": 5243
+    },
+    "reports/picorv32_grade_ind_Fast.txt": {
+      "sha256": "8f68192d53773f8b0059f27b8c331efbd7146a6919941a416b94c0f11f70441f",
+      "bytes": 4178
+    },
+    "reports/picorv32_grade_ind_Slow.txt": {
+      "sha256": "5dd4d72a9fd0f3ccdefd1362b30fee00e79e4fa50477df1f02cf409d5e2fd246",
       "bytes": 5243
     },
     "reports/picorv32_period_relaxed_Fast.txt": {
@@ -113,6 +141,22 @@
     "reports/picorv32_route_explore_Slow.txt": {
       "sha256": "a61b0f420afe1faba2eaef133c7003ffc80d7389e289c42c150c896d3db78a6d",
       "bytes": 5243
+    },
+    "reports/picorv32_speed_2_Fast.txt": {
+      "sha256": "005bc1f093c9b97b6fee8ba3d912c153d5da7934e7b80c397b535f75f7c34f50",
+      "bytes": 5327
+    },
+    "reports/picorv32_speed_2_Slow.txt": {
+      "sha256": "587cd2f24c88f8c2e7d4f7ffa62dc46f2b9a0eada049181325b365763745faec",
+      "bytes": 5327
+    },
+    "reports/picorv32_speed_3_Fast.txt": {
+      "sha256": "b6a409db48c9e52d16a310abf0222c30cdf8a3b2b92cd33fd2e64f7aea28a90a",
+      "bytes": 5327
+    },
+    "reports/picorv32_speed_3_Slow.txt": {
+      "sha256": "95e69ff656840a6b5965cecd85d7bb6feb04bc27fe0bb8a6d4ff36cdd7b99f29",
+      "bytes": 5327
     },
     "reports/picorv32_synth_area_Fast.txt": {
       "sha256": "9e8aefba3176d01b5f0d00f5b297a183ea1b91bca0da8d426d9132421a1ccca7",
@@ -1335,12 +1379,12 @@
       "bytes": 46653
     },
     "run_info.txt": {
-      "sha256": "58c1dfa1e10b6db085bce69a8b38eff347644cde6a2d1bd4836e2dfff652777f",
-      "bytes": 63805
+      "sha256": "f39c8ba1e42762cc0a3e9974ebe202f8420ea8d6748db24924423624b69cd23e",
+      "bytes": 64976
     },
     "vivado_sweep.log": {
-      "sha256": "622b374b035035784b0d399b5b4353b91a28c27b990fad95706be22802aa64a6",
-      "bytes": 8787253
+      "sha256": "2eadf9c539066afe3f55679210f0b4f36f295d5ea235ece9ab4df078a2365b7a",
+      "bytes": 9533015
     }
   },
   "used_by": [],
@@ -1348,5 +1392,5 @@
     "Scripts on the run machine verified byte-identical to commit 2169838 (SHA-256 of run_sweep.tcl, lib.tcl, ro_chain.v, export_timing_paths.tcl, run_vivado.tcl compared on 2026-10-16 08:50 UTC).",
     "Backed up from ~/Critical_path_Lifetime/vivado/local_run/sweep while running; STATUS.md lists the snapshots."
   ],
-  "sealed_utc": "2026-10-16T09:46:51+00:00"
+  "sealed_utc": "2026-10-16T10:47:50+00:00"
 }
