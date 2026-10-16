@@ -33,8 +33,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from fpga_aging import celsius_to_kelvin, factor_bounds, load_device, required_delay_margin_percent  # noqa: E402
 
 DENSE_MODES = ("free", "column", "one_per_slice")   # all within one slice column; "spread" is the extreme
-LUT_RE = re.compile(r"LUT\d(?:_2)? \(Prop_lut\w+_I\d_O[56]?\)\s+([0-9.]+)\s+[0-9.]+\s+[rf]\s+g_stage\[(\d+)\]\.u_lut/O[56]?")
-NET_RE = re.compile(r"net \(fo=\d+, routed\)\s+([0-9.]+)\s+[0-9.]+\s+n\[(\d+)\]")
+LUT_LINE = re.compile(r"\b(LUT\d\w*) \(Prop_\w+\)\s+([0-9.]+)\s+[0-9.]+\s+[rf]\s+(\S+)")
+NET_LINE = re.compile(r"net \(fo=\d+, routed\)\s+([0-9.]+)\s+[0-9.]+\s+(\S+)")
 N_CRIT = 50
 
 
@@ -46,13 +46,37 @@ def _f(x):
 
 
 def parse_chain_report(text: str) -> tuple[list[float], list[float]]:
-    """(LUT delays of the chain stages, delays of the internal nets n[1]..n[N-1])."""
-    luts = [float(d) for d, _ in LUT_RE.findall(text)]        # one line per stage (two per LUT6_2 cell)
-    nets = {int(i): float(d) for d, i in NET_RE.findall(text)}
-    if not luts:
+    """(LUT delays of the chain stages, delays of the nets between consecutive stages).
+
+    Position-based, so it works for every chain style: in the data path (from the launch
+    flip-flop's clock-to-Q to the capture flip-flop), chain LUTs are the cells whose name
+    contains "g_stage[" (LUT1/LUT6 cells, or the LUT5/LUT6 halves of a LUT6_2); the nets
+    kept are those strictly between the first and the last chain LUT. The extra LUT1 after
+    the launch register, the net into the first stage and the net to the capture register
+    are excluded. Run 4 showed that LUT6_2 nets are named by pin (u_lut/I1), not n[k].
+    """
+    lines = text.splitlines()
+    try:
+        start = next(i for i, l in enumerate(lines) if "Prop_fdre_C_Q" in l)
+    except StopIteration:
+        start = 0
+    seq = []
+    for l in lines[start:]:
+        if "capture_ff_reg/D" in l and "net" not in l:
+            break
+        m = LUT_LINE.search(l)
+        if m:
+            seq.append(("lut", float(m.group(2)), m.group(3)))
+            continue
+        m = NET_LINE.search(l)
+        if m:
+            seq.append(("net", float(m.group(1)), m.group(2)))
+    idx = [i for i, (k, _, name) in enumerate(seq) if k == "lut" and "g_stage[" in name]
+    if not idx:
         return [], []
-    n = len(luts)
-    return luts, [nets[i] for i in range(1, n) if i in nets]
+    luts = [seq[i][1] for i in idx]
+    nets = [d for k, d, _ in seq[idx[0] + 1: idx[-1]] if k == "net"]
+    return luts, nets
 
 
 def ro_shares(out_dir: Path) -> dict[str, dict]:
