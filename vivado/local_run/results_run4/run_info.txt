@@ -386,3 +386,25 @@ design aes condition synth_area part xc7a35tcpg236-1
   pass 1: period 10.0 ns, WNS 0.312 ns, slices 1277
   pass 2: period 9.688 ns, WNS 0.104 ns, slices 1288
   corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design aes condition synth_perf part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 0.141 ns, slices 1297
+  pass 2: period 9.859 ns, WNS 0.100 ns, slices 1381
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design aes condition flatten_full part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -0.081 ns, slices 1227
+  pass 2: period 10.081 ns, WNS 0.052 ns, slices 1207
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design aes condition place_timing part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 0.080 ns, slices 1943
+  pass 2: period 9.920 ns, WNS -0.006 ns, slices 1770
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design aes condition place_spread part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 0.061 ns, slices 1251
+  pass 2: period 9.939 ns, WNS 0.262 ns, slices 1221
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design aes condition place_netdelay part xc7a35tcpg236-1
