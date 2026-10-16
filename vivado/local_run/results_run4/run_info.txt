@@ -428,3 +428,26 @@ design aes condition period_relaxed part xc7a35tcpg236-1
   corner Slow: exported 2000 paths
   corner Fast: exported 2000 paths
 design aes condition density_85 part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 0.104 ns, slices 1247
+  pblock: SLICE_X0Y0:SLICE_X38Y37 (used 1247, target 1468)
+  pass 2: period 9.896 ns, WNS 0.063 ns, slices 1222
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design aes condition grade_ind part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 0.104 ns, slices 1247
+  pass 2: period 9.896 ns, WNS 0.347 ns, slices 1211
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design aes condition speed_2 part xc7a35tcpg236-2
+  pass 1: period 10.0 ns, WNS 0.651 ns, slices 1367
+  pass 2: period 9.349 ns, WNS 0.669 ns, slices 1334
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design aes condition speed_3 part xc7a35tcpg236-3
+  pass 1: period 10.0 ns, WNS 1.498 ns, slices 1321
+  pass 2: period 8.502 ns, WNS 0.683 ns, slices 1329
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design sha256 condition base part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -2.127 ns, slices 683
+  pass 2: period 12.127 ns, WNS -0.166 ns, slices 674
