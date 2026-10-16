@@ -472,3 +472,23 @@ design sha256 condition place_timing part xc7a35tcpg236-1
   pass 1: period 10.0 ns, WNS -1.463 ns, slices 832
   pass 2: period 11.463 ns, WNS -0.174 ns, slices 725
   corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design sha256 condition place_spread part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -1.899 ns, slices 696
+  pass 2: period 11.899 ns, WNS -0.168 ns, slices 660
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design sha256 condition place_netdelay part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -2.049 ns, slices 690
+  pass 2: period 12.049 ns, WNS 0.015 ns, slices 672
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design sha256 condition route_explore part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -2.127 ns, slices 683
+  pass 2: period 12.127 ns, WNS -0.008 ns, slices 674
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design sha256 condition period_tight part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -2.127 ns, slices 683
+  pass 2: period 9.702 ns, WNS -2.505 ns, slices 666
+  corner Slow: exported 2000 paths

@@ -14,3 +14,4 @@ the state of the last snapshot.
 | 2026-10-16 12:47 | 150 / 150 | 24 / 42 (picorv32 14/14; aes 10/14, density_85 in progress) | 0 |
 | 2026-10-16 13:49 | 150 / 150 | 28 / 42 (picorv32 14/14; aes 14/14; sha256 base in progress) | 0 |
 | 2026-10-16 14:52 | 150 / 150 | 32 / 42 (picorv32 14/14; aes 14/14; sha256 4/14, place_timing in progress) | 0 |
+| 2026-10-16 15:55 | 150 / 150 | 36 / 42 (picorv32 14/14; aes 14/14; sha256 8/14, period_tight in progress) | 0 |
