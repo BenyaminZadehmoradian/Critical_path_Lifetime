@@ -492,3 +492,27 @@ design sha256 condition period_tight part xc7a35tcpg236-1
   pass 1: period 10.0 ns, WNS -2.127 ns, slices 683
   pass 2: period 9.702 ns, WNS -2.505 ns, slices 666
   corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design sha256 condition period_relaxed part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -2.127 ns, slices 683
+  pass 2: period 18.191 ns, WNS 4.123 ns, slices 705
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design sha256 condition density_85 part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -2.127 ns, slices 683
+  pblock: SLICE_X0Y0:SLICE_X28Y27 (used 683, target 804)
+  pass 2: period 12.127 ns, WNS -0.622 ns, slices 604
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design sha256 condition grade_ind part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -2.127 ns, slices 683
+  pass 2: period 12.127 ns, WNS -0.166 ns, slices 674
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design sha256 condition speed_2 part xc7a35tcpg236-2
+  pass 1: period 10.0 ns, WNS 0.064 ns, slices 669
+  pass 2: period 9.936 ns, WNS 0.124 ns, slices 691
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design sha256 condition speed_3 part xc7a35tcpg236-3
+  pass 1: period 10.0 ns, WNS 0.283 ns, slices 656

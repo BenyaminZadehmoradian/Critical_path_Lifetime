@@ -43,12 +43,12 @@
   },
   "outputs": {
     "STATUS.md": {
-      "sha256": "a8f0f847b7471fe3373f04c7cbcaa427f4e36060186758657542c95ccbeaa3c8",
-      "bytes": 1311
+      "sha256": "baf0d6e40e93cf5b9f5e2927b08145ffda4aa48e7a08cd2797212367b240ba30",
+      "bytes": 1387
     },
     "design_sweep.csv": {
-      "sha256": "ca3a2051d30fcaaeca56b1fdc7c911b57da07d7f21017dba0696f2b76eecb841",
-      "bytes": 24519820
+      "sha256": "6861c47c81b925e238c898868bb9fab405ff7182b5b2021ef7d20d8cd4ecbc40",
+      "bytes": 27466638
     },
     "reports/aes_base_Fast.txt": {
       "sha256": "acfc9a167614e04b9a906094ebe78ada1c3650983415d400eef17afb8e2cceb4",
@@ -1482,6 +1482,14 @@
       "sha256": "906bc6d989c567f3c27a63d84926086309ea8d5b8924b2620c934ef3943a7b04",
       "bytes": 10395
     },
+    "reports/sha256_density_85_Fast.txt": {
+      "sha256": "b26ffe0ca1759629ec28001b34c2772be35d99f415b71a144c2cf15b0f4b97f1",
+      "bytes": 12383
+    },
+    "reports/sha256_density_85_Slow.txt": {
+      "sha256": "1355d6f9d1d1aef8cf76dcbc8ccb7fa70e45d8421aa14c4aceef02e157bc44ba",
+      "bytes": 12078
+    },
     "reports/sha256_flatten_full_Fast.txt": {
       "sha256": "26dac2d89d7f695ce02bc6f39f2ad8f09a03cbebfc0c64f0d329136a3012fd21",
       "bytes": 9797
@@ -1489,6 +1497,26 @@
     "reports/sha256_flatten_full_Slow.txt": {
       "sha256": "ec9e703d10f2e60f88300b029ce6ead4d99446d7392d695195a20261dc4ec791",
       "bytes": 9597
+    },
+    "reports/sha256_grade_ind_Fast.txt": {
+      "sha256": "62f9155ccb7e5b967d30661a31359ecc61e3db1624784774543d328b172fd09c",
+      "bytes": 10387
+    },
+    "reports/sha256_grade_ind_Slow.txt": {
+      "sha256": "eaee2cf813802f148a81a7316e08eff316f376c39d90609d209ad2aaa830b0db",
+      "bytes": 10395
+    },
+    "reports/sha256_period_relaxed_Fast.txt": {
+      "sha256": "af3c69b9756f6b7b79485f5fe1db24e70aef278eca87714faaedbcdf36d94271",
+      "bytes": 11461
+    },
+    "reports/sha256_period_relaxed_Slow.txt": {
+      "sha256": "55d411a5ec54c749860bfd44a9a388b6202d1db15c28c9ce1490ae88c4dd9fdb",
+      "bytes": 11473
+    },
+    "reports/sha256_period_tight_Fast.txt": {
+      "sha256": "d67df87213ce19a3149a83bbff011b8ee8a8d34b63a64def1f2a0ce639bf5cc4",
+      "bytes": 11144
     },
     "reports/sha256_period_tight_Slow.txt": {
       "sha256": "0cec78a011654ac712c43de4c59b4744ce63df685f264f2fea8d8c82b47353ea",
@@ -1526,6 +1554,14 @@
       "sha256": "d11191e334128e57ebcd22f102c119265c9fd5105df822b5f027a40b01f0d943",
       "bytes": 10032
     },
+    "reports/sha256_speed_2_Fast.txt": {
+      "sha256": "ba9d52989df9aa9b890b9dfa4b7be1479512448958cd55218a2958dfd13dc3e9",
+      "bytes": 10698
+    },
+    "reports/sha256_speed_2_Slow.txt": {
+      "sha256": "0d190e364941879385a1ecf8a87af7922ee77754a8bb976d47007a2e977f03de",
+      "bytes": 9979
+    },
     "reports/sha256_synth_area_Fast.txt": {
       "sha256": "3f77cd2236a4c75161c29eac7a00e4ce48e6fbbf1a32b9851383e59c5ef744f6",
       "bytes": 9504
@@ -1547,12 +1583,12 @@
       "bytes": 46653
     },
     "run_info.txt": {
-      "sha256": "4cec8da95dd5e30a6bddac60336c48c9eacef4b9ddf070782d90a38192b64a13",
-      "bytes": 69884
+      "sha256": "0e0e40293ea22844b69bc56ecf63ad01e560574ed062115b1fc7b7706c3b1d2c",
+      "bytes": 71004
     },
     "vivado_sweep.log": {
-      "sha256": "9a607b52d1b2ba701abfafcb004e33eefed4b13a8fed22281ce27ad755bc19c1",
-      "bytes": 12564891
+      "sha256": "b75389b355eabb4005030f3e1df8fabb3e3b96038fb4a843b537454437325fef",
+      "bytes": 13252125
     }
   },
   "used_by": [],
@@ -1560,5 +1596,5 @@
     "Scripts on the run machine verified byte-identical to commit 2169838 (SHA-256 of run_sweep.tcl, lib.tcl, ro_chain.v, export_timing_paths.tcl, run_vivado.tcl compared on 2026-10-16 08:50 UTC).",
     "Backed up from ~/Critical_path_Lifetime/vivado/local_run/sweep while running; STATUS.md lists the snapshots."
   ],
-  "sealed_utc": "2026-10-16T15:55:10+00:00"
+  "sealed_utc": "2026-10-16T16:57:44+00:00"
 }
