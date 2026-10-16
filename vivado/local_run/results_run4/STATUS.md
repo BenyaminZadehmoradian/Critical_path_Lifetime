@@ -1,0 +1,10 @@
+# Run 4 (sensitivity sweep) — backup of the user's machine
+
+Copied from `~/Critical_path_Lifetime/vivado/local_run/sweep/` on the machine that runs
+Vivado (2025.2.1, tier `full`), so the results can be recovered from GitHub if the local
+files are lost. Snapshots are committed while the run is in progress; this file records
+the state of the last snapshot.
+
+| Snapshot (UTC) | Ring-oscillator runs | Design conditions | Errors |
+|---|---|---|---|
+| 2026-10-16 08:40 | 150 / 150 (300 reports, 4 parts) | 2 / 42 (picorv32: base, synth_area) | 0 |
