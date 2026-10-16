@@ -516,3 +516,7 @@ design sha256 condition speed_2 part xc7a35tcpg236-2
   corner Fast: exported 2000 paths
 design sha256 condition speed_3 part xc7a35tcpg236-3
   pass 1: period 10.0 ns, WNS 0.283 ns, slices 656
+  pass 2: period 9.717 ns, WNS 0.643 ns, slices 661
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+done

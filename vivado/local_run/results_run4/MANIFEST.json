@@ -3,7 +3,7 @@
   "run_id": "run4",
   "kind": "sweep",
   "purpose": "Sensitivity sweep of f_RO / f_path to part, grade, corner, LUT pin, packing, placement and tool directives",
-  "status": "in_progress",
+  "status": "complete",
   "created_utc": "2026-10-16T08:43:41+00:00",
   "machine": {
     "node": "vm",
@@ -38,17 +38,17 @@
     "tier": "full",
     "parts": "xc7a35tcpg236-1 xc7a35tcpg236-2 xc7a35tcpg236-3 xc7a100tcsg324-1",
     "script_version": "sweep-1",
-    "finished": false,
+    "finished": true,
     "error_lines": 0
   },
   "outputs": {
     "STATUS.md": {
-      "sha256": "baf0d6e40e93cf5b9f5e2927b08145ffda4aa48e7a08cd2797212367b240ba30",
-      "bytes": 1387
+      "sha256": "c949f9f4d5ddf74ceaa6dfb6d17d5f474041602aa8a1e1a69ec22d825015dc29",
+      "bytes": 1460
     },
     "design_sweep.csv": {
-      "sha256": "6861c47c81b925e238c898868bb9fab405ff7182b5b2021ef7d20d8cd4ecbc40",
-      "bytes": 27466638
+      "sha256": "44a87bddad941f98f5b9da0a6ae301a92b61675d9dde620d634a95dffe31b8fb",
+      "bytes": 28137382
     },
     "reports/aes_base_Fast.txt": {
       "sha256": "acfc9a167614e04b9a906094ebe78ada1c3650983415d400eef17afb8e2cceb4",
@@ -1562,6 +1562,14 @@
       "sha256": "0d190e364941879385a1ecf8a87af7922ee77754a8bb976d47007a2e977f03de",
       "bytes": 9979
     },
+    "reports/sha256_speed_3_Fast.txt": {
+      "sha256": "343f09f32c46ca83631b2f4c28324b4f0204275660ecc71a578e2a37aab227ed",
+      "bytes": 10289
+    },
+    "reports/sha256_speed_3_Slow.txt": {
+      "sha256": "b94e8ce1e80596b21c65bcef1a3ba38e998c450154782d9f2fac0ce0bafd4955",
+      "bytes": 10321
+    },
     "reports/sha256_synth_area_Fast.txt": {
       "sha256": "3f77cd2236a4c75161c29eac7a00e4ce48e6fbbf1a32b9851383e59c5ef744f6",
       "bytes": 9504
@@ -1583,12 +1591,12 @@
       "bytes": 46653
     },
     "run_info.txt": {
-      "sha256": "0e0e40293ea22844b69bc56ecf63ad01e560574ed062115b1fc7b7706c3b1d2c",
-      "bytes": 71004
+      "sha256": "b59ef3c3ba78315f680f716480b89f5d2fdf73c720ddfbcb965b5df07dbf0634",
+      "bytes": 71131
     },
     "vivado_sweep.log": {
-      "sha256": "b75389b355eabb4005030f3e1df8fabb3e3b96038fb4a843b537454437325fef",
-      "bytes": 13252125
+      "sha256": "2b8cebad5996bb6ffe8cce08587796903385a12c67b6edb4d22bfdc42ff363ab",
+      "bytes": 13286530
     }
   },
   "used_by": [],
@@ -1596,5 +1604,5 @@
     "Scripts on the run machine verified byte-identical to commit 2169838 (SHA-256 of run_sweep.tcl, lib.tcl, ro_chain.v, export_timing_paths.tcl, run_vivado.tcl compared on 2026-10-16 08:50 UTC).",
     "Backed up from ~/Critical_path_Lifetime/vivado/local_run/sweep while running; STATUS.md lists the snapshots."
   ],
-  "sealed_utc": "2026-10-16T16:57:44+00:00"
+  "sealed_utc": "2026-10-16T17:39:05+00:00"
 }

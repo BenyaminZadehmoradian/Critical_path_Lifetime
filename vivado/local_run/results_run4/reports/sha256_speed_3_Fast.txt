@@ -1,0 +1,124 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2.1 (lin64) Build 6403652 Thu Mar 19 13:47:00 MDT 2026
+| Date         : Fri Oct 16 19:09:55 2026
+| Host         : ea06c189 running 64-bit Ubuntu 24.04.5 LTS
+| Command      : report_timing -of_objects {{init_reg_reg/C --> core/w_mem_inst/w_mem_reg[3][0]/D}} -return_string
+| Design       : sha256
+| Device       : 7a35t-cpg236
+| Speed File   : -3  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             4.459ns  (required time - arrival time)
+  Source:                 core/w_mem_inst/w_mem_reg[1][17]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.859ns period=9.717ns})
+  Destination:            core/a_reg_reg[29]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.859ns period=9.717ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Fast Process Corner)
+  Requirement:            9.717ns  (clk rise@9.717ns - clk rise@0.000ns)
+  Data Path Delay:        5.215ns  (logic 2.262ns (43.376%)  route 2.953ns (56.624%))
+  Logic Levels:           18  (CARRY4=7 LUT3=1 LUT4=1 LUT5=4 LUT6=5)
+  Clock Path Skew:        -0.022ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.411ns = ( 10.128 - 9.717 ) 
+    Source Clock Delay      (SCD):    0.432ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=1829, unset)         0.432     0.432    core/w_mem_inst/clk
+    SLICE_X3Y84          FDCE                                         r  core/w_mem_inst/w_mem_reg[1][17]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X3Y84          FDCE (Prop_fdce_C_Q)         0.175     0.607 r  core/w_mem_inst/w_mem_reg[1][17]/Q
+                         net (fo=7, routed)           0.502     1.109    core/w_mem_inst/p_2_in[10]
+    SLICE_X4Y80                                                       r  core/w_mem_inst/w_mem[15][11]_i_11/I3
+    SLICE_X4Y80          LUT5 (Prop_lut5_I3_O)        0.056     1.165 r  core/w_mem_inst/w_mem[15][11]_i_11/O
+                         net (fo=2, routed)           0.211     1.376    core/w_mem_inst/w_mem[15][11]_i_11_n_0
+    SLICE_X5Y80                                                       r  core/w_mem_inst/w_mem[15][11]_i_3/I3
+    SLICE_X5Y80          LUT5 (Prop_lut5_I3_O)        0.140     1.516 r  core/w_mem_inst/w_mem[15][11]_i_3/O
+                         net (fo=2, routed)           0.418     1.934    core/w_mem_inst/w_mem[15][11]_i_3_n_0
+    SLICE_X6Y80                                                       r  core/w_mem_inst/w_mem[15][11]_i_7/I0
+    SLICE_X6Y80          LUT6 (Prop_lut6_I0_O)        0.056     1.990 r  core/w_mem_inst/w_mem[15][11]_i_7/O
+                         net (fo=1, routed)           0.000     1.990    core/w_mem_inst/w_mem[15][11]_i_7_n_0
+    SLICE_X6Y80                                                       r  core/w_mem_inst/w_mem_reg[15][11]_i_2/S[3]
+    SLICE_X6Y80          CARRY4 (Prop_carry4_S[3]_CO[3])
+                                                      0.143     2.133 r  core/w_mem_inst/w_mem_reg[15][11]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     2.133    core/w_mem_inst/w_mem_reg[15][11]_i_2_n_0
+    SLICE_X6Y81                                                       r  core/w_mem_inst/w_mem_reg[15][15]_i_2/CI
+    SLICE_X6Y81          CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.114     2.247 r  core/w_mem_inst/w_mem_reg[15][15]_i_2/O[3]
+                         net (fo=2, routed)           0.131     2.378    core/w_mem_inst/w_new[15]
+    SLICE_X7Y80                                                       r  core/w_mem_inst/e_reg[23]_i_35/I3
+    SLICE_X7Y80          LUT6 (Prop_lut6_I3_O)        0.138     2.516 r  core/w_mem_inst/e_reg[23]_i_35/O
+                         net (fo=2, routed)           0.303     2.819    core/w_mem_inst/w_data[15]
+    SLICE_X7Y81                                                       r  core/w_mem_inst/e_reg[23]_i_27/I1
+    SLICE_X7Y81          LUT3 (Prop_lut3_I1_O)        0.056     2.875 r  core/w_mem_inst/e_reg[23]_i_27/O
+                         net (fo=2, routed)           0.274     3.149    core/w_mem_inst/e_reg[23]_i_27_n_0
+    SLICE_X9Y81                                                       r  core/w_mem_inst/e_reg[23]_i_31/I3
+    SLICE_X9Y81          LUT4 (Prop_lut4_I3_O)        0.056     3.205 r  core/w_mem_inst/e_reg[23]_i_31/O
+                         net (fo=1, routed)           0.000     3.205    core/w_mem_inst/e_reg[23]_i_31_n_0
+    SLICE_X9Y81                                                       r  core/w_mem_inst/e_reg_reg[23]_i_22/S[0]
+    SLICE_X9Y81          CARRY4 (Prop_carry4_S[0]_O[3])
+                                                      0.218     3.423 r  core/w_mem_inst/e_reg_reg[23]_i_22/O[3]
+                         net (fo=2, routed)           0.217     3.640    core/w_mem_inst/e_reg_reg[23]_i_22_n_4
+    SLICE_X10Y85                                                      r  core/w_mem_inst/e_reg[23]_i_14/I3
+    SLICE_X10Y85         LUT5 (Prop_lut5_I3_O)        0.137     3.777 r  core/w_mem_inst/e_reg[23]_i_14/O
+                         net (fo=2, routed)           0.273     4.050    core/w_mem_inst/e_reg[23]_i_14_n_0
+    SLICE_X11Y82                                                      r  core/w_mem_inst/e_reg[23]_i_18/I0
+    SLICE_X11Y82         LUT6 (Prop_lut6_I0_O)        0.056     4.106 r  core/w_mem_inst/e_reg[23]_i_18/O
+                         net (fo=1, routed)           0.000     4.106    core/w_mem_inst/e_reg[23]_i_18_n_0
+    SLICE_X11Y82                                                      r  core/w_mem_inst/e_reg_reg[23]_i_10/S[0]
+    SLICE_X11Y82         CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.199     4.305 r  core/w_mem_inst/e_reg_reg[23]_i_10/CO[3]
+                         net (fo=1, routed)           0.000     4.305    core/w_mem_inst/e_reg_reg[23]_i_10_n_0
+    SLICE_X11Y83                                                      r  core/w_mem_inst/e_reg_reg[27]_i_10/CI
+    SLICE_X11Y83         CARRY4 (Prop_carry4_CI_O[0])
+                                                      0.080     4.385 r  core/w_mem_inst/e_reg_reg[27]_i_10/O[0]
+                         net (fo=4, routed)           0.255     4.640    core/w_mem_inst/p_1_in[24]
+    SLICE_X12Y83                                                      r  core/w_mem_inst/a_reg[27]_i_5/I0
+    SLICE_X12Y83         LUT5 (Prop_lut5_I0_O)        0.133     4.773 r  core/w_mem_inst/a_reg[27]_i_5/O
+                         net (fo=2, routed)           0.200     4.973    core/w_mem_inst/a_reg[27]_i_5_n_0
+    SLICE_X13Y81                                                      r  core/w_mem_inst/a_reg[27]_i_9/I0
+    SLICE_X13Y81         LUT6 (Prop_lut6_I0_O)        0.056     5.029 r  core/w_mem_inst/a_reg[27]_i_9/O
+                         net (fo=1, routed)           0.000     5.029    core/w_mem_inst/a_reg[27]_i_9_n_0
+    SLICE_X13Y81                                                      r  core/w_mem_inst/a_reg_reg[27]_i_2/S[1]
+    SLICE_X13Y81         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.203     5.232 r  core/w_mem_inst/a_reg_reg[27]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     5.232    core/w_mem_inst/a_reg_reg[27]_i_2_n_0
+    SLICE_X13Y82                                                      r  core/w_mem_inst/a_reg_reg[31]_i_2/CI
+    SLICE_X13Y82         CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.113     5.345 r  core/w_mem_inst/a_reg_reg[31]_i_2/O[1]
+                         net (fo=1, routed)           0.169     5.514    core/w_mem_inst/a_reg_reg[31]_i_2_n_6
+    SLICE_X13Y84                                                      r  core/w_mem_inst/a_reg[29]_i_1/I5
+    SLICE_X13Y84         LUT6 (Prop_lut6_I5_O)        0.133     5.647 r  core/w_mem_inst/a_reg[29]_i_1/O
+                         net (fo=1, routed)           0.000     5.647    core/a_new[29]
+    SLICE_X13Y84         FDCE                                         r  core/a_reg_reg[29]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        9.717     9.717 r  
+                                                      0.000     9.717 r  clk (IN)
+                         net (fo=1829, unset)         0.411    10.128    core/clk
+    SLICE_X13Y84         FDCE                                         r  core/a_reg_reg[29]/C
+                         clock pessimism              0.000    10.128    
+                         clock uncertainty           -0.035    10.092    
+    SLICE_X13Y84         FDCE (Setup_fdce_C_D)        0.014    10.106    core/a_reg_reg[29]
+  -------------------------------------------------------------------
+                         required time                         10.106    
+                         arrival time                          -5.647    
+  -------------------------------------------------------------------
+                         slack                                  4.459    
+
+
+
+
+
