@@ -451,3 +451,24 @@ design aes condition speed_3 part xc7a35tcpg236-3
 design sha256 condition base part xc7a35tcpg236-1
   pass 1: period 10.0 ns, WNS -2.127 ns, slices 683
   pass 2: period 12.127 ns, WNS -0.166 ns, slices 674
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design sha256 condition synth_area part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -1.995 ns, slices 660
+  pass 2: period 11.995 ns, WNS 0.017 ns, slices 654
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design sha256 condition synth_perf part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -2.127 ns, slices 683
+  pass 2: period 12.127 ns, WNS -0.166 ns, slices 674
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design sha256 condition flatten_full part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -2.221 ns, slices 667
+  pass 2: period 12.221 ns, WNS -0.367 ns, slices 670
+  corner Slow: exported 2000 paths
+  corner Fast: exported 2000 paths
+design sha256 condition place_timing part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -1.463 ns, slices 832
+  pass 2: period 11.463 ns, WNS -0.174 ns, slices 725
+  corner Slow: exported 2000 paths
