@@ -73,6 +73,26 @@ parts `xc7a35tcpg236-1 xc7a35tcpg236-2 xc7a35tcpg236-3 xc7a100tcsg324-1`; a part
 installed is logged and skipped). Output: `sweep/SUMMARY_sweep.md` (one-factor-at-a-time
 tables, every combination, ρ over the whole sweep), `sweep/sweep_table.csv`, `reports/`.
 
+## Pin versus routing (run 5, script `run_resources.tcl`)
+
+Run 4 showed that Vivado books up to 0.57 ns per stage of LUT input-pin delay as net delay
+on 7 series, so the net share overstates routing by an amount that depends on the pin.
+Run 5 records the physical BEL pin (A1..A6) of every LUT input on every reported path
+(`get_bel_pins`) and the routing nodes of fan-out-1 nets (`get_nodes`), as Sobas did for
+his oscillators (thesis §3.5.2, pp.113-118, Table 3.3), and:
+
+| Part | What | Why |
+|---|---|---|
+| xc7a35tcpg236-1 | LUT6 chains locked to each of A1..A6, LUT1 and LUT6_2 chains, 3 placements, corners Slow / Fast / SlowMin | pin-delay table; pin-corrected f_RO |
+| xc7a35tcpg236-1 | 11 open-source designs (the 3 of run 3 plus SHA-512, ChaCha, BLAKE2s, a double-precision adder, SERV, a 10G Ethernet TX MAC, biRISC-V, NEORV32), 100 worst paths each with full reports | pin-corrected f_path from more than three logic cones |
+| xczu3eg-sbva484-1-i | the same | the 16 nm device Sobas measured: his Table 3.3 checks the extraction, and his r applies natively |
+
+```bash
+source /mnt/data/Apps/2025.2.1/Vivado/settings64.sh
+python3 vivado/local_run/start_run.py resources --tier full --purpose "pin delay vs routing, 11 designs, A7 + ZU3EG"
+python3 vivado/local_run/analyze_resources.py vivado/local_run/runs/<run id>
+```
+
 ## What to send back
 
 For run 3: the whole `vivado/local_run/out/` folder, including `reports/`, and `vivado_run.log`.

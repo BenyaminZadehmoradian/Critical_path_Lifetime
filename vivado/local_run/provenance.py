@@ -34,8 +34,10 @@ INPUTS = {
               "vivado/export_timing_paths.tcl"],
     "sweep": ["vivado/local_run/run_sweep.tcl", "vivado/local_run/lib.tcl",
               "vivado/local_run/ro_chain.v", "vivado/export_timing_paths.tcl"],
+    "resources": ["vivado/local_run/run_resources.tcl", "vivado/local_run/lib.tcl",
+                  "vivado/local_run/ro_chain.v", "vivado/export_timing_paths.tcl"],
 }
-DESIGN_GLOB = "vivado/local_run/designs/**/*.v"
+DESIGN_GLOBS = ("vivado/local_run/designs/**/*.v", "vivado/local_run/designs/**/*.vhd")
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -72,7 +74,7 @@ def git_info(commit: str | None = None) -> dict:
 
 def input_files(kind: str) -> list[str]:
     files = list(INPUTS[kind])
-    files += sorted(str(p.relative_to(ROOT)) for p in ROOT.glob(DESIGN_GLOB))
+    files += sorted(str(p.relative_to(ROOT)) for g in DESIGN_GLOBS for p in ROOT.glob(g))
     return files
 
 

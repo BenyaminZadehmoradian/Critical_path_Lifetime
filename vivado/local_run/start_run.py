@@ -3,6 +3,7 @@ after the run. Use this instead of calling vivado directly.
 
     python3 vivado/local_run/start_run.py sweep --tier full --purpose "sensitivity sweep"
     python3 vivado/local_run/start_run.py local --part xc7a35tcpg236-1 --purpose "baseline"
+    python3 vivado/local_run/start_run.py resources --tier full --purpose "pin vs routing"
 
 Creates vivado/local_run/runs/<UTC date-time>_<kind>[_<label>]/ and refuses to reuse an
 existing directory, so no study can overwrite or mix with another. The Vivado log, all
@@ -24,7 +25,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import provenance as P  # noqa: E402
 
-DRIVER = {"local": "vivado/local_run/run_vivado.tcl", "sweep": "vivado/local_run/run_sweep.tcl"}
+DRIVER = {"local": "vivado/local_run/run_vivado.tcl", "sweep": "vivado/local_run/run_sweep.tcl",
+          "resources": "vivado/local_run/run_resources.tcl"}
 
 
 def build(kind: str, args: argparse.Namespace, run_dir: Path) -> list[str]:
@@ -43,8 +45,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--purpose", required=True, help="one line: what this study is for")
     ap.add_argument("--label", default="", help="optional short tag added to the run id")
     ap.add_argument("--part", default="xc7a35tcpg236-1", help="local runs")
-    ap.add_argument("--tier", default="quick", choices=["quick", "full"], help="sweep runs")
-    ap.add_argument("--parts", nargs="*", help="sweep runs: part list")
+    ap.add_argument("--tier", default="quick", choices=["quick", "full"], help="sweep and resources runs")
+    ap.add_argument("--parts", nargs="*", help="sweep and resources runs: part list")
     ap.add_argument("--runs-dir", default=str(P.HERE / "runs"))
     ap.add_argument("--allow-dirty", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="create the directory and manifest, do not run Vivado")

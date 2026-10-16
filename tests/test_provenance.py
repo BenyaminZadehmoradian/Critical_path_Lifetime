@@ -83,6 +83,18 @@ def test_start_run_isolates_and_refuses_reuse(tmp_path, monkeypatch):
     assert start_run.main(args) == 3                         # refuses the existing directory
 
 
+def test_start_run_resources_kind(tmp_path):
+    import start_run
+
+    assert start_run.main(["resources", "--tier", "full", "--purpose", "t", "--runs-dir", str(tmp_path),
+                           "--dry-run", "--allow-dirty"]) == 0
+    (d,) = list(tmp_path.iterdir())
+    m = P.read_manifest(d)
+    assert any(a.endswith("vivado/local_run/run_resources.tcl") for a in m["command_args"])
+    assert "vivado/local_run/designs/neorv32/neorv32_top.vhd" in m["inputs_sha256"]
+    assert m["command_args"][-2:] == ["full", str(d)]
+
+
 def test_start_run_refuses_dirty_tree(tmp_path, monkeypatch):
     import start_run
 

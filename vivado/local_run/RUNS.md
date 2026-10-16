@@ -12,6 +12,7 @@ missing or added file is detected.
 | run2 | local | `8e58cf1` | 2025.2.1 | xc7a35tcpg236-1 | failed_at_start | Second attempt (script v2); stopped at once with 'No open project', no data | nothing |
 | run3 | local | `1cc875e` | 2025.2.1 | xc7a35tcpg236-1 | complete | Static-timing estimate of f_RO (4 placements) and f_path (picorv32, AES, SHA-256) | paper §13.4; params `vivado_sta_run3`; results/vivado_routing_shares.* |
 | run4 | sweep | `2169838` | 2025.2.1 | xc7a35tcpg236-1 xc7a35tcpg236-2 xc7a35tcpg236-3 xc7a100tcsg324-1 | complete | Sensitivity sweep of f_RO / f_path to part, grade, corner, LUT pin, packing, placement and tool directives | paper §13.5 (sec:sta-sweep), params `vivado_sta_run4`, tests/test_run4_sweep.py; analysis results/studies/run4/ |
+| run5 | resources | (planned) | 2025.2.1 | xc7a35tcpg236-1 xczu3eg-sbva484-1-i | planned | LUT input pin vs routing (get_bel_pins, get_nodes) for chains and 11 designs; Sobas Table 3.3 check on ZU3EG | — |
 
 ## Rules
 

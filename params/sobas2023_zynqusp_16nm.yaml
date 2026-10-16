@@ -88,3 +88,12 @@ sobas2026_long_window:
     0.37 % / 0.74 % instead of 0.44 % / 0.89 %, a difference explained by the rounding of
     Ea (±0.005 eV at 338 K is a factor 1.19). Used in this project only to quantify the
     extrapolation risk of the thesis (8,000 h) parameters; see paper Sec. 'Second Device'.
+
+lut_input_delays:               # Sobas 2023 thesis, Table 3.3 (p.118), ZU3EG
+  source: "Sobas 2023, Sec. 3.5.2, Table 3.3 (p.118); method Eq. (3.12), pp.115-116"
+  method: >
+    Least-squares fit of RO propagation times on the number of routing nodes per category
+    and of LUT input pins A1..A6 used by each RO (get_bel_pins / get_nodes in Vivado).
+    Fig. 3.26 shows the fit to Vivado slow-min delays and to measurements on one board agree.
+  delay_ps: {A1: 104, A2: 91, A3: 69, A4: 62, A5: 31, A6: 14}
+  used_by: "vivado/local_run/analyze_resources.py (comparison with run 5 on xczu3eg)"
