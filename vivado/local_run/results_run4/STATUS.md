@@ -11,3 +11,4 @@ the state of the last snapshot.
 | 2026-10-16 09:47 | 150 / 150 | 10 / 42 (picorv32: base … period_relaxed; density_85 in progress) | 0 |
 | 2026-10-16 10:47 | 150 / 150 | 15 / 42 (picorv32 all 14 done; aes: base done, synth_area in progress) | 0 |
 | 2026-10-16 11:47 | 150 / 150 | 20 / 42 (picorv32 14/14; aes: base … place_spread; place_netdelay in progress) | 0 |
+| 2026-10-16 12:47 | 150 / 150 | 24 / 42 (picorv32 14/14; aes 10/14, density_85 in progress) | 0 |
