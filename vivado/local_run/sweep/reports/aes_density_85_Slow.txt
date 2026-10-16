@@ -1,0 +1,90 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2.1 (lin64) Build 6403652 Thu Mar 19 13:47:00 MDT 2026
+| Date         : Fri Oct 16 14:54:55 2026
+| Host         : ea06c189 running 64-bit Ubuntu 24.04.5 LTS
+| Command      : report_timing -of_objects {{core/enc_block/round_ctr_reg_reg[2]/C --> core/keymem/key_mem_reg[4][73]/D}} -return_string
+| Design       : aes
+| Device       : 7a35t-cpg236
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.063ns  (required time - arrival time)
+  Source:                 core/enc_block/round_ctr_reg_reg[2]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.948ns period=9.896ns})
+  Destination:            core/keymem/key_mem_reg[10][13]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.948ns period=9.896ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            9.896ns  (clk rise@9.896ns - clk rise@0.000ns)
+  Data Path Delay:        9.657ns  (logic 1.572ns (16.279%)  route 8.085ns (83.721%))
+  Logic Levels:           9  (LUT3=1 LUT5=2 LUT6=6)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.820 - 9.896 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    PBlock               Netlist Resource(s)
+  -------------------------------------------------------------------    ----------------------------------------
+                         (clock clk rise edge)        0.000     0.000 r                       
+                                                      0.000     0.000 r                       clk (IN)
+                         net (fo=2989, unset)         0.973     0.973                         core/enc_block/clk
+    SLICE_X29Y14         FDCE                                         r  pb_density           core/enc_block/round_ctr_reg_reg[2]/C
+  -------------------------------------------------------------------    ----------------------------------------
+    SLICE_X29Y14         FDCE (Prop_fdce_C_Q)         0.456     1.429 r  pb_density           core/enc_block/round_ctr_reg_reg[2]/Q
+                         net (fo=7, routed)           0.847     2.276                         core/enc_block/enc_round_nr[2]
+    SLICE_X29Y13                                                      r  pb_density           core/enc_block/FSM_sequential_enc_ctrl_reg[1]_i_3/I1
+    SLICE_X29Y13         LUT6 (Prop_lut6_I1_O)        0.124     2.400 f  pb_density           core/enc_block/FSM_sequential_enc_ctrl_reg[1]_i_3/O
+                         net (fo=6, routed)           0.595     2.995                         core/enc_block/update_type__0[0]
+    SLICE_X28Y14                                                      f  pb_density           core/enc_block/g0_b0_i_18/I1
+    SLICE_X28Y14         LUT6 (Prop_lut6_I1_O)        0.124     3.119 r  pb_density           core/enc_block/g0_b0_i_18/O
+                         net (fo=28, routed)          0.628     3.747                         core/enc_block/g0_b0_i_18_n_0
+    SLICE_X29Y14                                                      r  pb_density           core/enc_block/g0_b0_i_15/I0
+    SLICE_X29Y14         LUT3 (Prop_lut3_I0_O)        0.124     3.871 r  pb_density           core/enc_block/g0_b0_i_15/O
+                         net (fo=32, routed)          0.630     4.501                         core/enc_block/g0_b0_i_15_n_0
+    SLICE_X28Y11                                                      r  pb_density           core/enc_block/g0_b0_i_7/I0
+    SLICE_X28Y11         LUT6 (Prop_lut6_I0_O)        0.124     4.625 r  pb_density           core/enc_block/g0_b0_i_7/O
+                         net (fo=1, routed)           0.580     5.205                         core/enc_block/g0_b0_i_7_n_0
+    SLICE_X29Y17                                                      r  pb_density           core/enc_block/g0_b0_i_1__3/I0
+    SLICE_X29Y17         LUT5 (Prop_lut5_I0_O)        0.124     5.329 r  pb_density           core/enc_block/g0_b0_i_1__3/O
+                         net (fo=32, routed)          1.513     6.842                         core/enc_block/g0_b0_i_1__3_n_0
+    SLICE_X14Y14                                                      r  pb_density           core/enc_block/g1_b5__3/I0
+    SLICE_X14Y14         LUT6 (Prop_lut6_I0_O)        0.124     6.966 r  pb_density           core/enc_block/g1_b5__3/O
+                         net (fo=1, routed)           0.939     7.905                         core/sbox_inst/block_w2_reg[5]_i_3__0_1
+    SLICE_X11Y12                                                      r  pb_density           core/sbox_inst/prev_key1_reg[109]_i_4/I3
+    SLICE_X11Y12         LUT6 (Prop_lut6_I3_O)        0.124     8.029 r  pb_density           core/sbox_inst/prev_key1_reg[109]_i_4/O
+                         net (fo=17, routed)          0.949     8.977                         core/keymem/new_sboxw[5]
+    SLICE_X2Y11                                                       r  pb_density           core/keymem/prev_key1_reg[13]_i_3/I3
+    SLICE_X2Y11          LUT6 (Prop_lut6_I3_O)        0.124     9.101 r  pb_density           core/keymem/prev_key1_reg[13]_i_3/O
+                         net (fo=2, routed)           0.559     9.660                         core/keymem/prev_key1_reg[13]_i_3_n_0
+    SLICE_X1Y9                                                        r  pb_density           core/keymem/key_mem[0][13]_i_1/I0
+    SLICE_X1Y9           LUT5 (Prop_lut5_I0_O)        0.124     9.784 r  pb_density           core/keymem/key_mem[0][13]_i_1/O
+                         net (fo=15, routed)          0.845    10.630                         core/keymem/key_mem_new[13]
+    SLICE_X4Y5           FDCE                                         r  pb_density           core/keymem/key_mem_reg[10][13]/D
+  -------------------------------------------------------------------    ----------------------------------------
+
+                         (clock clk rise edge)        9.896     9.896 r                       
+                                                      0.000     9.896 r                       clk (IN)
+                         net (fo=2989, unset)         0.924    10.820                         core/keymem/clk
+    SLICE_X4Y5           FDCE                                         r  pb_density           core/keymem/key_mem_reg[10][13]/C
+                         clock pessimism              0.000    10.820                           
+                         clock uncertainty           -0.035    10.785                           
+    SLICE_X4Y5           FDCE (Setup_fdce_C_D)       -0.092    10.693    pb_density             core/keymem/key_mem_reg[10][13]
+  -------------------------------------------------------------------
+                         required time                         10.693                           
+                         arrival time                         -10.630                           
+  -------------------------------------------------------------------
+                         slack                                  0.063                           
+
+
+
+
+

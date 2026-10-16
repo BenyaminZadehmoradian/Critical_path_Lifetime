@@ -1,0 +1,84 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2.1 (lin64) Build 6403652 Thu Mar 19 13:47:00 MDT 2026
+| Date         : Fri Oct 16 15:27:58 2026
+| Host         : ea06c189 running 64-bit Ubuntu 24.04.5 LTS
+| Command      : report_timing -of_objects {{core/enc_block/FSM_sequential_enc_ctrl_reg_reg[1]/C --> core/keymem/key_mem_reg[2][11]/D}} -return_string
+| Design       : aes
+| Device       : 7a35t-cpg236
+| Speed File   : -2  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             4.501ns  (required time - arrival time)
+  Source:                 encdec_reg_reg/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.674ns period=9.349ns})
+  Destination:            core/dec_block/block_w1_reg_reg[25]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@4.674ns period=9.349ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Fast Process Corner)
+  Requirement:            9.349ns  (clk rise@9.349ns - clk rise@0.000ns)
+  Data Path Delay:        4.806ns  (logic 0.726ns (15.107%)  route 4.080ns (84.893%))
+  Logic Levels:           7  (LUT2=1 LUT3=2 LUT5=1 LUT6=3)
+  Clock Path Skew:        -0.021ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.390ns = ( 9.739 - 9.349 ) 
+    Source Clock Delay      (SCD):    0.411ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=2989, unset)         0.411     0.411    clk
+    SLICE_X38Y12         FDCE                                         r  encdec_reg_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X38Y12         FDCE (Prop_fdce_C_Q)         0.184     0.595 r  encdec_reg_reg/Q
+                         net (fo=153, routed)         0.408     1.003    core/enc_block/p_1_in[2]
+    SLICE_X37Y12                                                      r  core/enc_block/block_w3_reg[15]_i_12/I1
+    SLICE_X37Y12         LUT3 (Prop_lut3_I1_O)        0.122     1.125 f  core/enc_block/block_w3_reg[15]_i_12/O
+                         net (fo=230, routed)         0.809     1.934    core/keymem/muxed_round_nr[2]
+    SLICE_X50Y28                                                      f  core/keymem/block_w3_reg[15]_i_23/I0
+    SLICE_X50Y28         LUT3 (Prop_lut3_I0_O)        0.056     1.990 r  core/keymem/block_w3_reg[15]_i_23/O
+                         net (fo=128, routed)         1.007     2.997    core/keymem/block_w3_reg[15]_i_23_n_0
+    SLICE_X63Y4                                                       r  core/keymem/block_w2_reg[21]_i_13/I4
+    SLICE_X63Y4          LUT6 (Prop_lut6_I4_O)        0.056     3.053 r  core/keymem/block_w2_reg[21]_i_13/O
+                         net (fo=2, routed)           0.295     3.348    core/keymem/block_w2_reg[21]_i_13_n_0
+    SLICE_X58Y8                                                       r  core/keymem/block_w2_reg[21]_i_5/I4
+    SLICE_X58Y8          LUT6 (Prop_lut6_I4_O)        0.056     3.404 r  core/keymem/block_w2_reg[21]_i_5/O
+                         net (fo=18, routed)          0.737     4.141    core/keymem/p_0_in116_in[5]
+    SLICE_X53Y20                                                      r  core/keymem/block_w2_reg[16]_i_8/I1
+    SLICE_X53Y20         LUT2 (Prop_lut2_I1_O)        0.056     4.197 r  core/keymem/block_w2_reg[16]_i_8/O
+                         net (fo=4, routed)           0.505     4.702    core/keymem/dec_block/p_277_in[1]
+    SLICE_X53Y26                                                      r  core/keymem/block_w1_reg[25]_i_5/I1
+    SLICE_X53Y26         LUT5 (Prop_lut5_I1_O)        0.140     4.842 r  core/keymem/block_w1_reg[25]_i_5/O
+                         net (fo=1, routed)           0.318     5.160    core/dec_block/block_w1_reg_reg[25]_2
+    SLICE_X47Y27                                                      r  core/dec_block/block_w1_reg[25]_i_1/I4
+    SLICE_X47Y27         LUT6 (Prop_lut6_I4_O)        0.056     5.216 r  core/dec_block/block_w1_reg[25]_i_1/O
+                         net (fo=1, routed)           0.000     5.216    core/dec_block/block_w1_reg[25]_i_1_n_0
+    SLICE_X47Y27         FDCE                                         r  core/dec_block/block_w1_reg_reg[25]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        9.349     9.349 r  
+                                                      0.000     9.349 r  clk (IN)
+                         net (fo=2989, unset)         0.390     9.739    core/dec_block/clk
+    SLICE_X47Y27         FDCE                                         r  core/dec_block/block_w1_reg_reg[25]/C
+                         clock pessimism              0.000     9.739    
+                         clock uncertainty           -0.035     9.704    
+    SLICE_X47Y27         FDCE (Setup_fdce_C_D)        0.013     9.717    core/dec_block/block_w1_reg_reg[25]
+  -------------------------------------------------------------------
+                         required time                          9.717    
+                         arrival time                          -5.216    
+  -------------------------------------------------------------------
+                         slack                                  4.501    
+
+
+
+
+
