@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from analyze_local import N_CRIT, parse_chain_report  # noqa: E402
+import provenance as PV  # noqa: E402
 from fpga_aging import celsius_to_kelvin, load_device, required_delay_margin_percent, resource_factor  # noqa: E402
 from fpga_aging.params import load_yaml  # noqa: E402
 
@@ -210,8 +211,11 @@ def analyse(sweep: Path) -> tuple[str, list[list]]:
 if __name__ == "__main__":
     sd = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "sweep"
     text, rows = analyse(sd)
-    (sd / "SUMMARY_sweep.md").write_text(text, encoding="utf-8")
-    with open(sd / "sweep_table.csv", "w", newline="") as fh:
+    text = PV.stamp(sd) + "\n" + text
+    target = PV.analysis_target(sd, "SUMMARY_sweep.md")
+    target.write_text(text, encoding="utf-8")
+    print("wrote", target)
+    with open(target.with_name("sweep_table.csv"), "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["rho_min", "rho_max", "f_ro_min", "f_ro_max", "f_path_min", "f_path_max"])
         w.writerows(rows)

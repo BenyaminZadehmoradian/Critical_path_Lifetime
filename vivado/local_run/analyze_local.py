@@ -29,7 +29,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import provenance as PV  # noqa: E402
 from fpga_aging import celsius_to_kelvin, factor_bounds, load_device, required_delay_margin_percent  # noqa: E402
 
 DENSE_MODES = ("free", "column", "one_per_slice")   # all within one slice column; "spread" is the extreme
@@ -262,6 +264,8 @@ def design_shares_shifted(path: Path, design: str, delta: float) -> float:
 
 if __name__ == "__main__":
     od = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "out"
-    text = analyse(od)
-    (od / "SUMMARY_local.md").write_text(text, encoding="utf-8")
+    text = PV.stamp(od) + "\n" + analyse(od)
+    target = PV.analysis_target(od, "SUMMARY_local.md")
+    target.write_text(text, encoding="utf-8")
+    print("wrote", target)
     print(text)

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "run_id": "run2",
+  "kind": "local",
+  "purpose": "Second attempt (script v2); stopped at once, no data",
+  "status": "failed_at_start",
+  "created_utc": "2026-10-16T08:44:11+00:00",
+  "machine": {
+    "node": "vm",
+    "system": "Linux"
+  },
+  "code": {
+    "commit": "8e58cf1ebbf01e4961479d48c8b94696ed0ef27e",
+    "dirty": false,
+    "source": "git history"
+  },
+  "inputs_sha256": {
+    "vivado/local_run/run_vivado.tcl": "57e1bb4f0b99352ec234f789569203f2aea357edb704adfc344c67171b40c641",
+    "vivado/local_run/ro_chain.v": "d6d6a42f47d63762dba27ff5ea164f61fb5557022ce8b5e040174071e2ddd823",
+    "vivado/export_timing_paths.tcl": "dd90f98d69e9e6d35f6bbb25e8f11f297219948c95b1f530cec0aa0b4b364f9b",
+    "vivado/local_run/designs/aes/aes.v": "bc52be90d3d1da1ab8cd20a1b126d7e8f55ae4a721e0d478fdf7f901906129cb",
+    "vivado/local_run/designs/aes/aes_core.v": "06259118659263d2cc1e9880854c51a981659841e5e6a6179d536fce6c93aa59",
+    "vivado/local_run/designs/aes/aes_decipher_block.v": "ab2bcfd2b665b0a41e2b6eec83c7ea1832094865922a0c7c83a93eed00ef3b13",
+    "vivado/local_run/designs/aes/aes_encipher_block.v": "333d985833e52e1072ef7705910ebf7d8788d99c3e97c67c4915e524ef7b7c3f",
+    "vivado/local_run/designs/aes/aes_inv_sbox.v": "2e64290bf10830008b6cb58427af39e2c6ae9dff5f4cfc282d3afba0cb8dbc35",
+    "vivado/local_run/designs/aes/aes_key_mem.v": "d5fbd6124f7b4ac2a50a2dcfaa2a02bfe65f8cb9a387b3488111a257e833ca55",
+    "vivado/local_run/designs/aes/aes_sbox.v": "60e7939de3a539176a8514c2e4a477f603173e6ae40512517ed6dfaaa7483fd9",
+    "vivado/local_run/designs/picorv32/picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "vivado/local_run/designs/sha256/sha256.v": "091d2338614c2f14dd61f663fe172a912616c76ac4a78c31be7b55e93a89b1cd",
+    "vivado/local_run/designs/sha256/sha256_core.v": "81ea4b865b09ab42034ada6acfeaa2ea2880d39918878aaaa816852677840192",
+    "vivado/local_run/designs/sha256/sha256_k_constants.v": "78a9600a6968eb0dc04a3a9fdc6329d3b503044b5a2561263b1cdab18f657007",
+    "vivado/local_run/designs/sha256/sha256_w_mem.v": "0b4de636364625e34e771bb26363d24f4a4bcae6579d0f8cd3e86d7e5c14354a"
+  },
+  "command_args": [],
+  "tool": {
+    "vivado_version": "2025.2.1",
+    "part": "xc7a35tcpg236-1",
+    "script_version": "2",
+    "finished": false,
+    "error_lines": 0
+  },
+  "outputs": {
+    "run_info.txt": {
+      "sha256": "cc5d83c066823f57a98fc0ba4a5d7f4314c8bf1bf54ae27bb4e64069321e8011",
+      "bytes": 65
+    },
+    "vivado_run.log": {
+      "sha256": "c39debf3e9d0dde9b7a2dcdcabe6f33d13b1daf197bd8b4c863c0e59f637d888",
+      "bytes": 8886
+    }
+  },
+  "used_by": [],
+  "notes": [
+    "Recovered from git commit d9d6a22 (pushed by the user on 2026-10-15).",
+    "Failure: get_sites called before any design was open ('No open project'); fixed in 1cc875e (v2.1).",
+    "Not used for any number in the paper."
+  ],
+  "sealed_utc": "2026-10-16T08:44:11+00:00"
+}

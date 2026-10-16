@@ -6,6 +6,24 @@ of a real critical path (`f_path`). Vivado's static timing gives both. This fold
 that analysis. It needs Vivado (the free ML Standard edition is enough for xc7a35t) and no
 board.
 
+## Isolation and traceability (read first)
+
+Every study has its own directory and a `MANIFEST.json`; the index is `RUNS.md`. Start new
+studies with `start_run.py` (never call `vivado` directly), so the study gets a fresh
+directory, the code commit and the SHA-256 of every input are recorded before Vivado starts,
+and the outputs are hashed when it stops:
+
+```bash
+source /mnt/data/Apps/2025.2.1/Vivado/settings64.sh
+python3 vivado/local_run/start_run.py sweep --tier full --purpose "what this study is for"
+python3 vivado/local_run/start_run.py local --part xc7a35tcpg236-1 --purpose "..."
+python3 vivado/local_run/analyze_sweep.py vivado/local_run/runs/<run id>
+```
+
+`tests/test_provenance.py` checks every committed study against its manifest, the inputs
+against the recorded git commit, and the params that adopt a study against the hash of its
+manifest.
+
 ## Results
 
 Run 3 (Vivado 2025.2.1, xc7a35tcpg236-1) is in `results_run3/` and in the paper

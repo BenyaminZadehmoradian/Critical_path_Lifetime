@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "run_id": "run3",
+  "kind": "local",
+  "purpose": "Static-timing estimate of f_RO (4 placements) and f_path (picorv32, AES, SHA-256)",
+  "status": "complete",
+  "created_utc": "2026-10-16T08:43:41+00:00",
+  "machine": {
+    "node": "vm",
+    "system": "Linux"
+  },
+  "code": {
+    "commit": "1cc875ef291c471d10a28bac1706b04948c44e1b",
+    "dirty": false,
+    "source": "git history"
+  },
+  "inputs_sha256": {
+    "vivado/local_run/run_vivado.tcl": "9d9078d8e8b2d3722f5e2a2455e0e361540740d00914e61a344f3d6f5648e8ec",
+    "vivado/local_run/ro_chain.v": "d6d6a42f47d63762dba27ff5ea164f61fb5557022ce8b5e040174071e2ddd823",
+    "vivado/export_timing_paths.tcl": "dd90f98d69e9e6d35f6bbb25e8f11f297219948c95b1f530cec0aa0b4b364f9b",
+    "vivado/local_run/designs/aes/aes.v": "bc52be90d3d1da1ab8cd20a1b126d7e8f55ae4a721e0d478fdf7f901906129cb",
+    "vivado/local_run/designs/aes/aes_core.v": "06259118659263d2cc1e9880854c51a981659841e5e6a6179d536fce6c93aa59",
+    "vivado/local_run/designs/aes/aes_decipher_block.v": "ab2bcfd2b665b0a41e2b6eec83c7ea1832094865922a0c7c83a93eed00ef3b13",
+    "vivado/local_run/designs/aes/aes_encipher_block.v": "333d985833e52e1072ef7705910ebf7d8788d99c3e97c67c4915e524ef7b7c3f",
+    "vivado/local_run/designs/aes/aes_inv_sbox.v": "2e64290bf10830008b6cb58427af39e2c6ae9dff5f4cfc282d3afba0cb8dbc35",
+    "vivado/local_run/designs/aes/aes_key_mem.v": "d5fbd6124f7b4ac2a50a2dcfaa2a02bfe65f8cb9a387b3488111a257e833ca55",
+    "vivado/local_run/designs/aes/aes_sbox.v": "60e7939de3a539176a8514c2e4a477f603173e6ae40512517ed6dfaaa7483fd9",
+    "vivado/local_run/designs/picorv32/picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "vivado/local_run/designs/sha256/sha256.v": "091d2338614c2f14dd61f663fe172a912616c76ac4a78c31be7b55e93a89b1cd",
+    "vivado/local_run/designs/sha256/sha256_core.v": "81ea4b865b09ab42034ada6acfeaa2ea2880d39918878aaaa816852677840192",
+    "vivado/local_run/designs/sha256/sha256_k_constants.v": "78a9600a6968eb0dc04a3a9fdc6329d3b503044b5a2561263b1cdab18f657007",
+    "vivado/local_run/designs/sha256/sha256_w_mem.v": "0b4de636364625e34e771bb26363d24f4a4bcae6579d0f8cd3e86d7e5c14354a"
+  },
+  "command_args": [],
+  "tool": {
+    "vivado_version": "2025.2.1",
+    "part": "xc7a35tcpg236-1",
+    "script_version": "2.1",
+    "finished": true,
+    "error_lines": 0
+  },
+  "outputs": {
+    "SUMMARY_local.md": {
+      "sha256": "7f9bdc3ff4fbb5e15f7878d6294a1c447d5bbb81b6257d3ccc059e8c42ce22e2",
+      "bytes": 2197
+    },
+    "design_paths.csv": {
+      "sha256": "6af83099feb6c0f91c3340f83c4052fa97dfbf1d678ec9526c607a56c9d14057",
+      "bytes": 794579
+    },
+    "reports/aes_timing_summary.txt": {
+      "sha256": "3f4b2ff06d561799076fd8bdc064b687981d4504910e65394d39393f9496fe58",
+      "bytes": 17839
+    },
+    "reports/aes_worst_path.txt": {
+      "sha256": "2e46cf3a016f4eaf666897ab3365de9ac9abd309ce0d0ece764386355dcf14db",
+      "bytes": 6979
+    },
+    "reports/picorv32_timing_summary.txt": {
+      "sha256": "67e6ea264668b9325aac9cd81d6bd2049509a5d5a14afd21f03b16864ecd29e7",
+      "bytes": 16544
+    },
+    "reports/picorv32_worst_path.txt": {
+      "sha256": "78d94f0212334a69b906bce6c907159ba19e73d0a1db79357a8889ff2723e624",
+      "bytes": 5243
+    },
+    "reports/ro_column_16.txt": {
+      "sha256": "c710a76e7c8bf8616b855a80e749241740875f0feb3a740dfc1ff5418ac155b6",
+      "bytes": 9709
+    },
+    "reports/ro_column_4.txt": {
+      "sha256": "dc88e085cabdd047af9a3378a6edb68c945496b590f4abef1a19870379d3b0f8",
+      "bytes": 6531
+    },
+    "reports/ro_column_8.txt": {
+      "sha256": "33d341b213393850da192dd88ae0fa321c411117f615e72c5ac8a72a5cd80299",
+      "bytes": 7584
+    },
+    "reports/ro_free_16.txt": {
+      "sha256": "d0dd880536d5b637603e57a7b7fc6189d7fc5bed54a5d0e96bbdb7a705989ccf",
+      "bytes": 9709
+    },
+    "reports/ro_free_4.txt": {
+      "sha256": "7527eb86ce01bc4dad9c4935a18247bc5cad3f3a6e0ac916686de66531bb0b9b",
+      "bytes": 6532
+    },
+    "reports/ro_free_8.txt": {
+      "sha256": "7327c65332a1be92b43c2808444ee745509508334462a0afce704b49d2303847",
+      "bytes": 7584
+    },
+    "reports/ro_one_per_slice_16.txt": {
+      "sha256": "f260537c0ed21d714c693216e43e52960185b517ffb10bd2f56dc120be7576cc",
+      "bytes": 9709
+    },
+    "reports/ro_one_per_slice_4.txt": {
+      "sha256": "514ff39ff5176e978d4f33edbe1597370d16a6e1639f9dc2f4cdb59cdf33f8ee",
+      "bytes": 6532
+    },
+    "reports/ro_one_per_slice_8.txt": {
+      "sha256": "e9262beb8162b8dbd779343cbd331b38dbb961ed135f71862b980c9284c91ba6",
+      "bytes": 7584
+    },
+    "reports/ro_spread_16.txt": {
+      "sha256": "8f622ab8480bf1eb1113d9a8b137cd4f05adc2a59b81361f56f233cb11888ac5",
+      "bytes": 9712
+    },
+    "reports/ro_spread_4.txt": {
+      "sha256": "60608f8c99d7176094415c59c6ff9040b02602bc71932d031b100357cc9ddc75",
+      "bytes": 6532
+    },
+    "reports/ro_spread_8.txt": {
+      "sha256": "6001607f2d1323d531e16f6f10c2586ad9aed5ae40f5f3eafdb0b74095b72259",
+      "bytes": 7587
+    },
+    "reports/sha256_timing_summary.txt": {
+      "sha256": "6376e81fcbca3c5b230a3392ece3375e66d1dc9316b1f870f27827e6a5508d8c",
+      "bytes": 20233
+    },
+    "reports/sha256_worst_path.txt": {
+      "sha256": "e8164f395a46ea89af821cef5b3fe5d8245c7408a25282bb7d198c2ca25bde8a",
+      "bytes": 10395
+    },
+    "ro_chain_paths.csv": {
+      "sha256": "6f409c43a2611e6525a99b4dda2a1655098ed5a1f6061012770d2fcc39ecf76c",
+      "bytes": 1567
+    },
+    "run_info.txt": {
+      "sha256": "ff3bc3db89d882bfddebe621752c64aa20f25f0990f9f2bf93ec4811978bfe11",
+      "bytes": 3895
+    },
+    "vivado_run.log": {
+      "sha256": "acad682d80fa59a3c81d6bbd93183474b9e7aa6cda5b633f8506febb8c2fb17e",
+      "bytes": 1005053
+    }
+  },
+  "used_by": [],
+  "notes": [
+    "Code identified by script_version 2.1 in run_info.txt, first introduced in 1cc875e.",
+    "Used by: paper sec:sta (13.4), params/path_mapping_factors.yaml vivado_sta_run3, results/vivado_routing_shares.csv, tests/test_local_vivado_run.py."
+  ],
+  "sealed_utc": "2026-10-16T08:43:41+00:00"
+}

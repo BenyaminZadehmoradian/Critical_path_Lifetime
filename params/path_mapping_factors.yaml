@@ -61,6 +61,8 @@ dynamic_over_static_16nm: 0.333
 # Caveat: 7-series Vivado books the variable part of LUT delay as net delay (UG906 p.236),
 # so these are "Vivado net shares", used as a proxy for physical routing shares.
 vivado_sta_run3:
+  source_run: run3                                   # vivado/local_run/results_run3 (see RUNS.md)
+  source_manifest_sha256: 2d14c2347e571bba16a5e21288d3d1f034e384cf4a90ad75ae6fe46f85d7ed52
   lut1_delay_ns: 0.124
   ro_chain_net_share:           # mean net / (net + LUT) per stage, N = 4, 8, 16 pooled
     free: 0.641

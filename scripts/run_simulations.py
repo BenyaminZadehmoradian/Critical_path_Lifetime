@@ -369,6 +369,37 @@ def amouri_comparison():
     return rows
 
 
+def write_provenance():
+    """results/PROVENANCE.json: the code and parameters that produced results/, and the
+    SHA-256 of every output, so each number in results/ can be traced and re-checked."""
+    import hashlib
+    import json
+    import subprocess
+
+    def sha(p):
+        return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+    def git(*a):
+        try:
+            return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            return ""
+
+    inputs = sorted([*ROOT.glob("params/*.yaml"), *ROOT.glob("src/fpga_aging/*.py"),
+                     ROOT / "scripts" / "run_simulations.py", ROOT / "scripts" / "_plotstyle.py"])
+    outputs = sorted(p for p in OUT.glob("*") if p.is_file() and p.name != "PROVENANCE.json")
+    prov = {
+        "producer": "scripts/run_simulations.py",
+        "code_commit": git("rev-parse", "HEAD"),
+        "dirty": bool(git("status", "--porcelain", "--", "params", "src", "scripts")),
+        "inputs_sha256": {str(p.relative_to(ROOT)): sha(p) for p in inputs},
+        "outputs_sha256": {p.name: sha(p) for p in outputs},
+        "note": "Deterministic: no random numbers; re-running on the same inputs reproduces "
+                "the same CSV/JSON/MD outputs (PNG bytes may differ with the matplotlib version).",
+    }
+    (OUT / "PROVENANCE.json").write_text(json.dumps(prov, indent=2) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     S.apply()
     OUT.mkdir(exist_ok=True)
@@ -382,3 +413,4 @@ if __name__ == "__main__":
     field = field_check()
     amouri = amouri_comparison()
     summary(rep, cmp_rows, spread, stat, margin, bounded, field, amouri)
+    write_provenance()
