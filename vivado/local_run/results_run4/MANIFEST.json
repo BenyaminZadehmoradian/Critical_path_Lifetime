@@ -43,15 +43,91 @@
   },
   "outputs": {
     "STATUS.md": {
-      "sha256": "b8723384c09cfb4ca028fb77aa8ad18cc7661f994e571bfd9a58216873c3b0e5",
-      "bytes": 547
+      "sha256": "03718a9f2a4d3531572d7169a4ccd372382725a3b5ae07dddda8d68156b5b5c3",
+      "bytes": 654
     },
     "design_sweep.csv": {
-      "sha256": "db0272b3b9596d0feac2059fb4f63a192c1e4644ebce1f6fe2621bafabfe695b",
-      "bytes": 905532
+      "sha256": "a83c546ccb284a327dc0530396cd9f02083a34fd537da2c087a943659ae5f8d8",
+      "bytes": 5374651
+    },
+    "reports/picorv32_base_Fast.txt": {
+      "sha256": "52a442af68c3b8209427cad9312a940175b7ae0ef967ad90036d56ef35f1a711",
+      "bytes": 4178
     },
     "reports/picorv32_base_Slow.txt": {
       "sha256": "781c3200f9147915739ee1db5334f1ff46f4a83f50cb7add30ab933de18edd45",
+      "bytes": 5243
+    },
+    "reports/picorv32_flatten_full_Fast.txt": {
+      "sha256": "19558e93dbb06d4ebf2c9f6996dbb336cabe42f1198f51d3285e37f42eff0103",
+      "bytes": 4178
+    },
+    "reports/picorv32_flatten_full_Slow.txt": {
+      "sha256": "b176c6f5397f537477474cdb0e27e5bde4c708e74eb9209ced63135547e619ff",
+      "bytes": 5243
+    },
+    "reports/picorv32_period_relaxed_Fast.txt": {
+      "sha256": "de93ecf3a7bcca66986c1d98cbdbbff061305813792dd6f6a988fde57b78b32f",
+      "bytes": 4179
+    },
+    "reports/picorv32_period_relaxed_Slow.txt": {
+      "sha256": "51b7361721e6fca3b00d40d2d9fa9693641cea5bd67b4e3f31b730304d55a3a9",
+      "bytes": 5329
+    },
+    "reports/picorv32_period_tight_Fast.txt": {
+      "sha256": "239bba961659e1d00efd5a644153e65b5fa345f4e7aa913e2a416f0b8c47f1b2",
+      "bytes": 5257
+    },
+    "reports/picorv32_period_tight_Slow.txt": {
+      "sha256": "9ee0d691ca77f10058b87c00cec5631a82e6a9a418b21272659b086c35b32410",
+      "bytes": 5257
+    },
+    "reports/picorv32_place_netdelay_Fast.txt": {
+      "sha256": "6ff5c8478eea1a3ea254b5ca6b63d6b8a3c63373cda4e31da9e1dc3b95e94847",
+      "bytes": 4173
+    },
+    "reports/picorv32_place_netdelay_Slow.txt": {
+      "sha256": "a2dff0f02058fb1b2bb35884287d0a6bc84fe0c13d48840076cda43727fef1c8",
+      "bytes": 4174
+    },
+    "reports/picorv32_place_spread_Fast.txt": {
+      "sha256": "689bbc80f8bfcb14f218adfbbf6985cc111653702a425705775da618f3e4351a",
+      "bytes": 5248
+    },
+    "reports/picorv32_place_spread_Slow.txt": {
+      "sha256": "9d4630324c0442ec30b224ced48b91b92781ae431da9025de3e5d8d8e987fb6b",
+      "bytes": 5255
+    },
+    "reports/picorv32_place_timing_Fast.txt": {
+      "sha256": "c683b18a5b87e5962ea82348e8a55c5b87391b2023924345590d85aa1cac6303",
+      "bytes": 4725
+    },
+    "reports/picorv32_place_timing_Slow.txt": {
+      "sha256": "afb2da0f5fa0c8588c41f07ffa36ac03dc71933c8f84a16cb8f56b523bb44c3e",
+      "bytes": 5274
+    },
+    "reports/picorv32_route_explore_Fast.txt": {
+      "sha256": "90aa42b831e2a6791aed859078f8d711eccd97d16b9f183c5bb1d13fb4420e64",
+      "bytes": 4178
+    },
+    "reports/picorv32_route_explore_Slow.txt": {
+      "sha256": "a61b0f420afe1faba2eaef133c7003ffc80d7389e289c42c150c896d3db78a6d",
+      "bytes": 5243
+    },
+    "reports/picorv32_synth_area_Fast.txt": {
+      "sha256": "9e8aefba3176d01b5f0d00f5b297a183ea1b91bca0da8d426d9132421a1ccca7",
+      "bytes": 4984
+    },
+    "reports/picorv32_synth_area_Slow.txt": {
+      "sha256": "8e6f479e68191807f0f32e9bb23085ba6e923b878e2bbd392bf9ac50be825c06",
+      "bytes": 4984
+    },
+    "reports/picorv32_synth_perf_Fast.txt": {
+      "sha256": "5fe702ffbb84be793b8f01b75958a928cbd53a79ef11c79470821958c59f830e",
+      "bytes": 4178
+    },
+    "reports/picorv32_synth_perf_Slow.txt": {
+      "sha256": "c01bbd3c403766a22ef5b42a74670fdf78d1ed1b1aefffd0cc35e03a46cc0edc",
       "bytes": 5243
     },
     "reports/ro_xc7a100tcsg324-1_commercial_dual_-_column_16_Fast.txt": {
@@ -1259,12 +1335,12 @@
       "bytes": 46653
     },
     "run_info.txt": {
-      "sha256": "c0e796cda7139a8281cb33dc22e0f094a60de48714546dd9e6591b40dcdd3d61",
-      "bytes": 61684
+      "sha256": "58c1dfa1e10b6db085bce69a8b38eff347644cde6a2d1bd4836e2dfff652777f",
+      "bytes": 63805
     },
     "vivado_sweep.log": {
-      "sha256": "e47274cb07ce09666e9a95673e0a7dad7c190bc89900975292b49475b1a55df4",
-      "bytes": 7368900
+      "sha256": "622b374b035035784b0d399b5b4353b91a28c27b990fad95706be22802aa64a6",
+      "bytes": 8787253
     }
   },
   "used_by": [],
@@ -1272,5 +1348,5 @@
     "Scripts on the run machine verified byte-identical to commit 2169838 (SHA-256 of run_sweep.tcl, lib.tcl, ro_chain.v, export_timing_paths.tcl, run_vivado.tcl compared on 2026-10-16 08:50 UTC).",
     "Backed up from ~/Critical_path_Lifetime/vivado/local_run/sweep while running; STATUS.md lists the snapshots."
   ],
-  "sealed_utc": "2026-10-16T08:43:41+00:00"
+  "sealed_utc": "2026-10-16T09:46:51+00:00"
 }

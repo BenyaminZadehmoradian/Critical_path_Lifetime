@@ -1,0 +1,66 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2.1 (lin64) Build 6403652 Thu Mar 19 13:47:00 MDT 2026
+| Date         : Fri Oct 16 10:43:08 2026
+| Host         : ea06c189 running 64-bit Ubuntu 24.04.5 LTS
+| Command      : report_timing -of_objects {{decoded_rd_reg[4]/C --> latched_rd_reg[4]/D}} -return_string
+| Design       : picorv32
+| Device       : 7a35t-cpg236
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             3.830ns  (required time - arrival time)
+  Source:                 cpu_state_reg[5]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.346ns period=6.692ns})
+  Destination:            reg_op2_reg[22]/CE
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.346ns period=6.692ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Fast Process Corner)
+  Requirement:            6.692ns  (clk rise@6.692ns - clk rise@0.000ns)
+  Data Path Delay:        2.766ns  (logic 0.284ns (10.267%)  route 2.482ns (89.733%))
+  Logic Levels:           1  (LUT2=1)
+  Clock Path Skew:        -0.022ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.410ns = ( 7.102 - 6.692 ) 
+    Source Clock Delay      (SCD):    0.432ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=662, unset)          0.432     0.432    clk
+    SLICE_X7Y5           FDRE                                         r  cpu_state_reg[5]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X7Y5           FDRE (Prop_fdre_C_Q)         0.160     0.592 r  cpu_state_reg[5]/Q
+                         net (fo=108, routed)         1.502     2.094    cpu_state_reg_n_0_[5]
+    SLICE_X9Y17                                                       r  reg_op2[7]_i_1/I0
+    SLICE_X9Y17          LUT2 (Prop_lut2_I0_O)        0.124     2.218 r  reg_op2[7]_i_1/O
+                         net (fo=32, routed)          0.980     3.198    reg_op2[7]_i_1_n_0
+    SLICE_X8Y4           FDRE                                         r  reg_op2_reg[22]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        6.692     6.692 r  
+                                                      0.000     6.692 r  clk (IN)
+                         net (fo=662, unset)          0.410     7.102    clk
+    SLICE_X8Y4           FDRE                                         r  reg_op2_reg[22]/C
+                         clock pessimism              0.000     7.102    
+                         clock uncertainty           -0.035     7.067    
+    SLICE_X8Y4           FDRE (Setup_fdre_C_CE)      -0.039     7.028    reg_op2_reg[22]
+  -------------------------------------------------------------------
+                         required time                          7.028    
+                         arrival time                          -3.198    
+  -------------------------------------------------------------------
+                         slack                                  3.830    
+
+
+
+
+

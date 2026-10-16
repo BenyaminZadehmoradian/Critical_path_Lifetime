@@ -315,3 +315,48 @@ design picorv32 condition synth_area part xc7a35tcpg236-1
   pass 1: period 10.0 ns, WNS 3.201 ns, slices 296
   pass 2: period 6.799 ns, WNS 0.811 ns, slices 283
   corner Slow: exported 1595 paths
+  corner Fast: exported 1595 paths
+design picorv32 condition synth_perf part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 3.308 ns, slices 295
+  pass 2: period 6.692 ns, WNS 0.790 ns, slices 294
+  corner Slow: exported 1587 paths
+  corner Fast: exported 1587 paths
+design picorv32 condition flatten_full part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 3.308 ns, slices 295
+  pass 2: period 6.692 ns, WNS 0.790 ns, slices 294
+  corner Slow: exported 1587 paths
+  corner Fast: exported 1587 paths
+design picorv32 condition place_timing part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 2.626 ns, slices 307
+  pass 2: period 7.374 ns, WNS 1.363 ns, slices 314
+  corner Slow: exported 1587 paths
+  corner Fast: exported 1587 paths
+design picorv32 condition place_spread part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 3.308 ns, slices 295
+  pass 2: period 6.692 ns, WNS 0.648 ns, slices 295
+  corner Slow: exported 1587 paths
+  corner Fast: exported 1587 paths
+design picorv32 condition place_netdelay part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 2.262 ns, slices 289
+  pass 2: period 7.738 ns, WNS 1.257 ns, slices 301
+  corner Slow: exported 1587 paths
+  corner Fast: exported 1587 paths
+design picorv32 condition route_explore part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 3.308 ns, slices 295
+  pass 2: period 6.692 ns, WNS 0.790 ns, slices 294
+  corner Slow: exported 1587 paths
+  corner Fast: exported 1587 paths
+design picorv32 condition period_tight part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 3.308 ns, slices 295
+  pass 2: period 5.354 ns, WNS 0.088 ns, slices 294
+  corner Slow: exported 1587 paths
+  corner Fast: exported 1587 paths
+design picorv32 condition period_relaxed part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 3.308 ns, slices 295
+  pass 2: period 10.038 ns, WNS 3.070 ns, slices 294
+  corner Slow: exported 1587 paths
+  corner Fast: exported 1587 paths
+design picorv32 condition density_85 part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 3.308 ns, slices 295
+  pblock: SLICE_X0Y0:SLICE_X18Y18 (used 295, target 348)
+  pass 2: period 6.692 ns, WNS 0.826 ns, slices 296

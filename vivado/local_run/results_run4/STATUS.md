@@ -8,3 +8,4 @@ the state of the last snapshot.
 | Snapshot (UTC) | Ring-oscillator runs | Design conditions | Errors |
 |---|---|---|---|
 | 2026-10-16 08:40 | 150 / 150 (300 reports, 4 parts) | 2 / 42 (picorv32: base, synth_area) | 0 |
+| 2026-10-16 09:47 | 150 / 150 | 10 / 42 (picorv32: base … period_relaxed; density_85 in progress) | 0 |
