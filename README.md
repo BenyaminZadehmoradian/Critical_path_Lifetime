@@ -19,7 +19,7 @@ scripts/      estimate_lifetime.py (one path), lifetime_from_vivado.py (many pat
               run_simulations.py, make_paper_figures.py, make_flow_diagram.py, fetch_sources.sh
 vivado/       export_timing_paths.tcl — exports the worst setup paths to CSV
               local_run/ — Vivado studies, one isolated folder + MANIFEST.json each (RUNS.md)
-tests/        75 checks: reproduce numbers printed in the sources and in the report
+tests/        91 checks: reproduce numbers printed in the sources and in the report
 results/      Simulation outputs (CSV, JSON, PNG), SUMMARY.md, PROVENANCE.json (code + hashes)
 docs/         VERIFICATION.md (source audit), PUBLISHABILITY.md (related work, novelty, verdict),
               figures/methodology_flow.{svg,png}
