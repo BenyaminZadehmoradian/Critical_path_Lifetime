@@ -22,3 +22,15 @@ sources/*.pdf
 vivado/local_run/out/
 vivado/local_run/sweep/
 vivado/local_run/*.log
+# Studies started with start_run.py live here until archive_run.py seals them into results_runN
+vivado/local_run/runs/
+# Vivado / xsim working files written to the directory Vivado is started from
+.Xil/
+xsim.dir/
+*.jou
+*.pb
+webtalk*
+xvlog.log
+xelab.log
+xsim*.log
+clockInfo.txt
