@@ -60,6 +60,8 @@ manifest fe9e2ce5...266df366). Errors: neorv32 on both parts synthesised to 1 sl
 generics disable every interface, so the core has no observable output; Synth 8-3917 "port
 ... driven by constant 0"), excluded. Fixed for later runs in resources-3 (XBUS_EN=true,
 IO_GPIO_NUM=8; an empty WNS now raises a clear error). The analysis needed one fix after the
-run: UltraScale+ reports put the delays on the line after the cell (`unwrap` in
-analyze_resources.py, test_unwrap_ultrascale_report). Results: docs/IDEA_AUDIT_2026-10.md,
+run: UltraScale+ reports, and CARRY4 arcs on 7 series, put the delays on the line after the
+cell name (`unwrap` in analyze_resources.py, test_unwrap_ultrascale_report); before the fix
+the CARRY4 arcs of the 7-series design paths were silently dropped, which is why the first
+commit message (6be0871) quotes rho 0.75-0.96 instead of the correct 0.79-1.05. Results: docs/IDEA_AUDIT_2026-10.md,
 A2 and A5 ("Run 5 result").

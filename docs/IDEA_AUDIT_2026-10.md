@@ -88,18 +88,24 @@ central value. Everything else found is secondary and is listed in order of seve
     Table 3.3 (90, 77, 55, 48, 17 ps) **0.96** (Slow 0.93, Fast 0.92). The extraction
     reproduces an independent published measurement on the same device.
   - *Composition factor after moving the pin delay back to the LUT* (r = 0.47-0.67, dense
-    placements, design medians of the 50 worst paths, 10 designs):
+    placements, design medians of the 50 worst paths, 10 designs, CARRY4 arcs counted as
+    logic as Vivado does; numbers from `results/studies/20261017T134926Z_resources/`
+    after the UltraScale+/CARRY4 wrapped-line fix of the parser):
 
-    | part / corner | chain | rho before | rho corrected |
-    |---|---|---|---|
-    | xc7a35t Slow | Coutet packing (dual) | 0.938-1.077 | **0.752-0.955** |
-    | xc7a35t Slow | all styles | 0.836-1.176 | 0.734-1.276 |
-    | xczu3eg Slow | all styles | 0.710-1.179 | 0.663-1.190 |
+    | part / corner | chain | f_path (design medians) | rho before | rho corrected |
+    |---|---|---|---|---|
+    | xc7a35t Slow | Coutet packing (dual) | 0.44-0.83 (corr. 0.27-0.61) | 0.94-1.31 | **0.79-1.05** |
+    | xc7a35t Slow | all styles | same | 0.84-1.43 | 0.77-1.45 |
+    | xczu3eg Slow | Coutet packing (dual) | 0.61-0.78 (corr. 0.60-0.77) | 0.79-0.98 | 0.75-0.96 |
+    | xczu3eg Slow | all styles | same | 0.71-1.18 | 0.66-1.19 |
 
-    On 28 nm the like-for-like value (Coutet's two-stages-per-LUT6 packing) drops by about
-    0.8: a critical path ages *less* relative to the RO than the uncorrected proxy said. The
-    paper's rho range (run 4, coutet packing 0.911-1.251) is therefore conservative; adopt the
-    corrected range only with the paper revision (params block naming run 5 and its manifest).
+    The lower end of the design range is set by the carry-chain designs (fpu_add 0.44,
+    chacha 0.48, sha512 0.54, sha256 0.57, blake2s 0.57: all 50 worst paths contain CARRY4),
+    the upper end by aes (0.83) and biriscv (0.79). On 28 nm the like-for-like value
+    (Coutet's two-stages-per-LUT6 packing) moves from 0.94-1.31 to 0.79-1.05 once the pin
+    delay is booked as LUT: the uncorrected proxy over-states rho by about 0.15-0.25. The
+    paper's run-4 range (Coutet packing 0.91-1.25, three designs) is therefore conservative
+    at the top and should be replaced by the run-5 range with the carry-chain caveat.
 
 ### A3 (major, testable with Vivado -> run 6) Static stress assumed for every node; HCI frequency assumed
 - The margins use DC0/DC1 for every node of the path. A node that toggles ages less (Sobas
@@ -231,7 +237,7 @@ Cannot (needs a board; stays a stated limitation):
 - Dynamic-stress reduction factor at 28 nm (A3 gives only the exposure, not the factor).
 - Long-term exponent on 28 nm beyond 11,650 h (A4); recovery.
 
-## 5. Changes to make in the paper (checklist for the revision)
+## 5. Changes to make in the paper (checklist for the revision) - DONE 2026-10-17, second revision of paper/main.tex (all nine items; see docs/REFEREE_REVIEW_2026-10.md)
 1. Executive summary and conclusion: margin band 1-13.5 % with central 5.2 %; name the two
    causes (DC0 voltage law; cross-lab amplitude scatter); restrict "below 10 %" to the
    central value; quote lifetimes in years only with the band.

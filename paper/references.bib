@@ -108,13 +108,6 @@
   note         = {$k_B = 8.617333262\times10^{-5}$ eV/K (exact, 2019 SI)}
 }
 
-@misc{background2026,
-  author = {{User-provided synthesis document}},
-  title  = {Background: {FPGA} Reliability and Aging in Xilinx 7-Series Devices---Empirical Models, Statistical Lifetime Projections, and Vivado-Only Application Workflow for 28 nm {TSMC HPL HKMG}},
-  year   = {2026},
-  note   = {Version 4, corrected April 27, 2026. Unpublished; not a primary source}
-}
-
 % ---- Related work (all Crossref/arXiv-verified 2026-10-15) ----
 
 @inproceedings{stott2009,
@@ -306,4 +299,298 @@
   edition      = {v2022.2},
   year         = {2022},
   note         = {report\_timing: -of\_objects, -return\_string}
+}
+
+% ---- Added in the October 2026 revision (all read; see sources/INDEX.md) ----
+
+@article{ebrahimi2020tcad,
+  author  = {Mohammad Ebrahimi and Zainalabedin Navabi},
+  title   = {Selecting Representative Critical Paths for Sensor Placement Provides Early {FPGA} Aging Information},
+  journal = {IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems},
+  volume  = {39},
+  number  = {10},
+  pages   = {2976--2989},
+  year    = {2020},
+  doi     = {10.1109/TCAD.2019.2953174}
+}
+
+@inproceedings{ebrahimi2016date,
+  author    = {Mohammad Ebrahimi and Zana Ghaderi and Eli Bozorgzadeh and Zainalabedin Navabi},
+  title     = {Path Selection and Sensor Insertion Flow for Age Monitoring in {FPGAs}},
+  booktitle = {Design, Automation \& Test in Europe (DATE)},
+  pages     = {792--797},
+  year      = {2016},
+  doi       = {10.3850/9783981537079_0801}
+}
+
+@article{ebrahimi2020tc,
+  author  = {Mohammad Ebrahimi and Reza Sadeghi and Zainalabedin Navabi},
+  title   = {{LUT} Input Reordering to Reduce Aging Impact on {FPGA} {LUTs}},
+  journal = {IEEE Transactions on Computers},
+  volume  = {69},
+  number  = {10},
+  pages   = {1500--1506},
+  year    = {2020},
+  doi     = {10.1109/TC.2020.2974955}
+}
+
+@article{aguirre2018,
+  author  = {J. D. Aguirre-Morales and F. Marc and A. Bensoussan and A. Durier},
+  title   = {Simulation and modelling of long term reliability of digital circuits implemented in {FPGA}},
+  journal = {Microelectronics Reliability},
+  volume  = {88--90},
+  pages   = {1130--1134},
+  year    = {2018},
+  doi     = {10.1016/j.microrel.2018.07.151}
+}
+
+@article{aguirre2021,
+  author  = {J. D. Aguirre-Morales and F. Marc},
+  title   = {A statistical study into reliability of {FPGA} implemented circuits: Simulation and modelling},
+  journal = {Microelectronics Reliability},
+  volume  = {117},
+  pages   = {113964},
+  year    = {2021},
+  doi     = {10.1016/j.microrel.2020.113964}
+}
+
+@article{sengupta2017,
+  author  = {Deepashree Sengupta and Sachin S. Sapatnekar},
+  title   = {Estimating Circuit Aging Due to {BTI} and {HCI} Using Ring-Oscillator-Based Sensors},
+  journal = {IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems},
+  volume  = {36},
+  number  = {10},
+  pages   = {1688--1701},
+  year    = {2017},
+  doi     = {10.1109/TCAD.2017.2648840}
+}
+
+@article{wang2015,
+  author  = {Xiaofei Wang and Qianying Tang and Pulkit Jain and Dong Jiao and Chris H. Kim},
+  title   = {The Dependence of {BTI} and {HCI}-Induced Frequency Degradation on Interconnect Length and Its Circuit Level Implications},
+  journal = {IEEE Transactions on Very Large Scale Integration (VLSI) Systems},
+  volume  = {23},
+  number  = {2},
+  pages   = {280--291},
+  year    = {2015},
+  doi     = {10.1109/TVLSI.2014.2307589}
+}
+
+@inproceedings{mahapatra2014,
+  author    = {S. Mahapatra and V. Huard and A. Kerber and V. Reddy and S. Kalpat and A. Haggag},
+  title     = {Universality of {NBTI} -- From devices to circuits and products},
+  booktitle = {IEEE International Reliability Physics Symposium (IRPS)},
+  pages     = {3B.1.1--3B.1.8},
+  year      = {2014},
+  doi       = {10.1109/IRPS.2014.6860615}
+}
+
+@inproceedings{kobayashi2023,
+  author    = {Kazutoshi Kobayashi and Tomoharu Kishita and Hiroki Nakano and Jun Furuta and Mitsuhiko Igarashi and Shigetaka Kumashiro and Michitarou Yabuuchi and Hironori Sakamoto},
+  title     = {Ultra Long-term Measurement Results of {BTI}-induced Aging Degradation on 7-nm Ring Oscillators},
+  booktitle = {IEEE International Reliability Physics Symposium (IRPS)},
+  pages     = {7A.1.1--7A.1.7},
+  year      = {2023},
+  doi       = {10.1109/IRPS48203.2023.10117873}
+}
+
+@inproceedings{kishita2025,
+  author    = {Tomoharu Kishita and Ryo Kishida and Kazutoshi Kobayashi},
+  title     = {Investigation of the Time-Dependent {BTI}-induced Degradation Distribution for Ring Oscillators},
+  booktitle = {IEEE International Reliability Physics Symposium (IRPS)},
+  year      = {2025},
+  note      = {P1.CR},
+  doi       = {10.1109/IRPS48204.2025.10982758}
+}
+
+@inproceedings{lu2013,
+  author    = {Pong-Fei Lu and Keith A. Jenkins},
+  title     = {A built-in {BTI} monitor for long-term data collection in {IBM} microprocessors},
+  booktitle = {IEEE International Reliability Physics Symposium (IRPS)},
+  year      = {2013},
+  doi       = {10.1109/IRPS.2013.6532003}
+}
+
+@inproceedings{gehrer2015,
+  author    = {Stefan Gehrer and Sebastian Leger and Georg Sigl},
+  title     = {Aging effects on ring-oscillator-based physical unclonable functions on {FPGAs}},
+  booktitle = {International Conference on ReConFigurable Computing and FPGAs (ReConFig)},
+  year      = {2015},
+  doi       = {10.1109/ReConFig.2015.7393289}
+}
+
+@inproceedings{hesselbarth2018,
+  author    = {Robert Hesselbarth and Florian Wilde and Chongyan Gu and Neil Hanley},
+  title     = {Large Scale {RO} {PUF} Analysis over Slice Type, Evaluation Time and Temperature on 28nm {Xilinx} {FPGAs}},
+  booktitle = {IEEE International Symposium on Hardware Oriented Security and Trust (HOST)},
+  pages     = {85--90},
+  year      = {2018},
+  doi       = {10.1109/HST.2018.8383894},
+  note      = {Data: \url{https://github.com/Fraunhofer-AISEC/fpga-ro-data} (commit f7ce26a)}
+}
+
+@article{cook2022,
+  author  = {Hayden Cook and Jonathan Arscott and Brent George and Tanner Gaskin and Jeffrey Goeders and Brad Hutchings},
+  title   = {Inducing Non-uniform {FPGA} Aging Using Configuration-based Short Circuits},
+  journal = {ACM Transactions on Reconfigurable Technology and Systems},
+  volume  = {15},
+  number  = {4},
+  pages   = {41:1--41:33},
+  year    = {2022},
+  doi     = {10.1145/3517042}
+}
+
+@inproceedings{gaskin2020,
+  author    = {Tanner Gaskin and Hayden Cook and Wesley Stirk and Rodney Lucas and Jeffrey Goeders and Brad Hutchings},
+  title     = {Using Novel Configuration Techniques for Accelerated {FPGA} Aging},
+  booktitle = {International Conference on Field-Programmable Logic and Applications (FPL)},
+  pages     = {169--175},
+  year      = {2020},
+  doi       = {10.1109/FPL50879.2020.00037}
+}
+
+@phdthesis{cook2024thesis,
+  author = {Hayden C. Cook},
+  title  = {Characterizing and Manipulating Intra-Die Performance Variation of {FPGAs} and its Application in Security},
+  school = {Brigham Young University},
+  year   = {2024},
+  note   = {ETD 10482, \url{https://scholarsarchive.byu.edu/etd/10482}}
+}
+
+@article{babaei2026,
+  author  = {Bardia Babaei and Joseph Powell and Dirk Koch},
+  title   = {Hotspot-induced Malicious in-System Aging on {FPGAs}},
+  journal = {IACR Transactions on Cryptographic Hardware and Embedded Systems},
+  volume  = {2026},
+  number  = {3},
+  pages   = {1256--1283},
+  year    = {2026},
+  doi     = {10.46586/tches.v2026.i3.1256-1283}
+}
+
+@article{naouss2026,
+  author  = {Mohammad Naouss and Ibrahim Alghoul and Ruaa Saadi and Fran\c{c}ois Marc},
+  title   = {Duty-cycle-aware empirical modeling of {BTI}-induced delay degradation in {FPGA} {LUTs}},
+  journal = {Microelectronics Reliability},
+  volume  = {186},
+  pages   = {116314},
+  year    = {2026},
+  doi     = {10.1016/j.microrel.2026.116314}
+}
+
+@article{naouss2015,
+  author  = {M. Naouss and F. Marc},
+  title   = {Design and implementation of a low cost test bench to assess the reliability of {FPGA}},
+  journal = {Microelectronics Reliability},
+  volume  = {55},
+  pages   = {1341--1345},
+  year    = {2015},
+  doi     = {10.1016/j.microrel.2015.06.087}
+}
+
+@inproceedings{kiamehr2011,
+  author    = {Saman Kiamehr and Abdulazim Amouri and Mehdi B. Tahoori},
+  title     = {Investigation of {NBTI} and {PBTI} induced aging in different {LUT} implementations},
+  booktitle = {International Conference on Field-Programmable Technology (FPT)},
+  year      = {2011},
+  doi       = {10.1109/FPT.2011.6132704}
+}
+
+@inproceedings{amouri2014,
+  author    = {Abdulazim Amouri and Florent Bruguier and Saman Kiamehr and Pascal Benoit and Lionel Torres and Mehdi Tahoori},
+  title     = {Aging effects in {FPGAs}: an experimental analysis},
+  booktitle = {International Conference on Field-Programmable Logic and Applications (FPL)},
+  year      = {2014},
+  doi       = {10.1109/FPL.2014.6927390}
+}
+
+@inproceedings{dogan2014,
+  author    = {Halil Dogan and Domenic Forte and Mark Tehranipoor},
+  title     = {Aging analysis for recycled {FPGA} detection},
+  booktitle = {IEEE International Symposium on Defect and Fault Tolerance in VLSI and Nanotechnology Systems (DFT)},
+  pages     = {171--176},
+  year      = {2014},
+  doi       = {10.1109/DFT.2014.6962099}
+}
+
+@inproceedings{lorenz2009,
+  author    = {Dominik Lorenz and Georg Georgakos and Ulf Schlichtmann},
+  title     = {Aging analysis of circuit timing considering {NBTI} and {HCI}},
+  booktitle = {IEEE International On-Line Testing Symposium (IOLTS)},
+  pages     = {3--8},
+  year      = {2009},
+  doi       = {10.1109/IOLTS.2009.5195975}
+}
+
+@article{ghaderi2017,
+  author  = {Zana Ghaderi and Mohammad Ebrahimi and Zainalabedin Navabi and Eli Bozorgzadeh and Nader Bagherzadeh},
+  title   = {{SENSIBle}: A Highly Scalable {SENsor} {DeSIgn} for Path-{B}ased Age Monitoring in {FPGAs}},
+  journal = {IEEE Transactions on Computers},
+  volume  = {66},
+  number  = {5},
+  pages   = {919--926},
+  year    = {2017},
+  doi     = {10.1109/TC.2016.2622688}
+}
+
+@article{firouzi2015,
+  author    = {Farshad Firouzi and Fangming Ye and Krishnendu Chakrabarty and Mehdi B. Tahoori},
+  title     = {Aging- and Variation-Aware Delay Monitoring Using Representative Critical Path Selection},
+  journal   = {ACM Transactions on Design Automation of Electronic Systems},
+  year      = {2015},
+  doi       = {10.1145/2746237}
+}
+
+@inproceedings{karapetyan2015,
+  author    = {Sergey Karapetyan and Ulf Schlichtmann},
+  title     = {Integrating aging aware timing analysis into a commercial {STA} tool},
+  booktitle = {VLSI Design, Automation and Test (VLSI-DAT)},
+  year      = {2015},
+  doi       = {10.1109/VLSI-DAT.2015.7114528}
+}
+
+@inproceedings{srinivasan2006,
+  author    = {Suresh Srinivasan and Prasanth Mangalagiri and Yuan Xie and N. Vijaykrishnan and Karthik Sarpatwari},
+  title     = {{FLAW}: {FPGA} Lifetime {AWareness}},
+  booktitle = {Design Automation Conference (DAC)},
+  pages     = {630--635},
+  year      = {2006},
+  doi       = {10.1109/DAC.2006.229305}
+}
+
+@inproceedings{ghavami2021,
+  author    = {Behnam Ghavami and Milad Ibrahimipour and Zhenman Fang and Lesley Shannon},
+  title     = {{MAPLE}: A Machine Learning based Aging-Aware {FPGA} Architecture Exploration Framework},
+  booktitle = {International Conference on Field-Programmable Logic and Applications (FPL)},
+  pages     = {369--373},
+  year      = {2021},
+  doi       = {10.1109/FPL53798.2021.00070}
+}
+
+@inproceedings{yu2010,
+  author    = {Hui Yu and Qiang Xu and Philip H. W. Leong},
+  title     = {Fine-grained characterization of process variation in {FPGAs}},
+  booktitle = {International Conference on Field-Programmable Technology (FPT)},
+  pages     = {138--145},
+  year      = {2010},
+  doi       = {10.1109/FPT.2010.5681770}
+}
+
+@article{kerber2020,
+  author  = {Andreas Kerber and Tanya Nigam and Purushothaman Paliwoda and Fernando Guarin},
+  title   = {Reliability Characterization of Ring Oscillator Circuits for Advanced {CMOS} Technologies},
+  journal = {IEEE Transactions on Device and Materials Reliability},
+  volume  = {20},
+  number  = {2},
+  pages   = {230--241},
+  year    = {2020},
+  doi     = {10.1109/TDMR.2020.2981010}
+}
+
+@misc{lanzieri2025data,
+  author       = {Leandro Lanzieri and others},
+  title        = {Ring-oscillator measurements of 298 {Virtex-6} {FPGAs} at the European {XFEL}: shutdown campaigns 2023/2024 and continuous monitoring 2024},
+  howpublished = {figshare, \url{https://doi.org/10.6084/m9.figshare.29950100.v1} and \url{https://doi.org/10.6084/m9.figshare.29949176.v1}},
+  year         = {2025},
+  note         = {CC BY 4.0; file SHA-256 in \texttt{scripts/fetch\_external.sh}}
 }
