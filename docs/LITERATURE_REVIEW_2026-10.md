@@ -1,4 +1,4 @@
-# Literature check, October 2026 (21 papers read in full)
+# Literature check, October 2026 (25 papers read or checked)
 
 Sources: backward chase of the Coutet, Sobas and Naouss thesis bibliographies; OpenAlex
 citation graph around 18 of our references (376 candidates, 106 relevant); topic searches.
@@ -51,7 +51,10 @@ the Vivado pin-delay booking measurement; the required-margin framing.
 **Recovery**
 - Cook et al., TRETS 15(4) 2022 Art. 41 (XC7A35T, >=177.7 degC lower bound, 0.95 V): ~0 %
   recovery after 26-30 days (pp.41:16-22); Cook et al., ICFPT 2022: none under real workloads.
-- Slimani 2017 (via TRETS p.41:4): ~56 % recovery after 125 degC oven stress on Artix-7.
+- Slimani 2017: partial recovery (Fig. 8); Gaskin FPL 2020 p.170 quotes it as 1.8 % -> 0.8 % in 8 days
+  (~56 %).
+- Gaskin et al. FPL 2020 (XC7A35T, 0.95 V, >=177.7 degC, 864 h): no recovery in 16 days
+  (Table I, resolution ~0.02 %).
 - Babaei 2026: 0.7-40 % after two weeks (pp.1275-1277). Amouri FPL 2014: ~25 % after 1 day (45 nm).
 
 **Naouss section**: Naouss et al. 2026 re-fits the same 1.8 V / 316 K / 3000 h Cyclone III
@@ -124,16 +127,44 @@ from literature, not fitted (Sec. 3.2); no time exponent.
   (lifetime factor (1/2.6)^(1/n) ~ 0.026 to (1/2)^(1/n) ~ 0.071 at n = 0.262), not as a
   confirmed Ea error.
 
+## 4b. Papers received third (Gaskin 2020, Lorenz 2010, Leong 2013, Koppaetzky)
+
+**Gaskin, Cook, Stirk, Lucas, Goeders, Hutchings, FPL 2020, 169-175, 10.1109/FPL50879.2020.00037**
+- Arty A7-35T, **XC7A35T, the part we model**; one board; VCCINT 0.95 V from an external
+  supply (0.95 +- 0.0005 V); 20,798 configured LUT/FF short circuits, 7.9 A; on-chip sensor
+  177.7 degC (lower bound for the burn region, p.173); ambient 35 degC; 36 x 24 h burn
+  (864 h); three 159-stage ROs (top/mid/bottom) (pp.170-172).
+- Table I p.173: Mid-RO 5.13 %, Bottom-RO 4.81 % (in the burn region), Top-RO 1.35 % (outside);
+  measurement spread ~0.02 %. Zero recovery in 16 days.
+- Time exponent from Table I (Mid-RO, 5 -> 36 days): n = 0.39 (derived), vs Coutet DC0 0.262.
+- Coutet DC0 at 0.95 V, 177.7 degC, 864 h: 1.14 % -> burn region 4.5x higher; Top-RO is close
+  (1.35 %), but its temperature is not stated. Authors attribute the excess in the burn
+  region to the high DC current (electromigration hypothesis, p.174). Far outside Coutet's
+  validity (Tj > 115 degC) and not a BTI-only stress: not usable to test the model's level,
+  only as evidence that local current/heat produces **4x spatially non-uniform ageing**.
+- Use: (i) recovery limitation (with Cook 2022): no recovery on 7-series after high-T stress;
+  (ii) path-selection section: our "worst-slack path fails first" result assumes uniform
+  stress; Gaskin shows 4x spatial non-uniformity is possible on the same part.
+
+**Lorenz, Barke, Schlichtmann, ICCAD 2010, 77-84, 10.1109/ICCAD.2010.5654309**: ASIC 90 nm,
+simulated NBTI/HCI gate and macro-cell models for ageing-aware STA; Fig. 1 contrasts the
+worst-case aged delay of ISCAS c7552 with a "pessimistic guardbanding (e.g. 110 % fresh delay)".
+Related work only (ASIC precedent for aged STA, with Karapetyan 2015).
+
+**C. Leong et al., FPL 2013**: Spartan-6, local delay sensors on critical paths; ageing is
+*emulated* by frequency/VDD changes, no ageing measured. Related work only (monitoring).
+
+**Koppaetzky, Metzdorf, Eilers, Helms, Nebel (OFFIS), "RT Level Timing Modeling for Aging
+Prediction"**: ASIC, SPICE/BSIM4 NBTI, RT-level path model (RMS 1.8-1.9 %). Not relevant
+beyond one related-work mention; not cited.
+
 ## 5. Screening status
-- Read in full: 21 papers (17 + Slimani, Wang, Khaleghi, Li).
+- Read in full or checked: 25 papers (17 + Slimani, Wang, Khaleghi, Li, Gaskin, Lorenz, Leong,
+  Koppaetzky).
 - Screened by title/abstract only: the remaining OpenAlex candidates (106 relevant of 376).
 - Not useful: Elsayed, Electronic Design 2025 (trade article, simulated 16 nm, no new data).
 - Checked, low relevance: Diaz-Fortuny, Saraza-Canflanca, Bury, Degraeve, Kaczer, Micromachines
   15(6) 2024 769, 10.3390/mi15060769 (imec 28 nm HKMG ASIC test chip, stress 60 ms-3000 s at
   1.0-2.4 V; not an FPGA). Yu, Xu, Leong, FPT 2010 (10.1109/FPT.2010.5681770) is about process
   variation, not ageing guardband (earlier note was wrong); dropped.
-- Still to obtain: Gaskin, Cook, Stirk, Lucas, Goeders, Hutchings, "Using Novel Configuration
-  Techniques for Accelerated FPGA Aging", FPL 2020, 169-175, 10.1109/FPL50879.2020.00037;
-  Lorenz, Barke, Schlichtmann, "Aging analysis at gate and macro cell level", ICCAD 2010, 77-84,
-  10.1109/ICCAD.2010.5654309 (ASIC, related work only); optional: C. Leong et al., "Aging
-  monitoring with local sensors in FPGA-based designs", FPL 2013.
+- Still to obtain: none essential. Search closed for this revision.
