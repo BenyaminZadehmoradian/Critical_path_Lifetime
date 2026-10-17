@@ -51,7 +51,7 @@ proc log {msg} {
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: activity-4"
+log "script_version: activity-5"
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -79,8 +79,20 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
     set saif [file join $simdir activity.saif]
     set batch [file join $simdir sim.tcl]
     set fh [open $batch w]
+    # Smoke test 3 (2026-10-17): "log_saif [get_objects -r /tb_aes/dut/*]" found no object
+    # (Simtcl 6-54) and -onerror quit ended xsim before "run": empty SAIF, DURATION 0.
+    # Now: print the scopes xsim sees, try the dut scope, then the whole design, and only
+    # call log_saif with a non-empty list.
     puts $fh "open_saif {$saif}"
-    puts $fh "log_saif \[get_objects -r /$tbmod/dut/*\]"
+    puts $fh "catch {puts \"SCOPES_TOP: \[get_scopes /*\]\"}"
+    puts $fh "catch {puts \"SCOPES_TB: \[get_scopes /$tbmod/*\]\"}"
+    puts $fh "set objs {}"
+    puts $fh "if {\[catch {current_scope /$tbmod/dut; set objs \[get_objects -r *\]} e\]} { puts \"TRY1: \$e\" }"
+    puts $fh "if {\[llength \$objs\] == 0} { if {\[catch {current_scope /; set objs \[get_objects -r /$tbmod/dut/*\]} e\]} { puts \"TRY2: \$e\" } }"
+    puts $fh "if {\[llength \$objs\] == 0} { if {\[catch {current_scope /; set objs \[get_objects -r *\]} e\]} { puts \"TRY3: \$e\" } }"
+    puts $fh "catch {current_scope /}"
+    puts $fh "puts \"N_OBJECTS: \[llength \$objs\]\""
+    puts $fh "if {\[llength \$objs\] > 0} { log_saif \$objs }"
     puts $fh "run $SIM_US us"
     puts $fh "close_saif"
     puts $fh "quit"
@@ -179,6 +191,14 @@ foreach d $designs {
         file mkdir $simdir
         set saif [run_xsim $name $top $tbmod $tbfiles $simdir $period]
         set have_saif 0
+        # a SAIF without any NET section (nothing logged, or DURATION 0) is a failed simulation
+        if {$saif ne ""} {
+            set sfh [open $saif r]; set stext [read $sfh]; close $sfh
+            if {![string match "*(NET*" $stext] || [regexp {\(DURATION\s+0\s*\)} $stext]} {
+                log "  ERROR empty SAIF (no NET / DURATION 0): see [file join $simdir step3_xsim.log]"
+                set saif ""
+            }
+        }
         if {$saif ne ""} {
             if {[catch {read_saif -file $saif -strip_path $tbmod/dut} err]} {
                 log "  read_saif failed: $err"
