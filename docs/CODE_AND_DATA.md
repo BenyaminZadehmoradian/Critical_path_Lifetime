@@ -38,6 +38,37 @@ from the published raw data; its limits (40 nm Virtex-6, no temperature/voltage 
 files, increments only) are unchanged. The data contain no temperature column, so a
 temperature correction cannot be done from them.
 
+## 2b. Analysis done here: Fraunhofer fresh-RO data on XC7A35T (`scripts/analyze_fraunhofer.py`)
+
+Input: the four `ro_frequency_temperature/*.hdf5` files fetched by the user (git-lfs; SHA-256 of
+LEFT-LOWER = the LFS oid ab958e84...). 50 devices per bitstream, 1600-1696 ROs, ambient
+5-55 degC, 101 repetitions. Relative quantities only (the RO and counter are the paper's).
+
+| quantity | LEFT-LOWER | LEFT-UPPER | RIGHT-LOWER | RIGHT-UPPER |
+|---|---|---|---|---|
+| repeatability (SD of 101 repetitions) | 0.013 % | 0.013 % | 0.013 % | 0.013 % |
+| within-die SD of RO frequency, 25 degC | 1.23 % | 0.91 % | 1.09 % | 0.94 % |
+| die-to-die SD of the device mean, 25 degC | 3.69 % | 3.62 % | 3.68 % | 3.61 % |
+| device mean, 95 % / 5 % quantile | 1.125 | 1.124 | 1.124 | 1.123 |
+| d ln f / dT, median (5-95 %), %/degC | +0.0056 (-0.005..+0.017) | +0.0063 | +0.0052 | +0.0065 |
+| f(55 degC) / f(5 degC), median | 1.003 | 1.003 | 1.002 | 1.003 |
+| SLICEM / SLICEL frequency in one device | 0.986 | - (SLICEL only) | 0.992 | - |
+
+What this gives the paper:
+- **Fresh process spread vs ageing margin.** Between devices of our part the fresh RO speed
+  spreads by 12 % (5-95 %), i.e. +-6 % around the median, against an ageing margin of 3-7 %
+  (20 y, 100 degC, 1.05 V). Vivado's Slow corner already covers the process spread; the
+  ageing margin comes on top of it. The paper can cite this as measured context for the size
+  of the margin (one RO design, 50 devices, one lot is not stated).
+- **Temperature.** At ambient 5-55 degC the frequency is almost flat and slightly *rises* with
+  temperature (+0.3 % over 50 K): no evidence of a strong fresh-delay temperature term at
+  these temperatures on this part. Caveat: ambient, not junction temperature, and nominal
+  voltage; it says nothing about the ageing activation energy.
+- **Within-die spread** (0.9-1.2 % SD) is small against die-to-die (3.6 %), so the choice of
+  path location within one die matters less than the device.
+- Not usable for: ageing (fresh devices only), and for a Vivado-vs-silicon ratio until the RO
+  of the paper is rebuilt in Vivado (section 3, item 1).
+
 ## 3. Analyses that need the user's Vivado (proposed, not run)
 
 1. **Vivado delay of the Fraunhofer ROs on XC7A35T.** The placement CSVs give slice and X/Y of
@@ -71,6 +102,7 @@ bash scripts/fetch_external.sh            # code + XFEL + Fraunhofer temperature
 bash scripts/fetch_external.sh --all      # + 2.6 GB Fraunhofer evaluation-time set, ManAge, Maiti, VTR
 pip install pandas pyarrow h5py           # analysis only
 python3 scripts/analyze_xfel.py
+python3 scripts/analyze_fraunhofer.py
 ```
 The Fraunhofer HDF5 files are git-lfs objects; the cloud session could not download them
 (proxy refuses LFS for repositories outside the session), so they have to be fetched on the
