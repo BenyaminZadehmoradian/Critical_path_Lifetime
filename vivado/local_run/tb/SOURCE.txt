@@ -1,3 +1,8 @@
-tb_aes.v     https://github.com/secworks/aes    @ 80dc4718e1dcbbdb4b0dd1bdb393d8f7b98981dc  src/tb/tb_aes.v    (BSD-2, see ../designs/aes/LICENSE)
-tb_sha256.v  https://github.com/secworks/sha256 @ 837c5cc396f001d18f2c765721c585716eb439ae  src/tb/tb_sha256.v (BSD-2, see ../designs/sha256/LICENSE)
-tb_picorv32_activity.v, make_picorv32_firmware.py, firmware.hex: written for this project (run 6); no RISC-V toolchain needed.
+All files written for this project (run 6); no third-party testbench is used.
+tb_bus_activity.v       aes and sha256 workload through the top-level register interface only
+                        (the secworks testbenches probe internal registers and do not elaborate
+                        on a post-implementation netlist, run-6 smoke test VRFC 10-2991).
+tb_picorv32_activity.v  picorv32 native memory interface, 16 KiB memory, firmware.hex.
+make_picorv32_firmware.py / firmware.hex  hand-assembled RV32I loop (no toolchain needed).
+Functional check of the testbenches on the RTL with Icarus Verilog (not part of any study):
+aes 166 operations and picorv32 460 stores in 200 us at a 10 ns clock, no trap.

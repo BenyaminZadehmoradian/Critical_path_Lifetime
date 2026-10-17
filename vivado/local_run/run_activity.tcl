@@ -51,14 +51,14 @@ proc log {msg} {
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: activity-3"
+log "script_version: activity-4"
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
 
 set K_REPORT 100
 set P0 10.0
-set SIM_US 200         ;# simulated time for the picorv32 testbench (never calls $finish)
+set SIM_US 200         ;# simulated time; the testbenches loop forever (no $finish)
 set TB [file join $here tb]
 
 # ---------------------------------------------------------------- simulation
@@ -81,21 +81,21 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
     set fh [open $batch w]
     puts $fh "open_saif {$saif}"
     puts $fh "log_saif \[get_objects -r /$tbmod/dut/*\]"
-    puts $fh [expr {$tbmod eq "tb_picorv32_activity" ? "run $SIM_US us" : "run 2000 us"}]
+    puts $fh "run $SIM_US us"
     puts $fh "close_saif"
     puts $fh "quit"
     close $fh
     set cmds [list \
         [list xvlog --work work $netlist $glbl {*}$tbfiles] \
-        [list xelab --timescale 1ns/1ps -L unisims_ver -L unimacro_ver -L secureip \
+        [list xelab --timescale 1ns/1ps -debug typical -L unisims_ver -L unimacro_ver -L secureip \
               -generic_top "CLK_HALF_PERIOD=$half" {*}$fw \
               -s act_snap work.$tbmod work.glbl] \
-        [list xsim act_snap -onfinish stop -tclbatch $batch]]
+        [list xsim act_snap -onfinish stop -onerror quit -tclbatch $batch]]
     set i 0
     foreach c $cmds {
         incr i
         set logf [file join $simdir "step${i}_[lindex $c 0].log"]
-        set rc [catch {exec -ignorestderr {*}$c > $logf 2>@1} err]
+        set rc [catch {exec -ignorestderr {*}$c < /dev/null > $logf 2>@1} err]
         if {$rc} {
             log "  simulation step [lindex $c 0] failed (see $logf): $err"
             return ""
@@ -140,9 +140,9 @@ set D [file join $here designs]
 proc vfiles {dir} { return [lsort [glob -nocomplain -directory $dir *.v]] }
 # name top tb_module tb_files
 set designs [list \
-    [list aes      aes      tb_aes                [list [file join $TB tb_aes.v]]] \
+    [list aes      aes      tb_aes                [list [file join $TB tb_bus_activity.v]]] \
     [list picorv32 picorv32 tb_picorv32_activity [list [file join $TB tb_picorv32_activity.v]]] \
-    [list sha256   sha256   tb_sha256             [list [file join $TB tb_sha256.v]]] \
+    [list sha256   sha256   tb_sha256             [list [file join $TB tb_bus_activity.v]]] \
 ]
 if {$tier ne "full"} { set designs [lrange $designs 0 0] }
 
