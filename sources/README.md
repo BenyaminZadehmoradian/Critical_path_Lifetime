@@ -16,3 +16,6 @@ Papers cited but not downloadable here (metadata verified on Crossref):
 - Sobas & Marc, Micromachines 15(1):19, 2024, doi:10.3390/mi15010019
 - Sobas & Marc, Microelectron. Reliab. 150:115065, 2023, doi:10.1016/j.microrel.2023.115065
 - Sobas & Marc, Microelectron. Reliab. 179:116048, 2026, doi:10.1016/j.microrel.2026.116048
+
+Literature PDFs (local only): see `INDEX.md`; rename the files as supplied with
+`bash sources/rename_sources.sh` and verify with `sha256sum -c PDF_SHA256SUMS` (inside `sources/`).

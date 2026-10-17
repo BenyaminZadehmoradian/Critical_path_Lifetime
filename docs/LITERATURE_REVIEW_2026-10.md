@@ -2,7 +2,7 @@
 
 Sources: backward chase of the Coutet, Sobas and Naouss thesis bibliographies; OpenAlex
 citation graph around 18 of our references (376 candidates, 106 relevant); topic searches.
-PDFs supplied by the user are in `~/Critical_path_Lifetime/sources/` on the user's machine
+PDFs are in `sources/` on the user's machine; file names and full citations: `sources/INDEX.md`
 (not committed: copyright). Numbers below carry the page/table of the source.
 
 ## 1. Effect on the novelty claim (paper, "Gap addressed here")
