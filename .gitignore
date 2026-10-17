@@ -34,3 +34,4 @@ xvlog.log
 xelab.log
 xsim*.log
 clockInfo.txt
+external/

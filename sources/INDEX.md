@@ -3,7 +3,8 @@
 Naming: `<firstauthor><year>_<venue>_<topic>.pdf`. Sorted by file name. `Key` is the BibTeX key in
 `paper/references.bib` when the paper is already cited. Run `bash sources/rename_sources.sh` once to
 rename the files as originally supplied; `PDF_SHA256SUMS` verifies their content. Analysis notes for
-every paper: `docs/LITERATURE_REVIEW_2026-10.md`. The three theses are listed in `README.md`.
+every paper: `docs/LITERATURE_REVIEW_2026-10.md`. Public code/data released with these papers
+(repositories, datasets, pinned commits): `docs/CODE_AND_DATA.md`. The three theses are listed in `README.md`.
 
 | File | Citation | Key | Use for us | Original name |
 |---|---|---|---|---|
