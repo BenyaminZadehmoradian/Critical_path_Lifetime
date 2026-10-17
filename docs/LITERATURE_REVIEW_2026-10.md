@@ -128,7 +128,12 @@ from literature, not fitted (Sec. 3.2); no time exponent.
 - Read in full: 21 papers (17 + Slimani, Wang, Khaleghi, Li).
 - Screened by title/abstract only: the remaining OpenAlex candidates (106 relevant of 376).
 - Not useful: Elsayed, Electronic Design 2025 (trade article, simulated 16 nm, no new data).
-- Not yet read (open access or user-supplied needed): "An In-Depth Study of Ring Oscillator
-  Reliability under Accelerated Degradation and Annealing to Unveil Integrated Circuit Usage"
-  (PMC11205858, 2024); Gaskin et al., FPL 2020 (10.1109/FPL50879.2020.00037); Yu, Xu, Leong,
-  FPT 2010 (10 % guardband); Lorenz et al., ICCAD 2010.
+- Checked, low relevance: Diaz-Fortuny, Saraza-Canflanca, Bury, Degraeve, Kaczer, Micromachines
+  15(6) 2024 769, 10.3390/mi15060769 (imec 28 nm HKMG ASIC test chip, stress 60 ms-3000 s at
+  1.0-2.4 V; not an FPGA). Yu, Xu, Leong, FPT 2010 (10.1109/FPT.2010.5681770) is about process
+  variation, not ageing guardband (earlier note was wrong); dropped.
+- Still to obtain: Gaskin, Cook, Stirk, Lucas, Goeders, Hutchings, "Using Novel Configuration
+  Techniques for Accelerated FPGA Aging", FPL 2020, 169-175, 10.1109/FPL50879.2020.00037;
+  Lorenz, Barke, Schlichtmann, "Aging analysis at gate and macro cell level", ICCAD 2010, 77-84,
+  10.1109/ICCAD.2010.5654309 (ASIC, related work only); optional: C. Leong et al., "Aging
+  monitoring with local sensors in FPGA-based designs", FPL 2013.
