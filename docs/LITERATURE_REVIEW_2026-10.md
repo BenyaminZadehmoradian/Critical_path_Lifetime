@@ -167,4 +167,47 @@ beyond one related-work mention; not cited.
   15(6) 2024 769, 10.3390/mi15060769 (imec 28 nm HKMG ASIC test chip, stress 60 ms-3000 s at
   1.0-2.4 V; not an FPGA). Yu, Xu, Leong, FPT 2010 (10.1109/FPT.2010.5681770) is about process
   variation, not ageing guardband (earlier note was wrong); dropped.
-- Still to obtain: none essential. Search closed for this revision.
+
+## 6. Completion sweep (2026-10-17)
+
+Sources: the 106 OpenAlex candidates of section 1 re-screened; Consensus semantic search
+(7 queries); arXiv API (FPGA + ageing, newest first); web search for 2024-2026 work by the
+known groups (Marc/Sobas/Naouss, BYU Cook/Goeders, Lanzieri, Koch/Babaei). OpenAlex daily budget
+was exhausted, so the 2025-2026 citing-paper sweep should be repeated once.
+
+**Priority A - needed (data or direct prior art)**
+1. Coutet, Marc, Clement, "Investigation of CMOS Reliability in 28 nm through BTI and HCI
+   Extraction", MR 146 (2023) 115007, 10.1016/j.microrel.2023.115007. Cited but never read:
+   all our parameters come from the 2020 thesis; the journal version has 12,000 h on 45 FPGAs
+   and may revise fits.
+2. Amouri & Tahoori, "High-level aging estimation for FPGA-mapped designs", FPL 2012,
+   10.1109/FPL.2012.6339194. Cited as closest prior work, never read in full.
+3. Sengupta & Sapatnekar, "Estimating Circuit Aging Due to BTI and HCI Using
+   Ring-Oscillator-Based Sensors", IEEE TCAD 2017. Extends sengupta2014 (RO-to-circuit
+   calibration factor) to HCI: prior art for K.
+4. H. C. Cook, "Characterizing and Manipulating Intra-Die Performance Variation of FPGAs and
+   its Application in Security", PhD thesis, BYU 2024, https://scholarsarchive.byu.edu/etd/10482
+   (open access; download blocked here). Likely per-path LUT/routing ageing on 7-series.
+5. Gehrer, Leger, Sigl, "Aging effects on ring-oscillator-based physical unclonable functions
+   on FPGAs", ReConFig 2015, 10.1109/ReConFig.2015.7393289. 28 nm Zynq, accelerated at several
+   T and V: possible third temperature check of Coutet.
+
+**Priority B - useful (one sentence each in the paper)**
+6. Kerber et al., "Reliability Characterization of Ring Oscillator Circuits for Advanced CMOS
+   Technologies", IEEE TDMR 2020 (RO degradation correlates with product Fmax).
+7. Nogueira et al., "Auto-Tuning Aging Sensor Validated Under Burn-In, Temperature, and Voltage
+   Variations", SBCCI 2025 (FPGA; failures observed when sensed slack approached zero).
+8. Kobayashi et al., "Ultra Long-term Measurement Results of BTI-induced Aging Degradation on
+   7-nm Ring Oscillators", IRPS 2023; Kishita et al., "Investigation of the Time-Dependent
+   BTI-induced Degradation Distribution for Ring Oscillators in Ultra-Long-Term Stress
+   Conditions", IRPS 2025 (t^n holds for 5-10 months: extrapolation).
+9. Dogan, Forte, Tehranipoor, "Aging analysis for recycled FPGA detection", DFT 2014,
+   10.1109/DFT.2014.6962099 (accelerated ageing on commercial FPGAs).
+10. "Design and implementation of a low cost test bench to assess the reliability of FPGA",
+   MR 2015, 10.1016/j.microrel.2015.06.087 (Marc group bench; 9 citation links to our set).
+
+**Priority C - optional related work**: Ghaderi & Bozorgzadeh, SENSIBle, IEEE TC 2017 (Artix-7
+path sensors); Srinivasan et al., "Toward Increasing FPGA Lifetime", IEEE TDSC 2008; FLAW, DAC 2006;
+Lorenz et al., IOLTS 2009; Miyake et al., PRDC 2019 (Cyclone IV in-field delay test).
+Not needed: PUF-only, recycled-detection ML, mitigation frameworks (Ada-FA, AM&FT, FIFA, BAS),
+ASIC test chips (Diaz-Fortuny JSSC 2026, Santana-Andreo JSSC 2026), arXiv 2605.18444.
