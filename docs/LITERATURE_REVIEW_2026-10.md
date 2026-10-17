@@ -278,11 +278,29 @@ sensitivity case (0.089 vs ~0.17-0.21 eV), stated as cross-lab scatter, not as a
   Miyake et al. PRDC 2019 (no ageing measured); Sato et al. PRDC 2014 (Cyclone IV, NBTI-tolerant
   RO): related work at most.
 
-**Still worth obtaining (from these papers' references)**
-- Yu, Xu, Leong, "Fine-grained characterization of process variation in FPGAs", FPT 2010,
-  138-145, 10.1109/FPT.2010.5681770: silicon vs tool timing margin (7.9 % mean, Spartan-3E,
-  per Cook thesis p.63) - relevant to the margin framing (re-instated).
-- Ebrahimi et al., "Path selection and sensor insertion flow for age monitoring in FPGAs",
-  DATE 2016, 792-797 - path-selection claim.
-- Optional: Lu & Jenkins IRPS 2013 (500-day IBM field BTI); Mahapatra et al. IRPS 2014
-  (NBTI universality); Valdes-Pena et al. IEEE TNANO 12(4) 2013.
+## 8. Papers received fifth (4 papers) and closure
+
+- **Yu, Xu, Leong, FPT 2010, 10.1109/FPT.2010.5681770** (Spartan-3E, 2 chips, tool version/corner,
+  V and T not stated): measured RO loop delay = 0.55 x tool delay, F_S 0.546-0.559 (Table III,
+  p.5). **Correction: the "7.9 % (4.1-11.1 %)" quoted in Cook's thesis is the paper's
+  estimation error R_err (Table VI, mean 7.88 %), not tool-vs-silicon; do not cite it.** Use:
+  qualitative evidence, with Sobas 2023 (RO 50-70 % of Vivado's best expected performance), that
+  STA corners are pessimistic; our slack is computed at the slow corner, so the lifetime
+  estimate is conservative w.r.t. this margin (not quantifiable for Artix-7 from these data).
+- **Ebrahimi, Ghaderi, Bozorgzadeh, Navabi, DATE 2016, 792-797** (Virtex-6, ISE/PlanAhead,
+  XPower, HotSpot; ageing magnitude assumed 15 %/5 y): a selected near-critical path ages more
+  than CP1-CP4 (Fig. 7) only through temperature (344-362 K, Fig. 3) and stress gradients.
+  Complementary to our uniform-stress result; cite as the reason the claim is conditional.
+- **Lu & Jenkins, IRPS 2013, 10.1109/IRPS.2013.6532003** (IBM 45 nm SOI z196, field): 1.35 % at
+  ~500 days, ~50 degC; 0.65 % at ~450 days, ~38 degC; n = 0.174 with unknown time-zero (0.42
+  naive); "same power law dependence" as accelerated data, magnitudes not compared. Use: field
+  t^n persists over >1 year (extrapolation discussion).
+- **Mahapatra et al., IRPS 2014, 10.1109/IRPS.2014.6860615**: n ~1/6 (interface traps), circuits
+  slightly higher due to measurement delay; Ea ~0.6 eV (device level); AC frequency-independent;
+  DC ~1.3-3x 50 % AC; **circuit/RO drift ~1:1 for ordinary paths but up to ~3x for half-cycle
+  and clock paths (Fig. 15b)** - supports keeping K explicit; our envelope K <= 2.7 (kappa 2 x
+  rho 1.34) covers ordinary full-cycle paths only; half-cycle/clock paths are out of scope.
+
+**Closure.** 46 papers read or checked. The last two rounds produced no new FPGA measurement
+data. Search closed for this revision; optional only: Krishnan et al., "Product drift from
+NBTI: guardbanding, circuit and statistical effects", IEDM 2010 (RO vs product drift ratio).
