@@ -74,9 +74,35 @@ Amouri et al. FPL 2014 p.3 fixed the LUT input configuration to keep internal pa
 **No usable temperature**: Cook 2022/2024 and Babaei 2026 do not know T_J, so none can test
 the Coutet model; TRETS says so itself (p.41:30).
 
-## 3. Still to obtain
-- Slimani, Benkalaia, Naviner, MR 76-77 (2017) 168 - controlled 125 degC Artix-7 with recovery
-  (only candidate for a quantitative check of Coutet at 28 nm).
-- Khaleghi et al., IEEE TVLSI 27(3) 2019 - routing ageing (possible r).
-- X. Wang et al., IEEE TVLSI 23(2) 2015 - BTI/HCI frequency degradation vs interconnect length.
+## 3. Papers received second (Slimani 2017, Wang 2015, Khaleghi 2019)
+
+**Slimani, Benkalaia, Naviner, MR 76-77 (2017) 168, 10.1016/j.microrel.2017.07.006** -
+Basys3 boards, i.e. **XC7A35T-1CPG236C, the part we model**; 17 devices, 200 manually placed
+RO CUTs per device; heater plate / Peltier at 0, 35, 125 degC (plate temperature, not T_J);
+VCCINT not stated (Basys3 nominal 1.0 V); DC0/DC1 and AC 10-300 MHz stress, ~312-336 h.
+- DC0 > DC1 > AC at every temperature: NBTI dominant (Sec. 4.4) - consistent with Coutet's
+  DC0 fit governing at nominal voltage.
+- Time exponent 0.25 for DC0 at 35 and 125 degC (Sec. 4.6, Fig. 9) vs Coutet DC0 n = 0.262.
+- Mean degradation 0.3 % at 35 degC and 1.8 % at 125 degC (Sec. 4.4, conclusion).
+- Partial recovery after power-off, fast in the first hours (Fig. 8).
+- **Check of the Coutet DC0 model (Table 27) at 1.0 V, 312 h:** 0.32 % at 35 degC (Slimani 0.3 %,
+  agrees) but 0.69 % at 125 degC (Slimani 1.8 %, factor 2.6 low). Implied activation energy
+  0.21 eV vs Coutet 0.089 eV. Both temperatures lie outside Coutet's stated validity
+  (55-115 degC, p.164), the plate temperature underestimates T_J, and the voltage is not
+  stated, so this is a consistency test, not a refutation. If Slimani's Arrhenius slope held
+  at 85-115 degC, drift would be 1.8-2.4x Coutet's, i.e. lifetimes ~9-28x shorter (n = 0.262)
+  and the 20-year margin at 100 degC ~2x larger. Must be discussed in the paper.
+
+**X. Wang et al., IEEE TVLSI 23(2) 2015 280, 10.1109/TVLSI.2014.2307589** (65 nm ASIC silicon,
+interconnect odometer, 2.4 V stress on a 1.2 V core): defines alpha = (df/f)interconnect /
+(df/f)logic (Eq. 1) - the same quantity as our r - and a closed form (Eq. 5) that is the
+r = 0, f_RO = 0 special case of our rho. Measured BTI ratio 0.76 (250 um), 0.47-0.80 (500 um),
+0.25-0.41 (1000 um) (Fig. 9); HCI ratio 1.1-1.7 (Fig. 12). **Cite as prior art for the rho/r
+concept**; r < 1 is a BTI-regime statement.
+
+**Khaleghi et al., IEEE TVLSI 27(3) 2019 651**: 22 nm PTM, COFFE/VTR, routing mux/buffer delay
++6 to +16 % in 10 years (Fig. 4), config-SRAM ageing < 0.2 % on delay; no LUT ageing, no r, no
+path slack. Our one-line description is accurate; can add these facts.
+
+## 4. Still to obtain
 - Gaskin et al., FPL 2020; Yu, Xu, Leong, FPT 2010 (10 % guardband); Lorenz et al. ICCAD 2010.
