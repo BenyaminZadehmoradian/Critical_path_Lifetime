@@ -73,7 +73,9 @@ def parse_saif(path: Path, strip: str = "") -> tuple[dict[str, tuple[float, floa
             kw = toks[i + 1] if i + 1 < n else ""
             stack.append(kw)
             if kw == "INSTANCE":
-                inst.append(toks[i + 2])
+                # xsim names a top elaborated with -generic_top "tb_aes(CLK_HALF_PERIOD=4.948)"
+                # (escaped); drop escapes and the parameter suffix (run-6 smoke test 4)
+                inst.append(re.sub(r"\(.*\)$", "", _norm(toks[i + 2])))
                 i += 3
                 continue
             if kw == "TIMESCALE":
@@ -109,7 +111,10 @@ def parse_saif(path: Path, strip: str = "") -> tuple[dict[str, tuple[float, floa
                     j += 1
                 stack.pop()
                 full = "/".join(inst + [name])
-                if strip and full.startswith(strip + "/"):
+                if strip:
+                    if not full.startswith(strip + "/"):
+                        i = j                  # testbench net, not part of the design
+                        continue
                     full = full[len(strip) + 1:]
                 nets[_norm(full)] = (vals.get("T0", 0.0), vals.get("T1", 0.0), vals.get("TC", 0.0))
                 i = j

@@ -35,7 +35,7 @@ def test_driver_completes(study):
     info = (study / "run_info.txt").read_text()
     assert info.rstrip().endswith("done")
     assert "ERROR" not in info and "failed" not in info
-    assert "read_saif ok" in info
+    assert "saif ok" in info
     des = (study / "design_paths.csv").read_text().strip().splitlines()[1:]
     assert {r.split(",")[0] for r in des} == {"picorv32", "aes", "sha256"}
     for d in ("aes", "picorv32", "sha256"):
@@ -98,3 +98,20 @@ def test_firmware_encoder_selftest():
     assert F.selftest()
     words = [int(l, 16) for l in (LOCAL / "tb" / "firmware.hex").read_text().split()]
     assert words == F.PROG
+
+
+def test_parse_saif_xsim_generic_top_name(tmp_path):
+    """xsim names the top "tb_aes(CLK_HALF_PERIOD=4.948)" when -generic_top is used (run-6
+    smoke test 4); testbench nets must be dropped and dut nets kept without the prefix."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vivado" / "local_run"))
+    import analyze_activity as a
+    f = tmp_path / "x.saif"
+    f.write_text("(SAIFILE (TIMESCALE 1 ps) (DURATION 1000)\n"
+                 "(INSTANCE tb_aes\\(CLK_HALF_PERIOD\\=4\\.948\\)\n"
+                 " (NET (clk (T0 500) (T1 500) (TC 20)))\n"
+                 " (INSTANCE dut (NET (core/x\\[0\\] (T0 900) (T1 100) (TC 3))))))\n")
+    nets, dur = a.parse_saif(f, strip="tb_aes/dut")
+    assert set(nets) == {"core/x[0]"}
+    assert nets["core/x[0]"] == (900.0, 100.0, 3.0)
+    assert abs(dur - 1e-9) < 1e-18

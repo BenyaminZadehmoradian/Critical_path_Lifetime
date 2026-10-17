@@ -51,7 +51,7 @@ proc log {msg} {
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: activity-5"
+log "script_version: activity-6"
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -199,13 +199,12 @@ foreach d $designs {
                 set saif ""
             }
         }
+        # The activity is read from the SAIF by analyze_activity.py, not by Vivado: read_saif is
+        # not needed (Vivado has no STATIC_PROBABILITY net property to read back) and fails on
+        # xsim's top-scope name "tb_aes(CLK_HALF_PERIOD=...)" (run-6 smoke test 4).
         if {$saif ne ""} {
-            if {[catch {read_saif -file $saif -strip_path $tbmod/dut} err]} {
-                log "  read_saif failed: $err"
-            } else {
-                set have_saif 1
-                log "  read_saif ok"
-            }
+            set have_saif 1
+            log "  saif ok ([file size $saif] bytes)"
         }
         # histogram of the static probability over every net of the design
         set hist [dict create]
