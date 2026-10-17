@@ -148,3 +148,20 @@ proc report_timing {args} {
     }
     return [_base_report_timing {*}$args]
 }
+
+# Slice output of the design LUTs (run-6 finding A5): lut0 leaves through AMUX, lut1 through
+# the direct B output.
+proc get_site_pins {args} {
+    set n [lindex $args end]
+    if {[string match "*lut0/O" $n]} { return [list SLICE_X2Y2/AMUX SLICE_X3Y2/B1] }
+    if {[string match "*lut1/O" $n]} { return [list SLICE_X2Y2/B SLICE_X4Y2/C2] }
+    return {}
+}
+rename get_property _res2_get_property
+proc get_property {name obj} {
+    if {$name eq "LOC" && [regexp {^lut[01]$} $obj]} { return SLICE_X2Y2 }
+    if {$name eq "DIRECTION" && [regexp {^SLICE_} $obj]} { return [expr {[regexp {/[A-D](MUX)?$} $obj] ? "OUT" : "IN"}] }
+    if {$name eq "ROUTE" && [string match "*lut0/O" $obj]} { return "{ CLBLM_L_AMUX CLBLM_LOGIC_OUTS20 NE2BEG0 }" }
+    if {$name eq "ROUTE" && [string match "*lut1/O" $obj]} { return "{ CLBLM_L_B CLBLM_LOGIC_OUTS1 EE2BEG1 }" }
+    return [_res2_get_property $name $obj]
+}

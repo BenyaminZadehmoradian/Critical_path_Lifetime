@@ -20,7 +20,9 @@ Steps
    paths excluded); rho over the sourced r range.
 5. Comparison with Sobas 2023 Table 3.3 (p.118), the pin delays he extracted on the same
    16 nm device (ZU3EG): A1..A6 = 104, 91, 69, 62, 31, 14 ps.
-6. Routing-node categories of fan-out-1 nets, with a non-negative least-squares fit of
+6. LUT arc delay by the slice output each LUT drives (direct / xMUX / intra-site), for the
+   ~0.30 ns arc class of run 6 (docs/IDEA_AUDIT_2026-10.md A5).
+7. Routing-node categories of fan-out-1 nets, with a non-negative least-squares fit of
    net delay on node counts and pin (Sobas Eq. 3.12), for reference.
 """
 
@@ -98,7 +100,8 @@ def load_pins(study: Path) -> dict[tuple[str, int, str], dict]:
         for r in csv.DictReader(fh):
             bel = r["bel_pin"].rsplit("/", 1)[-1] if r["bel_pin"] not in ("", "?") else "?"
             out[(r["tag"], int(r["path_index"]), r["pin"])] = dict(
-                bel=bel, ref=r["ref"], fanout=r["fanout"], nodes=[n for n in r["nodes"].split(";") if n])
+                bel=bel, ref=r["ref"], fanout=r["fanout"], nodes=[n for n in r["nodes"].split(";") if n],
+                out_site_pin=r.get("out_site_pin") or "", out_route_head=r.get("out_route_head") or "")
     return out
 
 
@@ -232,6 +235,66 @@ def design_shares(recs: dict) -> dict[tuple, dict]:
     return out
 
 
+# ---------------------------------------------------------------- LUT output pin vs arc delay (A5)
+SLOW_ARC_NS = 0.28       # run-6 classes on xc7a35t: ~0.124 ns and 0.295-0.332 ns
+
+
+def out_category(site_pin: str) -> str:
+    """Slice output a LUT drives: 'direct' (A..H, A_O..H_O), 'xMUX' (AMUX..HMUX),
+    'intrasite' (net does not leave the site, e.g. to CARRY4/FF/F7 mux), '?' unknown."""
+    if site_pin in ("", "?"):
+        return "?"
+    if site_pin == "intrasite":
+        return "intrasite"
+    suf = site_pin.rsplit("/", 1)[-1]
+    if suf.endswith("MUX"):
+        return "xMUX"
+    if re.fullmatch(r"[A-H](_O)?", suf):
+        return "direct"
+    return "other:" + suf
+
+
+def route_category(head: str) -> str:
+    """Fallback when the site pin is unknown: first node of the net ROUTE, e.g. CLBLM_L_AMUX
+    (xMUX) or CLBLM_L_A (direct) on 7 series."""
+    if head in ("", "?", "-"):
+        return "?"
+    suf = head.rsplit("/", 1)[-1]
+    if suf.endswith("MUX"):
+        return "xMUX"
+    if re.search(r"_[A-H](_O)?$", suf):
+        return "direct"
+    return "other:" + suf
+
+
+def lut_output_table(study: Path, pins: dict) -> dict[tuple[str, str, str], dict]:
+    """Per (part, corner, output category): LUT arcs on the reported design paths, their
+    delay median/min/max and the share above SLOW_ARC_NS."""
+    acc: dict = defaultdict(list)
+    for f in sorted((study / "reports").glob("des_*.txt")):
+        m = DES_FILE.match(f.name)
+        if not m:
+            continue
+        tag = f.name[:-4]
+        for idx, txt in split_reports(f.read_text()):
+            for st in parse_stages(txt):
+                if not (is_lut(st["ref"]) and st["in_pin"]):
+                    continue
+                info = pins.get((tag, idx, st["in_pin"]))
+                if info is None:
+                    continue
+                cat = out_category(info["out_site_pin"])
+                if cat == "?":
+                    cat = route_category(info["out_route_head"])
+                acc[(m.group("part"), m.group("corner"), cat)].append(st["cell_ns"])
+    out = {}
+    for k, v in acc.items():
+        a = np.array(v)
+        out[k] = dict(n=len(v), median=float(np.median(a)), min=float(a.min()), max=float(a.max()),
+                      slow_share=float((a > SLOW_ARC_NS).mean()))
+    return out
+
+
 # ---------------------------------------------------------------- node regression (Sobas Eq. 3.12)
 def node_category(node: str) -> str:
     w = node.split("/", 1)[-1]
@@ -345,6 +408,17 @@ def analyse(study: Path) -> tuple[str, list[list]]:
                          f"{a[0]:.3f}–{a[1]:.3f} | {min(frc):.3f}–{max(frc):.3f} | {min(fpc):.3f}–{max(fpc):.3f} | {b[0]:.3f}–{b[1]:.3f} |")
                 rows.append([part, corner, name, min(fr), max(fr), min(fp), max(fp), a[0], a[1],
                              min(frc), max(frc), min(fpc), max(fpc), b[0], b[1]])
+    L.append("")
+
+    lot = lut_output_table(study, pins)
+    L += ["## LUT arc delay by slice output (finding A5)",
+          f"All LUT arcs on the reported design paths; 'slow' = booked above {SLOW_ARC_NS} ns (run-6 class on xc7a35t).",
+          "If the slow class is the output mux, xMUX rows have slow share near 1 and direct rows near 0.", "",
+          "| part | corner | LUT output | arcs | median ns | min ns | max ns | slow share |",
+          "|---|---|---|---|---|---|---|---|"]
+    for k in sorted(lot):
+        d = lot[k]
+        L.append(f"| {' | '.join(k)} | {d['n']} | {d['median']:.3f} | {d['min']:.3f} | {d['max']:.3f} | {d['slow_share']:.3f} |")
     L.append("")
 
     L += ["## Routing-node fit of fan-out-1 nets (Sobas Eq. 3.12, non-negative least squares)", ""]

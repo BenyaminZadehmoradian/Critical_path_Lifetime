@@ -125,7 +125,9 @@ central value. Everything else found is secondary and is listed in order of seve
   Remaining hypothesis, not yet tested: the slice output used by the LUT (direct A/B/C/D
   output vs the xMUX output pin), which needs the site pin of each LUT output (first node of
   the net ROUTE); to be added to run 5. Until then the paper must describe the class as an
-  observed Vivado booking of unknown origin, not as a pin effect.
+  observed Vivado booking of unknown origin, not as a pin effect. Run 5 (script resources-2)
+  records the output site pin and first route node of every LUT on the design paths and
+  tabulates the arc delay by direct / xMUX / intra-site output.
 
 ### A6 (minor, done) "Worst-slack path fails first" is nearly tautological under uniform stress
 - Re-derived from run-4 `design_sweep.csv`: with per-path rho_i = 1 - f_i(1-r), the first

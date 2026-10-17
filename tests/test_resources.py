@@ -48,6 +48,7 @@ def test_driver_completes(study):
     assert len(des) == 11 * 2 * 2 * 3               # designs x parts x corners x 3 mock paths
     pins = (study / "pins.csv").read_text()
     assert "SLICE_X2Y2/A6LUT/A3" in pins and "EE2BEG0" in pins
+    assert "SLICE_X2Y2/AMUX,CLBLM_L_AMUX" in pins and "SLICE_X2Y2/B,CLBLM_L_B" in pins
 
 
 def test_pin_table_and_booking(study):
@@ -95,3 +96,18 @@ def test_summary(study):
     assert "Routing-node fit" in text
     assert {r[0] for r in rows} == {A7, ZU}
     assert all(r[13] <= r[14] for r in rows)
+
+
+def test_lut_output_table(study):
+    import analyze_resources as R
+
+    assert R.out_category("SLICE_X2Y2/AMUX") == "xMUX"
+    assert R.out_category("SLICE_X2Y2/B") == "direct" and R.out_category("SLICE_X0Y0/C_O") == "direct"
+    assert R.out_category("intrasite") == "intrasite" and R.out_category("?") == "?"
+    assert R.route_category("CLBLM_L_AMUX") == "xMUX" and R.route_category("CLBLL_LL_A") == "direct"
+    tab = R.lut_output_table(study, R.load_pins(study))
+    # mock: lut0 -> AMUX, lut1 -> B; every design path has both LUTs (carry paths only lut0)
+    assert tab[(A7, "Slow", "xMUX")]["n"] > 0 and tab[(A7, "Slow", "direct")]["n"] > 0
+    assert tab[(A7, "Slow", "xMUX")]["n"] > tab[(A7, "Slow", "direct")]["n"]
+    text, _ = R.analyse(study)
+    assert "LUT arc delay by slice output" in text

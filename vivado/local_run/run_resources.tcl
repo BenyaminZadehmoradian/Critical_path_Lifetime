@@ -22,7 +22,8 @@
 #   ro_paths.csv         one row per chain implementation and corner (path totals)
 #   design_paths.csv     2000 worst paths (one per endpoint) per design, part and corner
 #   pins.csv             every input pin on every reported path: physical BEL pin,
-#                        fan-out of its net, routing nodes of fan-out-1 nets
+#                        fan-out of its net, routing nodes of fan-out-1 nets; for LUT cells
+#                        the slice output pin and first route node of the LUT output (A5)
 #   reports/ro_<part>_<style>_<pin>_<mode>_<corner>.txt        full timing report
 #   reports/des_<design>_<part>_<corner>.txt                     reports of the K worst paths,
 #                                                                separated by "#### path <i>"
@@ -51,7 +52,7 @@ proc log {msg} {
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: resources-1"
+log "script_version: resources-2"
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -83,7 +84,40 @@ proc bel_pin_of {pin} {
     return [lindex $b 0]
 }
 
-# One row per input pin on the path: physical BEL pin, fan-out, nodes of fan-out-1 nets.
+# Slice output used by a LUT cell (run-6 finding A5: the ~0.30 ns LUT arc class is not
+# the fractured LUT6, the pin, the LUT size, the fan-out, the load or the edge; remaining
+# hypothesis: output through the slice output mux xMUX instead of the direct A/B/C/D pin).
+# Returns {site_pin route_head}: the OUT site pin of the cell's output net on the cell's own
+# site ("intrasite" if the net never leaves the site), and the first node of the net ROUTE.
+proc lut_out_info {cell} {
+    set sp "?"
+    set rh "?"
+    set op ""
+    if {[catch {
+        foreach q [get_pins -quiet -of_objects $cell -filter {DIRECTION == OUT}] {
+            if {[string first "$cell/" $q] == 0 && [get_property DIRECTION $q] eq "OUT"} { set op $q; break }
+        }
+    }] || $op eq ""} { return [list $sp $rh] }
+    if {[catch {set onet [lindex [get_nets -quiet -of_objects $op] 0]}] || $onet eq ""} { return [list $sp $rh] }
+    set site ""
+    catch {set site [get_property LOC $cell]}
+    if {![catch {set sps [get_site_pins -quiet -of_objects $onet]}]} {
+        if {[llength $sps] == 0} { set sp "intrasite" }
+        foreach s $sps {
+            set d ""
+            catch {set d [get_property DIRECTION $s]}
+            if {$d eq "OUT" && ($site eq "" || [string first "$site/" $s] == 0)} { set sp $s; break }
+        }
+    }
+    if {![catch {set r [get_property ROUTE $onet]}]} {
+        set rh [lindex [string trim [string map {"\{" " " "\}" " "} $r]] 0]
+        if {$rh eq ""} { set rh "-" }
+    }
+    return [list $sp $rh]
+}
+
+# One row per input pin on the path: physical BEL pin, fan-out, nodes of fan-out-1 nets,
+# and for LUT cells the slice output pin / first route node of the LUT output.
 proc write_pin_rows {fh tag idx pth} {
     if {[catch {set pins [get_pins -quiet -of_objects $pth]} err]} {
         log "  pins of path failed: $err"
@@ -101,12 +135,17 @@ proc write_pin_rows {fh tag idx pth} {
                 catch {set nodes [join [get_nodes -quiet -of_objects [lindex $net 0]] ";"]}
             }
         }
-        puts $fh [join [list $tag $idx [_csv_escape $pin] $ref [bel_pin_of $pin] $fo $nodes] ,]
+        set osp ""
+        set orh ""
+        if {[string match "LUT*" $ref]} {
+            lassign [lut_out_info [get_cells -quiet -of_objects $pin]] osp orh
+        }
+        puts $fh [join [list $tag $idx [_csv_escape $pin] $ref [bel_pin_of $pin] $fo $nodes $osp $orh] ,]
     }
 }
 
 set pin_fh [open [file join $out_dir pins.csv] w]
-puts $pin_fh "tag,path_index,pin,ref,bel_pin,fanout,nodes"
+puts $pin_fh "tag,path_index,pin,ref,bel_pin,fanout,nodes,out_site_pin,out_route_head"
 
 # ---------------------------------------------------------------- oscillator chains
 set ro_fh [open [file join $out_dir ro_paths.csv] w]
