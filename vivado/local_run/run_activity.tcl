@@ -1,0 +1,251 @@
+# Run 6: switching activity and LUT arc classes of the critical paths (Vivado + xsim only).
+#
+# Why (docs/IDEA_AUDIT_2026-10.md, findings A3, A5, A7):
+#  * The margins of the paper use the STATIC-stress (DC0/DC1) drift, i.e. every node of the
+#    path is assumed to sit at a constant logic level for the whole mission. Whether the
+#    nodes of real critical paths are static, and how often they toggle (HCI), has never
+#    been measured here. A post-implementation functional simulation of each design under
+#    its own testbench gives, per net of the 100 worst paths, the static probability and
+#    the signal rate (SAIF -> read_saif), with the user's Vivado tools only.
+#  * Run 4 showed that 30 % of the LUT arcs on critical paths are booked at ~0.30 ns
+#    (0.124 ns otherwise) independently of the pin. This run records, for every LUT on the
+#    reported paths, its BEL, whether the sibling LUT of the same site is used (fractured
+#    LUT6), the physical input pin and the arc delay/edge, to identify that class.
+#
+# Usage (repository root, Vivado + xsim on the PATH), through start_run.py:
+#   python3 vivado/local_run/start_run.py activity --tier quick|full --purpose "..."
+#   tier quick -> aes only;  full -> picorv32, aes, sha256
+# Part: xc7a35tcpg236-1 (the paper's device). Simulation: write_verilog -mode funcsim of
+# the routed design, xvlog/xelab/xsim with the design's testbench (vivado/local_run/tb/),
+# SAIF of every net under tb/dut, read_saif on the routed design.
+#
+# Outputs (out_dir):
+#   design_paths.csv   2000 worst setup paths per design (slow corner), as run 5
+#   net_activity.csv   every net of the K worst paths: fan-out, type, static probability,
+#                      toggle rate, signal rate (after read_saif); plus "ALL" rows =
+#                      histogram of the static probability over every net of the design
+#   arcs.csv           every LUT cell on the K worst paths: site, BEL, sibling-LUT used,
+#                      physical BEL pin of the path input, LUT type
+#   reports/des_<design>_Slow.txt    reports of the K worst paths ("#### path <i>")
+#   sim_<design>/      netlist, simulation logs, SAIF (kept for inspection)
+#   run_info.txt
+#
+# NOT RUN HERE: tested only against mocked Vivado commands (tests/test_activity.py).
+
+set here [file dirname [file normalize [info script]]]
+source [file join $here .. export_timing_paths.tcl]
+
+set tier    [expr {[llength $argv] > 0 ? [lindex $argv 0] : "quick"}]
+set out_dir [expr {[llength $argv] > 1 ? [lindex $argv 1] : [file join $here activity]}]
+set parts   [expr {[llength $argv] > 2 ? [lrange $argv 2 end] : {xc7a35tcpg236-1}}]
+file mkdir $out_dir
+file mkdir [file join $out_dir reports]
+
+set info_fh [open [file join $out_dir run_info.txt] w]
+proc log {msg} {
+    global info_fh
+    puts $msg
+    puts $info_fh $msg
+    flush $info_fh
+}
+if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
+log "tier: $tier"
+log "parts: $parts"
+log "script_version: activity-1"
+
+set part [lindex $parts 0]
+source [file join $here lib.tcl]
+
+set K_REPORT 100
+set P0 10.0
+set SIM_US 60          ;# simulated time for testbenches that do not call $finish
+set TB [file join $here tb]
+
+# ---------------------------------------------------------------- simulation
+# Everything that touches the simulator goes through this proc so the tests can mock it.
+# Returns the SAIF file path, or "" on failure (logged).
+if {[info procs run_xsim] eq ""} {
+proc run_xsim {design top tbmod tbfiles simdir period_ns} {
+    global SIM_US here
+    set netlist [file join $simdir netlist.v]
+    if {[catch {write_verilog -mode funcsim -force $netlist} err]} {
+        log "  write_verilog failed: $err"
+        return ""
+    }
+    set glbl [file join $::env(XILINX_VIVADO) data verilog src glbl.v]
+    set half [format %.3f [expr {$period_ns / 2.0}]]
+    set saif [file join $simdir activity.saif]
+    set batch [file join $simdir sim.tcl]
+    set fh [open $batch w]
+    puts $fh "open_saif {$saif}"
+    puts $fh "log_saif \[get_objects -r /$tbmod/dut/*\]"
+    puts $fh "run $SIM_US us"
+    puts $fh "close_saif"
+    puts $fh "quit"
+    close $fh
+    set cmds [list \
+        [list xvlog --work work $netlist $glbl {*}$tbfiles] \
+        [list xelab --timescale 1ns/1ps -L unisims_ver -L unimacro_ver -L secureip \
+              -generic_top "CLK_HALF_PERIOD=$half" -generic_top "FIRMWARE=[file join $here tb firmware.hex]" \
+              -s act_snap work.$tbmod work.glbl] \
+        [list xsim act_snap -tclbatch $batch]]
+    set i 0
+    foreach c $cmds {
+        incr i
+        set logf [file join $simdir "step${i}_[lindex $c 0].log"]
+        set rc [catch {exec -ignorestderr {*}$c > $logf 2>@1} err]
+        if {$rc} {
+            log "  simulation step [lindex $c 0] failed (see $logf): $err"
+            return ""
+        }
+    }
+    if {![file exists $saif]} { log "  no SAIF written"; return "" }
+    return $saif
+}
+}
+
+proc bel_pin_of {pin} {
+    if {[catch {set b [get_bel_pins -quiet -of_objects $pin]}] || [llength $b] == 0} { return "?" }
+    return [lindex $b 0]
+}
+
+# part_ok as in run_resources.tcl
+proc part_ok {p} {
+    if {[catch {create_project -in_memory -part $p} err]} {
+        log "ERROR part $p not available: $err"
+        catch {close_project}
+        return 0
+    }
+    catch {close_project}
+    return 1
+}
+
+proc sibling_lut_used {site bel} {
+    # 7 series: the two LUT BELs of a slice LUT6 site are <X>5LUT and <X>6LUT.
+    if {![regexp {^([A-D])([56])LUT$} $bel -> x d]} { return "?" }
+    set other "${site}/${x}[expr {$d == 6 ? 5 : 6}]LUT"
+    if {[catch {set c [get_cells -quiet -of_objects [get_bels -quiet $other]]}]} { return "?" }
+    return [expr {[llength $c] > 0 ? 1 : 0}]
+}
+
+proc net_type {net} {
+    if {[catch {set t [get_property TYPE $net]}] || $t eq ""} { return "?" }
+    return $t
+}
+
+# ---------------------------------------------------------------- designs
+set D [file join $here designs]
+proc vfiles {dir} { return [lsort [glob -nocomplain -directory $dir *.v]] }
+# name top tb_module tb_files
+set designs [list \
+    [list aes      aes      tb_aes                [list [file join $TB tb_aes.v]]] \
+    [list picorv32 picorv32 tb_picorv32_activity [list [file join $TB tb_picorv32_activity.v]]] \
+    [list sha256   sha256   tb_sha256             [list [file join $TB tb_sha256.v]]] \
+]
+if {$tier ne "full"} { set designs [lrange $designs 0 0] }
+
+if {![file exists [file join $TB firmware.hex]]} { log "ERROR missing tb/firmware.hex (run tb/make_picorv32_firmware.py)" }
+
+set d_fh [open [file join $out_dir design_paths.csv] w]
+puts $d_fh "design,part,corner,period_ns,wns_ns,path_index,$EXPORT_TIMING_HEADER"
+set a_fh [open [file join $out_dir net_activity.csv] w]
+puts $a_fh "design,path_index,net,fanout,type,static_probability,toggle_rate,signal_rate,sim_period_ns,saif"
+set c_fh [open [file join $out_dir arcs.csv] w]
+puts $c_fh "design,path_index,cell,ref,site,bel,sibling_lut_used,in_pin,bel_pin"
+
+if {![part_ok $part]} { log "ERROR only part $part requested and not available" }
+
+foreach d $designs {
+    lassign $d name top tbmod tbfiles
+    log "design $name part $part"
+    if {[catch {
+        set period $P0
+        set wns 0
+        foreach pass {1 2} {
+            fresh
+            foreach f [vfiles [file join $D $name]] { read_verilog $f }
+            synth_design -top $top -part $part -mode out_of_context
+            create_clock -name clk -period $period [get_ports clk]
+            implement
+            set wns [get_property SLACK [get_timing_paths -setup -max_paths 1 -nworst 1]]
+            log "  pass $pass: period $period ns, WNS $wns ns, slices [used_slices]"
+            if {$pass == 1} { set period [format %.3f [expr {$period - $wns}]] }
+        }
+        select_corner Slow
+        set paths [get_timing_paths -setup -max_paths 2000 -nworst 1]
+        set simdir [file join $out_dir sim_$name]
+        file mkdir $simdir
+        set saif [run_xsim $name $top $tbmod $tbfiles $simdir $period]
+        set have_saif 0
+        if {$saif ne ""} {
+            if {[catch {read_saif -file $saif -strip_path $tbmod/dut} err]} {
+                log "  read_saif failed: $err"
+            } else {
+                set have_saif 1
+                log "  read_saif ok"
+            }
+        }
+        # histogram of the static probability over every net of the design
+        set hist [dict create]
+        set nall 0
+        foreach n [get_nets -hierarchical] {
+            if {[catch {set sp [get_property STATIC_PROBABILITY $n]}] || $sp eq ""} { continue }
+            incr nall
+            set bin [expr {int(floor(double($sp) * 20.0))}]
+            if {$bin > 19} { set bin 19 }
+            dict incr hist $bin
+        }
+        for {set b 0} {$b < 20} {incr b} {
+            set cnt [expr {[dict exists $hist $b] ? [dict get $hist $b] : 0}]
+            puts $a_fh "$name,ALL,bin$b,$cnt,$nall,[format %.3f [expr {$b / 20.0}]],,,$period,$have_saif"
+        }
+        set i 0
+        set rpt ""
+        foreach pth $paths {
+            puts $d_fh "$name,$part,Slow,$period,$wns,$i,[join [timing_path_row $pth] ,]"
+            if {$i < $K_REPORT} {
+                append rpt "#### path $i\n" [report_timing -of_objects $pth -return_string] "\n"
+                # nets
+                if {![catch {set nets [get_nets -quiet -of_objects $pth]}]} {
+                    foreach n $nets {
+                        set fo ""; set sp ""; set tr ""; set sr ""
+                        catch {set fo [expr {[get_property FLAT_PIN_COUNT $n] - 1}]}
+                        catch {set sp [get_property STATIC_PROBABILITY $n]}
+                        catch {set tr [get_property TOGGLE_RATE $n]}
+                        catch {set sr [get_property SIGNAL_RATE $n]}
+                        puts $a_fh "$name,$i,[_csv_escape $n],$fo,[net_type $n],$sp,$tr,$sr,$period,$have_saif"
+                    }
+                }
+                # LUT cells and the physical pin the path enters through
+                if {![catch {set pins [get_pins -quiet -of_objects $pth]}]} {
+                    foreach pin $pins {
+                        if {[catch {set dir [get_property DIRECTION $pin]}] || $dir ne "IN"} { continue }
+                        set cell [get_cells -quiet -of_objects $pin]
+                        if {[llength $cell] == 0} { continue }
+                        set ref ""
+                        catch {set ref [get_property REF_NAME $cell]}
+                        if {![string match "LUT*" $ref]} { continue }
+                        set site ""; set bel ""
+                        catch {set site [get_property LOC $cell]}
+                        catch {set bel [get_property BEL $cell]}
+                        regsub {^.*/} $bel "" bel
+                        puts $c_fh "$name,$i,[_csv_escape $cell],$ref,$site,$bel,[sibling_lut_used $site $bel],[_csv_escape $pin],[bel_pin_of $pin]"
+                    }
+                }
+            }
+            incr i
+        }
+        flush $d_fh; flush $a_fh; flush $c_fh
+        write_text "des_${name}_Slow.txt" $rpt
+        log "  exported [llength $paths] paths, reports for [expr {min($i, $K_REPORT)}], saif=$have_saif"
+        catch {select_corner ""}
+    } err]} {
+        log "  ERROR: $err"
+    }
+}
+close $d_fh
+close $a_fh
+close $c_fh
+
+log "done"
+close $info_fh

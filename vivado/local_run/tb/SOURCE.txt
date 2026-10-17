@@ -1,0 +1,3 @@
+tb_aes.v     https://github.com/secworks/aes    @ 80dc4718e1dcbbdb4b0dd1bdb393d8f7b98981dc  src/tb/tb_aes.v    (BSD-2, see ../designs/aes/LICENSE)
+tb_sha256.v  https://github.com/secworks/sha256 @ 837c5cc396f001d18f2c765721c585716eb439ae  src/tb/tb_sha256.v (BSD-2, see ../designs/sha256/LICENSE)
+tb_picorv32_activity.v, make_picorv32_firmware.py, firmware.hex: written for this project (run 6); no RISC-V toolchain needed.

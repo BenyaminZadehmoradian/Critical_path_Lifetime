@@ -32,3 +32,10 @@ missing or added file is detected.
 5. **Backups of a study in progress** use `archive_run.py <source> results_<id> --kind ...`,
    which copies only into that study's directory, re-seals the manifest and refuses to touch a
    study sealed as complete.
+
+## run 6 (planned): critical-path switching activity and LUT arc classes
+Driver `run_activity.tcl` (`start_run.py activity --tier full`), part xc7a35tcpg236-1, designs
+picorv32/aes/sha256 with testbenches in `tb/` (post-implementation functional simulation in
+xsim, SAIF, read_saif). Outputs: static probability and signal rate of every net of the 100
+worst paths, whole-design static-probability histogram, LUT BEL/sibling/pin per LUT on the
+paths. Analysis `analyze_activity.py`. Purpose: docs/IDEA_AUDIT_2026-10.md findings A3, A5, A7.
