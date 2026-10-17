@@ -1,4 +1,4 @@
-# Literature check, October 2026 (17 papers read in full)
+# Literature check, October 2026 (21 papers read in full)
 
 Sources: backward chase of the Coutet, Sobas and Naouss thesis bibliographies; OpenAlex
 citation graph around 18 of our references (376 candidates, 106 relevant); topic searches.
@@ -104,5 +104,31 @@ concept**; r < 1 is a BTI-regime statement.
 +6 to +16 % in 10 years (Fig. 4), config-SRAM ageing < 0.2 % on delay; no LUT ageing, no r, no
 path slack. Our one-line description is accurate; can add these facts.
 
-## 4. Still to obtain
-- Gaskin et al., FPL 2020; Yu, Xu, Leong, FPT 2010 (10 % guardband); Lorenz et al. ICCAD 2010.
+## 4. Second temperature check: Li et al., Sensors 22(12) 2022 4439, 10.3390/s22124439
+
+Already cited (related work) but not previously checked against the model. 24 "XILINX
+7-series (28 nm)" devices (part not stated), 1.1 V core (Table 1), 1000 h; frequency drift
+1.8 % at 100 degC and 0.9 % at 25 degC (Sec. 4.2.1, Fig. 5); stress signal for these values
+not stated (tests at 50/100/300 MHz, LUT BUFFER/AND/XOR/INV); Ea 1.5 eV and gamma 6-8 are taken
+from literature, not fitted (Sec. 3.2); no time exponent.
+- Coutet DC0 (Table 27) at 1.1 V, 1000 h: 0.89 % at 100 degC, 0.44 % at 25 degC -> ratio 2.00.
+  Li's ratio is 2.0 -> implied Ea 0.089 eV (0.101 eV if Li's temperatures are ambient and
+  converted with Li's own CT = 0.9375 AT + 15, Fig. 3). **Li supports Coutet's temperature
+  slope, not Slimani's 0.21 eV.**
+- Absolute level: Li is 2.0x Coutet DC0 at 100 degC. Plausible causes, none testable from the
+  text: stress type (AC/HCI contribution), LUT function, part/grade, measurement method.
+- Net reading of the two independent same-family datasets: the temperature slope is
+  disputed (Li agrees with Coutet, Slimani is ~2.4x steeper at 125 degC, outside validity),
+  and both absolute levels at the hot point are ~2-2.6x above Coutet DC0. The paper should
+  report this as an absolute-level uncertainty of up to ~2-2.6x on the drift amplitude
+  (lifetime factor (1/2.6)^(1/n) ~ 0.026 to (1/2)^(1/n) ~ 0.071 at n = 0.262), not as a
+  confirmed Ea error.
+
+## 5. Screening status
+- Read in full: 21 papers (17 + Slimani, Wang, Khaleghi, Li).
+- Screened by title/abstract only: the remaining OpenAlex candidates (106 relevant of 376).
+- Not useful: Elsayed, Electronic Design 2025 (trade article, simulated 16 nm, no new data).
+- Not yet read (open access or user-supplied needed): "An In-Depth Study of Ring Oscillator
+  Reliability under Accelerated Degradation and Annealing to Unveil Integrated Circuit Usage"
+  (PMC11205858, 2024); Gaskin et al., FPL 2020 (10.1109/FPL50879.2020.00037); Yu, Xu, Leong,
+  FPT 2010 (10 % guardband); Lorenz et al., ICCAD 2010.
