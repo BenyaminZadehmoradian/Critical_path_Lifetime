@@ -236,7 +236,9 @@ def design_shares(recs: dict) -> dict[tuple, dict]:
 
 
 # ---------------------------------------------------------------- LUT output pin vs arc delay (A5)
-SLOW_ARC_NS = 0.28       # run-6 classes on xc7a35t: ~0.124 ns and 0.295-0.332 ns
+SLOW_FACTOR = 2.0        # "slow" LUT arc: > 2x the smallest LUT arc of the same part/corner
+                         # (run 6, xc7a35t Slow: 0.124 vs 0.295-0.332 ns; quick run 5 Fast:
+                         # 0.056 vs 0.137-0.147 ns)
 
 
 def out_category(site_pin: str) -> str:
@@ -287,12 +289,44 @@ def lut_output_table(study: Path, pins: dict) -> dict[tuple[str, str, str], dict
                 if cat == "?":
                     cat = route_category(info["out_route_head"])
                 acc[(m.group("part"), m.group("corner"), cat)].append(st["cell_ns"])
+    base = defaultdict(lambda: float("inf"))
+    for (part, corner, _), v in acc.items():
+        base[(part, corner)] = min(base[(part, corner)], min(v))
     out = {}
     for k, v in acc.items():
         a = np.array(v)
         out[k] = dict(n=len(v), median=float(np.median(a)), min=float(a.min()), max=float(a.max()),
-                      slow_share=float((a > SLOW_ARC_NS).mean()))
+                      slow_share=float((a > SLOW_FACTOR * base[k[:2]]).mean()))
     return out
+
+
+LUT_ARC = re.compile(r"LUT\d \(Prop_lut\d_I\d_O\)\s+(-?[0-9.]+)\s+-?[0-9.]+\s+([rf])\s")
+IN_PIN = re.compile(r"^\s*\S*\s+([rf])\s+\S+/I\d\s*$")
+
+
+def lut_edge_table(study: Path) -> dict[tuple[str, str, str], dict]:
+    """Per (part, corner, input edge -> output edge): LUT arcs on the reported design paths
+    and the share of slow arcs (same threshold as lut_output_table). The edge of the LUT
+    input is the edge printed on the input-pin line just before the arc."""
+    acc: dict = defaultdict(list)
+    for f in sorted((study / "reports").glob("des_*.txt")):
+        m = DES_FILE.match(f.name)
+        if not m:
+            continue
+        lines = f.read_text().splitlines()
+        for i, l in enumerate(lines):
+            a = LUT_ARC.search(l)
+            if not a or i == 0:
+                continue
+            pi = IN_PIN.match(lines[i - 1])
+            ein = pi.group(1) if pi else "?"
+            acc[(m.group("part"), m.group("corner"), f"{ein}->{a.group(2)}")].append(float(a.group(1)))
+    base = defaultdict(lambda: float("inf"))
+    for (part, corner, _), v in acc.items():
+        base[(part, corner)] = min(base[(part, corner)], min(v))
+    return {k: dict(n=len(v), median=float(np.median(v)),
+                    slow_share=float((np.array(v) > SLOW_FACTOR * base[k[:2]]).mean()))
+            for k, v in acc.items()}
 
 
 # ---------------------------------------------------------------- node regression (Sobas Eq. 3.12)
@@ -412,13 +446,22 @@ def analyse(study: Path) -> tuple[str, list[list]]:
 
     lot = lut_output_table(study, pins)
     L += ["## LUT arc delay by slice output (finding A5)",
-          f"All LUT arcs on the reported design paths; 'slow' = booked above {SLOW_ARC_NS} ns (run-6 class on xc7a35t).",
+          f"All LUT arcs on the reported design paths; 'slow' = booked above {SLOW_FACTOR:g} x the smallest LUT arc of the part/corner.",
           "If the slow class is the output mux, xMUX rows have slow share near 1 and direct rows near 0.", "",
           "| part | corner | LUT output | arcs | median ns | min ns | max ns | slow share |",
           "|---|---|---|---|---|---|---|---|"]
     for k in sorted(lot):
         d = lot[k]
         L.append(f"| {' | '.join(k)} | {d['n']} | {d['median']:.3f} | {d['min']:.3f} | {d['max']:.3f} | {d['slow_share']:.3f} |")
+    L.append("")
+    let = lut_edge_table(study)
+    L += ["## LUT arc delay by input -> output edge (finding A5, edge dependence of the booking)",
+          "If the slow class is an edge-dependent arc, its share differs strongly between the four edge pairs.", "",
+          "| part | corner | input -> output edge | arcs | median ns | slow share |",
+          "|---|---|---|---|---|---|"]
+    for k in sorted(let):
+        d = let[k]
+        L.append(f"| {' | '.join(k)} | {d['n']} | {d['median']:.3f} | {d['slow_share']:.3f} |")
     L.append("")
 
     L += ["## Routing-node fit of fan-out-1 nets (Sobas Eq. 3.12, non-negative least squares)", ""]

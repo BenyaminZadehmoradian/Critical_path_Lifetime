@@ -109,5 +109,7 @@ def test_lut_output_table(study):
     # mock: lut0 -> AMUX, lut1 -> B; every design path has both LUTs (carry paths only lut0)
     assert tab[(A7, "Slow", "xMUX")]["n"] > 0 and tab[(A7, "Slow", "direct")]["n"] > 0
     assert tab[(A7, "Slow", "xMUX")]["n"] > tab[(A7, "Slow", "direct")]["n"]
+    et = R.lut_edge_table(study)
+    assert et and all(k[2] in ("r->r", "r->f", "f->r", "f->f", "?->r", "?->f") for k in et)
     text, _ = R.analyse(study)
-    assert "LUT arc delay by slice output" in text
+    assert "LUT arc delay by slice output" in text and "input -> output edge" in text
