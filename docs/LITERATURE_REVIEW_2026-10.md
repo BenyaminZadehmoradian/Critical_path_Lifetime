@@ -211,3 +211,78 @@ path sensors); Srinivasan et al., "Toward Increasing FPGA Lifetime", IEEE TDSC 2
 Lorenz et al., IOLTS 2009; Miyake et al., PRDC 2019 (Cyclone IV in-field delay test).
 Not needed: PUF-only, recycled-detection ML, mitigation frameworks (Ada-FA, AM&FT, FIFA, BAS),
 ASIC test chips (Diaz-Fortuny JSSC 2026, Santana-Andreo JSSC 2026), arXiv 2605.18444.
+
+## 7. Papers received fourth (17 papers, 2026-10-17)
+
+**Coutet, Marc, Clement, MR 146 (2023) 115007** - read in full.
+- Tables 4/5 (p.6) are identical to thesis Tables 26/27 (exp and power forms, DC0 and DC1): our
+  parameters are confirmed. Lognormal Table 7 (p.7) = thesis Table 29: confirmed.
+- **Part number XC7A15T** (p.1), not stated in the thesis. Our target is XC7A35T: same
+  family/node; die identity not documented in our sources. Recorded in params.
+- Junction temperature from on-die sensor + PT-100 (p.3); measurement precision 0.4 % near
+  200 MHz (p.2); noise ~0.3 %; drifts up to 10 % at 115 degC / 1.5 V after 12,000 h (p.5).
+- "Ea within 0.01-0.4 eV" (DC0, p.6) is the **literature NBTI range** quoted to interpret the
+  fit, not a confidence interval of the fit.
+- 50 % duty degrades closer to DC1 than midway: recovery at 25-75 % duty, none in DC (p.5).
+- Functional SRAM/IO/DSP tests: no error after 12,000 h up to Vnom+50 %, 115 degC; "design
+  margin was greater than the degradation" (p.4).
+- Lifetime statement: MTTF > 1200 y, t10% > 76 y (95 % conf.) at Tj 100 degC, Vnom+5 %, 10 %
+  criterion (p.7).
+
+**Temperature/level check, three independent 28 nm 7-series datasets vs Coutet DC0**
+| Source | Part | Slope vs model | Level vs model |
+|---|---|---|---|
+| Li 2022 | 7-series (part n.s.), 1.1 V | Ea 0.089-0.10 eV: agrees | 2.0x higher (stress n.s.) |
+| Slimani 2017 | XC7A35T, V n.s. | Ea ~0.21 eV: steeper | 1.0x at 35 degC, 2.6x at 125 degC |
+| Gehrer 2015 | XC7Z020, 85 degC/1.0 V and 125 degC/1.1 V | Ea ~0.15-0.17 eV (if gamma fixed): steeper | 0.55x (85 degC), 0.7x (125 degC) |
+Kerber TDMR 2020 (14 nm, RO, AC BTI): Ea 0.17 eV, 0-125 degC. Reading: the absolute level
+scatters by ~0.5x-2.6x around Coutet DC0 across labs; two of three slopes are steeper. The paper
+should carry an amplitude band of about x0.5 to x2.6 (lifetime factor (1/A)^(1/n)) and an Ea
+sensitivity case (0.089 vs ~0.17-0.21 eV), stated as cross-lab scatter, not as a model error.
+
+**Other papers (details from three review passes)**
+- Amouri & Tahoori FPL 2012, pp.284-291, 10.1109/FPL.2012.6339194: ISE STA + XPower + HotSpot
+  on Virtex-6; BTI/HCI magnitude **assumed** (15 % in 5 years worst case, or user/measured input),
+  22 nm PTM used only for HSPICE trend validation; no V dependence; every node (LUT, routing)
+  modelled as an inverter chain; ageing rate of the critical path, no time-to-slack-zero.
+  **Our current description ("assumed degradation from 22 nm PTM") must be corrected.**
+- Sengupta & Sapatnekar, IEEE TCAD 36(10) 2017 1688-1701, 10.1109/TCAD.2017.2648840: RO-to-circuit
+  ratio xi = K_circuit/K_RO of absolute delay-shift coefficients (includes path-length ratio),
+  xi_B 0.72-6.49, xi_H 0.85-9.73 (Table II), 45 nm simulated, V/T-independent for BTI. Prior art
+  for the calibration-ratio idea; our K (relative drifts, worst edge kappa, LUT/routing rho,
+  FPGA, measured models) is a different construction. Fig. 2: critical path changes with ageing.
+- Nogueira et al., SBCCI 2025, 10.1109/SBCCI66862.2025.11218640: Artix-7 Nexys 4 DDR, 50-inverter
+  path, MMCM phase-step slack sensor; burn-in 115 degC/+30 % and 125 degC/+40 %; slack loss
+  294-470 ps in 2 weeks (Table I). **Failure at slack ~0 was induced by lowering V, not by
+  ageing**: do not cite as ageing-failure validation.
+- Kerber et al., IEEE TDMR 20(2) 2020 230-241, 10.1109/TDMR.2020.2981010: RO/product-Fmax
+  correlation stated in the abstract only (no numbers); static stress 1.5-2x dynamic.
+- Cook PhD thesis, BYU 2024 (ETD 10482): XC7A35TICSG324-1L and XC7S50; routing share of total
+  RO slowdown 1.5 % (DC1) to 7.5 % (DC0) (p.106) - supports r < 1 but no routing delay fraction
+  given; long VLong12 wires degrade ~1.1 % under DC0 and DC1 (Table 5.4, p.108) - r may be
+  larger for long-wire paths; internal LUT path difference 34.2 % in text vs "up to 50 %" in
+  Table 5.1; Vivado puts critical nets on I3-I5 (pp.70-71, 111) - supports our pin finding;
+  no recovery; drift ~linear after ~300 h; no lifetime method.
+- Gehrer, Leger, Sigl, ReConFig 2015: see table above; 4 x XC7Z020, 120 days cycled, n ~0.24.
+- Naouss & Marc, MR 55 (2015) 1341-1345, 10.1016/j.microrel.2015.06.087: Cyclone III; static
+  DC0 at 1.8 V: fall +47 ps, rise ~-2 ps - one edge only, supports kappa near 2.
+- Kobayashi et al. IRPS 2023 (7 nm, 1.25e7 s) and Kishita et al. IRPS 2025 (65 nm FDSOI,
+  ~2.6e7 s): t^n with no saturation; long-term n 0.21-0.27; short-term bias of n differs in
+  sign between the two - supports an n-uncertainty band for 20-year extrapolation.
+- Lorenz et al. IOLTS 2009; SENSIBle (Ghaderi et al., IEEE TC 66(5) 2017 919-926): output/path
+  order changes over lifetime under workload/thermal non-uniformity - state the uniformity
+  assumption of our path-selection result.
+- FLAW (DAC 2006), Srinivasan et al. TDSC 5(2) 2008 115-127: simulated FPGA critical-path
+  delay vs years (+6.6 %/1 y at 100 degC; ~10 %/5 y): assumed-model class, related work.
+- Dogan et al. DFT 2014 (Spartan-3E, 1.28 % in 3 h at 125 degC/1.8 V; 0.257 % recovery in 1 week);
+  Miyake et al. PRDC 2019 (no ageing measured); Sato et al. PRDC 2014 (Cyclone IV, NBTI-tolerant
+  RO): related work at most.
+
+**Still worth obtaining (from these papers' references)**
+- Yu, Xu, Leong, "Fine-grained characterization of process variation in FPGAs", FPT 2010,
+  138-145, 10.1109/FPT.2010.5681770: silicon vs tool timing margin (7.9 % mean, Spartan-3E,
+  per Cook thesis p.63) - relevant to the margin framing (re-instated).
+- Ebrahimi et al., "Path selection and sensor insertion flow for age monitoring in FPGAs",
+  DATE 2016, 792-797 - path-selection claim.
+- Optional: Lu & Jenkins IRPS 2013 (500-day IBM field BTI); Mahapatra et al. IRPS 2014
+  (NBTI universality); Valdes-Pena et al. IEEE TNANO 12(4) 2013.
