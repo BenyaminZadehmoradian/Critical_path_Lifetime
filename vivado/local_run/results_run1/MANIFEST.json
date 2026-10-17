@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "run_id": "run1",
+  "kind": "local",
+  "purpose": "First static-timing estimate of f_RO and f_path (superseded; see NOTE.md)",
+  "status": "complete",
+  "created_utc": "2026-10-16T08:43:41+00:00",
+  "machine": {
+    "node": "vm",
+    "system": "Linux"
+  },
+  "code": {
+    "commit": "b1f98209ebd810f18feff03a323c1d528325afa5",
+    "dirty": false,
+    "source": "git history"
+  },
+  "inputs_sha256": {
+    "vivado/local_run/run_vivado.tcl": "a8176e0d6229f8fcfcb49b3365907c5f7281f44d34608e599447c98d71e902b1",
+    "vivado/local_run/ro_chain.v": "d6d6a42f47d63762dba27ff5ea164f61fb5557022ce8b5e040174071e2ddd823",
+    "vivado/export_timing_paths.tcl": "6df77deabd71a777d85ef441d55e4a78f8025b18feaddceaaf87a25b29ecac69"
+  },
+  "command_args": [],
+  "tool": {
+    "vivado_version": "2025.2.1",
+    "part": "xc7a35tcpg236-1",
+    "finished": true,
+    "error_lines": 0
+  },
+  "outputs": {
+    "NOTE.md": {
+      "sha256": "3966372245288068646955becaf30cd6f5fc48cc7419ebca55c36ae3aca46d06",
+      "bytes": 1721
+    },
+    "SUMMARY_local.md": {
+      "sha256": "2b5814967121a24e7bcb99dcd8f3eccd8df1bff31907ce8fb7c0d141080c857c",
+      "bytes": 1282
+    },
+    "mesh_paths.csv": {
+      "sha256": "deeecd5a59ed5f52f98674f49547ac3e59098ee2731f04a69ac277b0116611e4",
+      "bytes": 12773
+    },
+    "mesh_utilization.txt": {
+      "sha256": "a1fdf29df3c721f732ef00e73cc81222dfed01b253a201a88135f8fe07932086",
+      "bytes": 10839
+    },
+    "report_example.txt": {
+      "sha256": "1edb11de6c148ce66fc2bad4be8686d5c2c94636489b3304eab740fb0a335c24",
+      "bytes": 7592
+    },
+    "ro_chain_paths.csv": {
+      "sha256": "6afd359afaea8db93460a0902e9c9af11b5feb7d993b6b5d2e3fb8ca7dfa10bb",
+      "bytes": 1537
+    },
+    "run_info.txt": {
+      "sha256": "1f959037641586c56bf4b432543f92570d97df38675050f97025c781c190c590",
+      "bytes": 6569
+    },
+    "vivado_run.log": {
+      "sha256": "c60916fe2a5c72f40f78291a6711f096fc9d91a83357ec86a8eb7f6e6a1fb4ce",
+      "bytes": 582352
+    }
+  },
+  "used_by": [],
+  "notes": [
+    "Code identified by run_info.txt format (no script_version line) and by the clone of b1f9820 on 2026-10-15; inputs also included gen_logic_mesh.py/logic_mesh.v, removed in 8e58cf1.",
+    "Not used for any number in the paper."
+  ],
+  "sealed_utc": "2026-10-16T08:43:41+00:00"
+}

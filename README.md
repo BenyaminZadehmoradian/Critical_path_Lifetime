@@ -18,9 +18,9 @@ src/fpga_aging/   Python implementation of the published equations
 scripts/      estimate_lifetime.py (one path), lifetime_from_vivado.py (many paths),
               run_simulations.py, make_paper_figures.py, make_flow_diagram.py, fetch_sources.sh
 vivado/       export_timing_paths.tcl — exports the worst setup paths to CSV
-              local_run/ — Vivado static-timing estimate of routing shares (run 3 results)
-tests/        75 checks: reproduce numbers printed in the sources and in the report
-results/      Simulation outputs (CSV, JSON, PNG) and SUMMARY.md
+              local_run/ — Vivado studies, one isolated folder + MANIFEST.json each (RUNS.md)
+tests/        91 checks: reproduce numbers printed in the sources and in the report
+results/      Simulation outputs (CSV, JSON, PNG), SUMMARY.md, PROVENANCE.json (code + hashes)
 docs/         VERIFICATION.md (source audit), PUBLISHABILITY.md (related work, novelty, verdict),
               figures/methodology_flow.{svg,png}
 sources/      Download manifest and SHA-256 of the primary-source PDFs
@@ -79,7 +79,11 @@ K = 1.56 is read from Coutet's per-edge data (Fig. 105, 1.10 V). Vivado static t
 (2025.2.1, xc7a35t; `vivado/local_run/`) gives a net share of 0.64–0.76 for a densely placed
 ring-oscillator chain and 0.54–0.83 for the critical paths of picorv32 / AES / SHA-256, so the
 composition factor is ρ = 0.85–1.19 (0.97 at the centre) and the 28 nm margin with the measured
-edge factor is 4.4–6.2 %, conditional on Vivado's net delay as a routing proxy (biased upward). Illustrative path
+edge factor is 4.4–6.2 % (run 3, one condition). The sensitivity sweep (run 4: 150 oscillator
+and 84 design implementations over grades, corners, input pins, packing, directives, period and
+congestion) widens this to ρ = 0.79–1.34, margin 4.1–7.0 % (0.91–1.25, 4.7–6.5 % for Coutet's
+packing); the LUT input pin is the largest factor. Both are conditional on Vivado's net delay as
+a routing proxy (biased upward). Illustrative path
 (70 °C, 1.0 V, 3 % slack): 47.9 y at K = 1, **9.2 y at K = 1.56**, 3.6 y at K = 2.
 Field data from 298 Virtex-6 devices (European XFEL) are not inconsistent with the BTI
 time exponent (a weak test). See `results/SUMMARY.md` and `docs/PUBLISHABILITY.md`.

@@ -1,0 +1,43 @@
+{
+  "producer": "scripts/run_simulations.py",
+  "code_commit": "44f1dae4a9fcc6e694e65131c1e6e64abc1ede4e",
+  "dirty": false,
+  "inputs_sha256": {
+    "params/amouri2015_assumptions.yaml": "8c37aab4ed10a48ef806460e72a04b66c28eea9e2fc4ef21339a9aaa85a83b58",
+    "params/coutet2020_artix7_28nm.yaml": "11a1cf2be30464f346971c6bfda19412e7bd1d59e84487de3289e4223f922e24",
+    "params/lanzieri2024_virtex6_field.yaml": "ecf2eb6a6047fc5c18110cbd0de9a52112abfafe869ee78b41a0f5e4baa6ae8c",
+    "params/naouss2016_cyclone3_65nm.yaml": "b62648e761e8943b08eb015022a437e2abf40c8cf5b5bb90c027d048c0ff36bc",
+    "params/path_mapping_factors.yaml": "33d9c78c07311e58d0c9b1a150690c0fbf6ddeab34b1997f3ce58e42978ea06d",
+    "params/sobas2023_zynqusp_16nm.yaml": "dfb40f752777b7d9109c597bb019282ed5edcebc6fdcf79303b3001e5e4e3cb8",
+    "scripts/_plotstyle.py": "b66cea369312ca1a5146fcd626b5c6a638efb1bc76083b8944d8f276f5e6491e",
+    "scripts/run_simulations.py": "a56fd5ca170c23ebbd06c624c11b2defd67fecd2bd267d16dab3cdcb1f210326",
+    "src/fpga_aging/__init__.py": "5d4ea6014b288502aeb68bda35954b4cd334b5d0ad8d88d984d1a802786468a7",
+    "src/fpga_aging/analysis.py": "e85383d48964e68afeaf49a9c9f720fdd346b44808bcee9c0559602fb6d84e8e",
+    "src/fpga_aging/bounds.py": "71c6564c0386c9ac56a00d4fa704deaff6d40fc30d58960e7a2c764d0867ad47",
+    "src/fpga_aging/constants.py": "d0c05491c2bd8a0ad554374dba35353c8f25ececd9990a20098afb6c5bdba5d7",
+    "src/fpga_aging/field.py": "a8b293cdeacdda5c2a22fcb96c2ea3cf707c432d413908c13e0a24fb6759ae48",
+    "src/fpga_aging/models.py": "18beb8ddaf9f7d7bdeedabd87a3c2aceb0ed9413608bec2cfd7ab5b512ca7c3c",
+    "src/fpga_aging/params.py": "3737414e222f326f8263c2d2eb9261507a722839783caea8048a8614efac5da9",
+    "src/fpga_aging/path.py": "cad06ff2cee0e9db1c99830235c6bd2fc39d2e2ce873b18a5b1cba87b7c50730"
+  },
+  "outputs_sha256": {
+    "SUMMARY.md": "49b35ce779e5933be353e8956630fc57f1aa90c6d7fccc0f1e49474c82a62d6b",
+    "amouri_vs_measured.csv": "a7bc8df2212fd486a58ac8102697d2bf049dd79d61097c0046a96af3fca71958",
+    "artix7_lifetime_map.csv": "cdfd4b60365ad7e11d99b0e9e51c1216a1b11f1a2e68c0a380920334a9de4cfa",
+    "artix7_lifetime_map.png": "0bf096dd4c777ce7b9b9d04c68e43e398cea6fcd85df58197f10a6b7ea498f49",
+    "artix7_model_form_spread.csv": "b5a61ea08eef8b317c9443f412bff545a608613bb59afdbb72264e0de9397cc3",
+    "artix7_model_form_spread.png": "bc4a7cb6a671ef87113d2a5cfb0b5922c67dbe81ebc01ef0f4f12acbc7d135ab",
+    "bounded_eol_margin.csv": "372fda002180252fbb29c8cee6e2a58af58be9cd7424b486f7b483274b3c5db4",
+    "bounded_margin_artix7.png": "fdd3b9469b92e42c86b9fecebebcfa597ebbb9a10f49c47686e88620a3bf173a",
+    "coutet_table30_check.csv": "5571b4680a4b0988167bc3c4f617e4bd3c3bc2be2ad74b851fa926eebea70ef1",
+    "field_consistency_xfel.csv": "a30904395cc21017eb0d9a92207575754a959c46270508f4e717b5e4057c8049",
+    "field_consistency_xfel.png": "99bbaa7127c261fd4d48752106135f004384cfa3b746458f4d158659f56301ae",
+    "lifetime_vs_slack_devices.csv": "e7155dbad7c2b6568b3b8927ae4c1d8171d945825aec5d50c90b47252067c6af",
+    "lifetime_vs_slack_devices.png": "15863c9fb94578d4849ce028194470d02f8da47d577d429e912d5030b38e2260",
+    "report_example.json": "0fe3e81fabbdef63faa390af46b1b353be5da4d76311c532a35539d046e7f10b",
+    "required_eol_margin.csv": "9bf737cb8a224e4a4df948e8f65e888ea1735feaa025338a325529f734f20728",
+    "vivado_routing_shares.csv": "1d37f36081e1d5f70bed4ed169c538300354b39fa2f07329a67c48ffb962c0bd",
+    "vivado_routing_shares.png": "a6b3e8d90f53b118149e929881682ad4e0421628a78d51f90d2cd69a9d41d5d4"
+  },
+  "note": "Deterministic: no random numbers; re-running on the same inputs reproduces the same CSV/JSON/MD outputs (PNG bytes may differ with the matplotlib version)."
+}

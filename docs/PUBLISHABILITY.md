@@ -107,13 +107,19 @@ reference below was verified on Crossref, arXiv or the publisher's page.
   with data from the vendor tool instead of an assumption, which strengthens the
   bounds-framed paper; it does not replace a silicon measurement.
 
-## 3e. What run 4 (sensitivity sweep) will settle
+## 3e. What run 4 (sensitivity sweep) settled
 
-The reviewer question "is ρ ≈ 1 an artefact of one tool setting?" is answered by
-`run_sweep.tcl`: speed/operating grade (expected to cancel in the ratio), timing corner,
-LUT input pin and two-per-LUT6 packing (expected to move f_RO, because pin delay is booked
-as net), clock period, synthesis/placer/router directives and congestion (move f_path).
-Until run 4 exists, the 4.4–6.2 % range is a one-condition result and is labelled as such.
+Run 4 (150 oscillator and 84 design implementations, no tool errors; `results/studies/run4/`):
+
+- ρ ≈ 1 is not an artefact of one setting: over every condition ρ = 0.79–1.34 (run 3:
+  0.85–1.19), K = 1.24–2.09, 20-year margin 4.1–7.0 %; with Coutet's two-per-LUT6 packing
+  0.91–1.25 and 4.7–6.5 %. Excluding the 11 design runs that missed timing changes ρ by < 0.005.
+- Operating grade has exactly zero effect; speed grade ≤ 0.034 on f_RO; tool directives,
+  period and congestion move a design's f_path by ≤ 0.08, while the three designs differ by
+  0.29. The sample of designs, not the tool settings, dominates f_path.
+- New, and a reviewer will ask about it: the LUT input pin. At identical placement Vivado
+  books 0.39–0.57 ns per stage of pin delay as net (A1 vs A6), more than the routing itself.
+  This quantifies the proxy bias that run 3 could only bound with an assumed 0.05 ns.
 
 ## 4. What is NOT new, and what a reviewer will say
 

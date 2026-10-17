@@ -71,4 +71,5 @@ def test_sweep_summary_written(sweep_dir):
 
     text, rows = analyse(sweep_dir)
     assert "one factor at a time" in text and "Composition factor over the whole sweep" in text
-    assert len(rows) == 1 and rows[0][0] < rows[0][1]
+    assert rows[0][:2] == ["all chain styles", "all"] and rows[0][2] < rows[0][3]
+    assert "Input-pin delay at identical placement" in text

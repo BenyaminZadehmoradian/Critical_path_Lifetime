@@ -14,7 +14,10 @@ source_key: coutet2020
 device:
   family: Xilinx Artix-7
   technology: 28 nm planar HKMG            # p.117
-  part_number: null                         # NOT stated in the thesis text (only "Artix7", p.117)
+  part_number: XC7A15T                      # Coutet, Marc, Clement, MR 146 (2023) 115007, p.1 ("part number
+                                            # XC7A15T"); not stated in the thesis (only "Artix7", p.117).
+                                            # Our target is XC7A35T: same family/node; die identity not
+                                            # documented in our sources.
   vnom_V: 1.0                               # p.119: "tension nominale Vnom (1V)"
 
 test_campaign:                              # pp.119-120, Tables 20-22
@@ -65,7 +68,9 @@ bti_drift:
       n: 0.2620
       Ea_eV: 0.08870
       gamma_per_V: 1.231
-      source: "Table 27, p.165"
+      source: "Table 27, p.165; identical in Coutet et al. MR 2023, Table 4, p.6"
+      nbti_literature_Ea_eV: [0.01, 0.4]  # MR 2023 p.6: literature NBTI range quoted to interpret the
+                                          # fit ("Ea within 0.01-0.4 eV", refs 19,23-26); NOT a fit CI
     DC0_pow:
       stress: DC0
       form: pow
