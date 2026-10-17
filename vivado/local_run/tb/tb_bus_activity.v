@@ -51,6 +51,10 @@ module tb_aes #(parameter CLK_HALF_PERIOD = 5.0);
     reg [31:0] r [0:3];
     integer i, op;
     initial begin
+        // post-implementation netlist: glbl.v holds GSR for ROC_WIDTH = 100 ns, during which
+        // every FF keeps its INIT value and ignores reset; release reset only after it
+        // (run-6 full run: picorv32 reset during GSR -> TRAP at 107 ns, 0.1 us simulated)
+        #200;
         repeat (10) @(posedge clk);
         m.reset_n = 1'b1;
         for (i = 0; i < 4; i = i + 1) r[i] = 32'h0;
@@ -76,6 +80,10 @@ module tb_sha256 #(parameter CLK_HALF_PERIOD = 5.0);
     reg [31:0] d [0:7];
     integer i, op;
     initial begin
+        // post-implementation netlist: glbl.v holds GSR for ROC_WIDTH = 100 ns, during which
+        // every FF keeps its INIT value and ignores reset; release reset only after it
+        // (run-6 full run: picorv32 reset during GSR -> TRAP at 107 ns, 0.1 us simulated)
+        #200;
         repeat (10) @(posedge clk);
         m.reset_n = 1'b1;
         for (i = 0; i < 8; i = i + 1) d[i] = 32'h0;

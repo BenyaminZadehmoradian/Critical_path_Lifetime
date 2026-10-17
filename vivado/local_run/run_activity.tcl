@@ -51,7 +51,7 @@ proc log {msg} {
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: activity-6"
+log "script_version: activity-7"
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -202,6 +202,12 @@ foreach d $designs {
         # The activity is read from the SAIF by analyze_activity.py, not by Vivado: read_saif is
         # not needed (Vivado has no STATIC_PROBABILITY net property to read back) and fails on
         # xsim's top-scope name "tb_aes(CLK_HALF_PERIOD=...)" (run-6 smoke test 4).
+        if {$saif ne "" && [regexp {\(TIMESCALE\s+1\s+ps\)} $stext] && [regexp {\(DURATION\s+([0-9]+)} $stext -> dur]} {
+            # simulated time shorter than requested = the testbench stopped ($finish on TRAP)
+            if {$dur < 0.99 * $SIM_US * 1e6} {
+                log "  WARNING short simulation: [expr {$dur / 1e6}] us of $SIM_US us (see [file join $simdir step3_xsim.log])"
+            }
+        }
         if {$saif ne ""} {
             set have_saif 1
             log "  saif ok ([file size $saif] bytes)"

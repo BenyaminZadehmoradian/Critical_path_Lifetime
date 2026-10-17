@@ -23,6 +23,10 @@ module tb_picorv32_activity #(
     always #(CLK_HALF_PERIOD) clk = ~clk;
 
     initial begin
+        // post-implementation netlist: glbl.v holds GSR for ROC_WIDTH = 100 ns, during which
+        // every FF keeps its INIT value and ignores reset; release reset only after it
+        // (run-6 full run: picorv32 reset during GSR -> TRAP at 107 ns, 0.1 us simulated)
+        #200;
         repeat (10) @(posedge clk);
         resetn <= 1'b1;
     end
