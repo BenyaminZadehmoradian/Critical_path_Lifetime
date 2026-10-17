@@ -44,6 +44,122 @@ def _f(x):
         return None
 
 
+_TIME_UNITS = {"s": 1.0, "ms": 1e-3, "us": 1e-6, "ns": 1e-9, "ps": 1e-12, "fs": 1e-15}
+
+
+def _norm(name: str) -> str:
+    """Normalise a net name from Vivado or from a SAIF file: drop escapes and spaces."""
+    return name.replace("\\", "").replace(" ", "")
+
+
+def parse_saif(path: Path, strip: str = "") -> tuple[dict[str, tuple[float, float, float]], float]:
+    """Minimal SAIF 2.0 reader. Returns ({hierarchical net name: (T0, T1, TC)}, duration in s).
+    Hierarchy is joined with '/'; the leading instances in `strip` (e.g. "tb_aes/dut") are
+    removed so that names compare with Vivado's net names of the design."""
+    text = path.read_text(errors="replace")
+    # identifiers may contain escaped characters (\[ \] \/ ...), so an identifier is a run of
+    # escaped or ordinary characters; parentheses are separate tokens.
+    toks = re.findall(r"\(|\)|(?:\\.|[^\s()\\])+", text)
+    unit = 1e-9
+    duration = 0.0
+    nets: dict[str, tuple[float, float, float]] = {}
+    stack: list[str] = []          # keyword stack
+    inst: list[str] = []           # instance names
+    i = 0
+    n = len(toks)
+    while i < n:
+        t = toks[i]
+        if t == "(":
+            kw = toks[i + 1] if i + 1 < n else ""
+            stack.append(kw)
+            if kw == "INSTANCE":
+                inst.append(toks[i + 2])
+                i += 3
+                continue
+            if kw == "TIMESCALE":
+                v, u = toks[i + 2], toks[i + 3] if toks[i + 3] != ")" else "ns"
+                m = re.match(r"([0-9.]+)\s*([a-z]*)", v + (u if not re.search(r"[a-z]", v) else ""))
+                if m:
+                    unit = float(m.group(1)) * _TIME_UNITS.get(m.group(2) or "ns", 1e-9)
+                i += 2
+                continue
+            if kw == "DURATION":
+                duration = float(toks[i + 2])
+                i += 3
+                continue
+            if kw == "NET":
+                i += 2
+                continue
+            if stack[-2:-1] == ["NET"] or (len(stack) >= 2 and stack[-2] == "NET"):
+                # a net entry: ( name (T0 x) (T1 y) ... )
+                name = kw
+                vals = {}
+                j = i + 2
+                depth = 1
+                while j < n and depth > 0:
+                    if toks[j] == "(":
+                        if j + 2 < n and toks[j + 1] in ("T0", "T1", "TX", "TC", "IG", "TZ"):
+                            try:
+                                vals[toks[j + 1]] = float(toks[j + 2])
+                            except ValueError:
+                                pass
+                        depth += 1
+                    elif toks[j] == ")":
+                        depth -= 1
+                    j += 1
+                stack.pop()
+                full = "/".join(inst + [name])
+                if strip and full.startswith(strip + "/"):
+                    full = full[len(strip) + 1:]
+                nets[_norm(full)] = (vals.get("T0", 0.0), vals.get("T1", 0.0), vals.get("TC", 0.0))
+                i = j
+                continue
+            i += 2
+            continue
+        if t == ")":
+            if stack:
+                kw = stack.pop()
+                if kw == "INSTANCE" and inst:
+                    inst.pop()
+        i += 1
+    return nets, duration * unit
+
+
+def _tb_module(design: str) -> str:
+    return {"picorv32": "tb_picorv32_activity", "aes": "tb_aes", "sha256": "tb_sha256"}.get(design, "tb_" + design)
+
+
+def apply_saif(study: Path, paths: list[dict]) -> dict[str, dict]:
+    """Fill static_probability / signal_rate of the path-net rows from sim_<design>/activity.saif
+    (in place). Returns per design {"nets_all", "matched", "duration_s", "sp_all"}."""
+    info = {}
+    by = defaultdict(list)
+    for r in paths:
+        by[r["design"]].append(r)
+    for d, rs in by.items():
+        f = study / f"sim_{d}" / "activity.saif"
+        if not f.exists() or f.stat().st_size < 64:
+            continue
+        nets, dur = parse_saif(f, strip=f"{_tb_module(d)}/dut")
+        if not nets or dur <= 0:
+            continue
+        matched = 0
+        for r in rs:
+            v = nets.get(_norm(r["net"]))
+            if v is None:
+                continue
+            t0, t1, tc = v
+            if t0 + t1 <= 0:
+                continue
+            matched += 1
+            r["static_probability"] = f"{t1 / (t0 + t1):.6f}"
+            r["signal_rate"] = f"{tc / dur / 1e6:.6f}"           # Mt/s
+            r["saif"] = "1"
+        sp_all = [t1 / (t0 + t1) for (t0, t1, tc) in nets.values() if t0 + t1 > 0]
+        info[d] = {"nets_all": len(sp_all), "matched": matched, "rows": len(rs), "duration_s": dur, "sp_all": sp_all}
+    return info
+
+
 def load_activity(study: Path):
     rows = list(csv.DictReader(open(study / "net_activity.csv")))
     paths = [r for r in rows if r["path_index"] != "ALL"]
@@ -164,12 +280,22 @@ def analyse(study: Path) -> tuple[str, list[list]]:
     info = (study / "run_info.txt").read_text() if (study / "run_info.txt").exists() else ""
     errs = [l.strip() for l in info.splitlines() if "ERROR" in l or "failed" in l]
     paths, hist = load_activity(study)
+    saif_info = apply_saif(study, paths)
     ps = path_net_stats(paths)
     hs = hist_stats(hist)
+    for d, si in saif_info.items():           # whole-design histogram from the SAIF
+        sp = si["sp_all"]
+        hs[d] = {"n_all": len(sp), "static_share_all": (sum(1 for x in sp if x <= SP_STATIC or x >= 1 - SP_STATIC) / len(sp)) if sp else None,
+                 "bins": {}}
     ac = arc_classes(study)
     lines = [f"# Run 6: switching activity and LUT arc classes ({study.name})", ""]
     if errs:
         lines += ["Errors / failures logged:", *[f"- {e}" for e in errs], ""]
+    for d, si in sorted(saif_info.items()):
+        lines.append(f"SAIF {d}: {si['nets_all']} nets, simulated {si['duration_s']*1e6:.1f} us, "
+                     f"path-net rows matched {si['matched']}/{si['rows']}")
+    if saif_info:
+        lines.append("")
     lines += ["## Q1-Q2 Nets of the K worst paths (clock nets excluded)", "",
               "| design | nets | SAIF | static share (SP<=0.05 or >=0.95) | mid share (0.25-0.75) | at default 0.5 | "
               "median rate (Mt/s) | max rate (Mt/s) | median toggles/cycle | max toggles/cycle |",

@@ -52,7 +52,12 @@ def test_driver_completes(study):
 def test_analysis_recovers_truth(study):
     import analyze_activity as A
 
+    saif = (study / "sim_aes" / "activity.saif").read_text()
+    assert "\\allnet\\[7\\]" in saif                     # escaped identifiers as xsim writes them
     paths, hist = A.load_activity(study)
+    info = A.apply_saif(study, paths)
+    assert info["aes"]["nets_all"] == 1004 and info["aes"]["duration_s"] == pytest.approx(1e-6)
+    assert info["aes"]["matched"] == info["aes"]["rows"] == 12          # 3 paths x (clk, a, b, c)
     ps = A.path_net_stats(paths)
     for d in ("aes", "picorv32", "sha256"):
         s = ps[d]
@@ -62,16 +67,16 @@ def test_analysis_recovers_truth(study):
         assert s["sp_mid_share"] == pytest.approx(1 / 3)        # a (0.50)
         assert s["rate_max_mts"] == pytest.approx(100.0)
         assert s["tpc_max"] == pytest.approx(100.0 / (1000.0 / s["period_ns"]))
-    hs = A.hist_stats(hist)
-    assert hs["aes"]["n_all"] == 1000 and hs["aes"]["static_share_all"] == pytest.approx(0.4)
-    ac = A.arc_classes(study)
-    a = ac["aes"]
+    md, table = A.analyse(study)
+    assert "SAIF aes: 1004 nets, simulated 1.0 us, path-net rows matched 12/12" in md
+    a = A.arc_classes(study)["aes"]
     assert a["arcs"] == 5                                       # p0, p1: 2 LUT arcs; carry: 1
     assert a["share_slow"] == pytest.approx(3 / 5)
     assert a["slow_on_fractured"] == pytest.approx(1.0) and a["fast_on_fractured"] == pytest.approx(0.0)
     assert a["edge_dependent_groups"] == 0
-    md, table = A.analyse(study)
     assert "## Q4 LUT arc classes" in md and table[0][0] == "design" and len(table) == 4
+    # whole-design histogram from the SAIF: 400 of 1004 nets static (300 at 0.02, 100 at 0.97, b, c)
+    assert "| aes | 1004 | 0.400 |" in md
 
 
 def test_start_run_activity_kind(tmp_path):

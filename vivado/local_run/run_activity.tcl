@@ -21,9 +21,9 @@
 #
 # Outputs (out_dir):
 #   design_paths.csv   2000 worst setup paths per design (slow corner), as run 5
-#   net_activity.csv   every net of the K worst paths: fan-out, type, static probability,
-#                      toggle rate, signal rate (after read_saif); plus "ALL" rows =
-#                      histogram of the static probability over every net of the design
+#   net_activity.csv   every net of the K worst paths: fan-out, type (the activity itself is
+#                      read from sim_<design>/activity.saif by analyze_activity.py; Vivado
+#                      has no STATIC_PROBABILITY net property, found in the run-6 smoke test)
 #   arcs.csv           every LUT cell on the K worst paths: site, BEL, sibling-LUT used,
 #                      physical BEL pin of the path input, LUT type
 #   reports/des_<design>_Slow.txt    reports of the K worst paths ("#### path <i>")
@@ -51,14 +51,14 @@ proc log {msg} {
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: activity-1"
+log "script_version: activity-3"
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
 
 set K_REPORT 100
 set P0 10.0
-set SIM_US 60          ;# simulated time for testbenches that do not call $finish
+set SIM_US 200         ;# simulated time for the picorv32 testbench (never calls $finish)
 set TB [file join $here tb]
 
 # ---------------------------------------------------------------- simulation
@@ -74,21 +74,23 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
     }
     set glbl [file join $::env(XILINX_VIVADO) data verilog src glbl.v]
     set half [format %.3f [expr {$period_ns / 2.0}]]
+    # only the picorv32 testbench has a FIRMWARE generic (xelab rejects unknown generics)
+    set fw [expr {$tbmod eq "tb_picorv32_activity" ? [list -generic_top "FIRMWARE=[file join $here tb firmware.hex]"] : {}}]
     set saif [file join $simdir activity.saif]
     set batch [file join $simdir sim.tcl]
     set fh [open $batch w]
     puts $fh "open_saif {$saif}"
     puts $fh "log_saif \[get_objects -r /$tbmod/dut/*\]"
-    puts $fh "run $SIM_US us"
+    puts $fh [expr {$tbmod eq "tb_picorv32_activity" ? "run $SIM_US us" : "run 2000 us"}]
     puts $fh "close_saif"
     puts $fh "quit"
     close $fh
     set cmds [list \
         [list xvlog --work work $netlist $glbl {*}$tbfiles] \
         [list xelab --timescale 1ns/1ps -L unisims_ver -L unimacro_ver -L secureip \
-              -generic_top "CLK_HALF_PERIOD=$half" -generic_top "FIRMWARE=[file join $here tb firmware.hex]" \
+              -generic_top "CLK_HALF_PERIOD=$half" {*}$fw \
               -s act_snap work.$tbmod work.glbl] \
-        [list xsim act_snap -tclbatch $batch]]
+        [list xsim act_snap -onfinish stop -tclbatch $batch]]
     set i 0
     foreach c $cmds {
         incr i
@@ -228,7 +230,7 @@ foreach d $designs {
                         set site ""; set bel ""
                         catch {set site [get_property LOC $cell]}
                         catch {set bel [get_property BEL $cell]}
-                        regsub {^.*/} $bel "" bel
+                        regsub {^.*[/.]} $bel "" bel
                         puts $c_fh "$name,$i,[_csv_escape $cell],$ref,$site,$bel,[sibling_lut_used $site $bel],[_csv_escape $pin],[bel_pin_of $pin]"
                     }
                 }
