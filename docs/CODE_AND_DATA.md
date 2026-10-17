@@ -24,6 +24,17 @@ exist"; where a paper states its data policy, the statement is quoted.
 | Maiti et al., HOST 2010 (Spartan-3E, 90 nm) (related) | github.com/patrickschaumont/ropuf_host2010 | d3d8d3d | not stated | 193 chips x 512 ROs x 100 samples (Hz), fixed CLB map | Old node; only for spread statistics method, not for parameters |
 | Khaleghi 2019 (`khaleghi2019_tvlsi_routing-aging.pdf`), Ghavami 2021 MAPLE (`ghavami2021_fpl_maple.pdf`) | COFFE github.com/vaughnbetz/COFFE (0987102); VTR github.com/verilog-to-routing/vtr-verilog-to-routing (8d2f389) | pinned | see each repo | the open-source tools these simulation papers built on; the papers' own aging extensions and DNN models were not found | Open-source tools: **not used in our flow** (Vivado-only rule); listed only so that the papers' numbers can be traced |
 
+## 1b. Added 2026-10-17 (second review, details in `docs/RELATED_CODE_REVIEW_2026-10.md`)
+
+| Source | Pinned / hash | License | Content | Use |
+|---|---|---|---|---|
+| f4pga/prjxray-db | 0a0added | CC0 | Vivado 2017.2 (-1) timing export for 7 series: per-PIP and per-site-pin delays (4 corners), SDF cell arcs | `scripts/analyze_prjxray_pins.py`: LUT pin delay is a site-pin attribute of Vivado's model |
+| Fraunhofer full archive (S3) | sha256 211efac4...0290, 3.0 GB | not stated | both campaigns incl. 217-device evaluation-time set | `scripts/analyze_fraunhofer_campaigns.py` |
+| OPARU-14107 `new_ro_csv.zip` | sha256 91e47e17...1d23 | CC BY 4.0 | counts + reference counts + slice X/Y, 19 usable Zybo boards x 3800 ROs; **no Vivado delays** (correction of §3 item 2) | `scripts/analyze_oparu.py` |
+| Xilinx WP224, WP256; UG116 rev 10.20; Altera 2025 reliability report | URLs in `paper/references.bib` | vendor copyright | vendor ageing / HTOL statements | vendor paragraph of the paper |
+
+Correction to §1: the ManAge "architecture models" contain routing graphs only, no delays.
+
 ## 2. Analysis done here: XFEL field data (`scripts/analyze_xfel.py`)
 
 | Quantity | Paper | Recomputed from raw data | Note |
