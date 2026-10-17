@@ -25,7 +25,7 @@ central value. Everything else found is secondary and is listed in order of seve
 | L1 | RO drift nu(t,T,V) = A e^{gV} e^{-Ea/kT} t^n, DC0/DC1 (Coutet Tables 26/27) | Transcription confirmed against Coutet 2023 Tables 4/5 (identical). Part XC7A15T. **Amplitude at 1.0-1.05 V weakly constrained (A1).** |
 | L2 | exact mapping d(t) = d0/(1+nu) (Eq. 105) | Algebra correct; Coutet's own extension to any path (p.168). |
 | L3 | path = K x RO, K = kappa rho | kappa from Fig. 105 at 1.10 V/115 °C only; rho from Vivado proxy + Sobas/Stott r. Bounded, not measured (A2). |
-| L4 | static stress (DC0/DC1 envelope) = worst case for every node | True for the mechanism (Coutet 2023 Fig. 7), but whether critical-path nodes are static has never been checked here (A3, run 6). |
+| L4 | static stress (DC0/DC1 envelope) = worst case for every node | True for the mechanism (Coutet 2023 Fig. 7). **Run 6: only 4-36 % of the nets of the 100 worst paths are quasi-static; the static model is an upper bound for these designs (A3).** |
 | L5 | extrapolation 11,650 h -> 20 y with n = 0.262 | Cross-technology data: n(long) 0.17-0.27; factor 0.77-1.11 on the 20-y margin (A4). |
 | L6 | slack = 0 criterion; worst-slack path fails first | Criterion correct; ranking robust in 41/42 run-4 cases under uniform stress (A6). |
 | L7 | required margin g = K nu/(1-nu) | Correct; linear in amplitude, robust output. Add population factor (A8). |
@@ -115,6 +115,17 @@ central value. Everything else found is secondary and is listed in order of seve
   usage and pin for every LUT on the paths; if the class is the fractured site, the run-5
   pin correction must be extended by a site-sharing term, and the sentence in Sec. 13.5
   rewritten.
+- **Run 6 result: the fractured-LUT6 hypothesis is rejected.** Share of slow (> 0.28 ns) arcs on
+  the 100 worst paths: aes 5.1 %, picorv32 39.4 %, sha256 45.9 %; of the slow arcs only 0 %,
+  30 % and 15 % sit on a site with the sibling LUT used (fast arcs: 3 %, 17 %, 2 %). Also
+  checked on the same reports and found not to explain the class: the logical pin (I0-I5)
+  and the physical BEL pin (A1-A6, slow arcs on A2-A6), the LUT size (LUT2-LUT6 all present
+  in both classes), the output fan-out (fan-out 1: 33 % slow; > 20: 13 %), a dedicated load
+  (CARRY4 S or same-slice FF D, both classes) and the edge (1 of 51 groups edge-dependent, picorv32).
+  Remaining hypothesis, not yet tested: the slice output used by the LUT (direct A/B/C/D
+  output vs the xMUX output pin), which needs the site pin of each LUT output (first node of
+  the net ROUTE); to be added to run 5. Until then the paper must describe the class as an
+  observed Vivado booking of unknown origin, not as a pin effect.
 
 ### A6 (minor, done) "Worst-slack path fails first" is nearly tautological under uniform stress
 - Re-derived from run-4 `design_sweep.csv`: with per-path rho_i = 1 - f_i(1-r), the first

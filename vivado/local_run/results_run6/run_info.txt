@@ -1,0 +1,20 @@
+vivado_version: 2025.2.1
+tier: full
+parts: xc7a35tcpg236-1
+script_version: activity-7
+design aes part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 0.104 ns, slices 1247
+  pass 2: period 9.896 ns, WNS 0.347 ns, slices 1211
+  saif ok (1137442 bytes)
+  exported 2000 paths, reports for 100, saif=1
+design picorv32 part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 3.308 ns, slices 295
+  pass 2: period 6.692 ns, WNS 0.790 ns, slices 294
+  saif ok (10988843 bytes)
+  exported 1587 paths, reports for 100, saif=1
+design sha256 part xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -2.127 ns, slices 683
+  pass 2: period 12.127 ns, WNS -0.166 ns, slices 674
+  saif ok (752097 bytes)
+  exported 2000 paths, reports for 100, saif=1
+done

@@ -25,7 +25,7 @@ STUDIES = sorted(LOCAL.glob("results_run*"))
 
 
 def test_every_study_has_a_manifest():
-    assert [s.name for s in STUDIES] == ["results_run1", "results_run2", "results_run3", "results_run4"]
+    assert [s.name for s in STUDIES] == ["results_run1", "results_run2", "results_run3", "results_run4", "results_run6"]
     for s in STUDIES:
         assert (s / P.MANIFEST).exists(), s
 

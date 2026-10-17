@@ -1,0 +1,36 @@
+
+****** xsim v2025.2.1 (64-bit)
+  **** SW Build 6403652 on Thu Mar 19 13:47:00 MDT 2026
+  **** IP Build 6403511 on Thu Mar 19 12:41:45 MDT 2026
+  **** SharedData Build 6403650 on Thu Mar 19 14:02:13 MDT 2026
+  **** Start of session at: Sat Oct 17 15:02:40 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/act_snap/xsim_script.tcl
+# xsim {act_snap} -autoloadwcfg -tclbatch {/home/benyamin/Critical_path_Lifetime/vivado/local_run/runs/20261017T125327Z_activity/sim_picorv32/sim.tcl} -onfinish stop -onerror quit
+Time resolution is 1 ps
+source /home/benyamin/Critical_path_Lifetime/vivado/local_run/runs/20261017T125327Z_activity/sim_picorv32/sim.tcl
+## open_saif {/home/benyamin/Critical_path_Lifetime/vivado/local_run/runs/20261017T125327Z_activity/sim_picorv32/activity.saif}
+## catch {puts "SCOPES_TOP: [get_scopes /*]"}
+SCOPES_TOP: /\tb_picorv32_activity(CLK_HALF_PERIOD=3.346,FIRMWARE="/home/benyamin/Critical_path_Lifetime/vivado/local_run/tb/firmware.hex")  /glbl
+## catch {puts "SCOPES_TB: [get_scopes /tb_picorv32_activity/*]"}
+WARNING: [Simtcl 6-169] No scope found for the given pattern.
+SCOPES_TB: 
+## set objs {}
+## if {[catch {current_scope /tb_picorv32_activity/dut; set objs [get_objects -r *]} e]} { puts "TRY1: $e" }
+TRY1: ERROR: [Simtcl 6-9] No such HDL scope /tb_picorv32_activity/dut.
+
+## if {[llength $objs] == 0} { if {[catch {current_scope /; set objs [get_objects -r /tb_picorv32_activity/dut/*]} e]} { puts "TRY2: $e" } }
+WARNING: [Simtcl 6-168] No object found for the given pattern.
+## if {[llength $objs] == 0} { if {[catch {current_scope /; set objs [get_objects -r *]} e]} { puts "TRY3: $e" } }
+## catch {current_scope /}
+## puts "N_OBJECTS: [llength $objs]"
+N_OBJECTS: 1529
+## if {[llength $objs] > 0} { log_saif $objs }
+## run 200 us
+run: Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:08 . Memory (MB): peak = 1474.285 ; gain = 8.004 ; free physical = 5805 ; free virtual = 81426
+## close_saif
+## quit
+INFO: xsimkernel Simulation Memory Usage: 308836 KB (Peak: 345008 KB), Simulation CPU Usage: 8790 ms
+INFO: [Common 17-206] Exiting xsim at Sat Oct 17 15:02:51 2026...

@@ -1,0 +1,10 @@
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/benyamin/Critical_path_Lifetime/vivado/local_run/runs/20261017T125327Z_activity/sim_sha256/netlist.v" into library work
+INFO: [VRFC 10-311] analyzing module sha256
+INFO: [VRFC 10-311] analyzing module sha256_core
+INFO: [VRFC 10-311] analyzing module sha256_w_mem
+INFO: [VRFC 10-311] analyzing module glbl
+INFO: [VRFC 10-2263] Analyzing Verilog file "/mnt/data/Apps/2025.2.1/data/verilog/src/glbl.v" into library work
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/benyamin/Critical_path_Lifetime/vivado/local_run/tb/tb_bus_activity.v" into library work
+INFO: [VRFC 10-311] analyzing module bus_master
+INFO: [VRFC 10-311] analyzing module tb_aes
+INFO: [VRFC 10-311] analyzing module tb_sha256
