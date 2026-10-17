@@ -44,8 +44,8 @@ def margin_band():
     items = [
         ("Edge factor $\\kappa$ = 1 … 2 (Coutet Fig. 105; single-edge limit)", m1 * 1.0, m1 * 2.0),
         ("Composition $\\rho$ = 0.79 … 1.05 (run 5, Coutet packing, pin-corrected)", central * 0.79, central * 1.05),
-        ("Cross-laboratory amplitude ×0.55 … ×2.6 (Gehrer, Li, Slimani)", central * 0.55, central * 2.6),
-        ("DC0 voltage law $\\gamma$ = 1.23 … 4.80 /V, anchored at 1.3 V", 2.09, central),
+        ("Cross-laboratory amplitude ×0.55 … ×2.0, in fitted T range (Gehrer, Li)", central * 0.55, central * 2.0),
+        ("DC0 voltage law $\\gamma$ = 1.23 … 4.80 /V, floored at the DC1 fit", 2.70, central),
         ("Time exponent n = 1/6 … 0.30, anchored at 11,650 h", central * 0.77, central * 1.11),
         ("Population: median device … 99 % of devices (Coutet Table 29)", central, central * 1.63),
         ("Static-stress exposure: 4–36 % of path nets quasi-static (run 6)", np.nan, central),
