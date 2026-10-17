@@ -1,0 +1,102 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2.1 (lin64) Build 6403652 Thu Mar 19 13:47:00 MDT 2026
+| Date         : Sat Oct 17 15:58:35 2026
+| Host         : ea06c189 running 64-bit Ubuntu 24.04.5 LTS
+| Command      : report_timing -of_objects {{launch_ff_reg/C --> capture_ff_reg/D}} -return_string
+| Design       : ro_chain
+| Device       : 7a35t-cpg236
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (VIOLATED) :        -4.971ns  (required time - arrival time)
+  Source:                 launch_ff_reg/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@0.500ns period=1.000ns})
+  Destination:            capture_ff_reg/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@0.500ns period=1.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            1.000ns  (clk rise@1.000ns - clk rise@0.000ns)
+  Data Path Delay:        5.943ns  (logic 1.634ns (27.496%)  route 4.309ns (72.504%))
+  Logic Levels:           9  (LUT1=1 LUT6=8)
+  Clock Path Skew:        -0.025ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    4.284ns = ( 5.284 - 1.000 ) 
+    Source Clock Delay      (SCD):    4.645ns
+    Clock Pessimism Removal (CPR):    0.336ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+    M18                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    M18                                                               r  clk_IBUF_inst/I
+    M18                  IBUF (Prop_ibuf_I_O)         0.938     0.938 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.972     2.910    clk_IBUF
+    BUFGCTRL_X0Y0                                                     r  clk_IBUF_BUFG_inst/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096     3.006 r  clk_IBUF_BUFG_inst/O
+                         net (fo=2, routed)           1.639     4.645    clk_IBUF_BUFG
+    SLICE_X2Y0           FDRE                                         r  launch_ff_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X2Y0           FDRE (Prop_fdre_C_Q)         0.518     5.163 r  launch_ff_reg/Q
+                         net (fo=1, routed)           0.149     5.312    launch_ff
+    SLICE_X3Y0                                                        r  launch_ff_inst/I0
+    SLICE_X3Y0           LUT1 (Prop_lut1_I0_O)        0.124     5.436 r  launch_ff_inst/O
+                         net (fo=1, routed)           0.564     6.000    n[0]
+    SLICE_X1Y0                                                        r  g_lut6.g_stage[0].u_lut/I0
+    SLICE_X1Y0           LUT6 (Prop_lut6_I0_O)        0.124     6.124 r  g_lut6.g_stage[0].u_lut/O
+                         net (fo=1, routed)           0.573     6.697    n[1]
+    SLICE_X1Y1                                                        r  g_lut6.g_stage[1].u_lut/I0
+    SLICE_X1Y1           LUT6 (Prop_lut6_I0_O)        0.124     6.821 r  g_lut6.g_stage[1].u_lut/O
+                         net (fo=1, routed)           0.433     7.254    n[2]
+    SLICE_X1Y1                                                        r  g_lut6.g_stage[2].u_lut/I0
+    SLICE_X1Y1           LUT6 (Prop_lut6_I0_O)        0.124     7.378 r  g_lut6.g_stage[2].u_lut/O
+                         net (fo=1, routed)           0.570     7.949    n[3]
+    SLICE_X1Y1                                                        r  g_lut6.g_stage[3].u_lut/I0
+    SLICE_X1Y1           LUT6 (Prop_lut6_I0_O)        0.124     8.073 r  g_lut6.g_stage[3].u_lut/O
+                         net (fo=1, routed)           0.433     8.506    n[4]
+    SLICE_X1Y1                                                        r  g_lut6.g_stage[4].u_lut/I0
+    SLICE_X1Y1           LUT6 (Prop_lut6_I0_O)        0.124     8.630 r  g_lut6.g_stage[4].u_lut/O
+                         net (fo=1, routed)           0.582     9.212    n[5]
+    SLICE_X2Y1                                                        r  g_lut6.g_stage[5].u_lut/I0
+    SLICE_X2Y1           LUT6 (Prop_lut6_I0_O)        0.124     9.336 r  g_lut6.g_stage[5].u_lut/O
+                         net (fo=1, routed)           0.570     9.906    n[6]
+    SLICE_X0Y1                                                        r  g_lut6.g_stage[6].u_lut/I0
+    SLICE_X0Y1           LUT6 (Prop_lut6_I0_O)        0.124    10.030 r  g_lut6.g_stage[6].u_lut/O
+                         net (fo=1, routed)           0.433    10.464    n[7]
+    SLICE_X0Y1                                                        r  g_lut6.g_stage[7].u_lut/I0
+    SLICE_X0Y1           LUT6 (Prop_lut6_I0_O)        0.124    10.588 r  g_lut6.g_stage[7].u_lut/O
+                         net (fo=1, routed)           0.000    10.588    n[8]
+    SLICE_X0Y1           FDRE                                         r  capture_ff_reg/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        1.000     1.000 r  
+    M18                                               0.000     1.000 r  clk (IN)
+                         net (fo=0)                   0.000     1.000    clk
+    M18                                                               r  clk_IBUF_inst/I
+    M18                  IBUF (Prop_ibuf_I_O)         0.805     1.805 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.868     3.673    clk_IBUF
+    BUFGCTRL_X0Y0                                                     r  clk_IBUF_BUFG_inst/I
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091     3.764 r  clk_IBUF_BUFG_inst/O
+                         net (fo=2, routed)           1.520     5.284    clk_IBUF_BUFG
+    SLICE_X0Y1           FDRE                                         r  capture_ff_reg/C
+                         clock pessimism              0.336     5.620    
+                         clock uncertainty           -0.035     5.585    
+    SLICE_X0Y1           FDRE (Setup_fdre_C_D)        0.032     5.617    capture_ff_reg
+  -------------------------------------------------------------------
+                         required time                          5.617    
+                         arrival time                         -10.588    
+  -------------------------------------------------------------------
+                         slack                                 -4.971    
+
+
+
+
+

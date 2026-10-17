@@ -57,6 +57,27 @@ DES_FILE = re.compile(r"^des_(?P<design>.+)_(?P<part>[^_]+)_(?P<corner>Slow|Fast
 
 
 # ---------------------------------------------------------------- parsing
+_WRAPPED = re.compile(r"\(Prop_[^)]*\)\s*$")
+
+
+def unwrap(text: str) -> str:
+    """UltraScale+ reports put the delays of a cell on the line after the cell name
+    ("LUT6 (Prop_A6LUT_SLICEM_I0_O)" / "   0.179  3.656 r  .../O"); join such pairs so that
+    every cell arc is one line, as on 7 series (run 5: no xczu row was parsed before this)."""
+    lines = text.splitlines()
+    out = []
+    i = 0
+    while i < len(lines):
+        l = lines[i]
+        if _WRAPPED.search(l) and i + 1 < len(lines) and re.match(r"^\s+-?[0-9.]+\s+-?[0-9.]+\s+[rf]\s", lines[i + 1]):
+            out.append(l.rstrip() + "  " + lines[i + 1].strip())
+            i += 2
+            continue
+        out.append(l)
+        i += 1
+    return "\n".join(out)
+
+
 def parse_stages(text: str) -> list[dict]:
     """Data path of one report as stages. Stage 0 is the launch cell (no input net); the
     last stage has cell None (net into the endpoint pin)."""
@@ -64,7 +85,7 @@ def parse_stages(text: str) -> list[dict]:
     net = None
     pin = None
     started = False
-    for line in text.splitlines():
+    for line in unwrap(text).splitlines():
         if started and "arrival time" in line:
             break
         m = CELL.search(line)
@@ -300,7 +321,7 @@ def lut_output_table(study: Path, pins: dict) -> dict[tuple[str, str, str], dict
     return out
 
 
-LUT_ARC = re.compile(r"LUT\d \(Prop_lut\d_I\d_O\)\s+(-?[0-9.]+)\s+-?[0-9.]+\s+([rf])\s")
+LUT_ARC = re.compile(r"LUT\d \(Prop_[^)]*_I\d_O\)\s+(-?[0-9.]+)\s+-?[0-9.]+\s+([rf])\s")
 IN_PIN = re.compile(r"^\s*\S*\s+([rf])\s+\S+/I\d\s*$")
 
 
@@ -313,7 +334,7 @@ def lut_edge_table(study: Path) -> dict[tuple[str, str, str], dict]:
         m = DES_FILE.match(f.name)
         if not m:
             continue
-        lines = f.read_text().splitlines()
+        lines = unwrap(f.read_text()).splitlines()
         for i, l in enumerate(lines):
             a = LUT_ARC.search(l)
             if not a or i == 0:

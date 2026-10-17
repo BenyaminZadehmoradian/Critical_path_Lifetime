@@ -113,3 +113,20 @@ def test_lut_output_table(study):
     assert et and all(k[2] in ("r->r", "r->f", "f->r", "f->f", "?->r", "?->f") for k in et)
     text, _ = R.analyse(study)
     assert "LUT arc delay by slice output" in text and "input -> output edge" in text
+
+
+def test_unwrap_ultrascale_report():
+    """UltraScale+ prints the delays of a cell on the next line (run 5 on xczu3eg)."""
+    import analyze_resources as R
+
+    txt = ("    SLICE_X16Y58         FDRE (Prop_BFF_SLICEM_C_Q)\n"
+           "                                                      0.095     3.262 r  ff/Q\n"
+           "                         net (fo=1, routed)           0.053     3.315    q\n"
+           "    SLICE_X16Y59                                                      r  u/I0\n"
+           "    SLICE_X16Y59         LUT6 (Prop_A6LUT_SLICEM_I0_O)\n"
+           "                                                      0.179     3.656 r  u/O\n"
+           "                         net (fo=1, routed)           0.186     3.842    n[1]\n")
+    st = R.parse_stages(txt)
+    assert st[0]["ref"] == "FDRE" and st[0]["cell_ns"] == 0.095
+    assert st[1]["ref"] == "LUT6" and st[1]["cell_ns"] == 0.179 and st[1]["in_pin"] == "u/I0"
+    assert "Prop_A6LUT_SLICEM_I0_O)  0.179" in R.unwrap(txt)

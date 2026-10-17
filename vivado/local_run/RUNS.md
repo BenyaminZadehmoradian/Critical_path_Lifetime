@@ -12,7 +12,7 @@ missing or added file is detected.
 | run2 | local | `8e58cf1` | 2025.2.1 | xc7a35tcpg236-1 | failed_at_start | Second attempt (script v2); stopped at once with 'No open project', no data | nothing |
 | run3 | local | `1cc875e` | 2025.2.1 | xc7a35tcpg236-1 | complete | Static-timing estimate of f_RO (4 placements) and f_path (picorv32, AES, SHA-256) | paper §13.4; params `vivado_sta_run3`; results/vivado_routing_shares.* |
 | run4 | sweep | `2169838` | 2025.2.1 | xc7a35tcpg236-1 xc7a35tcpg236-2 xc7a35tcpg236-3 xc7a100tcsg324-1 | complete | Sensitivity sweep of f_RO / f_path to part, grade, corner, LUT pin, packing, placement and tool directives | paper §13.5 (sec:sta-sweep), params `vivado_sta_run4`, tests/test_run4_sweep.py; analysis results/studies/run4/ |
-| run5 | resources | (planned) | 2025.2.1 | xc7a35tcpg236-1 xczu3eg-sbva484-1-i | planned | LUT input pin vs routing (get_bel_pins, get_nodes) for chains and 11 designs; Sobas Table 3.3 check on ZU3EG; slice output (direct vs xMUX) of every LUT on the paths for finding A5 (script resources-2) | — |
+| run5 | resources | `2436ade` | 2025.2.1 | xc7a35tcpg236-1 xczu3eg-sbva484-1-i | complete_with_errors | LUT input pin vs routing (get_bel_pins, get_nodes) for chains and 10 designs (neorv32 optimised away, see below); Sobas Table 3.3 check on ZU3EG; slice output and edge of every LUT arc (A5) | docs/IDEA_AUDIT_2026-10.md A2, A5; analysis results/studies/20261017T134926Z_resources/ |
 | run6 | activity | `5fb431e` | 2025.2.1 | xc7a35tcpg236-1 | complete | Switching activity (xsim SAIF, 200 us) of the nets of the 100 worst paths and LUT arc classes, picorv32/aes/sha256 | docs/IDEA_AUDIT_2026-10.md A3, A5; analysis results/studies/20261017T125327Z_activity/ |
 
 ## Rules
@@ -50,3 +50,16 @@ every path net matched in the SAIF (986/578/1066), picorv32 active (15 094 mem_v
 transitions, 1 372 byte-0 store strobes, trap never set). Archived unchanged as
 `results_run6/` (26 output hashes verified against MANIFEST.json, SHA-256 of the manifest
 8282bfff...c2deb12c). Results: docs/IDEA_AUDIT_2026-10.md A3 and A5 ("Run 6 result").
+
+## run 5 (complete_with_errors, 20261017T134926Z_resources -> results_run5)
+Driver `run_resources.tcl` script resources-2 (commit 2436ade), tier full, xc7a35tcpg236-1 and
+xczu3eg-sbva484-1-i, 48 oscillator-chain implementations per part (3 corners each), designs
+picorv32 aes sha256 sha512 chacha blake2s fpu_add serv xgmii_tx biriscv (Slow and Fast corner,
+2000 paths, 100 reports). 189 output hashes verified against MANIFEST.json (SHA-256 of the
+manifest fe9e2ce5...266df366). Errors: neorv32 on both parts synthesised to 1 slice (default
+generics disable every interface, so the core has no observable output; Synth 8-3917 "port
+... driven by constant 0"), excluded. Fixed for later runs in resources-3 (XBUS_EN=true,
+IO_GPIO_NUM=8; an empty WNS now raises a clear error). The analysis needed one fix after the
+run: UltraScale+ reports put the delays on the line after the cell (`unwrap` in
+analyze_resources.py, test_unwrap_ultrascale_report). Results: docs/IDEA_AUDIT_2026-10.md,
+A2 and A5 ("Run 5 result").

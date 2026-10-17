@@ -78,6 +78,29 @@ central value. Everything else found is secondary and is listed in order of seve
   thesis: long VLong12 wires degrade as much under DC0 as DC1 (1.1 %), so r may exceed the
   range for long-wire-dominated paths. Add both caveats.
 
+- **Run 5 result** (`results_run5`, analysis `results/studies/20261017T134926Z_resources/`):
+  - *Pin delay, 7 series.* Relative to A6, the LUT input pins add A1 +0.528, A2 +0.533,
+    A3 +0.303, A4 +0.282, A5 +0.061 ns (Slow corner), booked **100 % as net delay** (the LUT
+    arc stays 0.124 ns on every pin). This is the bias of the Vivado routing proxy: it puts
+    the LUT input mux into "routing".
+  - *Pin delay, 16 nm (ZU3EG).* A1..A5 = 105, 81, 61, 25, 17 ps at SlowMin (the corner Sobas
+    used), booked mostly in the LUT arc (net share 0.03-0.17); correlation with Sobas 2023
+    Table 3.3 (90, 77, 55, 48, 17 ps) **0.96** (Slow 0.93, Fast 0.92). The extraction
+    reproduces an independent published measurement on the same device.
+  - *Composition factor after moving the pin delay back to the LUT* (r = 0.47-0.67, dense
+    placements, design medians of the 50 worst paths, 10 designs):
+
+    | part / corner | chain | rho before | rho corrected |
+    |---|---|---|---|
+    | xc7a35t Slow | Coutet packing (dual) | 0.938-1.077 | **0.752-0.955** |
+    | xc7a35t Slow | all styles | 0.836-1.176 | 0.734-1.276 |
+    | xczu3eg Slow | all styles | 0.710-1.179 | 0.663-1.190 |
+
+    On 28 nm the like-for-like value (Coutet's two-stages-per-LUT6 packing) drops by about
+    0.8: a critical path ages *less* relative to the RO than the uncorrected proxy said. The
+    paper's rho range (run 4, coutet packing 0.911-1.251) is therefore conservative; adopt the
+    corrected range only with the paper revision (params block naming run 5 and its manifest).
+
 ### A3 (major, testable with Vivado -> run 6) Static stress assumed for every node; HCI frequency assumed
 - The margins use DC0/DC1 for every node of the path. A node that toggles ages less (Sobas
   16 nm: ~1/3; Coutet 2023 Fig. 7: 50 % duty sits near DC1; no 28 nm factor is published).
@@ -128,6 +151,15 @@ central value. Everything else found is secondary and is listed in order of seve
   observed Vivado booking of unknown origin, not as a pin effect. Run 5 (script resources-2)
   records the output site pin and first route node of every LUT on the design paths and
   tabulates the arc delay by direct / xMUX / intra-site output.
+- **Run 5 result: no tested property explains the class.** 7 series, all LUT arcs on the
+  reported paths of 10 designs (Slow, 7657 arcs): slow share direct 31 %, xMUX 21 %,
+  intra-site 26 %; by edge f->f 13 %, f->r 21 %, r->f 39 %, r->r 31 %. Together with run 6
+  (not the pin, BEL pin, LUT size, fan-out, dedicated load or sibling LUT) the ~0.30 ns class
+  is a Vivado delay-model booking whose selector is not visible in the netlist properties we
+  can read. The paper should describe it as such and quantify it (26-31 % of LUT arcs on
+  critical paths, +0.17-0.23 ns each on 7 series Slow), not explain it. The quick run's
+  "falling-input -> rising-output" association (picorv32 only) did not hold over 10 designs.
+
 
 ### A6 (minor, done) "Worst-slack path fails first" is nearly tautological under uniform stress
 - Re-derived from run-4 `design_sweep.csv`: with per-path rho_i = 1 - f_i(1-r), the first

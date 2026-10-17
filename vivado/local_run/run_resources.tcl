@@ -52,7 +52,7 @@ proc log {msg} {
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: resources-2"
+log "script_version: resources-3"
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -233,7 +233,7 @@ set designs [list \
     [list serv     serv_synth_wrapper [vfiles [file join $D serv]]     {} {} clk {}] \
     [list xgmii_tx axis_xgmii_tx_64   [vfiles [file join $D xgmii_tx]] {} {} clk {}] \
     [list biriscv  riscv_core         [vfiles [file join $D biriscv] {biriscv_defs.v}] {} [list [file join $D biriscv]] clk_i {}] \
-    [list neorv32  neorv32_top        {} [lsort [glob -nocomplain -directory [file join $D neorv32] *.vhd]] {} clk_i {CLOCK_FREQUENCY=100000000}] \
+    [list neorv32  neorv32_top        {} [lsort [glob -nocomplain -directory [file join $D neorv32] *.vhd]] {} clk_i {CLOCK_FREQUENCY=100000000 XBUS_EN=true IO_GPIO_NUM=8}] \
 ]
 if {$tier ne "full"} { set designs [lrange $designs 0 0] }
 
@@ -260,6 +260,9 @@ foreach p [expr {$tier eq "full" ? $ok_parts : [lrange $ok_parts 0 0]}] {
                 implement
                 set wns [get_property SLACK [get_timing_paths -setup -max_paths 1 -nworst 1]]
                 log "  pass $pass: period $period ns, WNS $wns ns, slices [used_slices]"
+                # no timing path: the design was optimised away (run 5: neorv32 with all
+                # interfaces disabled by default generics synthesised to 1 slice)
+                if {$wns eq ""} { error "no timed path after implementation (design optimised away?)" }
                 if {$pass == 1} { set period [format %.3f [expr {$period - $wns}]] }
             }
             foreach corner {Slow Fast} {
