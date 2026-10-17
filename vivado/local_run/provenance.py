@@ -40,6 +40,10 @@ INPUTS = {
                  "vivado/export_timing_paths.tcl", "vivado/local_run/tb/tb_bus_activity.v",
                  "vivado/local_run/tb/tb_picorv32_activity.v",
                  "vivado/local_run/tb/firmware.hex", "vivado/local_run/tb/make_picorv32_firmware.py"],
+    "impl": ["vivado/local_run/run_impl.tcl", "vivado/local_run/lib.tcl", "vivado/local_run/lib_paths.tcl",
+             "vivado/local_run/ro_chain.v", "vivado/export_timing_paths.tcl"],
+    "ulmro": ["vivado/local_run/run_ulmro.tcl", "vivado/local_run/lib.tcl", "vivado/local_run/lib_paths.tcl",
+              "vivado/local_run/ulm_ro4.v", "vivado/export_timing_paths.tcl"],
 }
 DESIGN_GLOBS = ("vivado/local_run/designs/**/*.v", "vivado/local_run/designs/**/*.vhd")
 

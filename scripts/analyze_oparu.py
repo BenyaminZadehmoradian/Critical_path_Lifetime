@@ -54,6 +54,7 @@ def stats(F, R, X, Y, used):
     pred = np.array([col[c] for c in X])
     half = np.corrcoef(Fn[0::2].mean(0), Fn[1::2].mean(0))[0, 1]
     ratio = (F / R).mean(axis=1)
+    stats.f_mean = F.mean(axis=0) / 1e6
     return dict(boards=len(F), ros=F.shape[1], median_f_MHz=float(np.median(F) / 1e6),
                 repeat_sd_pct=float(np.median([u[1] for u in used]) * 100),
                 d2d_sd_pct=float(dev.std() / dev.mean() * 100),
@@ -82,9 +83,9 @@ def main(argv):
     if out is not None:
         with open(out, "w", newline="") as fh:
             w = csv.writer(fh)
-            w.writerow(["slice_x", "slice_y", "f_rel_systematic"])
-            for x, y, v in zip(X, Y, sys_):
-                w.writerow([int(x), int(y), f"{v:.6f}"])
+            w.writerow(["slice_x", "slice_y", "f_rel_systematic", "f_mean_MHz"])
+            for x, y, v, fm in zip(X, Y, sys_, stats.f_mean):
+                w.writerow([int(x), int(y), f"{v:.6f}", f"{fm:.4f}"])
         print("per-site systematic pattern written to", out)
 
 

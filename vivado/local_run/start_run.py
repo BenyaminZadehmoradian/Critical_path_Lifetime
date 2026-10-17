@@ -5,6 +5,8 @@ after the run. Use this instead of calling vivado directly.
     python3 vivado/local_run/start_run.py local --part xc7a35tcpg236-1 --purpose "baseline"
     python3 vivado/local_run/start_run.py resources --tier full --purpose "pin vs routing"
     python3 vivado/local_run/start_run.py activity --tier full --purpose "critical-path activity"
+    python3 vivado/local_run/start_run.py impl --tier full --parts xc7a35tcpg236-1 xc7a35tcpg236-2 --purpose "..."
+    python3 vivado/local_run/start_run.py ulmro --tier full --parts xc7z010clg400-1 --purpose "..."
 
 Creates vivado/local_run/runs/<UTC date-time>_<kind>[_<label>]/ and refuses to reuse an
 existing directory, so no study can overwrite or mix with another. The Vivado log, all
@@ -27,7 +29,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import provenance as P  # noqa: E402
 
 DRIVER = {"local": "vivado/local_run/run_vivado.tcl", "sweep": "vivado/local_run/run_sweep.tcl",
-          "resources": "vivado/local_run/run_resources.tcl", "activity": "vivado/local_run/run_activity.tcl"}
+          "resources": "vivado/local_run/run_resources.tcl", "activity": "vivado/local_run/run_activity.tcl",
+          "impl": "vivado/local_run/run_impl.tcl", "ulmro": "vivado/local_run/run_ulmro.tcl"}
 
 
 def build(kind: str, args: argparse.Namespace, run_dir: Path) -> list[str]:
