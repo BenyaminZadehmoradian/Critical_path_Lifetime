@@ -47,7 +47,7 @@ proc log {msg} {
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: impl-1"
+log "script_version: impl-2"
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -240,7 +240,10 @@ foreach d $designs {
         set BASE_SLICES [used_slices]
         log "  pass 1: WNS $w at $P0 ns -> baseline period $P ns, slices $BASE_SLICES"
     } err]} { log "  ERROR pass 1: $err"; continue }
-    set AWARE {}
+    # endpoint name (string) -> extra delay; a dict of plain strings, because appending Vivado
+    # objects and numbers to one Tcl list mixes object containers (impl-1 smoke run: 102 of 300
+    # entries came back as 'null')
+    set AWARE [dict create]
     foreach {cname c} $CONDS {
         set pidx [cfg $c part_index 0]
         if {$pidx >= [llength $parts]} { continue }
@@ -275,19 +278,28 @@ foreach d $designs {
                 set_clock_uncertainty -setup $gval [get_clocks clk]
                 set ngc 1
             } elseif {$guard eq "aware"} {
-                if {[llength $AWARE] == 0} { log "    WARNING no base paths for guard_aware" }
+                if {[dict size $AWARE] == 0} { log "    WARNING no base paths for guard_aware" }
                 set tot 0.0
-                foreach {ep extra} $AWARE {
-                    if {[catch {set_max_delay [format %.4f [expr {$period - $extra}]] -to [get_pins $ep]} e]} {
-                        log "    set_max_delay $ep failed: $e"
+                set nskip 0
+                dict for {ep extra} $AWARE {
+                    set obj [get_pins -quiet $ep]
+                    if {[llength $obj] == 0} { set obj [get_ports -quiet $ep] }
+                    if {[llength $obj] == 0} { incr nskip; continue }
+                    if {[catch {set_max_delay [format %.4f [expr {$period - $extra}]] -to $obj} e]} {
+                        incr nskip
                     } else { incr ngc; set tot [expr {$tot + $extra}] }
                 }
+                if {$nskip} { log "    guard_aware: $nskip endpoints not found (skipped), $ngc constrained" }
                 if {$ngc} { set gval [format %.4f [expr {$tot / $ngc}]] }
             }
             do_impl $c
             if {$guard eq "flat"} { set_clock_uncertainty -setup 0.0 [get_clocks clk] }
             if {$guard eq "aware"} {
-                foreach {ep extra} $AWARE { catch {reset_path -to [get_pins $ep]} }
+                dict for {ep extra} $AWARE {
+                    set obj [get_pins -quiet $ep]
+                    if {[llength $obj] == 0} { set obj [get_ports -quiet $ep] }
+                    if {[llength $obj]} { catch {reset_path -to $obj} }
+                }
             }
             set wns [worst_slack]
             set rt [expr {[clock seconds] - $t0}]
@@ -315,7 +327,7 @@ foreach d $designs {
                         if {$l ne "" && $r ne "" && $l + $r > 0} {
                             set f [expr {$r / ($l + $r)}]
                             set ke [expr {$KAPPA * (1.0 - $f * (1.0 - $R_MID)) / (1.0 - $fro * (1.0 - $R_MID))}]
-                            lappend AWARE [get_property ENDPOINT_PIN $pth] [expr {[ageing_g $p] * $ke * $dd}]
+                            dict set AWARE "[get_property ENDPOINT_PIN $pth]" [expr {[ageing_g $p] * $ke * $dd}]
                         }
                     }
                     incr i

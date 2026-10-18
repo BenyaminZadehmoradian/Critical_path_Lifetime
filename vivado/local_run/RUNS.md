@@ -34,6 +34,15 @@ missing or added file is detected.
    which copies only into that study's directory, re-seals the manifest and refuses to touch a
    study sealed as complete.
 
+## campaign 2026-10 (run_campaign.py), first start 20261018T080705Z: stopped
+Smoke stage passed (ulmro on xc7z020, 48 sites, routes and net delays as in the Ulm paper's
+Tcl; impl on xc7a35t, picorv32 base WNS 0.790 ns at 6.692 ns = run 6 exactly). The impl smoke
+showed 102 of 300 guard_aware endpoints as 'null': the endpoint objects and the extra delays
+were appended to one Tcl list, which mixed Vivado object containers. Fixed in impl-2 (dict of
+endpoint name strings). The first start was stopped after ~35 min (impl_a35t, impl_zu3eg,
+res_artix7_big in their first designs) and restarted with impl-2; those three partial
+studies stay in runs/ with status in_progress and are not used.
+
 ## run 6 (complete, 20261017T125327Z_activity -> results_run6): critical-path switching activity and LUT arc classes
 Driver `run_activity.tcl` (`start_run.py activity --tier full`), part xc7a35tcpg236-1, designs
 picorv32/aes/sha256 with testbenches in `tb/` (post-implementation functional simulation in
