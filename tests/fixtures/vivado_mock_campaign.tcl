@@ -73,6 +73,7 @@ proc get_property {name obj} {
         return [expr {(($x / 2) % 2) && $x % 2 == 0 ? "SLICEM" : "SLICEL"}]
     }
     if {[string match "flat:*" $obj] && $name eq "ROUTE"} { return "{ OUT LOGIC_OUTS IMUX PIN }" }
+    if {$name eq "NAME"} { return $obj }
     if {$name eq "UNCERTAINTY"} { return [expr {0.035 + $::MOCK_UNC}] }
     return [_res_get_property $name $obj]
 }

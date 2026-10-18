@@ -49,6 +49,12 @@ The campaign was left running; its guard_aware rows constrain about two thirds o
 endpoints and are superseded. impl-3 (tier "guard") reopens the routed base checkpoint,
 unroutes and unplaces it, applies the over-constraint to that netlist and places and routes
 again; it is run as separate studies after the campaign (impl tier guard, both parts).
+The first guard study (20261018T091338Z_impl_guard_a35t, impl-3) still skipped ~100 of 300 per
+design and now printed the names: "null". The real cause: `"[get_property ENDPOINT_PIN $p]"`
+is the Vivado object itself, and its string form becomes "null" once that design is closed.
+impl-4 stores `format %s [get_property NAME ...]`, a plain string. That guard study was stopped
+and is superseded; the guard studies are re-run with impl-4. The campaign's guard_aware rows
+(impl-2, same defect) are superseded as well.
 
 ## run 6 (complete, 20261017T125327Z_activity -> results_run6): critical-path switching activity and LUT arc classes
 Driver `run_activity.tcl` (`start_run.py activity --tier full`), part xc7a35tcpg236-1, designs

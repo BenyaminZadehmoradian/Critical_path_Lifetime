@@ -47,7 +47,7 @@ proc log {msg} {
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: impl-3"
+log "script_version: impl-4"
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -347,7 +347,11 @@ foreach d $designs {
                         if {$l ne "" && $r ne "" && $l + $r > 0} {
                             set f [expr {$r / ($l + $r)}]
                             set ke [expr {$KAPPA * (1.0 - $f * (1.0 - $R_MID)) / (1.0 - $fro * (1.0 - $R_MID))}]
-                            dict set AWARE "[get_property ENDPOINT_PIN $pth]" [expr {[ageing_g $p] * $ke * $dd}]
+                            # format %s makes a new plain string: a "[get_property ...]" word is the
+                            # Vivado object itself, which prints "null" once the design is closed
+                            # (impl-3 guard run: ~100 of 300 keys read back as "null")
+                            set epname [format %s [get_property NAME [get_property ENDPOINT_PIN $pth]]]
+                            dict set AWARE $epname [expr {[ageing_g $p] * $ke * $dd}]
                         }
                     }
                     incr i
