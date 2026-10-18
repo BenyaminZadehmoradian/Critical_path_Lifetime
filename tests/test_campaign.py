@@ -127,3 +127,17 @@ def test_campaign_plan():
         for script in C.ANALYSES[kind]:
             assert (LOCAL / script).exists(), script
     assert C.main(["--list"]) == 0
+
+
+@tcl
+def test_impl_guard_tier(tmp_path):
+    """tier guard: base / guard_flat / guard_aware on every design; guard_aware reuses the
+    routed base netlist so every endpoint name exists (impl-2 smoke run: 102 of 300 missing)."""
+    run_tcl("run_impl.tcl", ["guard", str(tmp_path), "xc7a35tcpg236-1"])
+    info = (tmp_path / "run_info.txt").read_text()
+    assert info.rstrip().endswith("done") and "not found" not in info
+    assert info.count("reuse of the routed base netlist: 1") == 11
+    conds = list(csv.DictReader(open(tmp_path / "conditions.csv")))
+    assert {c["condition"] for c in conds} == {"base", "guard_flat", "guard_aware"}
+    assert len(conds) == 33
+    assert not (tmp_path / "dcp").exists()

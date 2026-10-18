@@ -42,6 +42,13 @@ were appended to one Tcl list, which mixed Vivado object containers. Fixed in im
 endpoint name strings). The first start was stopped after ~35 min (impl_a35t, impl_zu3eg,
 res_artix7_big in their first designs) and restarted with impl-2; those three partial
 studies stay in runs/ with status in_progress and are not used.
+Second start 20261018T085534Z (impl-2): the smoke run still skipped 102 of 300 endpoints - the
+names exist in the routed base design but not in the synthesised netlist the condition starts
+from (cells renamed or replicated during implementation), so the list was never the cause.
+The campaign was left running; its guard_aware rows constrain about two thirds of the worst
+endpoints and are superseded. impl-3 (tier "guard") reopens the routed base checkpoint,
+unroutes and unplaces it, applies the over-constraint to that netlist and places and routes
+again; it is run as separate studies after the campaign (impl tier guard, both parts).
 
 ## run 6 (complete, 20261017T125327Z_activity -> results_run6): critical-path switching activity and LUT arc classes
 Driver `run_activity.tcl` (`start_run.py activity --tier full`), part xc7a35tcpg236-1, designs

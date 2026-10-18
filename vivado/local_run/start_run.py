@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--purpose", required=True, help="one line: what this study is for")
     ap.add_argument("--label", default="", help="optional short tag added to the run id")
     ap.add_argument("--part", default="xc7a35tcpg236-1", help="local runs")
-    ap.add_argument("--tier", default="quick", choices=["quick", "full"], help="sweep, resources and activity runs")
+    ap.add_argument("--tier", default="quick", choices=["quick", "full", "guard"], help="sweep, resources and activity runs")
     ap.add_argument("--parts", nargs="*", help="sweep and resources runs: part list")
     ap.add_argument("--runs-dir", default=str(P.HERE / "runs"))
     ap.add_argument("--allow-dirty", action="store_true")

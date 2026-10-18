@@ -47,7 +47,7 @@ proc log {msg} {
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: impl-2"
+log "script_version: impl-3"
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -91,9 +91,12 @@ set CONDS {
     part_2        {part_index 2}
     part_3        {part_index 3}
 }
+# tiers: full = every condition and design; guard = base, guard_flat, guard_aware on every
+# design (the ageing guard-band comparison alone); quick = picorv32 with four conditions
 if {$tier ne "full"} {
+    set keep [expr {$tier eq "guard" ? {base guard_flat guard_aware} : {base pl_explore guard_flat guard_aware}}]
     set q {}
-    foreach {n c} $CONDS { if {$n in {base pl_explore guard_flat guard_aware}} { lappend q $n $c } }
+    foreach {n c} $CONDS { if {$n in $keep} { lappend q $n $c } }
     set CONDS $q
 }
 proc cfg {c key default} { return [expr {[dict exists $c $key] ? [dict get $c $key] : $default}] }
@@ -186,7 +189,7 @@ set designs [list \
     [list biriscv  riscv_core         [vfiles [file join $D biriscv] {biriscv_defs.v}] {} [list [file join $D biriscv]] clk_i {}] \
     [list neorv32  neorv32_top        {} [lsort [glob -nocomplain -directory [file join $D neorv32] *.vhd]] {} clk_i {CLOCK_FREQUENCY=100000000 XBUS_EN=true IO_GPIO_NUM=8}] \
 ]
-if {$tier ne "full"} { set designs [lrange $designs 0 0] }
+if {$tier eq "quick"} { set designs [lrange $designs 0 0] }
 
 proc do_synth {d p c} {
     lassign $d name top vfs vhds incs clk gens
@@ -225,6 +228,7 @@ foreach d $designs {
     if {$main eq ""} { break }
     lassign $d name top vfs vhds incs clk gens
     set dcp [file join $out_dir dcp "${name}_synth.dcp"]
+    set rdcp [file join $out_dir dcp "${name}_base_routed.dcp"]
     log "design $name"
     # ---- pass 1: baseline period
     set part $main
@@ -260,7 +264,17 @@ foreach d $designs {
         if {[catch {
             catch {close_design}
             catch {close_project}
-            if {[needs_synth $c]} {
+            set reuse 0
+            if {[cfg $c guard none] eq "aware" && [file exists $rdcp]} {
+                # impl-2 smoke run: 102 of 300 endpoint names of the routed base design do not
+                # exist in the synthesised netlist (cells renamed or replicated by opt/place),
+                # so the over-constraint is applied to the base design's own optimised netlist:
+                # routed base checkpoint, unrouted and unplaced, then placed and routed again
+                open_checkpoint $rdcp
+                route_design -unroute
+                place_design -unplace
+                set reuse 1
+            } elseif {[needs_synth $c]} {
                 fresh
                 do_synth $d $p $c
             } else {
@@ -281,18 +295,24 @@ foreach d $designs {
                 if {[dict size $AWARE] == 0} { log "    WARNING no base paths for guard_aware" }
                 set tot 0.0
                 set nskip 0
+                set skipped {}
                 dict for {ep extra} $AWARE {
                     set obj [get_pins -quiet $ep]
                     if {[llength $obj] == 0} { set obj [get_ports -quiet $ep] }
-                    if {[llength $obj] == 0} { incr nskip; continue }
+                    if {[llength $obj] == 0} { incr nskip; if {[llength $skipped] < 5} { lappend skipped $ep }; continue }
                     if {[catch {set_max_delay [format %.4f [expr {$period - $extra}]] -to $obj} e]} {
                         incr nskip
                     } else { incr ngc; set tot [expr {$tot + $extra}] }
                 }
-                if {$nskip} { log "    guard_aware: $nskip endpoints not found (skipped), $ngc constrained" }
+                if {$nskip} { log "    guard_aware: $nskip endpoints not found (skipped), $ngc constrained; e.g. $skipped" } else { log "    guard_aware: all $ngc endpoints constrained (reuse of the routed base netlist: $reuse)" }
                 if {$ngc} { set gval [format %.4f [expr {$tot / $ngc}]] }
             }
-            do_impl $c
+            if {$reuse} {
+                place_design
+                route_design
+            } else {
+                do_impl $c
+            }
             if {$guard eq "flat"} { set_clock_uncertainty -setup 0.0 [get_clocks clk] }
             if {$guard eq "aware"} {
                 dict for {ep extra} $AWARE {
@@ -335,12 +355,13 @@ foreach d $designs {
                 flush $d_fh; flush $pin_fh
                 if {$rpt ne ""} { write_text "des_${tag}_${p}_${corner}.txt" $rpt }
             }
+            if {$cname eq "base"} { catch {select_corner ""}; write_checkpoint -force $rdcp }
             catch {select_corner ""}
         } err]} {
             log "    ERROR $cname: $err"
         }
     }
-    file delete -force $dcp
+    file delete -force $dcp $rdcp
 }
 close $d_fh
 close $c_fh
