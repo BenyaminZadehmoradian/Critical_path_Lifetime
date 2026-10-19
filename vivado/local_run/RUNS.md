@@ -55,6 +55,13 @@ is the Vivado object itself, and its string form becomes "null" once that design
 impl-4 stores `format %s [get_property NAME ...]`, a plain string. That guard study was stopped
 and is superseded; the guard studies are re-run with impl-4. The campaign's guard_aware rows
 (impl-2, same defect) are superseded as well.
+Status 2026-10-19 09:15: the user's chain had already run both guard studies with impl-3
+(20261018T091338Z_impl_guard_a35t, 20261018T111927Z_impl_guard_zu3eg, both ~1/3 of the
+endpoints "null"): superseded, to be re-run with impl-4/5. impl_a35t (20261018T091231Z) ended
+after 17.2 h with Vivado rc 139 (segmentation fault) at serv / grade_hot; 8 designs complete
+(picorv32 ... fpu_add) and serv up to dens_60 are valid; the remaining designs are run as a
+separate study with impl-5 tier "full:xgmii_tx,biriscv,neorv32,serv" (serv last). The two
+studies are combined only in a named cross-study step.
 
 ## run 6 (complete, 20261017T125327Z_activity -> results_run6): critical-path switching activity and LUT arc classes
 Driver `run_activity.tcl` (`start_run.py activity --tier full`), part xc7a35tcpg236-1, designs

@@ -33,6 +33,13 @@ DRIVER = {"local": "vivado/local_run/run_vivado.tcl", "sweep": "vivado/local_run
           "impl": "vivado/local_run/run_impl.tcl", "ulmro": "vivado/local_run/run_ulmro.tcl"}
 
 
+def _tier(v: str) -> str:
+    import re
+    if not re.fullmatch(r"(quick|full|guard)(:[a-z0-9_]+(,[a-z0-9_]+)*)?", v):
+        raise argparse.ArgumentTypeError(f"bad tier {v!r}")
+    return v
+
+
 def build(kind: str, args: argparse.Namespace, run_dir: Path) -> list[str]:
     rel_out = str(run_dir)
     if kind == "local":
@@ -49,7 +56,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--purpose", required=True, help="one line: what this study is for")
     ap.add_argument("--label", default="", help="optional short tag added to the run id")
     ap.add_argument("--part", default="xc7a35tcpg236-1", help="local runs")
-    ap.add_argument("--tier", default="quick", choices=["quick", "full", "guard"], help="sweep, resources and activity runs")
+    ap.add_argument("--tier", default="quick", type=_tier,
+                    help="quick | full | guard (impl); impl also accepts <tier>:<design>,<design> to run only those designs")
     ap.add_argument("--parts", nargs="*", help="sweep and resources runs: part list")
     ap.add_argument("--runs-dir", default=str(P.HERE / "runs"))
     ap.add_argument("--allow-dirty", action="store_true")

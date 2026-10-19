@@ -141,3 +141,15 @@ def test_impl_guard_tier(tmp_path):
     assert {c["condition"] for c in conds} == {"base", "guard_flat", "guard_aware"}
     assert len(conds) == 33
     assert not (tmp_path / "dcp").exists()
+
+
+@tcl
+def test_impl_design_subset(tmp_path):
+    """tier full:<designs> runs only those designs, in the given order (resume after a crash)."""
+    run_tcl("run_impl.tcl", ["guard:xgmii_tx,serv", str(tmp_path), "xc7a35tcpg236-1"])
+    conds = list(csv.DictReader(open(tmp_path / "conditions.csv")))
+    assert [c["design"] for c in conds][::3] == ["xgmii_tx", "serv"]
+    import start_run as S
+    assert S._tier("full:serv,biriscv") == "full:serv,biriscv"
+    with pytest.raises(Exception):
+        S._tier("full:../x")

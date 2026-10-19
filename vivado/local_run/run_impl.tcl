@@ -31,6 +31,10 @@ set here [file dirname [file normalize [info script]]]
 source [file join $here .. export_timing_paths.tcl]
 
 set tier    [expr {[llength $argv] > 0 ? [lindex $argv 0] : "quick"}]
+# "<tier>:<design>,<design>,..." runs only those designs, in that order (used to resume a study
+# whose Vivado process died: impl_a35t of the 2026-10 campaign crashed, rc 139, in serv/grade_hot)
+set ONLY_DESIGNS {}
+if {[regexp {^([a-z]+):(.+)$} $tier -> tier dl]} { set ONLY_DESIGNS [split $dl ,] }
 set out_dir [expr {[llength $argv] > 1 ? [lindex $argv 1] : [file join $here impl]}]
 set parts   [expr {[llength $argv] > 2 ? [lrange $argv 2 end] : {xc7a35tcpg236-1}}]
 file mkdir $out_dir
@@ -47,7 +51,7 @@ proc log {msg} {
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: impl-4"
+log "script_version: impl-5"
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -190,6 +194,15 @@ set designs [list \
     [list neorv32  neorv32_top        {} [lsort [glob -nocomplain -directory [file join $D neorv32] *.vhd]] {} clk_i {CLOCK_FREQUENCY=100000000 XBUS_EN=true IO_GPIO_NUM=8}] \
 ]
 if {$tier eq "quick"} { set designs [lrange $designs 0 0] }
+if {[llength $ONLY_DESIGNS]} {
+    set sel {}
+    foreach n $ONLY_DESIGNS {
+        set hit [lsearch -inline -index 0 $designs $n]
+        if {$hit eq ""} { log "ERROR unknown design $n" } else { lappend sel $hit }
+    }
+    set designs $sel
+    log "designs: $ONLY_DESIGNS"
+}
 
 proc do_synth {d p c} {
     lassign $d name top vfs vhds incs clk gens
