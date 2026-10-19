@@ -62,6 +62,18 @@ after 17.2 h with Vivado rc 139 (segmentation fault) at serv / grade_hot; 8 desi
 (picorv32 ... fpu_add) and serv up to dens_60 are valid; the remaining designs are run as a
 separate study with impl-5 tier "full:xgmii_tx,biriscv,neorv32,serv" (serv last). The two
 studies are combined only in a named cross-study step.
+Incident 2026-10-19: an automatic package upgrade of the user's Ubuntu 26.04 replaced the ncurses
+libraries while the campaign ran (running Vivados mapped `libtinfo.so.6.4 (deleted)`) and left no
+`libncurses.so.5`; every new Vivado batch session failed with "couldn't load file
+libxv_commontasks.so: libncurses.so.5". Run dirs 20261019T0722*/0723*/0725* and 20261019T090101Z_*
+(MANIFEST only, no Vivado output) are these failed or PATH-less starts and are not used. Fix (no
+sudo): symlink `<Vivado>/lib/lnx64.o/libncurses.so.5 -> /usr/lib/x86_64-linux-gnu/libncurses.so.6`,
+verified with a batch session. At ~09:35 local the machine then froze (free physical memory
+~1.1 GB in the last Vivado log lines) and was restarted; impl_zu3eg (7 designs complete, serv
+21/27 conditions), res_zynqusp and res_spartan7 were lost mid-run, the queued studies never
+started. Restart 11:06 local: `run_campaign.py --no-smoke --jobs 2 --only res_zynqusp res_spartan7
+res_zynq7 res_artixusp ulm_z7010 ulm_z7020 ulm_a35t act_zu3eg`, plus one chain impl_zu3eg_rest,
+impl_a35t_rest (both tier full:xgmii_tx,biriscv,neorv32,serv), guard_a35t_v5, guard_zu3eg_v5.
 
 ## run 6 (complete, 20261017T125327Z_activity -> results_run6): critical-path switching activity and LUT arc classes
 Driver `run_activity.tcl` (`start_run.py activity --tier full`), part xc7a35tcpg236-1, designs
