@@ -24,6 +24,51 @@ python3 vivado/local_run/analyze_sweep.py vivado/local_run/runs/<run id>
 against the recorded git commit, and the params that adopt a study against the hash of its
 manifest.
 
+## Log, monitor and results store
+
+Each study writes these files into its own directory. Drivers impl-6, resources-4, ulmro-2
+and activity-8 or later write the event log and the timestamped log; studies started before
+these versions have only `run_info.txt` and `vivado.log`.
+
+| file | written by | content |
+|---|---|---|
+| `events.jsonl` | `lib_log.tcl` and `runlog.py` (via `start_run.py`) | one JSON object per line: launcher start, Vivado pid, plan (units per phase), start and end of every unit (design×condition, RO variant, batch) with status and measured values, every ERROR/WARNING line, low-memory alarms, Vivado exit code, wall time and peak memory |
+| `run_log.tsv` | `lib_log.tcl` | every driver log line with its UTC time (ms) and the seconds since the start |
+| `resources.csv` | `runlog.py` | every 30 s: available memory, swap, load, and the RSS and CPU time of the Vivado process tree |
+| `vivado_messages.csv` | `runlog.py` | every Vivado message ID with severity, count and first occurrence |
+
+Monitor (read-only):
+
+```bash
+python3 vivado/local_run/monitor.py                  # active studies and studies changed in the last 48 h
+python3 vivado/local_run/monitor.py --watch 60       # live, every 60 s
+python3 vivado/local_run/monitor.py --detail impl_zu3eg_rest
+python3 vivado/local_run/monitor.py --all
+```
+
+The monitor gives each study one of these states: RUNNING, STALLED (no log write for 30
+minutes), DEAD (the Vivado process is gone before "done"), DONE, DONE_ERR or CRASHED. It
+also shows exact progress as finished units out of planned units, which unit is running and
+for how long, the error lines, and memory use. It writes `runs/STATUS.csv` and appends to
+`runs/status_history.csv`.
+
+Results store:
+
+```bash
+python3 vivado/local_run/export_results.py --check   # results/db/studies.csv, tables_index.csv
+```
+
+`studies.csv` has one row per study. Its `use` column comes from `study_registry.csv`:
+yes, no, partial with a scope, or unreviewed. `tables_index.csv` lists every CSV table of
+every study, raw or analysis, with its row count and SHA-256. Each row names a single
+study, and no file merges or averages two studies.
+
+Documentation check of the flow (on the machine with Vivado):
+
+```bash
+python3 vivado/local_run/audit_commands.py           # docs/command_audit.csv; see docs/OFFICIAL_METHOD_MAP.md
+```
+
 ## Results
 
 Run 3 (Vivado 2025.2.1, xc7a35tcpg236-1) is in `results_run3/` and in the paper

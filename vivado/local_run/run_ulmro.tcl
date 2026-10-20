@@ -34,17 +34,13 @@ set out_dir [expr {[llength $argv] > 1 ? [lindex $argv 1] : [file join $here ulm
 set parts   [expr {[llength $argv] > 2 ? [lrange $argv 2 end] : {xc7z010clg400-1}}]
 file mkdir $out_dir
 
-set info_fh [open [file join $out_dir run_info.txt] w]
-proc log {msg} {
-    global info_fh
-    puts $msg
-    puts $info_fh $msg
-    flush $info_fh
-}
+source [file join $here lib_log.tcl]
+log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: ulmro-1"
+log "script_version: ulmro-2"
+ev driver_start script [file tail [info script]] script_version ulmro-2 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -152,6 +148,11 @@ foreach p $parts {
         foreach k [lrange [lsort -index 0 $keyed] 0 [expr {$QUICK_SITES - 1}]] { lappend sites [lindex $k 1] }
     }
     log "  sites: [llength $sites]"
+    set n_b 0
+    for {set b 0} {$b < $NB} {incr b} {
+        foreach s $sites { if {[regexp {^SLICE_X(\d+)Y\d+$} $s -> x] && $x % $NB == $b} { incr n_b; break } }
+    }
+    ev plan phase "batches $p" units $n_b sites [llength $sites]
     for {set b 0} {$b < $NB} {incr b} {
         set bs {}
         foreach s $sites {
@@ -162,6 +163,8 @@ foreach p $parts {
         set vfile [file join $out_dir "top_${p}_b$b.v"]
         gen_top $vfile $top $bs
         log "  batch $b: [llength $bs] sites"
+        ev unit_start unit "$p/b$b" part $p batch $b sites [llength $bs]
+        set t0 [clock seconds]
         if {[catch {
             fresh
             read_verilog [file join $here ulm_ro4.v]
@@ -213,11 +216,13 @@ foreach p $parts {
             }
             flush $csv
             log "    exported $n sites"
+            ev unit_end unit "$p/b$b" part $p status ok exported_sites $n runtime_s [expr {[clock seconds] - $t0}]
         } err]} {
             log "  ERROR batch $b: $err"
+            ev unit_end unit "$p/b$b" part $p status error runtime_s [expr {[clock seconds] - $t0}] message $err
         }
     }
 }
 close $csv
 log "done"
-close $info_fh
+log_close

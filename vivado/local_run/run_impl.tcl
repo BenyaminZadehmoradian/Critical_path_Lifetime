@@ -41,17 +41,13 @@ file mkdir $out_dir
 file mkdir [file join $out_dir reports]
 file mkdir [file join $out_dir dcp]
 
-set info_fh [open [file join $out_dir run_info.txt] w]
-proc log {msg} {
-    global info_fh
-    puts $msg
-    puts $info_fh $msg
-    flush $info_fh
-}
+source [file join $here lib_log.tcl]
+log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: impl-5"
+log "script_version: impl-6"
+ev driver_start script [file tail [info script]] script_version impl-6 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -125,12 +121,17 @@ foreach p $parts {
     if {![part_ok $p]} { continue }
     lappend ok_parts $p
     set part $p
+    set n_ro 0
+    foreach v $ro_variants { lassign $v _s _sp pins modes; incr n_ro [expr {[llength $pins] * [llength $modes]}] }
+    ev plan phase "ro_chains $p" units $n_ro
     foreach v $ro_variants {
         lassign $v style style_param pins modes
         foreach pin $pins {
             foreach mode $modes {
                 set tag "ro_${p}_${style}_${pin}_${mode}"
                 log $tag
+                ev unit_start unit $tag part $p
+                set t0 [clock seconds]
                 if {[catch {
                     fresh
                     read_verilog [file join $here ro_chain.v]
@@ -164,7 +165,11 @@ foreach p $parts {
                     }
                     flush $ro_fh; flush $pin_fh
                     catch {select_corner ""}
-                } err]} { log "  ERROR: $err" }
+                    ev unit_end unit $tag part $p status ok placed $placed runtime_s [expr {[clock seconds] - $t0}]
+                } err]} {
+                    log "  ERROR: $err"
+                    ev unit_end unit $tag part $p status error runtime_s [expr {[clock seconds] - $t0}] message $err
+                }
             }
         }
     }
@@ -237,6 +242,13 @@ puts $c_fh "design,condition,part,period_ns,base_period_ns,wns_ns,slices,runtime
 
 set main [lindex $ok_parts 0]
 if {$main eq ""} { log "ERROR no part available" }
+# units of the design phase = designs x conditions whose part is available (same test as below)
+set n_cond 0
+foreach {cname c} $CONDS {
+    set pidx [cfg $c part_index 0]
+    if {$pidx < [llength $parts] && [lsearch -exact $ok_parts [lindex $parts $pidx]] >= 0} { incr n_cond }
+}
+ev plan phase designs units [expr {[llength $designs] * $n_cond}] designs [llength $designs] conditions $n_cond
 foreach d $designs {
     if {$main eq ""} { break }
     lassign $d name top vfs vhds incs clk gens
@@ -256,7 +268,17 @@ foreach d $designs {
         set P [format %.3f [expr {$P0 - $w}]]
         set BASE_SLICES [used_slices]
         log "  pass 1: WNS $w at $P0 ns -> baseline period $P ns, slices $BASE_SLICES"
-    } err]} { log "  ERROR pass 1: $err"; continue }
+        ev pass1 design $name part $main period0_ns $P0 wns_ns $w period_ns $P slices $BASE_SLICES
+    } err]} {
+        log "  ERROR pass 1: $err"
+        foreach {cname c} $CONDS {
+            set pidx [cfg $c part_index 0]
+            if {$pidx < [llength $parts] && [lsearch -exact $ok_parts [lindex $parts $pidx]] >= 0} {
+                ev unit_end unit "$name/$cname" design $name condition $cname status skipped reason "pass 1 failed"
+            }
+        }
+        continue
+    }
     # endpoint name (string) -> extra delay; a dict of plain strings, because appending Vivado
     # objects and numbers to one Tcl list mixes object containers (impl-1 smoke run: 102 of 300
     # entries came back as 'null')
@@ -273,6 +295,7 @@ foreach d $designs {
         set part $p
         set tag "${name}@${cname}"
         log "  condition $cname part $p"
+        ev unit_start unit "$name/$cname" design $name condition $cname part $p
         set t0 [clock seconds]
         if {[catch {
             catch {close_design}
@@ -339,6 +362,7 @@ foreach d $designs {
             puts $c_fh [join [list $name $cname $p $period $P $wns [used_slices] $rt $guard $gval $ngc [_csv_escape [string map {" " ";"} $c]]] ,]
             flush $c_fh
             log "    period $period WNS $wns slices [used_slices] ${rt}s"
+            ev measured unit "$name/$cname" period_ns $period wns_ns $wns slices [used_slices] runtime_s $rt guard $guard n_guard_constraints $ngc
             foreach corner {Slow Fast} {
                 if {[catch {select_corner $corner} err]} { log "    corner select failed: $err"; continue }
                 set n [expr {$corner eq "Slow" ? $N_SLOW : $N_FAST}]
@@ -374,8 +398,10 @@ foreach d $designs {
             }
             if {$cname eq "base"} { catch {select_corner ""}; write_checkpoint -force $rdcp }
             catch {select_corner ""}
+            ev unit_end unit "$name/$cname" design $name condition $cname part $p status ok runtime_s [expr {[clock seconds] - $t0}]
         } err]} {
             log "    ERROR $cname: $err"
+            ev unit_end unit "$name/$cname" design $name condition $cname part $p status error runtime_s [expr {[clock seconds] - $t0}] message $err
         }
     }
     file delete -force $dcp $rdcp
@@ -385,4 +411,4 @@ close $c_fh
 close $pin_fh
 catch {file delete -force [file join $out_dir dcp]}
 log "done"
-close $info_fh
+log_close

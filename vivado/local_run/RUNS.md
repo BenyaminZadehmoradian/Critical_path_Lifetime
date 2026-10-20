@@ -75,6 +75,17 @@ started. Restart 11:06 local: `run_campaign.py --no-smoke --jobs 2 --only res_zy
 res_zynq7 res_artixusp ulm_z7010 ulm_z7020 ulm_a35t act_zu3eg`, plus one chain impl_zu3eg_rest,
 impl_a35t_rest (both tier full:xgmii_tx,biriscv,neorv32,serv), guard_a35t_v5, guard_zu3eg_v5.
 
+## Logging, monitor and results store (2026-10-20)
+From driver versions impl-6, resources-4, ulmro-2 and activity-8 on (lib_log.tcl), and for every
+study started with start_run.py (runlog.py), the study directory also holds events.jsonl,
+run_log.tsv, resources.csv and vivado_messages.csv (README "Log, monitor and results store").
+start_run.py now seals a run that ended with a non-zero Vivado exit code before "done" as
+`crashed_rc<rc>` instead of `in_progress`. The guard studies 20261020T070949Z_impl_guard_a35t_v5
+and the parallel guard_zu3eg_v5 started before this change (impl-5, no event log); monitor.py
+finds their Vivado process by its command line. The decision for every study (use yes / no /
+partial, with the reason) is kept in study_registry.csv and copied into results/db/studies.csv
+by export_results.py.
+
 ## run 6 (complete, 20261017T125327Z_activity -> results_run6): critical-path switching activity and LUT arc classes
 Driver `run_activity.tcl` (`start_run.py activity --tier full`), part xc7a35tcpg236-1, designs
 picorv32/aes/sha256 with testbenches in `tb/` (post-implementation functional simulation in

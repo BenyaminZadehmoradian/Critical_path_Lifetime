@@ -42,17 +42,13 @@ set parts   [expr {[llength $argv] > 2 ? [lrange $argv 2 end] : {xc7a35tcpg236-1
 file mkdir $out_dir
 file mkdir [file join $out_dir reports]
 
-set info_fh [open [file join $out_dir run_info.txt] w]
-proc log {msg} {
-    global info_fh
-    puts $msg
-    puts $info_fh $msg
-    flush $info_fh
-}
+source [file join $here lib_log.tcl]
+log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: resources-3"
+log "script_version: resources-4"
+ev driver_start script [file tail [info script]] script_version resources-4 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -162,12 +158,17 @@ foreach p $ro_parts {
     if {![part_ok $p]} { continue }
     lappend ok_parts $p
     set part $p
+    set n_ro 0
+    foreach v $ro_variants { lassign $v _s _sp pins; incr n_ro [expr {[llength $pins] * 3}] }
+    ev plan phase "ro_chains $p" units $n_ro
     foreach v $ro_variants {
         lassign $v style style_param pins
         foreach pin $pins {
             foreach mode {column one_per_slice free} {
                 set tag "ro_${p}_${style}_${pin}_${mode}"
                 log $tag
+                ev unit_start unit $tag part $p
+                set t0 [clock seconds]
                 if {[catch {
                     fresh
                     read_verilog [file join $here ro_chain.v]
@@ -203,8 +204,10 @@ foreach p $ro_parts {
                         flush $pin_fh
                     }
                     catch {select_corner ""}
+                    ev unit_end unit $tag part $p status ok placed $placed runtime_s [expr {[clock seconds] - $t0}]
                 } err]} {
                     log "  ERROR: $err"
+                    ev unit_end unit $tag part $p status error runtime_s [expr {[clock seconds] - $t0}] message $err
                 }
             }
         }
@@ -240,11 +243,15 @@ if {$tier ne "full"} { set designs [lrange $designs 0 0] }
 set d_fh [open [file join $out_dir design_paths.csv] w]
 puts $d_fh "design,part,corner,period_ns,wns_ns,path_index,$EXPORT_TIMING_HEADER"
 
-foreach p [expr {$tier eq "full" ? $ok_parts : [lrange $ok_parts 0 0]}] {
+set des_parts [expr {$tier eq "full" ? $ok_parts : [lrange $ok_parts 0 0]}]
+ev plan phase designs units [expr {[llength $des_parts] * [llength $designs]}] designs [llength $designs] parts [llength $des_parts]
+foreach p $des_parts {
     set part $p
     foreach d $designs {
         lassign $d name top vfs vhds incs clk gens
         log "design $name part $p"
+        ev unit_start unit "$name@$p" design $name part $p
+        set t0 [clock seconds]
         if {[catch {
             set period $P0
             set wns 0
@@ -260,6 +267,7 @@ foreach p [expr {$tier eq "full" ? $ok_parts : [lrange $ok_parts 0 0]}] {
                 implement
                 set wns [get_property SLACK [get_timing_paths -setup -max_paths 1 -nworst 1]]
                 log "  pass $pass: period $period ns, WNS $wns ns, slices [used_slices]"
+                if {$wns ne ""} { ev measured unit "$name@$p" pass $pass period_ns $period wns_ns $wns slices [used_slices] }
                 # no timing path: the design was optimised away (run 5: neorv32 with all
                 # interfaces disabled by default generics synthesised to 1 slice)
                 if {$wns eq ""} { error "no timed path after implementation (design optimised away?)" }
@@ -284,8 +292,10 @@ foreach p [expr {$tier eq "full" ? $ok_parts : [lrange $ok_parts 0 0]}] {
                 log "  corner $corner: exported [llength $paths] paths, reports for [expr {min($i, $K_REPORT)}]"
             }
             catch {select_corner ""}
+            ev unit_end unit "$name@$p" design $name part $p status ok runtime_s [expr {[clock seconds] - $t0}]
         } err]} {
             log "  ERROR: $err"
+            ev unit_end unit "$name@$p" design $name part $p status error runtime_s [expr {[clock seconds] - $t0}] message $err
         }
     }
 }
@@ -293,4 +303,4 @@ close $d_fh
 close $pin_fh
 
 log "done"
-close $info_fh
+log_close

@@ -1,0 +1,49 @@
+run_id,use,scope,reason,reference
+20261017T110133Z_activity,no,all,failed attempt of run 6 (secworks testbenches),RUNS.md run 6
+20261017T111415Z_activity,no,all,failed attempt of run 6 (missing trace info),RUNS.md run 6
+20261017T112222Z_activity,no,all,failed attempt of run 6 (xsim prompt),RUNS.md run 6
+20261017T113954Z_activity,no,all,failed attempt of run 6 (empty SAIF),RUNS.md run 6
+20261017T115625Z_activity,no,all,failed attempt of run 6 (read_saif top-scope name),RUNS.md run 6
+20261017T120247Z_activity,no,all,failed attempt of run 6 (read_saif top-scope name),RUNS.md run 6
+20261017T122231Z_activity,no,all,failed attempt of run 6 (picorv32 TRAP at 107 ns),RUNS.md run 6
+20261017T125327Z_activity,yes,all,run 6 (archived as results_run6),RUNS.md run 6
+20261017T134926Z_resources,yes,all,run 5 (archived as results_run5; neorv32 excluded),RUNS.md run 5
+20261018T080719Z_impl_smoke_impl,no,all,smoke test of the stopped first campaign start (guard_aware endpoint defect),RUNS.md campaign 2026-10
+20261018T080719Z_ulmro_smoke_ulmro,no,all,smoke test of the stopped first campaign start,RUNS.md campaign 2026-10
+20261018T082331Z_impl_impl_a35t,no,all,first campaign start stopped after ~35 min,RUNS.md campaign 2026-10
+20261018T082331Z_impl_impl_zu3eg,no,all,first campaign start stopped after ~35 min,RUNS.md campaign 2026-10
+20261018T082331Z_resources_res_artix7_big,no,all,first campaign start stopped after ~35 min,RUNS.md campaign 2026-10
+20261018T085538Z_impl_smoke_impl,no,all,smoke test only (quick tier; guard_aware skipped 102 of 300 endpoints),RUNS.md campaign 2026-10
+20261018T085538Z_ulmro_smoke_ulmro,no,all,smoke test only (48 sites),RUNS.md campaign 2026-10
+20261018T091231Z_impl_impl_a35t,partial,designs picorv32 aes sha256 sha512 chacha blake2s fpu_add (all conditions except guard_aware),Vivado rc 139 at serv/grade_hot; serv rerun in 20261019T223902Z_impl_impl_a35t_rest; guard_aware rows have the impl-2 endpoint defect (superseded by guard_a35t_v5),RUNS.md campaign 2026-10
+20261018T091231Z_impl_impl_zu3eg,partial,designs picorv32 aes sha256 sha512 chacha blake2s fpu_add (all conditions except guard_aware),lost in the 2026-10-19 freeze at serv; serv rerun in 20261019T090641Z_impl_impl_zu3eg_rest; guard_aware rows have the impl-2 endpoint defect (superseded by guard_zu3eg_v5),RUNS.md campaign 2026-10
+20261018T091231Z_resources_res_artix7_big,yes,all,campaign 2026-10,RUNS.md campaign 2026-10
+20261018T091338Z_impl_guard_a35t,no,all,impl-3: about 1/3 of guard_aware endpoints 'null' (superseded by guard_a35t_v5),RUNS.md campaign 2026-10
+20261018T111927Z_impl_guard_zu3eg,no,all,impl-3: about 1/3 of guard_aware endpoints 'null' (superseded by guard_zu3eg_v5),RUNS.md campaign 2026-10
+20261018T153535Z_resources_res_kintex7,yes,all,campaign 2026-10,RUNS.md campaign 2026-10
+20261018T212926Z_resources_res_kintexusp,yes,all,campaign 2026-10,RUNS.md campaign 2026-10
+20261019T022642Z_resources_res_zynqusp,no,all,lost in the 2026-10-19 freeze (rerun 20261019T090645Z_resources_res_zynqusp),RUNS.md incident 2026-10-19
+20261019T053605Z_resources_res_spartan7,no,all,lost in the 2026-10-19 freeze (rerun 20261019T090645Z_resources_res_spartan7),RUNS.md incident 2026-10-19
+20261019T072259Z_impl_guard_a35t_v5,no,all,Vivado did not start (libncurses.so.5 missing),RUNS.md incident 2026-10-19
+20261019T072300Z_impl_guard_zu3eg_v5,no,all,Vivado did not start (libncurses.so.5 missing),RUNS.md incident 2026-10-19
+20261019T072307Z_impl_impl_a35t_rest,no,all,Vivado did not start (libncurses.so.5 missing),RUNS.md incident 2026-10-19
+20261019T072312Z_impl_impl_a35t_rest,no,all,Vivado did not start (libncurses.so.5 missing),RUNS.md incident 2026-10-19
+20261019T072313Z_impl_guard_a35t_v5,no,all,Vivado did not start (libncurses.so.5 missing),RUNS.md incident 2026-10-19
+20261019T072315Z_impl_guard_zu3eg_v5,no,all,Vivado did not start (libncurses.so.5 missing),RUNS.md incident 2026-10-19
+20261019T072547Z_impl_impl_a35t_rest,no,all,Vivado did not start (libncurses.so.5 missing),RUNS.md incident 2026-10-19
+20261019T072548Z_impl_guard_a35t_v5,no,all,Vivado did not start (libncurses.so.5 missing),RUNS.md incident 2026-10-19
+20261019T072550Z_impl_guard_zu3eg_v5,no,all,Vivado did not start (libncurses.so.5 missing),RUNS.md incident 2026-10-19
+20261019T090101Z_impl_guard_a35t_v5,no,all,vivado not on PATH after the restart,RUNS.md incident 2026-10-19
+20261019T090101Z_impl_guard_zu3eg_v5,no,all,vivado not on PATH after the restart,RUNS.md incident 2026-10-19
+20261019T090101Z_impl_impl_a35t_rest,no,all,vivado not on PATH after the restart,RUNS.md incident 2026-10-19
+20261019T090101Z_impl_impl_zu3eg_rest,no,all,vivado not on PATH after the restart,RUNS.md incident 2026-10-19
+20261019T090641Z_impl_impl_zu3eg_rest,yes,all,designs xgmii_tx biriscv neorv32 serv of impl_zu3eg (impl-5),RUNS.md incident 2026-10-19
+20261019T090645Z_resources_res_spartan7,yes,all,campaign 2026-10 restart,RUNS.md incident 2026-10-19
+20261019T090645Z_resources_res_zynqusp,yes,all,campaign 2026-10 restart,RUNS.md incident 2026-10-19
+20261019T133746Z_resources_res_zynq7,yes,all,campaign 2026-10 restart,RUNS.md incident 2026-10-19
+20261019T170706Z_resources_res_artixusp,yes,all,campaign 2026-10 restart,RUNS.md incident 2026-10-19
+20261019T223048Z_ulmro_ulm_z7020,yes,all,campaign 2026-10 restart,RUNS.md incident 2026-10-19
+20261019T223902Z_impl_impl_a35t_rest,yes,all,designs xgmii_tx biriscv neorv32 serv of impl_a35t (impl-5),RUNS.md incident 2026-10-19
+20261020T010918Z_ulmro_ulm_z7010,yes,all,campaign 2026-10 restart,RUNS.md incident 2026-10-19
+20261020T014023Z_ulmro_ulm_a35t,yes,all,campaign 2026-10 restart,RUNS.md incident 2026-10-19
+20261020T015618Z_activity_act_zu3eg,yes,all,campaign 2026-10 restart (16 nm activity),RUNS.md incident 2026-10-19

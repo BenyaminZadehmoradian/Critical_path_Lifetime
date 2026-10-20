@@ -6,7 +6,7 @@ own Vivado process, fresh in-memory project per job; nothing is shared between s
     python3 vivado/local_run/run_campaign.py --jobs 3          # everything
     python3 vivado/local_run/run_campaign.py --list            # show the plan only
     python3 vivado/local_run/run_campaign.py --only impl_a35t ulm_z7010
-    python3 vivado/local_run/run_campaign.py --tier quick      # smoke test of every study (~1 h)
+    python3 vivado/local_run/run_campaign.py --tier quick      # smoke test of every study
 
 Steps
  1. pre-flight: Vivado on the PATH, clean working tree under vivado/, which parts are
@@ -35,7 +35,8 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import provenance as PV  # noqa: E402
 
-# label, kind, parts (first = main), relative cost (hours, for ordering), purpose
+# label, kind, parts (first = main), ordering weight (studies with a larger weight start first;
+# not a duration - measured durations are in runs/CAMPAIGN_*.json and results/db/studies.csv), purpose
 STUDIES = [
     ("impl_a35t", "impl", ["xc7a35tcpg236-1", "xc7a35tcpg236-2", "xc7a35tcpg236-3", "xc7a35ticsg324-1L"], 24,
      "Implementation settings (synth/opt/place/phys_opt/route directives, period, density, temperature grade, "
@@ -86,6 +87,26 @@ def installed_parts(parts: list[str], log) -> dict[str, bool]:
     return res
 
 
+def measured_hours() -> dict[str, float]:
+    """Wall time of the last complete run of each label, from the campaign records."""
+    out = {}
+    for f in sorted((HERE / "runs").glob("CAMPAIGN_*.json")):
+        try:
+            rec = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        for s in rec.get("studies", []):
+            if str(s.get("status", "")).startswith("complete") and s.get("hours") is not None:
+                out[s["label"]] = float(s["hours"])
+    return out
+
+
+def analysis_deps_missing() -> list[str]:
+    """Modules the analysis scripts import (pyproject.toml dependencies)."""
+    import importlib.util
+    return [m for m in ("numpy", "scipy", "yaml") if importlib.util.find_spec(m) is None]
+
+
 def run_study(label, kind, parts, purpose, tier, log):
     cmd = [sys.executable, str(HERE / "start_run.py"), kind, "--tier", tier, "--label", label,
            "--purpose", f"[campaign 2026-10] {purpose}", "--parts", *parts]
@@ -118,7 +139,7 @@ def run_study(label, kind, parts, purpose, tier, log):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--jobs", type=int, default=3, help="studies running at the same time (each one Vivado, ~3-6 GB RAM)")
+    ap.add_argument("--jobs", type=int, default=3, help="studies running at the same time (one Vivado each; Vivado logged peaks up to 9.1 GB per process in the 2026-10 campaign, impl_zu3eg)")
     ap.add_argument("--tier", default="full", choices=["quick", "full"])
     ap.add_argument("--only", nargs="*", help="labels to run")
     ap.add_argument("--list", action="store_true")
@@ -137,13 +158,21 @@ def main(argv=None) -> int:
 
     plan = [s for s in STUDIES if not a.only or s[0] in a.only]
     if a.list:
+        meas = measured_hours()
         for s in plan:
-            print(f"{s[0]:16s} {s[1]:10s} ~{s[3]:>3d} h  {' '.join(s[2])}\n                 {s[4]}")
-        print(f"total ~{sum(s[3] for s in plan)} h of Vivado time; with --jobs {a.jobs}: about {sum(s[3] for s in plan) / a.jobs:.0f}-{max(s[3] for s in plan) + sum(s[3] for s in plan) / a.jobs:.0f} h wall time (full tier)")
+            h = meas.get(s[0])
+            ht = f"last measured {h:.1f} h" if h is not None else "not measured yet"
+            print(f"{s[0]:16s} {s[1]:10s} {ht:22s} {' '.join(s[2])}\n                 {s[4]}")
         return 0
     if shutil.which("vivado") is None:
         print("vivado not on PATH: source <Vivado install>/settings64.sh first")
         return 4
+    missing = analysis_deps_missing()
+    if missing:
+        print(f"refusing: the analyses need {', '.join(missing)} in {sys.executable}; e.g.\n"
+              f"  python3 -m venv ~/.venvs/cpl && ~/.venvs/cpl/bin/pip install numpy scipy matplotlib pyyaml\n"
+              f"  ~/.venvs/cpl/bin/python vivado/local_run/run_campaign.py ...")
+        return 5
     if PV.git_info()["dirty"]:
         print("refusing: uncommitted changes under vivado/ (git status), the manifests would not describe the code")
         return 2

@@ -41,17 +41,13 @@ set parts   [expr {[llength $argv] > 2 ? [lrange $argv 2 end] : {xc7a35tcpg236-1
 file mkdir $out_dir
 file mkdir [file join $out_dir reports]
 
-set info_fh [open [file join $out_dir run_info.txt] w]
-proc log {msg} {
-    global info_fh
-    puts $msg
-    puts $info_fh $msg
-    flush $info_fh
-}
+source [file join $here lib_log.tcl]
+log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: activity-7"
+log "script_version: activity-8"
+ev driver_start script [file tail [info script]] script_version activity-8 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -169,9 +165,12 @@ puts $c_fh "design,path_index,cell,ref,site,bel,sibling_lut_used,in_pin,bel_pin"
 
 if {![part_ok $part]} { log "ERROR only part $part requested and not available" }
 
+ev plan phase designs units [llength $designs]
 foreach d $designs {
     lassign $d name top tbmod tbfiles
     log "design $name part $part"
+    ev unit_start unit $name design $name part $part
+    set t0 [clock seconds]
     if {[catch {
         set period $P0
         set wns 0
@@ -183,6 +182,7 @@ foreach d $designs {
             implement
             set wns [get_property SLACK [get_timing_paths -setup -max_paths 1 -nworst 1]]
             log "  pass $pass: period $period ns, WNS $wns ns, slices [used_slices]"
+            if {$wns ne ""} { ev measured unit $name pass $pass period_ns $period wns_ns $wns slices [used_slices] }
             if {$pass == 1} { set period [format %.3f [expr {$period - $wns}]] }
         }
         select_corner Slow
@@ -266,8 +266,10 @@ foreach d $designs {
         write_text "des_${name}_Slow.txt" $rpt
         log "  exported [llength $paths] paths, reports for [expr {min($i, $K_REPORT)}], saif=$have_saif"
         catch {select_corner ""}
+        ev unit_end unit $name design $name part $part status ok saif $have_saif runtime_s [expr {[clock seconds] - $t0}]
     } err]} {
         log "  ERROR: $err"
+        ev unit_end unit $name design $name part $part status error runtime_s [expr {[clock seconds] - $t0}] message $err
     }
 }
 close $d_fh
@@ -275,4 +277,4 @@ close $a_fh
 close $c_fh
 
 log "done"
-close $info_fh
+log_close
