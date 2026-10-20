@@ -1,0 +1,36 @@
+"""scripts/cross_study_2026_10.py: C7 (guard-band spread over placer directives) on synthetic data."""
+import csv
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+
+def test_c7_spread(tmp_path, monkeypatch):
+    import cross_study_2026_10 as X
+
+    run_id = "20261020T150000Z_impl_spread_a35t"
+    d = tmp_path / run_id
+    d.mkdir()
+    hdr = ["design", "condition", "part", "period_ns", "aged_wns_ns"]
+    rows = []
+    # base aged period 10.0 / 10.2 (spread 2 %); flat always 1 % shorter; aware always 3 % longer
+    for v, base in (("", 10.0), ("pl_explore", 10.2)):
+        sfx = f".{v}" if v else ""
+        rows += [["aes", f"base{sfx}", "xc7a35t", "9.0", f"{9.0 - base}"],
+                 ["aes", f"guard_flat{sfx}", "xc7a35t", "9.0", f"{9.0 - 0.99 * base}"],
+                 ["aes", f"guard_aware{sfx}", "xc7a35t", "9.0", f"{9.0 - 1.03 * base}"]]
+    with open(d / "impl_table.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(hdr)
+        w.writerows(rows)
+    monkeypatch.setattr(X, "STUDIES", tmp_path)
+    monkeypatch.setattr(X, "OUT", tmp_path / "out")
+    md = X.c7({run_id: "yes"})
+    assert "2 of 2" in md and "0 of 2" in md                 # flat better in both pairs, aware in none
+    assert "-1.00 %" in md and "+3.00 %" in md
+    assert "1.98 %" in md                                    # base spread (10.2-10.0)/10.1
+    out = list(csv.DictReader(open(tmp_path / "out" / "C7_guard_spread.csv")))
+    assert {r["strategy"] for r in out} == {"base", "guard_flat", "guard_aware"}
+    assert X.c7({}).endswith("No spread study registered as usable yet.")

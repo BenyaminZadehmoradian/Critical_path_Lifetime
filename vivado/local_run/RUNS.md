@@ -75,6 +75,16 @@ started. Restart 11:06 local: `run_campaign.py --no-smoke --jobs 2 --only res_zy
 res_zynq7 res_artixusp ulm_z7010 ulm_z7020 ulm_a35t act_zu3eg`, plus one chain impl_zu3eg_rest,
 impl_a35t_rest (both tier full:xgmii_tx,biriscv,neorv32,serv), guard_a35t_v5, guard_zu3eg_v5.
 
+## Guard-band spread studies (impl-7, tier "spread"), started 2026-10-20
+Question: is the difference between base, flat and ageing-aware guard (C2) larger than the scatter
+of one strategy when only the placer directive changes? Tier spread runs base / guard_flat /
+guard_aware under Default, Explore, ExtraTimingOpt, ExtraNetDelay_high and
+WLDrivenBlockPlacement (15 implementations per design, 11 designs) on xc7a35tcpg236-1 and
+xczu3eg-sbva484-1-i, as two separate studies. impl-7 also passes the condition's placer and
+router directives to the re-placement of guard_aware (impl-5 called place_design/route_design
+without -directive there, which is identical for the Default directive used so far).
+Comparison C7 in scripts/cross_study_2026_10.py.
+
 ## Campaign 2026-10 complete (2026-10-20)
 All studies finished: impl_zu3eg_rest, impl_a35t_rest, both guard studies v5 (all 300 endpoints
 constrained in all 22 designs), res_* on seven families, ulm_* on three parts, act_zu3eg. The

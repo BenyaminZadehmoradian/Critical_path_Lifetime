@@ -153,3 +153,21 @@ def test_impl_design_subset(tmp_path):
     assert S._tier("full:serv,biriscv") == "full:serv,biriscv"
     with pytest.raises(Exception):
         S._tier("full:../x")
+
+
+@tcl
+def test_impl_spread_tier(tmp_path):
+    """tier spread: base / guard_flat / guard_aware under the default and four placer
+    directives; guard_aware reuses the routed base netlist and is placed with the variant."""
+    run_tcl("run_impl.tcl", ["spread:serv", str(tmp_path), "xc7a35tcpg236-1"])
+    info = (tmp_path / "run_info.txt").read_text()
+    assert info.rstrip().endswith("done") and "ERROR" not in info, info[-2000:]
+    assert info.count("reuse of the routed base netlist: 1") == 5
+    conds = list(csv.DictReader(open(tmp_path / "conditions.csv")))
+    names = [c["condition"] for c in conds]
+    assert len(names) == 15 and names[:3] == ["base", "guard_flat", "guard_aware"]
+    assert {"base.pl_explore", "guard_flat.pl_wldriven", "guard_aware.pl_netdelay"} <= set(names)
+    aw = [c for c in conds if c["condition"] == "guard_aware.pl_timing"][0]
+    assert "place_dir;ExtraTimingOpt" in aw["settings"] and aw["guard"] == "aware"
+    import start_run as S
+    assert S._tier("spread") == "spread"

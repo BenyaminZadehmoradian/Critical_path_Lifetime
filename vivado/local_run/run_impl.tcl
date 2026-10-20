@@ -46,8 +46,8 @@ log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: impl-6"
-ev driver_start script [file tail [info script]] script_version impl-6 tier $tier parts $parts
+log "script_version: impl-7"
+ev driver_start script [file tail [info script]] script_version impl-7 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -92,8 +92,20 @@ set CONDS {
     part_3        {part_index 3}
 }
 # tiers: full = every condition and design; guard = base, guard_flat, guard_aware on every
-# design (the ageing guard-band comparison alone); quick = picorv32 with four conditions
-if {$tier ne "full"} {
+# design (the ageing guard-band comparison alone); quick = picorv32 with four conditions;
+# spread = base, guard_flat and guard_aware, each under PLACE_VARIANTS placer directives
+# (UG904, place_design -directive), to measure how much one strategy alone scatters when only
+# the placer directive changes (impl-7). guard_aware always takes its endpoints and extra
+# delays from "base" (Default directive) and re-places that routed netlist with the variant.
+set PLACE_VARIANTS {pl_explore Explore pl_timing ExtraTimingOpt pl_netdelay ExtraNetDelay_high pl_wldriven WLDrivenBlockPlacement}
+if {$tier eq "spread"} {
+    set q {base {} guard_flat {guard flat} guard_aware {guard aware}}
+    foreach {tag dir} $PLACE_VARIANTS {
+        lappend q base.$tag [list place_dir $dir] guard_flat.$tag [list guard flat place_dir $dir] \
+                  guard_aware.$tag [list guard aware place_dir $dir]
+    }
+    set CONDS $q
+} elseif {$tier ne "full"} {
     set keep [expr {$tier eq "guard" ? {base guard_flat guard_aware} : {base pl_explore guard_flat guard_aware}}]
     set q {}
     foreach {n c} $CONDS { if {$n in $keep} { lappend q $n $c } }
@@ -344,8 +356,9 @@ foreach d $designs {
                 if {$ngc} { set gval [format %.4f [expr {$tot / $ngc}]] }
             }
             if {$reuse} {
-                place_design
-                route_design
+                # directives of the condition (Default unless a spread variant sets place_dir)
+                place_design -directive [cfg $c place_dir Default]
+                route_design -directive [cfg $c route_dir Default]
             } else {
                 do_impl $c
             }

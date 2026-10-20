@@ -63,7 +63,7 @@ def check_event_log(out: Path, version: str):
 @tcl
 def test_impl_events(tmp_path):
     run_driver("run_impl.tcl", ["guard:xgmii_tx,serv", str(tmp_path), "xc7a35tcpg236-1"])
-    ev = check_event_log(tmp_path, "impl-6")
+    ev = check_event_log(tmp_path, "impl-7")
     plans = {e["phase"]: e["units"] for e in ev if e["type"] == "plan"}
     assert plans["designs"] == 2 * 3                           # 2 designs x base/guard_flat/guard_aware
     meas = [e for e in ev if e["type"] == "measured"]
