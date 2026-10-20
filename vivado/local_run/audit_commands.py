@@ -136,11 +136,24 @@ def extract(files=FILES) -> tuple[list[dict], set[str]]:
 
 
 CHECKER = r"""
-proc _help {cmd} {
-    # the command's help text: help -syntax, else plain help (UG835 "help")
+proc _help1 {cmd} {
     if {![catch {set t [help -syntax $cmd]} e] && [string trim $t] ne ""} { return [list ok $t] }
     if {![catch {set t [help $cmd]} e2] && [string trim $t] ne ""} { return [list ok $t] }
     return [list fail "help -syntax: $e | help: [expr {[info exists e2] ? $e2 : {}}]"]
+}
+proc _help {cmd} {
+    # the command's help text: help -syntax, else plain help (UG835 "help"). Some help topics
+    # (synth_design in Vivado 2025.2.1: "No topics matched") are only loaded together with a
+    # project, so the lookup is repeated once after create_project -in_memory.
+    global _audit_project
+    set r [_help1 $cmd]
+    if {[lindex $r 0] eq "ok"} { return $r }
+    if {![info exists _audit_project] && [llength [info commands create_project]]} {
+        set _audit_project [expr {[catch {create_project -in_memory -part xc7a35tcpg236-1}] ? 0 : 1}]
+        set r [_help1 $cmd]
+        if {[lindex $r 0] eq "ok"} { return [list ok [lindex $r 1]] }
+    }
+    return $r
 }
 proc audit {in out} {
     set fi [open $in r]; set fo [open $out w]

@@ -1,7 +1,7 @@
 run_id,use,scope,reason,reference
 20261017T110133Z_activity,no,all,failed attempt of run 6 (secworks testbenches),RUNS.md run 6
 20261017T111415Z_activity,no,all,failed attempt of run 6 (missing trace info),RUNS.md run 6
-20261017T112222Z_activity,no,all,failed attempt of run 6 (xsim prompt),RUNS.md run 6
+20261017T112222Z_activity,no,all,failed attempt of run 6 (xsim prompt); vivado.log and sim_picorv32/step3_xsim.log differ from the sealed hashes (export_results --check 2026-10-20),RUNS.md run 6
 20261017T113954Z_activity,no,all,failed attempt of run 6 (empty SAIF),RUNS.md run 6
 20261017T115625Z_activity,no,all,failed attempt of run 6 (read_saif top-scope name),RUNS.md run 6
 20261017T120247Z_activity,no,all,failed attempt of run 6 (read_saif top-scope name),RUNS.md run 6

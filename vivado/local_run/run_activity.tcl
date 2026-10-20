@@ -91,7 +91,8 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
     puts $fh "if {\[llength \$objs\] > 0} { log_saif \$objs }"
     puts $fh "run $SIM_US us"
     puts $fh "close_saif"
-    puts $fh "quit"
+    # exit (Tcl built-in) rather than quit: quit has no entry in xsim's help (audit_commands.py)
+    puts $fh "exit"
     close $fh
     set cmds [list \
         [list xvlog --work work $netlist $glbl {*}$tbfiles] \

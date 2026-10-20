@@ -188,12 +188,17 @@ def verify(run_dir: Path) -> list[str]:
 
 
 def analysis_target(run_dir: Path, name: str) -> Path:
-    """Where an analysis of run_dir writes `name`: inside the study while it is not sealed
-    as complete, otherwise results/studies/<run_id>/ so a sealed study is never modified."""
+    """Where an analysis of run_dir writes `name`: inside the study while Vivado is still
+    writing it (never sealed), otherwise results/studies/<run_id>/ so that a sealed study is
+    never modified. A study sealed as in_progress or crashed counts as sealed (its outputs are
+    hashed): impl_a35t of the 2026-10 campaign got SUMMARY_impl.md and impl_table.csv written
+    into it after sealing, which verify() then reported as unrecorded."""
     mp = run_dir / MANIFEST
     if mp.exists():
         m = read_manifest(run_dir)
-        if m.get("status", "").startswith("complete") or m.get("status") == "failed_at_start":
+        st = m.get("status", "")
+        if (st.startswith(("complete", "crashed")) or st == "failed_at_start"
+                or (m.get("sealed_utc") and m.get("outputs"))):
             out = ROOT / "results" / "studies" / m["run_id"]
             out.mkdir(parents=True, exist_ok=True)
             return out / name
