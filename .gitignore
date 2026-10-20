@@ -35,3 +35,7 @@ xelab.log
 xsim*.log
 clockInfo.txt
 external/
+
+# results index written by export_results.py on the machine that holds the studies
+results/db/
+vivado/local_run/runs/STATUS.csv
