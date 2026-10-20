@@ -51,3 +51,5 @@ run1,no,all,first static-timing estimate (superseded; see results_run1/NOTE.md),
 run2,no,all,failed_at_start ('No open project'; no data),RUNS.md index
 run3,yes,all,static-timing estimate of f_RO and f_path (paper; params vivado_sta_run3),RUNS.md index
 run4,yes,all,sensitivity sweep (paper sec. sta-sweep),RUNS.md index
+20261020T070949Z_impl_guard_a35t_v5,yes,all,flat vs ageing-aware guard band 28 nm (impl-5; all 300 endpoints constrained in all 11 designs),RUNS.md campaign 2026-10
+20261020T083602Z_impl_guard_zu3eg_v5,yes,all,flat vs ageing-aware guard band 16 nm (impl-5; all 300 endpoints constrained in all 11 designs),RUNS.md campaign 2026-10
