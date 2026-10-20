@@ -17,8 +17,10 @@ official Tcl Command Reference (UG835) and Logic Simulation guide (UG900):
   close_saif, get_objects, ...) are checked inside xsim itself (`xsim <snapshot> -tclbatch`
   on an empty snapshot), with the simulator's own `help`, because Vivado's batch mode does not
   load the simulator commands.
-* For each command the checker uses `help -syntax <cmd>` and falls back to `help <cmd>`; when
-  neither gives text, the error message is kept in the "note" column.
+* For each command the checker uses `help -syntax <cmd>` and falls back to `help <cmd>`, then
+  (after create_project -in_memory) to `<cmd> -help`, which every Vivado command accepts:
+  synth_design has no help topic in Vivado 2025.2.1 batch mode ("No topics matched"). When
+  no source gives text, the error message is kept in the "note" column.
 
 Output: docs/command_audit.csv (file, line, command, class, options, undocumented options,
 result) and a summary. Exit code 1 if any Vivado/simulator command or option is not documented.
@@ -211,8 +213,31 @@ def vivado_check(cmd_opts: dict[str, set[str]]) -> dict[str, dict]:
         tin, tout, chk = td / "in.tsv", td / "out.tsv", td / "check.tcl"
         tin.write_text("".join(f"{c}\t{' '.join(sorted(o))}\n" for c, o in sorted(cmd_opts.items())))
         chk.write_text(CHECKER + "\naudit [lindex $argv 0] [lindex $argv 1]\n")
-        return _run_checker(["vivado", "-mode", "batch", "-nojournal", "-nolog", "-source", str(chk),
-                             "-tclargs", str(tin), str(tout)], tin, tout, chk, td)
+        res = _run_checker(["vivado", "-mode", "batch", "-nojournal", "-nolog", "-source", str(chk),
+                            "-tclargs", str(tin), str(tout)], tin, tout, chk, td)
+        missing = sorted(c for c, v in res.items() if v["cls"] == "no_help")
+        if missing:
+            res.update(dash_help(missing, cmd_opts, td))
+        return res
+
+
+def dash_help(cmds: list[str], cmd_opts: dict[str, set[str]], td: Path) -> dict[str, dict]:
+    """Second source for commands without a help topic: `<command> -help`, which every Vivado
+    command accepts and which prints the command's usage (same option list as its UG835 entry).
+    The text goes to Vivado's stdout, so it is read from there between markers."""
+    script = td / "dash_help.tcl"
+    script.write_text("".join(f'puts "@@BEGIN {c}"\ncatch {{{c} -help}}\nputs "@@END {c}"\n' for c in cmds))
+    r = subprocess.run(["vivado", "-mode", "batch", "-nojournal", "-nolog", "-source", str(script)],
+                       capture_output=True, text=True, cwd=td)
+    out = {}
+    for c in cmds:
+        m = re.search(rf"@@BEGIN {re.escape(c)}\n(.*?)@@END {re.escape(c)}", r.stdout, re.S)
+        txt = m.group(1) if m else ""
+        doc = set(re.findall(r"(?<![A-Za-z0-9_-])(-[A-Za-z][A-Za-z0-9_]*)", txt))
+        if txt.strip() and len(doc) > 0:
+            out[c] = dict(cls="help", bad=sorted(o for o in cmd_opts.get(c, ()) if o not in doc),
+                          text=f"from '{c} -help': " + " ".join(txt.split())[:160])
+    return out
 
 
 def cli_check(tool: str, opts: set[str]) -> dict[str, str]:
@@ -290,7 +315,7 @@ def main(argv=None) -> int:
             cls = {"help": f"{tool} help", "no_help": f"NOT DOCUMENTED in {tool} help",
                    "not_a_command": f"NOT A COMMAND in {tool}"}.get(v["cls"], v["cls"])
             bad = sorted(set(u["options"]) & set(v["bad"]))
-            if v["cls"] == "no_help":
+            if v["cls"] == "no_help" or v.get("text", "").startswith("from '"):
                 note = v.get("text", "")[:200]
         ok = not bad and not cls.startswith(("NOT ", "cli (tool not found)", "unchecked"))
         fails += not ok
