@@ -374,10 +374,71 @@ def dc_stress():
     save(fig, "f18_dc_stress.png")
 
 
+CROSS = ROOT / "results" / "cross" / "2026-10"
+
+
+def campaign_settings():
+    """C1: median change of the aged margin per condition (11 designs), both nodes."""
+    rows = list(csv.DictReader(open(CROSS / "C1_impl_settings.csv")))
+    conds = [r["condition"] for r in rows if r["node"].startswith("28") and r["condition"] != "(base level)"]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 5.2), sharey=True)
+    for ax, node, col in zip(axes, ("28nm xc7a35t", "16nm xczu3eg"), (ORANGE, BLUE)):
+        d = {r["condition"]: r for r in rows if r["node"] == node}
+        y = np.arange(len(conds))
+        med = [float(d[c]["d_aged_margin_pp_median"]) for c in conds]
+        lo = [float(d[c]["d_aged_margin_pp_min"]) for c in conds]
+        hi = [float(d[c]["d_aged_margin_pp_max"]) for c in conds]
+        ax.hlines(y, lo, hi, color=MUTED, lw=1.5, label="range over designs")
+        ax.plot(med, y, "o", color=col, label="median over designs")
+        ax.axvline(0, color=INK2, lw=0.8)
+        base = d["(base level)"]
+        ax.set_title(f"{node}: base margin {float(base['d_aged_margin_pp_median']):.2f} %")
+        ax.set_xlabel("Change of the 20-year aged margin vs base (percentage points)")
+        ax.set_yticks(y); ax.set_yticklabels(conds, fontsize=8)
+        ax.legend(loc="lower left", fontsize=8)
+    save(fig, "f19_campaign_settings.png")
+
+
+def campaign_guard():
+    """C2: aged period of base / flat / aware per design, relative to base."""
+    rows = list(csv.DictReader(open(CROSS / "C2_guard_band.csv")))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
+    for ax, node in zip(axes, ("28nm xc7a35t", "16nm xczu3eg")):
+        rs = [r for r in rows if r["node"] == node]
+        x = np.arange(len(rs))
+        b = np.array([float(r["aged_period_base"]) for r in rs])
+        fl = 100 * (np.array([float(r["aged_period_flat"]) for r in rs]) / b - 1)
+        aw = 100 * (np.array([float(r["aged_period_aware"]) for r in rs]) / b - 1)
+        ax.bar(x - 0.2, fl, 0.4, color=AQUA, label="flat guard (clock uncertainty)")
+        ax.bar(x + 0.2, aw, 0.4, color=RED, label="ageing-aware guard (set_max_delay)")
+        ax.axhline(0, color=INK2, lw=0.8)
+        ax.set_xticks(x); ax.set_xticklabels([r["design"] for r in rs], rotation=60, fontsize=8)
+        ax.set_title(node)
+        ax.set_ylabel("Aged period vs base (%)  [lower = better]")
+        ax.legend(fontsize=8)
+    save(fig, "f20_campaign_guard.png")
+
+
+def campaign_families():
+    """C3: pin-corrected rho range per part."""
+    rows = list(csv.DictReader(open(CROSS / "C3_families.csv")))
+    rows.sort(key=lambda r: (r["part"].startswith(("xcau", "xcku", "xczu")), r["part"]))
+    fig, ax = plt.subplots(figsize=(8, 5))
+    y = np.arange(len(rows))
+    for i, r in enumerate(rows):
+        usp = r["part"].startswith(("xcau", "xcku", "xczu"))
+        ax.hlines(i, float(r["rho_corr_min"]), float(r["rho_corr_max"]), color=BLUE if usp else ORANGE, lw=6)
+    ax.axvline(1.0, color=INK2, lw=0.8, ls="--")
+    ax.set_yticks(y); ax.set_yticklabels([r["part"] for r in rows], fontsize=8)
+    ax.set_xlabel("Pin-corrected composition factor rho (Coutet packing, slow corner)")
+    ax.set_title("rho per part: orange 28 nm 7 series, blue 16 nm UltraScale+")
+    save(fig, "f21_campaign_families.png")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for fn in (digital_signal, inverter_delay, clock, timing_path, slack, fpga_grid, ring_oscillator, power_law,
                arrhenius, coutet_drift, margin_bars, kappa, rho_curve, pin_delays, aged_activity, oparu_columns,
-               concept_bti, dc_stress):
+               concept_bti, dc_stress, campaign_settings, campaign_guard, campaign_families):
         fn()
     print("written:", *sorted(p.name for p in OUT.glob("*.png")))

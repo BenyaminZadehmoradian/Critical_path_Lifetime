@@ -75,6 +75,17 @@ started. Restart 11:06 local: `run_campaign.py --no-smoke --jobs 2 --only res_zy
 res_zynq7 res_artixusp ulm_z7010 ulm_z7020 ulm_a35t act_zu3eg`, plus one chain impl_zu3eg_rest,
 impl_a35t_rest (both tier full:xgmii_tx,biriscv,neorv32,serv), guard_a35t_v5, guard_zu3eg_v5.
 
+## Campaign 2026-10 complete (2026-10-20)
+All studies finished: impl_zu3eg_rest, impl_a35t_rest, both guard studies v5 (all 300 endpoints
+constrained in all 22 designs), res_* on seven families, ulm_* on three parts, act_zu3eg. The
+three studies lost in the freeze (20261018T091231Z_impl_impl_zu3eg, 20261019T022642Z and
+053605Z resources) had never been sealed (the launcher died with Vivado); they were sealed on
+2026-10-20 as `crashed_system_freeze` so that their outputs are hashed and analyses go to
+results/studies/. The analyses that failed for lack of numpy were re-run in a venv. Named
+cross-study comparisons C1-C6: scripts/cross_study_2026_10.py -> results/cross/2026-10/; paper
+section "Aged Static Timing Across Implementation Settings, Families and Guard Bands", book
+chapter 22.
+
 ## Logging, monitor and results store (2026-10-20)
 From driver versions impl-6, resources-4, ulmro-2 and activity-8 on (lib_log.tcl), and for every
 study started with start_run.py (runlog.py), the study directory also holds events.jsonl,
