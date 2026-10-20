@@ -1,0 +1,4 @@
+design,nets,saif,static_share,mid_share,default_share,rate_median_mts,rate_max_mts,tpc_median,tpc_max,arcs,share_slow_arcs,slow_on_fractured,fast_on_fractured
+aes,940,1,0.217,0.133,0.000,16.64,49.30,0.108,0.320,,n/a,n/a,n/a
+picorv32,506,1,0.208,0.617,0.000,148.62,229.69,0.461,0.712,,n/a,n/a,n/a
+sha256,1120,1,0.066,0.934,0.000,62.13,87.97,0.388,0.549,,n/a,n/a,n/a

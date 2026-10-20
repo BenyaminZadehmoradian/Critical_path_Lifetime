@@ -1,0 +1,285 @@
+"""Named cross-study comparisons of the 2026-10 campaign.
+
+    python3 scripts/cross_study_2026_10.py        # writes results/cross/2026-10/
+
+Every comparison reads only the per-study analysis tables in results/studies/<run id>/
+(written by analyze_*.py, one study each), uses only studies whose registry decision is
+yes/partial (vivado/local_run/study_registry.csv) and, for a partial study, only the rows in
+its scope. Each output row carries the run id it came from; nothing is averaged across studies
+except where a comparison says so in its name and header (median / min / max over designs).
+
+Comparisons (one CSV each, plus CROSS_2026-10.md):
+  C1_impl_settings     per node (28 nm A35T, 16 nm ZU3EG) and condition: change of the static
+                       aged margin and of the fresh WNS relative to "base" of the same design,
+                       median / min / max over designs. The impl studies of a node are one plan
+                       resumed after a crash (impl_*_rest); each design comes from exactly one study.
+  C2_guard_band        guard studies v5: per design base / guard_flat / guard_aware: fresh WNS,
+                       aged WNS (static), aged period P - aged WNS, slices; and how often a guard
+                       strategy gives a shorter aged period than base.
+  C3_families          resources studies: rho (pin-corrected, Coutet packing, Slow) per part
+  C4_activity          activity studies (28 nm run 6, 16 nm act_zu3eg): static vs activity margin
+  C5_ulm               Ulm RO studies: Vivado per-site classes, and the OPARU comparison of
+                       ulm_z7010 (read from its SUMMARY_ulmro.md)
+"""
+
+from __future__ import annotations
+
+import csv
+import re
+import statistics as st
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+STUDIES = ROOT / "results" / "studies"
+OUT = ROOT / "results" / "cross" / "2026-10"
+REG = ROOT / "vivado" / "local_run" / "study_registry.csv"
+
+IMPL = {
+    "28nm xc7a35t": [("20261018T091231Z_impl_impl_a35t", {"picorv32", "aes", "sha256", "sha512", "chacha", "blake2s", "fpu_add"}),
+                     ("20261019T223902Z_impl_impl_a35t_rest", {"xgmii_tx", "biriscv", "neorv32", "serv"})],
+    "16nm xczu3eg": [("20261018T091231Z_impl_impl_zu3eg", {"picorv32", "aes", "sha256", "sha512", "chacha", "blake2s", "fpu_add"}),
+                     ("20261019T090641Z_impl_impl_zu3eg_rest", {"xgmii_tx", "biriscv", "neorv32", "serv"})],
+}
+# guard_aware rows of the first impl studies have the impl-2 endpoint defect (registry scope)
+EXCLUDED_CONDITIONS = {"20261018T091231Z_impl_impl_a35t": {"guard_aware"}, "20261018T091231Z_impl_impl_zu3eg": {"guard_aware"}}
+GUARD = {"28nm xc7a35t": "20261020T070949Z_impl_guard_a35t_v5", "16nm xczu3eg": "20261020T083602Z_impl_guard_zu3eg_v5"}
+RESOURCES = ["20261017T134926Z_resources", "20261018T091231Z_resources_res_artix7_big", "20261019T090645Z_resources_res_spartan7",
+             "20261018T153535Z_resources_res_kintex7", "20261019T133746Z_resources_res_zynq7",
+             "20261019T170706Z_resources_res_artixusp", "20261018T212926Z_resources_res_kintexusp",
+             "20261019T090645Z_resources_res_zynqusp"]
+ACTIVITY = ["20261017T125327Z_activity", "20261020T015618Z_activity_act_zu3eg"]
+ULM = ["20261020T010918Z_ulmro_ulm_z7010", "20261019T223048Z_ulmro_ulm_z7020", "20261020T014023Z_ulmro_ulm_a35t"]
+
+
+def registry() -> dict[str, str]:
+    with open(REG, newline="") as fh:
+        return {r["run_id"]: r["use"] for r in csv.DictReader(fh)}
+
+
+def table(run_id: str, name: str) -> list[dict]:
+    with open(STUDIES / run_id / name, newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def f(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def write(name: str, rows: list[dict]) -> Path:
+    OUT.mkdir(parents=True, exist_ok=True)
+    p = OUT / f"{name}.csv"
+    with open(p, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    return p
+
+
+def check_use(ids, reg):
+    bad = [i for i in ids if reg.get(i) not in ("yes", "partial")]
+    if bad:
+        raise SystemExit(f"studies not usable per registry: {bad}")
+
+
+# ------------------------------------------------------------------ C1
+def c1(reg):
+    rows, md = [], []
+    for node, parts in IMPL.items():
+        check_use([s for s, _ in parts], reg)
+        per = {}                         # design -> condition -> row (main part rows only for non-part conditions)
+        src = {}
+        for run_id, designs in parts:
+            for r in table(run_id, "impl_table.csv"):
+                if r["design"] not in designs or r["condition"] in EXCLUDED_CONDITIONS.get(run_id, set()):
+                    continue
+                per.setdefault(r["design"], {})[r["condition"]] = r
+                src[r["design"]] = run_id
+        conds = sorted({c for d in per.values() for c in d if c != "base"})
+        for c in conds:
+            dm, dw, dslices, n_meet_base, n_meet = [], [], [], 0, 0
+            for d, cs in per.items():
+                if c not in cs or "base" not in cs:
+                    continue
+                b, x = cs["base"], cs[c]
+                if f(x["aged_margin"]) is None or f(b["aged_margin"]) is None:
+                    continue
+                dm.append(100 * (f(x["aged_margin"]) - f(b["aged_margin"])))
+                dw.append(f(x["wns_ns"]) - f(b["wns_ns"]))
+                dslices.append(100 * (f(x["slices"]) / f(b["slices"]) - 1))
+            if not dm:
+                continue
+            rows.append(dict(node=node, condition=c, designs=len(dm),
+                             d_aged_margin_pp_median=round(st.median(dm), 3), d_aged_margin_pp_min=round(min(dm), 3),
+                             d_aged_margin_pp_max=round(max(dm), 3), d_wns_ns_median=round(st.median(dw), 3),
+                             d_slices_pct_median=round(st.median(dslices), 2),
+                             studies=" + ".join(s for s, _ in parts)))
+        base_m = [100 * f(cs["base"]["aged_margin"]) for cs in per.values() if "base" in cs]
+        rows.append(dict(node=node, condition="(base level)", designs=len(base_m),
+                         d_aged_margin_pp_median=round(st.median(base_m), 3), d_aged_margin_pp_min=round(min(base_m), 3),
+                         d_aged_margin_pp_max=round(max(base_m), 3), d_wns_ns_median="", d_slices_pct_median="",
+                         studies=" + ".join(s for s, _ in parts)))
+    write("C1_impl_settings", rows)
+    md.append("## C1 Implementation settings: change of the static aged margin vs base (percentage points)\n")
+    md.append("Aged margin = (WNS - aged WNS) / period, static stress (every node DC), per design; "
+              "\"(base level)\" is the margin itself. Median / min / max over designs; each design from one study.\n")
+    for node in IMPL:
+        md.append(f"\n### {node}\n\n| condition | designs | Δ margin median | min | max | Δ WNS median (ns) | Δ slices median |\n|---|---|---|---|---|---|---|")
+        for r in rows:
+            if r["node"] == node:
+                md.append(f"| {r['condition']} | {r['designs']} | {r['d_aged_margin_pp_median']} | {r['d_aged_margin_pp_min']} | "
+                          f"{r['d_aged_margin_pp_max']} | {r['d_wns_ns_median']} | {r['d_slices_pct_median']} |")
+    return "\n".join(md)
+
+
+# ------------------------------------------------------------------ C2
+def c2(reg):
+    check_use(list(GUARD.values()), reg)
+    rows, md = [], ["## C2 Guard band: base vs flat (κ·g·P uncertainty) vs ageing-aware (set_max_delay on 300 endpoints)\n",
+                    "Aged period = P - aged WNS (static stress): the clock period at which the design still meets timing "
+                    "after 20 years. Lower is better. Same P for all three strategies of a design.\n"]
+    summ = []
+    for node, run_id in GUARD.items():
+        per = {}
+        for r in table(run_id, "impl_table.csv"):
+            per.setdefault(r["design"], {})[r["condition"]] = r
+        wins = {"guard_flat": 0, "guard_aware": 0}
+        meet = {"base": 0, "guard_flat": 0, "guard_aware": 0}
+        d_aged = {"guard_flat": [], "guard_aware": []}
+        d_sl = {"guard_flat": [], "guard_aware": []}
+        for d, cs in per.items():
+            P = f(cs["base"]["period_ns"])
+            ap = {c: P - f(cs[c]["aged_wns_ns"]) for c in ("base", "guard_flat", "guard_aware")}
+            for c in meet:
+                meet[c] += f(cs[c]["aged_wns_ns"]) >= 0
+            for c in wins:
+                wins[c] += ap[c] < ap["base"]
+                d_aged[c].append(100 * (ap[c] / ap["base"] - 1))
+                d_sl[c].append(100 * (f(cs[c]["slices"]) / f(cs["base"]["slices"]) - 1))
+            rows.append(dict(node=node, run_id=run_id, design=d, period_ns=P,
+                             wns_base=cs["base"]["wns_ns"], wns_flat=cs["guard_flat"]["wns_ns"], wns_aware=cs["guard_aware"]["wns_ns"],
+                             aged_period_base=round(ap["base"], 3), aged_period_flat=round(ap["guard_flat"], 3),
+                             aged_period_aware=round(ap["guard_aware"], 3),
+                             slices_base=cs["base"]["slices"], slices_flat=cs["guard_flat"]["slices"], slices_aware=cs["guard_aware"]["slices"],
+                             flat_guard_ns=cs["guard_flat"]["guard_value_ns"], aware_mean_extra_ns=cs["guard_aware"]["guard_value_ns"]))
+        n = len(per)
+        summ.append((node, n, wins, meet, d_aged, d_sl))
+    write("C2_guard_band", rows)
+    md.append("| node | designs | aged timing met at P: base / flat / aware | flat shorter aged period than base | aware shorter | Δ aged period flat median (min..max) | Δ aged period aware median (min..max) | Δ slices flat / aware (median) |")
+    md.append("|---|---|---|---|---|---|---|---|")
+    for node, n, wins, meet, d_aged, d_sl in summ:
+        fl, aw = d_aged["guard_flat"], d_aged["guard_aware"]
+        md.append(f"| {node} | {n} | {meet['base']} / {meet['guard_flat']} / {meet['guard_aware']} | {wins['guard_flat']} of {n} | "
+                  f"{wins['guard_aware']} of {n} | {st.median(fl):+.2f} % ({min(fl):+.2f}..{max(fl):+.2f}) | "
+                  f"{st.median(aw):+.2f} % ({min(aw):+.2f}..{max(aw):+.2f}) | "
+                  f"{st.median(d_sl['guard_flat']):+.1f} % / {st.median(d_sl['guard_aware']):+.1f} % |")
+    return "\n".join(md)
+
+
+# ------------------------------------------------------------------ C3
+def c3(reg):
+    check_use(RESOURCES, reg)
+    rows = []
+    for run_id in RESOURCES:
+        for r in table(run_id, "resources_table.csv"):
+            if r["corner"] == "Slow" and r["chain"].startswith("dual"):
+                rows.append(dict(run_id=run_id, part=r["part"], f_ro_corr_min=round(f(r["f_ro_corr_min"]), 3),
+                                 f_ro_corr_max=round(f(r["f_ro_corr_max"]), 3), f_path_corr_min=round(f(r["f_path_corr_min"]), 3),
+                                 f_path_corr_max=round(f(r["f_path_corr_max"]), 3), rho_corr_min=round(f(r["rho_corr_min"]), 3),
+                                 rho_corr_max=round(f(r["rho_corr_max"]), 3)))
+    write("C3_families", rows)
+    md = ["## C3 FPGA families: pin-corrected ρ (Coutet packing, Slow corner), range over the designs of each part\n",
+          "| part | study | f_RO corr. | f_path corr. | ρ corr. |", "|---|---|---|---|---|"]
+    for r in rows:
+        md.append(f"| {r['part']} | {r['run_id']} | {r['f_ro_corr_min']}–{r['f_ro_corr_max']} | "
+                  f"{r['f_path_corr_min']}–{r['f_path_corr_max']} | {r['rho_corr_min']}–{r['rho_corr_max']} |")
+    return "\n".join(md)
+
+
+# ------------------------------------------------------------------ C4
+def c4(reg):
+    check_use(ACTIVITY, reg)
+    rows = []
+    for run_id in ACTIVITY:
+        for r in table(run_id, "aged_table.csv"):
+            rows.append(dict(run_id=run_id, design=r["design"], part=r["part"], period_ns=r["period_ns"],
+                             margin_static_pct=round(100 * f(r["margin_static"]), 2),
+                             margin_activity_pct=round(100 * f(r["margin_activity"]), 2),
+                             removed_share=round(f(r["removed_share"]), 3), static_share_path_nets=round(f(r["static_share"]), 3)))
+    write("C4_activity", rows)
+    md = ["## C4 Switching activity: static vs activity-aware aged margin (100 worst paths)\n",
+          "| part | design | margin static | margin with activity | share of ageing removed | static share of path nets | study |",
+          "|---|---|---|---|---|---|---|"]
+    for r in rows:
+        md.append(f"| {r['part']} | {r['design']} | {r['margin_static_pct']} % | {r['margin_activity_pct']} % | "
+                  f"{100 * r['removed_share']:.0f} % | {r['static_share_path_nets']} | {r['run_id']} |")
+    return "\n".join(md)
+
+
+# ------------------------------------------------------------------ C5
+def c5(reg):
+    check_use(ULM, reg)
+    rows = []
+    for run_id in ULM:
+        for r in table(run_id, "ulmro_table.csv"):
+            rows.append(dict(run_id=run_id, part=r["part"], group=r["group"], sites=r["sites"],
+                             f_slow_max_MHz=round(f(r["f_slow_max_MHz"]), 1), f_fast_max_MHz=round(f(r["f_fast_max_MHz"]), 1)))
+    write("C5_ulm_vivado", rows)
+    md = ["## C5 Ulm RO in Vivado vs the 19 measured Zybo boards (OPARU)\n"]
+    s = (STUDIES / ULM[0] / "SUMMARY_ulmro.md").read_text()
+    lines = [l for l in s.splitlines() if re.match(r"- (slow|fast)_(max|min):", l)]
+    md += [f"From {ULM[0]} (SUMMARY_ulmro.md):", ""] + lines
+    groups = {}
+    for r in rows:
+        if not r["group"].startswith("all"):
+            groups.setdefault(r["run_id"], set()).add(r["f_slow_max_MHz"])
+    md.append("")
+    md += [f"- {k}: {len(v)} distinct slow-max frequencies over all sites: {sorted(v)} MHz" for k, v in groups.items()]
+    return "\n".join(md)
+
+
+# ------------------------------------------------------------------ C6
+def c6(reg):
+    """Same design, same condition, same part and same code path in two studies: identical WNS
+    means the result is reproducible (Vivado is deterministic for identical inputs)."""
+    rows = []
+    for node, parts in IMPL.items():
+        gid = GUARD[node]
+        g = {(r["design"], r["condition"]): r for r in table(gid, "impl_table.csv")}
+        for run_id, designs in parts:
+            for r in table(run_id, "impl_table.csv"):
+                k = (r["design"], r["condition"])
+                if r["design"] in designs and r["condition"] in ("base", "guard_flat") and k in g:
+                    rows.append(dict(node=node, design=k[0], condition=k[1], impl_study=run_id, guard_study=gid,
+                                     wns_impl=r["wns_ns"], wns_guard=g[k]["wns_ns"], slices_impl=r["slices"],
+                                     slices_guard=g[k]["slices"], identical=r["wns_ns"] == g[k]["wns_ns"] and r["slices"] == g[k]["slices"]))
+    write("C6_reproducibility", rows)
+    n = len(rows)
+    same = sum(r["identical"] for r in rows)
+    md = ["## C6 Reproducibility: the same design and condition in two separate studies\n",
+          f"{same} of {n} (design, condition, part) results are identical in WNS and slices between the impl "
+          "studies and the guard studies (base and guard_flat use the same code path in impl-5/impl-6)."]
+    diff = [r for r in rows if not r["identical"]]
+    if diff:
+        md.append("\nDifferent: " + "; ".join(f"{r['node']} {r['design']}/{r['condition']}: {r['wns_impl']} vs {r['wns_guard']} ns"
+                                             for r in diff))
+    return "\n".join(md)
+
+
+def main() -> int:
+    reg = registry()
+    parts = ["# Cross-study comparisons, campaign 2026-10", "",
+             "Generated by scripts/cross_study_2026_10.py from results/studies/<run id>/ tables; "
+             "registry decisions from vivado/local_run/study_registry.csv.", ""]
+    for fn in (c1, c2, c3, c4, c5, c6):
+        parts += [fn(reg), ""]
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "CROSS_2026-10.md").write_text("\n".join(parts) + "\n")
+    print(f"wrote {OUT}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
