@@ -47,3 +47,7 @@ run_id,use,scope,reason,reference
 20261020T010918Z_ulmro_ulm_z7010,yes,all,campaign 2026-10 restart,RUNS.md incident 2026-10-19
 20261020T014023Z_ulmro_ulm_a35t,yes,all,campaign 2026-10 restart,RUNS.md incident 2026-10-19
 20261020T015618Z_activity_act_zu3eg,yes,all,campaign 2026-10 restart (16 nm activity),RUNS.md incident 2026-10-19
+run1,no,all,first static-timing estimate (superseded; see results_run1/NOTE.md),RUNS.md index
+run2,no,all,failed_at_start ('No open project'; no data),RUNS.md index
+run3,yes,all,static-timing estimate of f_RO and f_path (paper; params vivado_sta_run3),RUNS.md index
+run4,yes,all,sensitivity sweep (paper sec. sta-sweep),RUNS.md index
