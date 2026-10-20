@@ -41,10 +41,19 @@ import provenance as P  # noqa: E402
 import runlog as L  # noqa: E402
 
 RUNS = HERE / "runs"
-FIELDS = ["run_id", "kind", "label", "state", "manifest_status", "script_version", "parts",
+FIELDS = ["run_id", "kind", "label", "state", "use", "manifest_status", "script_version", "parts",
           "units_done", "units_planned", "ok", "error", "skipped", "current_unit", "current_unit_s",
           "last_write_utc", "last_write_age_min", "error_lines", "warning_lines", "vivado_pid",
           "vivado_tree_rss_GB", "elapsed_h", "created_utc"]
+
+
+def registry() -> dict[str, str]:
+    """use decision per study (study_registry.csv); studies not listed are 'unreviewed'."""
+    p = HERE / "study_registry.csv"
+    if not p.exists():
+        return {}
+    with open(p, newline="", encoding="utf-8") as fh:
+        return {r["run_id"]: r["use"] for r in csv.DictReader(fh)}
 
 
 def _parse_t(s: str) -> float | None:
@@ -199,10 +208,12 @@ def collect(show_all: bool, stall_min: float, recent_h: float = 48) -> list[dict
     rows = []
     if not RUNS.exists():
         return rows
+    reg = registry()
     for d in sorted(RUNS.iterdir()):
         if not d.is_dir() or not (d / P.MANIFEST).exists():
             continue
         r = study_status(d, now, stall_min)
+        r["use"] = reg.get(r["run_id"], "unreviewed")
         active = r["state"] in ("RUNNING", "STALLED")
         recent = r["last_write_age_min"] != "" and r["last_write_age_min"] < recent_h * 60
         if show_all or active or recent:
@@ -232,7 +243,7 @@ def write_status(rows: list[dict]) -> None:
 
 def table(rows: list[dict]) -> str:
     out = [system_line(), ""]
-    hdr = f"{'state':9s} {'run id':52s} {'progress':>14s} {'ok/err/skip':>11s} {'last write':>10s} {'RSS GB':>6s}  current unit"
+    hdr = f"{'state':9s} {'use':10s} {'run id':52s} {'progress':>14s} {'ok/err/skip':>11s} {'last write':>10s} {'RSS GB':>6s}  current unit"
     out.append(hdr)
     out.append("-" * len(hdr))
     for r in rows:
@@ -244,7 +255,7 @@ def table(rows: list[dict]) -> str:
         lw = f"{r['last_write_age_min']} min" if r["last_write_age_min"] != "" else "-"
         cu = f"{r['current_unit']} ({r['current_unit_s'] // 60} min)" if r["current_unit"] else ""
         flag = f"  ERROR lines {r['error_lines']}" if r["error_lines"] else ""
-        out.append(f"{r['state']:9s} {r['run_id'][:52]:52s} {prog:>14s} {oes:>11s} {lw:>10s} "
+        out.append(f"{r['state']:9s} {r['use']:10s} {r['run_id'][:52]:52s} {prog:>14s} {oes:>11s} {lw:>10s} "
                    f"{str(r['vivado_tree_rss_GB']):>6s}  {cu}{flag}")
     return "\n".join(out)
 

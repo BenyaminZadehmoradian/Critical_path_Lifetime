@@ -165,20 +165,35 @@ def main(argv=None) -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     reg = registry()
-    studies, tables = [], []
+    # a study archived into results_runN/ (archive_run.py) may still be in runs/ as well: the
+    # same study twice is listed once (the archived copy) if both copies have the same outputs
+    by_id: dict[str, list[Path]] = {}
     for d in study_dirs():
         try:
-            r = study_row(d, reg, a.check)
-        except (OSError, ValueError, KeyError) as e:
+            by_id.setdefault(P.read_manifest(d).get("run_id", d.name), []).append(d)
+        except (OSError, ValueError) as e:
             print(f"skip {d}: {e}")
+    studies, tables, conflict = [], [], []
+    for run_id, dirs in by_id.items():
+        if len(dirs) > 1:
+            outs = [{k: v["sha256"] for k, v in P.read_manifest(x).get("outputs", {}).items()} for x in dirs]
+            if any(o != outs[0] for o in outs[1:]):
+                conflict.append(run_id)
+                continue
+            dirs = sorted(dirs, key=lambda x: not x.name.startswith("results_run"))
+        try:
+            r = study_row(dirs[0], reg, a.check)
+        except (OSError, ValueError, KeyError) as e:
+            print(f"skip {dirs[0]}: {e}")
             continue
+        if len(dirs) > 1:
+            r["location"] += " (identical copy: " + ", ".join(str(x.relative_to(P.ROOT)) for x in dirs[1:]) + ")"
         studies.append(r)
-        tables += table_rows(d, r["run_id"], r["use"])
-    ids = [s["run_id"] for s in studies]
-    dup = {i for i in ids if ids.count(i) > 1}
-    if dup:
-        print(f"ERROR the same run id in two places: {sorted(dup)}")
+        tables += table_rows(dirs[0], r["run_id"], r["use"])
+    if conflict:
+        print(f"ERROR the same run id with different outputs in two places: {sorted(conflict)}")
         return 1
+    ids = [s["run_id"] for s in studies]
     unknown = sorted(set(reg) - set(ids))
     with open(out / "studies.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=STUDY_FIELDS)

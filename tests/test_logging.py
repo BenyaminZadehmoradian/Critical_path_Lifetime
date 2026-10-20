@@ -296,3 +296,53 @@ def test_audit_extraction():
     assert {"log", "ev", "fresh", "implement", "timing_path_row"} <= procs
     # every scanned file exists
     assert all(f.exists() for f in A.FILES)
+
+
+def test_audit_checker_tcl(tmp_path):
+    """The checker run inside Vivado/xsim, here with a mocked `help`."""
+    if shutil.which("tclsh") is None:
+        pytest.skip("tclsh not installed")
+    import audit_commands as A
+
+    (tmp_path / "in.tsv").write_text("synth_design\t-top -bogus\nfoo_missing\t\nnohelp_cmd\t-x\n")
+    script = ("proc synth_design {args} {}\nproc nohelp_cmd {args} {}\n"
+              'proc help {args} { set c [lindex $args end]; if {$c eq "synth_design"} '
+              '{ return "synth_design \\[-top <arg>\\] \\[-part <arg>\\]" }; error "no such help $c" }\n'
+              + A.CHECKER + f"\naudit {{{tmp_path / 'in.tsv'}}} {{{tmp_path / 'out.tsv'}}}\n")
+    r = subprocess.run(["tclsh"], input=script, text=True, capture_output=True)
+    assert r.returncode == 0, r.stderr
+    res = A._run_checker(["true"], tmp_path / "in.tsv", tmp_path / "out.tsv", tmp_path, tmp_path)
+    assert res["synth_design"]["cls"] == "help" and res["synth_design"]["bad"] == ["-bogus"]
+    assert res["foo_missing"]["cls"] == "not_a_command"
+    assert res["nohelp_cmd"]["cls"] == "no_help" and "no such help" in res["nohelp_cmd"]["text"]
+
+
+def test_audit_nested_options():
+    import audit_commands as A
+
+    uses, _ = A.extract()
+    gp = [u for u in uses if u["command"] == "get_property"]
+    assert not any("-max_paths" in u["options"] for u in gp)          # belongs to get_timing_paths
+    assert not any("-to" in u["options"] for u in gp)                  # belongs to get_net_delays
+    sd = set().union(*(u["options"] for u in uses if u["command"] == "synth_design"))
+    assert {"-top", "-part", "-mode", "-include_dirs", "-generic"} <= sd
+
+
+def test_export_archived_duplicate(tmp_path, monkeypatch):
+    import export_results as E
+    import provenance as P
+
+    here = tmp_path / "local"
+    m = {"run_id": "R_act", "kind": "activity", "status": "complete", "outputs": {"a.csv": {"sha256": "x", "bytes": 1}}}
+    for d in (here / "runs" / "R_act", here / "results_run6"):
+        d.mkdir(parents=True)
+        (d / "MANIFEST.json").write_text(json.dumps(m))
+    monkeypatch.setattr(E, "HERE", here)
+    monkeypatch.setattr(E, "REGISTRY", here / "none.csv")
+    monkeypatch.setattr(P, "ROOT", tmp_path)
+    assert E.main(["--out", str(tmp_path / "db")]) == 0
+    st = list(csv.DictReader(open(tmp_path / "db" / "studies.csv")))
+    assert len(st) == 1 and st[0]["location"].startswith("local/results_run6") and "identical copy" in st[0]["location"]
+    m2 = dict(m, outputs={"a.csv": {"sha256": "y", "bytes": 1}})
+    (here / "runs" / "R_act" / "MANIFEST.json").write_text(json.dumps(m2))
+    assert E.main(["--out", str(tmp_path / "db")]) == 1

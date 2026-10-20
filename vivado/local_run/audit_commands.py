@@ -14,8 +14,11 @@ official Tcl Command Reference (UG835) and Logic Simulation guide (UG900):
 * Tcl built-in commands (Tcl 8.6 manual, the Tcl of Vivado) and the project's own procs (found
   as `proc <name>` in the scanned files) are listed but not checked against Vivado help.
 * Commands written into the xsim batch script (run_activity.tcl: open_saif, log_saif, run,
-  close_saif, get_objects, ...) are checked with Vivado's help as well (UG835 documents the
-  simulator Tcl commands).
+  close_saif, get_objects, ...) are checked inside xsim itself (`xsim <snapshot> -tclbatch`
+  on an empty snapshot), with the simulator's own `help`, because Vivado's batch mode does not
+  load the simulator commands.
+* For each command the checker uses `help -syntax <cmd>` and falls back to `help <cmd>`; when
+  neither gives text, the error message is kept in the "note" column.
 
 Output: docs/command_audit.csv (file, line, command, class, options, undocumented options,
 result) and a summary. Exit code 1 if any Vivado/simulator command or option is not documented.
@@ -56,19 +59,32 @@ _XSIM_LINE = re.compile(r'puts\s+\$fh\s+"(.*)"\s*$')
 
 
 def _segment(text: str, start: int) -> str:
-    """Text from start to the end of this command: the matching ']' or ';' or end of line."""
-    depth = 0
+    """Words of this command only: from start to its end (the closing ']' or '}' at depth 0,
+    ';' or end of line), without the text of nested [command substitutions], whose options
+    belong to the nested command (found separately)."""
+    depth, brace, out = 0, 0, []
     for i in range(start, len(text)):
         c = text[i]
         if c == "[":
             depth += 1
-        elif c == "]":
+            continue
+        if c == "]":
             if depth == 0:
-                return text[start:i]
+                break
             depth -= 1
-        elif c in ";\n" and depth == 0:
-            return text[start:i]
-    return text[start:]
+            continue
+        if depth:
+            continue
+        if c == "{":
+            brace += 1
+        elif c == "}":
+            if brace == 0:
+                break
+            brace -= 1
+        elif c in ";\n" and brace == 0:
+            break
+        out.append(c)
+    return "".join(out)
 
 
 def extract(files=FILES) -> tuple[list[dict], set[str]]:
@@ -99,6 +115,11 @@ def extract(files=FILES) -> tuple[list[dict], set[str]]:
                     uses.append(dict(file=f.name, line=ln, command=m.group(1), context="xsim batch",
                                      options=sorted(set(_OPT.findall(seg)))))
                 continue
+            sm = re.search(r"\b(?:set|lappend)\s+sargs\s+(.*)$", line)
+            if sm:
+                # synth_design {*}$sargs: the option list is built in the variable sargs
+                uses.append(dict(file=f.name, line=ln, command="synth_design", context="tcl",
+                                 options=sorted(set(_OPT.findall(sm.group(1))))))
             for m in _CMD.finditer(line):
                 cmd = m.group(1)
                 seg = _segment(line, m.end())
@@ -115,52 +136,91 @@ def extract(files=FILES) -> tuple[list[dict], set[str]]:
 
 
 CHECKER = r"""
-set in  [lindex $argv 0]
-set out [lindex $argv 1]
-set fi [open $in r]; set fo [open $out w]
-while {[gets $fi line] >= 0} {
-    set f [split $line "\t"]
-    set cmd [lindex $f 0]
-    set opts [lindex $f 1]
-    if {[llength [info commands $cmd]] == 0 && [llength [info procs $cmd]] == 0} {
-        puts $fo "$cmd\tnot_a_command\t\t"; continue
-    }
-    set txt ""
-    if {[catch {set txt [help -syntax $cmd]}] || [string trim $txt] eq "" || [string match -nocase "*no help*" $txt]} {
-        puts $fo "$cmd\tno_vivado_help\t\t"; continue
-    }
-    set documented [regexp -all -inline -- {-[A-Za-z][A-Za-z0-9_]*} $txt]
-    set bad {}
-    foreach o [split $opts " "] {
-        if {$o eq ""} { continue }
-        if {[lsearch -exact $documented $o] < 0} { lappend bad $o }
-    }
-    puts $fo "$cmd\tvivado\t[join $bad { }]\t[string map {\n { } \t { }} [string range $txt 0 200]]"
+proc _help {cmd} {
+    # the command's help text: help -syntax, else plain help (UG835 "help")
+    if {![catch {set t [help -syntax $cmd]} e] && [string trim $t] ne ""} { return [list ok $t] }
+    if {![catch {set t [help $cmd]} e2] && [string trim $t] ne ""} { return [list ok $t] }
+    return [list fail "help -syntax: $e | help: [expr {[info exists e2] ? $e2 : {}}]"]
 }
-close $fi; close $fo
+proc audit {in out} {
+    set fi [open $in r]; set fo [open $out w]
+    while {[gets $fi line] >= 0} {
+        set f [split $line "\t"]
+        set cmd [lindex $f 0]
+        set opts [lindex $f 1]
+        if {[llength [info commands $cmd]] == 0 && [llength [info procs $cmd]] == 0} {
+            puts $fo "$cmd\tnot_a_command\t\t"; continue
+        }
+        lassign [_help $cmd] st txt
+        if {$st ne "ok"} {
+            puts $fo "$cmd\tno_help\t\t[string map {\n { } \t { }} [string range $txt 0 300]]"; continue
+        }
+        set documented [regexp -all -inline -- {-[A-Za-z][A-Za-z0-9_]*} $txt]
+        set bad {}
+        foreach o [split $opts " "] {
+            if {$o eq ""} { continue }
+            if {[lsearch -exact $documented $o] < 0} { lappend bad $o }
+        }
+        puts $fo "$cmd\thelp\t[join $bad { }]\t[string map {\n { } \t { }} [string range $txt 0 200]]"
+    }
+    close $fi; close $fo
+}
 """
 
 
-def vivado_check(cmd_opts: dict[str, set[str]]) -> dict[str, dict]:
+def _run_checker(launch: list[str], tin: Path, tout: Path, script: Path, cwd: Path) -> dict[str, dict]:
+    r = subprocess.run(launch, capture_output=True, text=True, cwd=cwd)
+    if not tout.exists():
+        raise RuntimeError(f"{launch[0]} checker failed:\n" + (r.stdout + r.stderr)[-2000:])
     res = {}
-    with tempfile.TemporaryDirectory() as td:
-        tin, tout, chk = Path(td) / "in.tsv", Path(td) / "out.tsv", Path(td) / "check.tcl"
-        tin.write_text("".join(f"{c}\t{' '.join(sorted(o))}\n" for c, o in sorted(cmd_opts.items())))
-        chk.write_text(CHECKER)
-        r = subprocess.run(["vivado", "-mode", "batch", "-nojournal", "-nolog", "-source", str(chk),
-                            "-tclargs", str(tin), str(tout)], capture_output=True, text=True)
-        if not tout.exists():
-            raise RuntimeError("Vivado checker failed:\n" + (r.stdout + r.stderr)[-2000:])
-        for line in tout.read_text().splitlines():
-            c, cls, bad, syn = (line.split("\t") + ["", "", "", ""])[:4]
-            res[c] = dict(cls=cls, bad=bad.split() if bad else [], syntax=syn)
+    for line in tout.read_text().splitlines():
+        c, cls, bad, txt = (line.split("\t") + ["", "", "", ""])[:4]
+        res[c] = dict(cls=cls, bad=bad.split() if bad else [], text=txt)
     return res
 
 
-def cli_check(tool: str, opts: set[str]) -> list[str]:
+def xsim_check(cmd_opts: dict[str, set[str]]) -> dict[str, dict]:
+    """Same check inside xsim (the simulator's own Tcl and help), on an empty snapshot."""
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        (td / "t.v").write_text("module audit_top; endmodule\n")
+        tin, tout, chk = td / "in.tsv", td / "out.tsv", td / "check.tcl"
+        tin.write_text("".join(f"{c}\t{' '.join(sorted(o))}\n" for c, o in sorted(cmd_opts.items())))
+        chk.write_text(CHECKER + f"\naudit {{{tin}}} {{{tout}}}\nquit\n")
+        for c in (["xvlog", "t.v"], ["xelab", "audit_top", "-s", "audit_snap"]):
+            subprocess.run(c, cwd=td, capture_output=True, text=True)
+        return _run_checker(["xsim", "audit_snap", "-tclbatch", str(chk)], tin, tout, chk, td)
+
+
+def vivado_check(cmd_opts: dict[str, set[str]]) -> dict[str, dict]:
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        tin, tout, chk = td / "in.tsv", td / "out.tsv", td / "check.tcl"
+        tin.write_text("".join(f"{c}\t{' '.join(sorted(o))}\n" for c, o in sorted(cmd_opts.items())))
+        chk.write_text(CHECKER + "\naudit [lindex $argv 0] [lindex $argv 1]\n")
+        return _run_checker(["vivado", "-mode", "batch", "-nojournal", "-nolog", "-source", str(chk),
+                             "-tclargs", str(tin), str(tout)], tin, tout, chk, td)
+
+
+def cli_check(tool: str, opts: set[str]) -> dict[str, str]:
+    """option -> how it is documented in `<tool> --help` ("" = not found). The help lists the
+    long options with two dashes (--debug); the drivers write one (-debug), which the tools
+    accept (the runs used them), so both spellings are matched and the match is recorded."""
     r = subprocess.run([tool, "--help"], capture_output=True, text=True)
     txt = r.stdout + r.stderr
-    return sorted(o for o in opts if not re.search(r"(^|[^A-Za-z0-9_-])" + re.escape(o) + r"([^A-Za-z0-9_]|$)", txt))
+    found = set(re.findall(r"(?<![A-Za-z0-9_-])(-{1,2}[A-Za-z][A-Za-z0-9_]*)", txt))
+    out = {}
+    for o in opts:
+        bare = o.lstrip("-")
+        if o in found:
+            out[o] = o
+        elif "--" + bare in found:
+            out[o] = "--" + bare
+        elif "-" + bare in found:
+            out[o] = "-" + bare
+        else:
+            out[o] = ""
+    return out
 
 
 def main(argv=None) -> int:
@@ -177,38 +237,53 @@ def main(argv=None) -> int:
         print("vivado not on PATH (source settings64.sh first)")
         return 4
     vivado_cmds: dict[str, set[str]] = {}
+    xsim_cmds: dict[str, set[str]] = {}
     cli_cmds: dict[str, set[str]] = {}
     for u in uses:
         c = u["command"]
         if u["context"] == "cli":
             cli_cmds.setdefault(c, set()).update(u["options"])
-        elif c not in procs and c not in TCL_BUILTINS:
+        elif c in procs or c in TCL_BUILTINS:
+            continue
+        elif u["context"] == "xsim batch":
+            xsim_cmds.setdefault(c, set()).update(u["options"])
+        else:
             vivado_cmds.setdefault(c, set()).update(u["options"])
     vres = vivado_check(vivado_cmds)
+    try:
+        xres = xsim_check(xsim_cmds) if xsim_cmds and shutil.which("xsim") else {}
+    except RuntimeError as e:
+        print(f"xsim check failed: {e}")
+        xres = {}
     cres = {t: cli_check(t, o) for t, o in cli_cmds.items() if shutil.which(t)}
     rows, fails = [], 0
     for u in uses:
         c = u["command"]
+        note = ""
         if u["context"] == "cli":
-            cls = "cli (tool --help)" if c in cres else "cli (tool not found)"
-            bad = sorted(set(u["options"]) & set(cres.get(c, [])))
+            cls = f"{c} --help" if c in cres else "cli (tool not found)"
+            m = cres.get(c, {})
+            bad = sorted(o for o in u["options"] if not m.get(o))
+            note = " ".join(f"{o}={m[o]}" for o in u["options"] if m.get(o) and m[o] != o)
         elif c in procs:
             cls, bad = "project proc", []
         elif c in TCL_BUILTINS:
             cls, bad = "tcl builtin", []
         else:
-            v = vres.get(c, {"cls": "unchecked", "bad": []})
-            if v["cls"] == "not_a_command":
-                if u["context"] != "xsim batch":
-                    continue                  # Tcl data, not a command
-                v = {"cls": "no_vivado_help", "bad": []}
-            cls = {"vivado": "vivado (help -syntax)", "no_vivado_help": "NOT DOCUMENTED"}.get(v["cls"], v["cls"])
+            tool = "xsim" if u["context"] == "xsim batch" else "vivado"
+            v = (xres if tool == "xsim" else vres).get(c, {"cls": "unchecked", "bad": [], "text": ""})
+            if v["cls"] == "not_a_command" and tool == "vivado":
+                continue                      # Tcl data (list literal etc.), not a command
+            cls = {"help": f"{tool} help", "no_help": f"NOT DOCUMENTED in {tool} help",
+                   "not_a_command": f"NOT A COMMAND in {tool}"}.get(v["cls"], v["cls"])
             bad = sorted(set(u["options"]) & set(v["bad"]))
-        ok = not bad and cls not in ("NOT DOCUMENTED", "cli (tool not found)", "unchecked")
+            if v["cls"] == "no_help":
+                note = v.get("text", "")[:200]
+        ok = not bad and not cls.startswith(("NOT ", "cli (tool not found)", "unchecked"))
         fails += not ok
         rows.append(dict(file=u["file"], line=u["line"], context=u["context"], command=c, cls=cls,
                          options=" ".join(u["options"]), undocumented_options=" ".join(bad),
-                         result="ok" if ok else "FAIL"))
+                         result="ok" if ok else "FAIL", note=note))
     ver = subprocess.run(["vivado", "-version"], capture_output=True, text=True).stdout.splitlines()[:1]
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -223,7 +298,7 @@ def main(argv=None) -> int:
     print(f"wrote {out}: {len(rows)} command uses; " + ", ".join(f"{k} {v}" for k, v in sorted(by.items())))
     for r in rows:
         if r["result"] != "ok":
-            print(f"FAIL {r['file']}:{r['line']} {r['command']} ({r['cls']}) {r['undocumented_options']}")
+            print(f"FAIL {r['file']}:{r['line']} {r['command']} ({r['cls']}) {r['undocumented_options']} {r['note']}")
     return 1 if fails else 0
 
 
