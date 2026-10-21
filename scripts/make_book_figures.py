@@ -435,10 +435,32 @@ def campaign_families():
     save(fig, "f21_campaign_families.png")
 
 
+def campaign_spread():
+    """C7: paired change of the aged period (strategy vs base, same placer directive), per design."""
+    rows = list(csv.DictReader(open(CROSS / "C7_guard_spread_per_design.csv")))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
+    for ax, part, title in zip(axes, ("xc7a35tcpg236-1", "xczu3eg-sbva484-1-i"), ("28 nm xc7a35t", "16 nm xczu3eg")):
+        designs = [r["design"] for r in rows if r["part"] == part and r["strategy"] == "guard_flat"]
+        x = np.arange(len(designs))
+        for off, strat, col, lab in ((-0.18, "guard_flat", AQUA, "flat guard"), (0.18, "guard_aware", RED, "ageing-aware guard")):
+            rs = {r["design"]: r for r in rows if r["part"] == part and r["strategy"] == strat}
+            med = [float(rs[d]["paired_change_median_pct"]) for d in designs]
+            lo = [float(rs[d]["paired_change_min_pct"]) for d in designs]
+            hi = [float(rs[d]["paired_change_max_pct"]) for d in designs]
+            ax.vlines(x + off, lo, hi, color=col, lw=1.2, alpha=0.6)
+            ax.plot(x + off, med, "o", color=col, label=f"{lab}: median of 5 directives (bar: range)")
+        ax.axhline(0, color=INK2, lw=0.8)
+        ax.set_xticks(x); ax.set_xticklabels(designs, rotation=60, fontsize=8)
+        ax.set_title(title)
+        ax.set_ylabel("Aged period vs base (%), lower = better")
+        ax.legend(fontsize=7)
+    save(fig, "f22_campaign_spread.png")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for fn in (digital_signal, inverter_delay, clock, timing_path, slack, fpga_grid, ring_oscillator, power_law,
                arrhenius, coutet_drift, margin_bars, kappa, rho_curve, pin_delays, aged_activity, oparu_columns,
-               concept_bti, dc_stress, campaign_settings, campaign_guard, campaign_families):
+               concept_bti, dc_stress, campaign_settings, campaign_guard, campaign_families, campaign_spread):
         fn()
     print("written:", *sorted(p.name for p in OUT.glob("*.png")))

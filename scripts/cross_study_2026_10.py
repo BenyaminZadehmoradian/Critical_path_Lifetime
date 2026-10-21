@@ -68,6 +68,13 @@ def f(x):
         return None
 
 
+def sign_test_p(k: int, n: int) -> float:
+    """Two-sided exact sign test: probability of a split at least as uneven as k of n under p = 0.5."""
+    import math
+    tail = sum(math.comb(n, i) for i in range(0, min(k, n - k) + 1)) / 2 ** n
+    return min(1.0, 2 * tail)
+
+
 def write(name: str, rows: list[dict]) -> Path:
     OUT.mkdir(parents=True, exist_ok=True)
     p = OUT / f"{name}.csv"
@@ -277,7 +284,7 @@ def c7(reg):
     ids = sorted(d.name for d in STUDIES.iterdir() if "_impl_spread_" in d.name and reg.get(d.name) == "yes")
     if not ids:
         return "## C7 Guard-band spread over placer directives\n\nNo spread study registered as usable yet."
-    rows, summ = [], []
+    rows, summ, drows = [], [], []
     for run_id in ids:
         per = {}
         for r in table(run_id, "impl_table.csv"):
@@ -294,9 +301,12 @@ def c7(reg):
             if len(b) > 1:
                 base_spread.append(100 * (max(b.values()) - min(b.values())) / st.median(list(b.values())))
             for s in pairs:
-                for v, val in ap.get(s, {}).items():
-                    if v in b:
-                        pairs[s].append(100 * (val / b[v] - 1))
+                ch = [100 * (val / b[v] - 1) for v, val in ap.get(s, {}).items() if v in b]
+                pairs[s] += ch
+                if ch:
+                    drows.append(dict(run_id=run_id, part=node, design=d, strategy=s, pairs=len(ch),
+                                      paired_change_median_pct=round(st.median(ch), 2),
+                                      paired_change_min_pct=round(min(ch), 2), paired_change_max_pct=round(max(ch), 2)))
             for s, vs in ap.items():
                 vals = list(vs.values())
                 rows.append(dict(run_id=run_id, part=node, design=d, strategy=s, variants=len(vals),
@@ -305,6 +315,8 @@ def c7(reg):
                                  spread_pct=round(100 * (max(vals) - min(vals)) / st.median(vals), 2)))
         summ.append((run_id, node, len(per), base_spread, pairs))
     write("C7_guard_spread", rows)
+    if drows:
+        write("C7_guard_spread_per_design", drows)
     md = ["## C7 Guard-band strategies over five placer directives (Default, Explore, ExtraTimingOpt, ExtraNetDelay_high, WLDrivenBlockPlacement)\n",
           "Paired change = aged period of the strategy / aged period of base with the same directive - 1. "
           "Base spread = (max - min) / median of the base aged period over the five directives, per design.\n",
@@ -315,6 +327,19 @@ def c7(reg):
         cell = lambda x: f"{st.median(x):+.2f} % ({min(x):+.2f}..{max(x):+.2f})" if x else "-"  # noqa: E731
         md.append(f"| {run_id} | {node} | {n} | {st.median(bs):.2f} % ({max(bs):.2f} %) | "
                   f"{sum(x < 0 for x in fl)} of {len(fl)} | {cell(fl)} | {sum(x < 0 for x in aw)} of {len(aw)} | {cell(aw)} |")
+    md += ["", "Per design (median of the five paired changes); the designs are the independent units, so the "
+           "sign test is taken over designs (the five pairs of one design share its netlist):", "",
+           "| study | strategy | designs with a shorter aged period than base | sign test p (two-sided) | median of the design medians | per-design medians |",
+           "|---|---|---|---|---|---|"]
+    for run_id in ids:
+        for s in ("guard_flat", "guard_aware"):
+            dm = [r for r in drows if r["run_id"] == run_id and r["strategy"] == s]
+            if not dm:
+                continue
+            k = sum(r["paired_change_median_pct"] < 0 for r in dm)
+            md.append(f"| {run_id} | {s} | {k} of {len(dm)} | {sign_test_p(k, len(dm)):.3f} | "
+                      f"{st.median(r['paired_change_median_pct'] for r in dm):+.2f} % | "
+                      + ", ".join(f"{r['design']} {r['paired_change_median_pct']:+.2f}" for r in dm) + " |")
     return "\n".join(md)
 
 

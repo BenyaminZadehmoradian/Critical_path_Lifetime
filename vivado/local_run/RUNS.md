@@ -84,6 +84,11 @@ xczu3eg-sbva484-1-i, as two separate studies. impl-7 also passes the condition's
 router directives to the re-placement of guard_aware (impl-5 called place_design/route_design
 without -directive there, which is identical for the Default directive used so far).
 Comparison C7 in scripts/cross_study_2026_10.py.
+Result (both complete 2026-10-21, 165/165 units ok, Vivado rc 0, 21.2 h / 23.0 h, peak tree RSS
+6.3 / 6.9 GB): base alone moves 3.5 % (28 nm) / 5.0 % (16 nm) median over the directives; on 28 nm
+the flat guard shortens the aged period in 11 of 11 designs (median -2.0 %, sign test p = 0.001),
+the ageing-aware guard lengthens it in 10 of 11 (median +3.3 %, p = 0.012); on 16 nm neither is
+detectable (5 and 4 of 11). This refines C2 (one implementation per strategy).
 
 ## Campaign 2026-10 complete (2026-10-20)
 All studies finished: impl_zu3eg_rest, impl_a35t_rest, both guard studies v5 (all 300 endpoints
