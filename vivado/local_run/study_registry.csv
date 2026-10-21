@@ -53,3 +53,5 @@ run3,yes,all,static-timing estimate of f_RO and f_path (paper; params vivado_sta
 run4,yes,all,sensitivity sweep (paper sec. sta-sweep),RUNS.md index
 20261020T070949Z_impl_guard_a35t_v5,yes,all,flat vs ageing-aware guard band 28 nm (impl-5; all 300 endpoints constrained in all 11 designs),RUNS.md campaign 2026-10
 20261020T083602Z_impl_guard_zu3eg_v5,yes,all,flat vs ageing-aware guard band 16 nm (impl-5; all 300 endpoints constrained in all 11 designs),RUNS.md campaign 2026-10
+20261020T130758Z_impl_spread_a35t,yes,all,guard strategies under five placer directives 28 nm (impl-7; 165 of 165 units ok; Vivado rc 0),RUNS.md guard-band spread
+20261020T130758Z_impl_spread_zu3eg,yes,all,guard strategies under five placer directives 16 nm (impl-7; 165 of 165 units ok; Vivado rc 0),RUNS.md guard-band spread
