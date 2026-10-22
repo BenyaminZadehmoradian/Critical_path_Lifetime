@@ -75,7 +75,7 @@ def test_impl_events(tmp_path):
 def test_resources_ulmro_activity_events(tmp_path):
     for drv, args, ver in (("run_resources.tcl", ["quick"], "resources-4"),
                            ("run_ulmro.tcl", ["quick"], "ulmro-2"),
-                           ("run_activity.tcl", ["quick"], "activity-9")):
+                           ("run_activity.tcl", ["quick"], "activity-10")):
         out = tmp_path / drv
         out.mkdir()
         part = {"run_ulmro.tcl": "xc7z010clg400-1"}.get(drv, "xc7a35tcpg236-1")

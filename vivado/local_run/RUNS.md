@@ -77,6 +77,17 @@ impl_a35t_rest (both tier full:xgmii_tx,biriscv,neorv32,serv), guard_a35t_v5, gu
 
 ## Workload sensitivity (activity-9, tier "workload"), prepared 2026-10-22
 
+**First attempt rejected (2026-10-22, 20261022T104646Z_activity_wl_a35t / _wl_zu3eg).** Both studies were
+started in parallel from the repository root. xvlog/xelab/xsim keep their library and snapshot in
+`xsim.dir/` of the working directory (UG900), so the two studies shared `xsim.dir/work` and the
+snapshot `act_snap`. The a35t sha256.random xsim died with FATAL_ERROR in a process of
+`tb_picorv32_activity(CLK_HALF_PERIOD=1.55, firmware_const.hex)` - the zu3eg study's snapshot. A
+netlist or snapshot swap cannot be excluded for any other simulation of either study, so both are
+registered `no`. activity-10: each simulation runs with its sim dir as working directory, and the
+driver rejects a SAIF unless xsim's top scope is this testbench with this clock and workload
+generic, and the log has no FATAL_ERROR (tests/test_workload.py). Earlier activity studies (run 6,
+act_zu3eg) ran with no other simulation in parallel.
+
 Question: how much does the activity-aware ageing margin (C4) depend on the workload chosen for the
 simulation? Each of aes, picorv32, sha256 is implemented once (same two-pass period as run 6 /
 act_zu3eg) and simulated three times on the same post-route netlist:

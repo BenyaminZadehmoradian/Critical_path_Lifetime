@@ -33,6 +33,7 @@ REAL_XSIM = r'''
 rename run_xsim mock_run_xsim
 set ::env(XILINX_VIVADO) /opt/mock_vivado
 set ::CMDS {}
+set ::CWDS {}
 rename exec _real_exec
 proc exec {args} {
     if {[lindex $args 0] ne "-ignorestderr"} { return [_real_exec {*}$args] }
@@ -40,9 +41,23 @@ proc exec {args} {
     set cmd [lrange $args 0 [expr {[lsearch -exact $args "<"] - 1}]]
     set logf [lindex $args [expr {[lsearch -exact $args ">"] + 1}]]
     lappend ::CMDS $cmd
+    lappend ::CWDS [lindex $cmd 0] [pwd]
     close [open $logf w]
-    if {[lindex $cmd 0] eq "xelab"} { regexp {work\.(\S+)} $cmd -> ::TBMOD }
-    if {[lindex $cmd 0] eq "xsim"} { mock_run_xsim x x $::TBMOD {} [file dirname [lindex $cmd end]] 0 }
+    if {[lindex $cmd 0] eq "xelab"} {
+        regexp {work\.(\S+)} $cmd -> ::TBMOD
+        # the scope name xsim prints: overridden generics, numbers without trailing zeros
+        set g {}
+        foreach {m k v} [regexp -all -inline {(CLK_HALF_PERIOD|WORKLOAD|FIRMWARE)=([^ \}]+)} $cmd] {
+            if {$k eq "CLK_HALF_PERIOD"} { set v [expr {double($v)}]; regsub {0+$} $v "" v; regsub {\.$} $v "" v }
+            if {$k eq "FIRMWARE"} { set v "\"$v\"" }
+            if {!($k eq "WORKLOAD" && $v eq "0")} { lappend g "$k=$v" }
+        }
+        set ::TOP "/\\$::TBMOD\([join $g ,]\)  /glbl"
+    }
+    if {[lindex $cmd 0] eq "xsim"} {
+        mock_run_xsim x x $::TBMOD {} [file dirname [lindex $cmd end]] 0
+        set fh [open $logf w]; puts $fh "## catch {puts \"SCOPES_TOP: \[get_scopes /*\]\"}"; puts $fh "SCOPES_TOP: $::TOP"; close $fh
+    }
     return ""
 }
 '''
@@ -53,6 +68,7 @@ def _run(out, tier, extra=""):
         f'source {{{LOCAL / "run_activity.tcl"}}}\n'
     if extra:
         script += f'set fh [open {{{out / "cmds.txt"}}} w]; foreach c $::CMDS {{ puts $fh $c }}; close $fh\n'
+        script += f'set fh [open {{{out / "cwds.txt"}}} w]; foreach {{t d}} $::CWDS {{ puts $fh "$t $d" }}; close $fh\n'
     r = subprocess.run(["tclsh"], input=script, text=True, capture_output=True, timeout=900)
     assert r.returncode == 0, r.stderr[-3000:]
     return out
@@ -87,7 +103,7 @@ def test_workload_tier_events(wl_study):
     ends = [e for e in ev if e["type"] == "unit_end"]
     assert len(ends) == 12 and all(e["status"] == "ok" for e in ends)
     assert {e["unit"] for e in ends if "workload" in e} == {f"{d}.{w}" for d in DESIGNS for w in WLS}
-    assert next(e for e in ev if e["type"] == "driver_start")["script_version"] == "activity-9"
+    assert next(e for e in ev if e["type"] == "driver_start")["script_version"] == "activity-10"
 
 
 def test_workload_analyses(wl_study):
@@ -154,3 +170,28 @@ def test_start_run_accepts_workload(tmp_path):
     m = P.read_manifest(d)
     for f in ("firmware_const.hex", "firmware_idle.hex"):
         assert f"vivado/local_run/tb/{f}" in m["inputs_sha256"]
+
+
+def test_simulator_runs_in_its_own_dir(tmp_path):
+    """xsim.dir/ (library and snapshot, UG900) lives in the working directory: each simulation
+    must run in its own sim dir so that parallel studies cannot share it (2026-10-22 incident)."""
+    out = tmp_path / "wl"
+    out.mkdir()
+    _run(out, "workload", REAL_XSIM)
+    rows = [l.split(" ", 1) for l in (out / "cwds.txt").read_text().splitlines()]
+    assert len(rows) == 27
+    dirs = {Path(d).resolve() for _, d in rows}
+    assert dirs == {(out / f"sim_{d}.{w}").resolve() for d in DESIGNS for w in WLS}
+    info = (out / "run_info.txt").read_text()
+    assert "ERROR" not in info and info.count("saif ok") == 9
+
+
+def test_wrong_snapshot_is_rejected(tmp_path):
+    """A top scope with another clock (the other study's snapshot) must not be accepted."""
+    out = tmp_path / "bad"
+    out.mkdir()
+    bad = REAL_XSIM.replace('puts $fh "SCOPES_TOP: $::TOP"',
+                            'puts $fh "SCOPES_TOP: [string map {CLK_HALF_PERIOD= CLK_HALF_PERIOD=9} $::TOP]"')
+    _run(out, "workload", bad)
+    info = (out / "run_info.txt").read_text()
+    assert info.count("simulated snapshot is not this one") == 9 and "saif ok" not in info

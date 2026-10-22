@@ -15,7 +15,7 @@
 # Usage (repository root, Vivado + xsim on the PATH), through start_run.py:
 #   python3 vivado/local_run/start_run.py activity --tier quick|full --purpose "..."
 #   tier quick -> aes only;  full -> picorv32, aes, sha256
-#   tier workload (activity-9) -> the three designs, each implemented once and simulated under
+#   tier workload (activity-9, activity-10: own xsim.dir per simulation) -> the three designs, each implemented once and simulated under
 #     three workloads (random = the run-6 workload, constant, idle; see tb/tb_bus_activity.v and
 #     tb/make_picorv32_firmware.py). Rows and sim dirs are labelled <design>.<workload>.
 # Part: xc7a35tcpg236-1 (the paper's device). Simulation: write_verilog -mode funcsim of
@@ -49,8 +49,8 @@ log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: activity-9"
-ev driver_start script [file tail [info script]] script_version activity-9 tier $tier parts $parts
+log "script_version: activity-10"
+ev driver_start script [file tail [info script]] script_version activity-10 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -66,6 +66,9 @@ set TB [file join $here tb]
 if {[info procs run_xsim] eq ""} {
 proc run_xsim {design top tbmod tbfiles simdir period_ns} {
     global SIM_US here WORKLOAD
+    # All paths absolute: the simulator steps run with the sim dir as working directory (below).
+    set simdir [file normalize $simdir]
+    set tbfiles [lmap f $tbfiles {file normalize $f}]
     set netlist [file join $simdir netlist.v]
     if {[catch {write_verilog -mode funcsim -force $netlist} err]} {
         log "  write_verilog failed: $err"
@@ -76,7 +79,7 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
     # only the picorv32 testbench has a FIRMWARE generic (xelab rejects unknown generics)
     # WORKLOAD "" (tiers quick/full) leaves the commands exactly as in activity-8
     set fwfile [dict get {"" firmware.hex random firmware.hex constant firmware_const.hex idle firmware_idle.hex} $WORKLOAD]
-    set fw [expr {$tbmod eq "tb_picorv32_activity" ? [list -generic_top "FIRMWARE=[file join $here tb $fwfile]"] : {}}]
+    set fw [expr {$tbmod eq "tb_picorv32_activity" ? [list -generic_top "FIRMWARE=[file normalize [file join $here tb $fwfile]]"] : {}}]
     if {$tbmod ne "tb_picorv32_activity" && $WORKLOAD ne ""} {
         lappend fw -generic_top "WORKLOAD=[dict get {random 0 constant 1 idle 2} $WORKLOAD]"
     }
@@ -108,17 +111,45 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
               -generic_top "CLK_HALF_PERIOD=$half" {*}$fw \
               -s act_snap work.$tbmod work.glbl] \
         [list xsim act_snap -onfinish stop -onerror quit -tclbatch $batch]]
+    # xvlog/xelab/xsim keep their library and snapshot in xsim.dir/ of the working directory
+    # (UG900). Two studies started from the same directory shared xsim.dir/work and
+    # xsim.dir/act_snap; on 2026-10-22 one xsim loaded the other study's snapshot (FATAL_ERROR in
+    # a process of the other testbench). Each simulation now runs in its own sim dir.
+    set cwd [pwd]
+    cd $simdir
     set i 0
+    set fail ""
     foreach c $cmds {
         incr i
         set logf [file join $simdir "step${i}_[lindex $c 0].log"]
         set rc [catch {exec -ignorestderr {*}$c < /dev/null > $logf 2>@1} err]
-        if {$rc} {
-            log "  simulation step [lindex $c 0] failed (see $logf): $err"
+        if {$rc} { set fail "  simulation step [lindex $c 0] failed (see $logf): $err"; break }
+    }
+    cd $cwd
+    if {$fail ne ""} { log $fail; return "" }
+    if {![file exists $saif]} { log "  no SAIF written"; return "" }
+    # The snapshot xsim ran must be this one: top scope = this testbench with this clock and
+    # workload generic (xsim prints overridden generics in the scope name; WORKLOAD=0 is the default).
+    set lfh [open [file join $simdir step3_xsim.log] r]; set xlog [read $lfh]; close $lfh
+    set want [list "${tbmod}(CLK_HALF_PERIOD="]
+    if {$WORKLOAD ne "" && $tbmod ne "tb_picorv32_activity" && $WORKLOAD ne "random"} {
+        lappend want "WORKLOAD=[dict get {constant 1 idle 2} $WORKLOAD]"
+    }
+    if {$tbmod eq "tb_picorv32_activity"} { lappend want "$fwfile\"" }
+    set top_line ""
+    regexp {SCOPES_TOP: (/[^\n]*)} $xlog -> top_line
+    foreach w $want {
+        if {[string first $w $top_line] < 0} {
+            log "  ERROR simulated snapshot is not this one: top scope '$top_line' lacks '$w'"
             return ""
         }
     }
-    if {![file exists $saif]} { log "  no SAIF written"; return "" }
+    # xsim prints the generic without trailing zeros (1.550 -> 1.55): compare as numbers
+    if {![regexp {CLK_HALF_PERIOD=([0-9.]+)} $top_line -> got] || abs($got - $half) > 1e-9} {
+        log "  ERROR simulated snapshot is not this one: top scope '$top_line', expected CLK_HALF_PERIOD=$half"
+        return ""
+    }
+    if {[string match "*FATAL_ERROR*" $xlog]} { log "  ERROR xsim FATAL_ERROR (see step3_xsim.log)"; return "" }
     return $saif
 }
 }
