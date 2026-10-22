@@ -43,7 +43,7 @@ DRIVER = {"local": "vivado/local_run/run_vivado.tcl", "sweep": "vivado/local_run
 
 def _tier(v: str) -> str:
     import re
-    if not re.fullmatch(r"(quick|full|guard|spread)(:[a-z0-9_]+(,[a-z0-9_]+)*)?", v):
+    if not re.fullmatch(r"(quick|full|guard|spread|workload)(:[a-z0-9_]+(,[a-z0-9_]+)*)?", v):
         raise argparse.ArgumentTypeError(f"bad tier {v!r}")
     return v
 
@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--label", default="", help="optional short tag added to the run id")
     ap.add_argument("--part", default="xc7a35tcpg236-1", help="local runs")
     ap.add_argument("--tier", default="quick", type=_tier,
-                    help="quick | full | guard | spread (impl); impl also accepts <tier>:<design>,<design> to run only those designs")
+                    help="quick | full | guard | spread (impl) | workload (activity); impl also accepts <tier>:<design>,<design> to run only those designs")
     ap.add_argument("--parts", nargs="*", help="sweep and resources runs: part list")
     ap.add_argument("--runs-dir", default=str(P.HERE / "runs"))
     ap.add_argument("--allow-dirty", action="store_true")

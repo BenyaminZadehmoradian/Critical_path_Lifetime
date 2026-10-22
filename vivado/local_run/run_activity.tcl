@@ -15,6 +15,9 @@
 # Usage (repository root, Vivado + xsim on the PATH), through start_run.py:
 #   python3 vivado/local_run/start_run.py activity --tier quick|full --purpose "..."
 #   tier quick -> aes only;  full -> picorv32, aes, sha256
+#   tier workload (activity-9) -> the three designs, each implemented once and simulated under
+#     three workloads (random = the run-6 workload, constant, idle; see tb/tb_bus_activity.v and
+#     tb/make_picorv32_firmware.py). Rows and sim dirs are labelled <design>.<workload>.
 # Part: xc7a35tcpg236-1 (the paper's device). Simulation: write_verilog -mode funcsim of
 # the routed design, xvlog/xelab/xsim with the design's testbench (vivado/local_run/tb/),
 # SAIF of every net under tb/dut, read_saif on the routed design.
@@ -46,8 +49,8 @@ log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: activity-8"
-ev driver_start script [file tail [info script]] script_version activity-8 tier $tier parts $parts
+log "script_version: activity-9"
+ev driver_start script [file tail [info script]] script_version activity-9 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -62,7 +65,7 @@ set TB [file join $here tb]
 # Returns the SAIF file path, or "" on failure (logged).
 if {[info procs run_xsim] eq ""} {
 proc run_xsim {design top tbmod tbfiles simdir period_ns} {
-    global SIM_US here
+    global SIM_US here WORKLOAD
     set netlist [file join $simdir netlist.v]
     if {[catch {write_verilog -mode funcsim -force $netlist} err]} {
         log "  write_verilog failed: $err"
@@ -71,7 +74,12 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
     set glbl [file join $::env(XILINX_VIVADO) data verilog src glbl.v]
     set half [format %.3f [expr {$period_ns / 2.0}]]
     # only the picorv32 testbench has a FIRMWARE generic (xelab rejects unknown generics)
-    set fw [expr {$tbmod eq "tb_picorv32_activity" ? [list -generic_top "FIRMWARE=[file join $here tb firmware.hex]"] : {}}]
+    # WORKLOAD "" (tiers quick/full) leaves the commands exactly as in activity-8
+    set fwfile [dict get {"" firmware.hex random firmware.hex constant firmware_const.hex idle firmware_idle.hex} $WORKLOAD]
+    set fw [expr {$tbmod eq "tb_picorv32_activity" ? [list -generic_top "FIRMWARE=[file join $here tb $fwfile]"] : {}}]
+    if {$tbmod ne "tb_picorv32_activity" && $WORKLOAD ne ""} {
+        lappend fw -generic_top "WORKLOAD=[dict get {random 0 constant 1 idle 2} $WORKLOAD]"
+    }
     set saif [file join $simdir activity.saif]
     set batch [file join $simdir sim.tcl]
     set fh [open $batch w]
@@ -153,9 +161,15 @@ set designs [list \
     [list picorv32 picorv32 tb_picorv32_activity [list [file join $TB tb_picorv32_activity.v]]] \
     [list sha256   sha256   tb_sha256             [list [file join $TB tb_bus_activity.v]]] \
 ]
-if {$tier ne "full"} { set designs [lrange $designs 0 0] }
+if {$tier ni {full workload}} { set designs [lrange $designs 0 0] }
+set WORKLOADS [expr {$tier eq "workload" ? {random constant idle} : {""}}]
+set WORKLOAD ""
+foreach fwf {firmware.hex firmware_const.hex firmware_idle.hex} {
+    if {$tier eq "workload" || $fwf eq "firmware.hex"} {
+        if {![file exists [file join $TB $fwf]]} { log "ERROR missing tb/$fwf (run tb/make_picorv32_firmware.py)" }
+    }
+}
 
-if {![file exists [file join $TB firmware.hex]]} { log "ERROR missing tb/firmware.hex (run tb/make_picorv32_firmware.py)" }
 
 set d_fh [open [file join $out_dir design_paths.csv] w]
 puts $d_fh "design,part,corner,period_ns,wns_ns,path_index,$EXPORT_TIMING_HEADER"
@@ -166,7 +180,9 @@ puts $c_fh "design,path_index,cell,ref,site,bel,sibling_lut_used,in_pin,bel_pin"
 
 if {![part_ok $part]} { log "ERROR only part $part requested and not available" }
 
-ev plan phase designs units [llength $designs]
+# tier workload: one unit per design (implementation) plus one per design and workload
+set n_units [expr {$WORKLOADS eq {""} ? [llength $designs] : [llength $designs] * (1 + [llength $WORKLOADS])}]
+ev plan phase designs units $n_units workloads [join $WORKLOADS " "]
 foreach d $designs {
     lassign $d name top tbmod tbfiles
     log "design $name part $part"
@@ -188,86 +204,105 @@ foreach d $designs {
         }
         select_corner Slow
         set paths [get_timing_paths -setup -max_paths 2000 -nworst 1]
-        set simdir [file join $out_dir sim_$name]
-        file mkdir $simdir
-        set saif [run_xsim $name $top $tbmod $tbfiles $simdir $period]
-        set have_saif 0
-        # a SAIF without any NET section (nothing logged, or DURATION 0) is a failed simulation
-        if {$saif ne ""} {
-            set sfh [open $saif r]; set stext [read $sfh]; close $sfh
-            if {![string match "*(NET*" $stext] || [regexp {\(DURATION\s+0\s*\)} $stext]} {
-                log "  ERROR empty SAIF (no NET / DURATION 0): see [file join $simdir step3_xsim.log]"
-                set saif ""
-            }
-        }
-        # The activity is read from the SAIF by analyze_activity.py, not by Vivado: read_saif is
-        # not needed (Vivado has no STATIC_PROBABILITY net property to read back) and fails on
-        # xsim's top-scope name "tb_aes(CLK_HALF_PERIOD=...)" (run-6 smoke test 4).
-        if {$saif ne "" && [regexp {\(TIMESCALE\s+1\s+ps\)} $stext] && [regexp {\(DURATION\s+([0-9]+)} $stext -> dur]} {
-            # simulated time shorter than requested = the testbench stopped ($finish on TRAP)
-            if {$dur < 0.99 * $SIM_US * 1e6} {
-                log "  WARNING short simulation: [expr {$dur / 1e6}] us of $SIM_US us (see [file join $simdir step3_xsim.log])"
-            }
-        }
-        if {$saif ne ""} {
-            set have_saif 1
-            log "  saif ok ([file size $saif] bytes)"
-        }
-        # histogram of the static probability over every net of the design
-        set hist [dict create]
-        set nall 0
-        foreach n [get_nets -hierarchical] {
-            if {[catch {set sp [get_property STATIC_PROBABILITY $n]}] || $sp eq ""} { continue }
-            incr nall
-            set bin [expr {int(floor(double($sp) * 20.0))}]
-            if {$bin > 19} { set bin 19 }
-            dict incr hist $bin
-        }
-        for {set b 0} {$b < 20} {incr b} {
-            set cnt [expr {[dict exists $hist $b] ? [dict get $hist $b] : 0}]
-            puts $a_fh "$name,ALL,bin$b,$cnt,$nall,[format %.3f [expr {$b / 20.0}]],,,$period,$have_saif"
-        }
-        set i 0
-        set rpt ""
-        foreach pth $paths {
-            puts $d_fh "$name,$part,Slow,$period,$wns,$i,[join [timing_path_row $pth] ,]"
-            if {$i < $K_REPORT} {
-                append rpt "#### path $i\n" [report_timing -of_objects $pth -return_string] "\n"
-                # nets
-                if {![catch {set nets [get_nets -quiet -of_objects $pth]}]} {
-                    foreach n $nets {
-                        set fo ""; set sp ""; set tr ""; set sr ""
-                        catch {set fo [expr {[get_property FLAT_PIN_COUNT $n] - 1}]}
-                        catch {set sp [get_property STATIC_PROBABILITY $n]}
-                        catch {set tr [get_property TOGGLE_RATE $n]}
-                        catch {set sr [get_property SIGNAL_RATE $n]}
-                        puts $a_fh "$name,$i,[_csv_escape $n],$fo,[net_type $n],$sp,$tr,$sr,$period,$have_saif"
-                    }
-                }
-                # LUT cells and the physical pin the path enters through
-                if {![catch {set pins [get_pins -quiet -of_objects $pth]}]} {
-                    foreach pin $pins {
-                        if {[catch {set dir [get_property DIRECTION $pin]}] || $dir ne "IN"} { continue }
-                        set cell [get_cells -quiet -of_objects $pin]
-                        if {[llength $cell] == 0} { continue }
-                        set ref ""
-                        catch {set ref [get_property REF_NAME $cell]}
-                        if {![string match "LUT*" $ref]} { continue }
-                        set site ""; set bel ""
-                        catch {set site [get_property LOC $cell]}
-                        catch {set bel [get_property BEL $cell]}
-                        regsub {^.*[/.]} $bel "" bel
-                        puts $c_fh "$name,$i,[_csv_escape $cell],$ref,$site,$bel,[sibling_lut_used $site $bel],[_csv_escape $pin],[bel_pin_of $pin]"
-                    }
+        foreach wl $WORKLOADS {
+          set label [expr {$wl eq "" ? $name : "$name.$wl"}]
+          set WORKLOAD $wl
+          set t1 [clock seconds]
+          if {$wl ne ""} { log "  workload $wl"; ev unit_start unit $label design $name part $part workload $wl }
+          if {[catch {
+            set simdir [file join $out_dir sim_$label]
+            file mkdir $simdir
+            set saif [run_xsim $label $top $tbmod $tbfiles $simdir $period]
+            set have_saif 0
+            # a SAIF without any NET section (nothing logged, or DURATION 0) is a failed simulation
+            if {$saif ne ""} {
+                set sfh [open $saif r]; set stext [read $sfh]; close $sfh
+                if {![string match "*(NET*" $stext] || [regexp {\(DURATION\s+0\s*\)} $stext]} {
+                    log "  ERROR empty SAIF (no NET / DURATION 0): see [file join $simdir step3_xsim.log]"
+                    set saif ""
                 }
             }
-            incr i
+            # The activity is read from the SAIF by analyze_activity.py, not by Vivado: read_saif is
+            # not needed (Vivado has no STATIC_PROBABILITY net property to read back) and fails on
+            # xsim's top-scope name "tb_aes(CLK_HALF_PERIOD=...)" (run-6 smoke test 4).
+            if {$saif ne "" && [regexp {\(TIMESCALE\s+1\s+ps\)} $stext] && [regexp {\(DURATION\s+([0-9]+)} $stext -> dur]} {
+                # simulated time shorter than requested = the testbench stopped ($finish on TRAP)
+                if {$dur < 0.99 * $SIM_US * 1e6} {
+                    log "  WARNING short simulation: [expr {$dur / 1e6}] us of $SIM_US us (see [file join $simdir step3_xsim.log])"
+                }
+            }
+            if {$saif ne ""} {
+                set have_saif 1
+                log "  saif ok ([file size $saif] bytes)"
+            }
+            # histogram of the static probability over every net of the design
+            set hist [dict create]
+            set nall 0
+            foreach n [get_nets -hierarchical] {
+                if {[catch {set sp [get_property STATIC_PROBABILITY $n]}] || $sp eq ""} { continue }
+                incr nall
+                set bin [expr {int(floor(double($sp) * 20.0))}]
+                if {$bin > 19} { set bin 19 }
+                dict incr hist $bin
+            }
+            for {set b 0} {$b < 20} {incr b} {
+                set cnt [expr {[dict exists $hist $b] ? [dict get $hist $b] : 0}]
+                puts $a_fh "$label,ALL,bin$b,$cnt,$nall,[format %.3f [expr {$b / 20.0}]],,,$period,$have_saif"
+            }
+            set i 0
+            set rpt ""
+            foreach pth $paths {
+                puts $d_fh "$label,$part,Slow,$period,$wns,$i,[join [timing_path_row $pth] ,]"
+                if {$i < $K_REPORT} {
+                    append rpt "#### path $i\n" [report_timing -of_objects $pth -return_string] "\n"
+                    # nets
+                    if {![catch {set nets [get_nets -quiet -of_objects $pth]}]} {
+                        foreach n $nets {
+                            set fo ""; set sp ""; set tr ""; set sr ""
+                            catch {set fo [expr {[get_property FLAT_PIN_COUNT $n] - 1}]}
+                            catch {set sp [get_property STATIC_PROBABILITY $n]}
+                            catch {set tr [get_property TOGGLE_RATE $n]}
+                            catch {set sr [get_property SIGNAL_RATE $n]}
+                            puts $a_fh "$label,$i,[_csv_escape $n],$fo,[net_type $n],$sp,$tr,$sr,$period,$have_saif"
+                        }
+                    }
+                    # LUT cells and the physical pin the path enters through
+                    if {![catch {set pins [get_pins -quiet -of_objects $pth]}]} {
+                        foreach pin $pins {
+                            if {[catch {set dir [get_property DIRECTION $pin]}] || $dir ne "IN"} { continue }
+                            set cell [get_cells -quiet -of_objects $pin]
+                            if {[llength $cell] == 0} { continue }
+                            set ref ""
+                            catch {set ref [get_property REF_NAME $cell]}
+                            if {![string match "LUT*" $ref]} { continue }
+                            set site ""; set bel ""
+                            catch {set site [get_property LOC $cell]}
+                            catch {set bel [get_property BEL $cell]}
+                            regsub {^.*[/.]} $bel "" bel
+                            puts $c_fh "$label,$i,[_csv_escape $cell],$ref,$site,$bel,[sibling_lut_used $site $bel],[_csv_escape $pin],[bel_pin_of $pin]"
+                        }
+                    }
+                }
+                incr i
+            }
+            flush $d_fh; flush $a_fh; flush $c_fh
+            write_text "des_${label}_Slow.txt" $rpt
+            log "  exported [llength $paths] paths, reports for [expr {min($i, $K_REPORT)}], saif=$have_saif"
+            if {$wl ne ""} { ev unit_end unit $label design $name part $part workload $wl status ok saif $have_saif runtime_s [expr {[clock seconds] - $t1}] }
+          } werr]} {
+            if {$wl eq ""} { error $werr }    ;# tiers quick/full: the design unit fails, as in activity-8
+            log "  ERROR ($label): $werr"
+            ev unit_end unit $label design $name part $part workload $wl status error runtime_s [expr {[clock seconds] - $t1}] message $werr
+          }
         }
-        flush $d_fh; flush $a_fh; flush $c_fh
-        write_text "des_${name}_Slow.txt" $rpt
-        log "  exported [llength $paths] paths, reports for [expr {min($i, $K_REPORT)}], saif=$have_saif"
         catch {select_corner ""}
-        ev unit_end unit $name design $name part $part status ok saif $have_saif runtime_s [expr {[clock seconds] - $t0}]
+        # tiers quick/full: one unit per design as in activity-8; tier workload: this closes the
+        # design unit (implementation + its workload units, which report their own status)
+        if {$WORKLOADS eq {""}} {
+            ev unit_end unit $name design $name part $part status ok saif $have_saif runtime_s [expr {[clock seconds] - $t0}]
+        } else {
+            ev unit_end unit $name design $name part $part status ok phase design runtime_s [expr {[clock seconds] - $t0}]
+        }
     } err]} {
         log "  ERROR: $err"
         ev unit_end unit $name design $name part $part status error runtime_s [expr {[clock seconds] - $t0}] message $err

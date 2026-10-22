@@ -84,6 +84,15 @@ PROG = [
 ]
 
 
+# Workload-sensitivity study (activity-9):
+#   constant: the same instructions, but the loop jumps back to 0x00 and re-initialises x1, x3, x8
+#             every iteration, so every iteration computes and stores exactly the same values
+#   idle    : "jal x0, 0" at the reset address: the core fetches one instruction forever
+PROG_CONST = PROG[:-1] + [jal(-0x54, 0)]     # 54 goto 0x00
+PROG_IDLE = [jal(0, 0)]                     # 00 goto 0x00
+VARIANTS = {"firmware.hex": PROG, "firmware_const.hex": PROG_CONST, "firmware_idle.hex": PROG_IDLE}
+
+
 def selftest():
     assert addi(1, 0, 5) == 0x00500093
     assert addi(0, 0, 0) == 0x00000013           # nop
@@ -97,13 +106,17 @@ def selftest():
     assert srli(6, 5, 1) == 0x0012D313
     assert andi(1, 1, 0xFF) == 0x0FF0F093
     assert PROG[-1] == jal(-(0x54 - 0x10), 0)
+    assert jal(0, 0) == 0x0000006F               # jal x0, 0
+    assert len(PROG_CONST) == len(PROG) and PROG_CONST[:-1] == PROG[:-1]
     return True
 
 
 if __name__ == "__main__":
     selftest()
-    out = sys.argv[1] if len(sys.argv) > 1 else "firmware.hex"
-    with open(out, "w") as fh:
-        for w in PROG:
-            fh.write(f"{w:08x}\n")
-    print(f"{len(PROG)} words -> {out}")
+    from pathlib import Path
+    outdir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+    for name, prog in VARIANTS.items():
+        with open(outdir / name, "w") as fh:
+            for w in prog:
+                fh.write(f"{w:08x}\n")
+        print(f"{len(prog)} words -> {outdir / name}")

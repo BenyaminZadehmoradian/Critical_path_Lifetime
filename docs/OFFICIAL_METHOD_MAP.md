@@ -36,6 +36,7 @@ manual) and the project's own procs are listed but not checked.
 | physical objects | `get_sites`, `get_tiles`, `get_bel_pins`, `get_site_pins`, `get_nodes`, net property `ROUTE` | UG835; UG912 |
 | netlist for simulation | `write_verilog -mode funcsim` (functional; no SDF delays, so glitches are not simulated) | UG900; UG835 |
 | simulation and SAIF | `xvlog`, `xelab -debug typical -L unisims_ver -generic_top -s`, `xsim -tclbatch`, then inside xsim `open_saif`, `log_saif`, `run`, `close_saif` | UG900 Logic Simulation (SAIF dumping); UG835 |
+| workload of the simulation (tier workload, activity-9) | the testbench's top-level generic set with `xelab -generic_top WORKLOAD=<0/1/2>` (aes, sha256) or `-generic_top FIRMWARE=<hex>` (picorv32); netlist, corner and period identical across workloads | UG900 (xelab -generic_top) |
 | activity read-back | Vivado has no `STATIC_PROBABILITY` net property to read back (found in the run-6 smoke test). `analyze_activity.py` parses the SAIF text that xsim writes (T0/T1/TC counts per net and DURATION) | UG900 |
 
 ## 2. Numbers of the ageing model (published sources, not Vivado)

@@ -9,6 +9,11 @@
 //   aes    : config (enc/dec, 128/256-bit key alternate) -> key -> init -> block -> next -> result
 //   sha256 : block (16 words) -> init/next (SHA-256 mode) -> digest -> next block
 // CLK_HALF_PERIOD is overridden from the implemented clock period.
+// WORKLOAD (workload-sensitivity study, activity-9; default 0 = the run-6 workload):
+//   0 random   : as above (LFSR data, chained results, aes alternates enc/dec and key length)
+//   1 constant : the same operation sequence on fixed data (LFSR not stepped, no feedback,
+//                aes always encrypt with a 128-bit key), so every operation repeats exactly
+//   2 idle     : reset released, clock running, no bus operation at all
 `timescale 1ns / 1ps
 
 module bus_master #(parameter CLK_HALF_PERIOD = 5.0) (
@@ -43,7 +48,7 @@ module bus_master #(parameter CLK_HALF_PERIOD = 5.0) (
     endtask
 endmodule
 
-module tb_aes #(parameter CLK_HALF_PERIOD = 5.0);
+module tb_aes #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD = 0);
     wire clk, reset_n, cs, we; wire [7:0] address; wire [31:0] write_data, read_data;
     bus_master #(.CLK_HALF_PERIOD(CLK_HALF_PERIOD)) m (clk, reset_n, cs, we, address, write_data, read_data);
     aes dut (.clk(clk), .reset_n(reset_n), .cs(cs), .we(we), .address(address),
@@ -57,13 +62,20 @@ module tb_aes #(parameter CLK_HALF_PERIOD = 5.0);
         #200;
         repeat (10) @(posedge clk);
         m.reset_n = 1'b1;
+        if (WORKLOAD == 2) forever @(posedge clk);                     // idle
         for (i = 0; i < 4; i = i + 1) r[i] = 32'h0;
         for (op = 0; op >= 0; op = op + 1) begin
-            m.wr(8'h0a, {30'b0, op[1], op[0]});                         // keylen, encdec
-            for (i = 0; i < 8; i = i + 1) begin m.step_lfsr; m.wr(8'h10 + i, m.lfsr ^ r[i % 4]); end
+            m.wr(8'h0a, (WORKLOAD == 1) ? 32'h1 : {30'b0, op[1], op[0]});   // keylen, encdec
+            for (i = 0; i < 8; i = i + 1) begin
+                if (WORKLOAD == 1) m.wr(8'h10 + i, 32'h0123_4567 + i);
+                else begin m.step_lfsr; m.wr(8'h10 + i, m.lfsr ^ r[i % 4]); end
+            end
             m.wr(8'h08, 32'h1);                                          // init (key expansion)
             m.wait_ready(8'h09);
-            for (i = 0; i < 4; i = i + 1) begin m.step_lfsr; m.wr(8'h20 + i, r[i] ^ m.lfsr); end
+            for (i = 0; i < 4; i = i + 1) begin
+                if (WORKLOAD == 1) m.wr(8'h20 + i, 32'h89AB_CDEF + i);
+                else begin m.step_lfsr; m.wr(8'h20 + i, r[i] ^ m.lfsr); end
+            end
             m.wr(8'h08, 32'h2);                                          // next (one block)
             m.wait_ready(8'h09);
             for (i = 0; i < 4; i = i + 1) m.rd(8'h30 + i, r[i]);
@@ -72,7 +84,7 @@ module tb_aes #(parameter CLK_HALF_PERIOD = 5.0);
     end
 endmodule
 
-module tb_sha256 #(parameter CLK_HALF_PERIOD = 5.0);
+module tb_sha256 #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD = 0);
     wire clk, reset_n, cs, we; wire [7:0] address; wire [31:0] write_data, read_data; wire error;
     bus_master #(.CLK_HALF_PERIOD(CLK_HALF_PERIOD)) m (clk, reset_n, cs, we, address, write_data, read_data);
     sha256 dut (.clk(clk), .reset_n(reset_n), .cs(cs), .we(we), .address(address),
@@ -86,10 +98,14 @@ module tb_sha256 #(parameter CLK_HALF_PERIOD = 5.0);
         #200;
         repeat (10) @(posedge clk);
         m.reset_n = 1'b1;
+        if (WORKLOAD == 2) forever @(posedge clk);                     // idle
         for (i = 0; i < 8; i = i + 1) d[i] = 32'h0;
         for (op = 0; op >= 0; op = op + 1) begin
-            for (i = 0; i < 16; i = i + 1) begin m.step_lfsr; m.wr(8'h10 + i, m.lfsr ^ d[i % 8]); end
-            m.wr(8'h08, (op % 8 == 0) ? 32'h5 : 32'h6);                 // mode SHA-256 + init / next
+            for (i = 0; i < 16; i = i + 1) begin
+                if (WORKLOAD == 1) m.wr(8'h10 + i, 32'h0123_4567 + i);
+                else begin m.step_lfsr; m.wr(8'h10 + i, m.lfsr ^ d[i % 8]); end
+            end
+            m.wr(8'h08, (WORKLOAD == 1 || op % 8 == 0) ? 32'h5 : 32'h6);                // mode SHA-256 + init / next
             m.wait_ready(8'h09);
             for (i = 0; i < 8; i = i + 1) m.rd(8'h20 + i, d[i]);
             if (op % 32 == 0) $display("sha256 op %0d digest %h at %t", op, d[0], $time);

@@ -75,6 +75,19 @@ started. Restart 11:06 local: `run_campaign.py --no-smoke --jobs 2 --only res_zy
 res_zynq7 res_artixusp ulm_z7010 ulm_z7020 ulm_a35t act_zu3eg`, plus one chain impl_zu3eg_rest,
 impl_a35t_rest (both tier full:xgmii_tx,biriscv,neorv32,serv), guard_a35t_v5, guard_zu3eg_v5.
 
+## Workload sensitivity (activity-9, tier "workload"), prepared 2026-10-22
+
+Question: how much does the activity-aware ageing margin (C4) depend on the workload chosen for the
+simulation? Each of aes, picorv32, sha256 is implemented once (same two-pass period as run 6 /
+act_zu3eg) and simulated three times on the same post-route netlist:
+random (the run-6 workload, unchanged), constant (the same operation or instruction sequence on fixed
+data), idle (reset released, clock running; aes/sha256: no bus access; picorv32: `jal x0, 0`).
+Selected with the documented xelab `-generic_top` (UG900). Rows and sim dirs are `<design>.<workload>`;
+analyze_activity.py / analyze_aged.py read them unchanged. Tiers quick/full keep the activity-8 commands
+(tests/test_workload.py). Testbench pre-check on the RTL with Icarus (not part of any study), 100 us at
+10 ns: constant repeats the same aes result / sha256 digest / picorv32 stores, idle makes no bus
+access / no store, no trap. Parts: xc7a35tcpg236-1 and xczu3eg-sbva484-1-i (two studies).
+
 ## Ulm factor 1.95 explained (C8, analysis only, 2026-10-22)
 
 `scripts/ulm_barycentric.py runs/20261020T010918Z_ulmro_ulm_z7010` applies Sobas's barycentric
