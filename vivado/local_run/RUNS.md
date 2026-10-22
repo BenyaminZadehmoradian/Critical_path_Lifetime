@@ -75,6 +75,14 @@ started. Restart 11:06 local: `run_campaign.py --no-smoke --jobs 2 --only res_zy
 res_zynq7 res_artixusp ulm_z7010 ulm_z7020 ulm_a35t act_zu3eg`, plus one chain impl_zu3eg_rest,
 impl_a35t_rest (both tier full:xgmii_tx,biriscv,neorv32,serv), guard_a35t_v5, guard_zu3eg_v5.
 
+## Ulm factor 1.95 explained (C8, analysis only, 2026-10-22)
+
+`scripts/ulm_barycentric.py runs/20261020T010918Z_ulmro_ulm_z7010` applies Sobas's barycentric
+coordinate (thesis Eqs. 3.1-3.3, pp. 93-95) per site and board. 0 of 72,200 measured periods lie
+outside [Fast Min, Slow Max]; alpha median 0.738 (IQR 0.678-0.781), per board 0.608-0.834 (median of
+boards 0.747) vs Sobas 0.5-0.7 on 16 nm. The 1.95 is the slow-corner sign-off headroom, not a model
+error. No new Vivado run. Output: results/cross/2026-10/C8_ulm_barycentric.csv.
+
 ## Guard-band spread studies (impl-7, tier "spread"), started 2026-10-20
 Question: is the difference between base, flat and ageing-aware guard (C2) larger than the scatter
 of one strategy when only the placer directive changes? Tier spread runs base / guard_flat /
