@@ -73,6 +73,7 @@ proc get_property {name obj} {
     return $::P($obj,$name)
 }
 proc _phys {cell pin} {
+    if {![info exists ::P($cell,LOCK_PINS)]} { return "A[expr {[string index $pin 1] + 1}]" }
     foreach m $::P($cell,LOCK_PINS) { lassign [split $m :] l p; if {$l eq $pin} { return $p } }
     return "?"
 }
@@ -81,6 +82,8 @@ proc _delay {cell pin} {
     set site $::P($cell,LOC)
     regexp {^([A-H])([56])LUT$} $bel -> x k
     if {[string match "xc7*" $::PART]} {
+        # grid truth: an unlocked LUT in slice column X1 is booked slow
+        if {![info exists ::P($cell,LOCK_PINS)] && [string match "SLICE_X1Y*" $site]} { return 0.302 }
         set other "$site/${x}5LUT"
         if {$k == 6 && [llength [get_cells -of_objects $other]] > 0} { return 0.302 }
         return 0.124
@@ -164,3 +167,19 @@ def test_start_run_lutarc(tmp_path):
     m = Pv.read_manifest(d)
     assert any(a.endswith("vivado/local_run/run_lutarc.tcl") for a in m["command_args"])
     assert "vivado/local_run/run_lutarc.tcl" in m["inputs_sha256"]
+
+
+def test_grid_tier(tmp_path):
+    import analyze_lutarc as L
+
+    script = MOCK + f'set argv [list grid {{{tmp_path}}} xc7a35tcpg236-1]\n' f'source {{{LOCAL / "run_lutarc.tcl"}}}\n'
+    r = subprocess.run(["tclsh"], input=script, text=True, capture_output=True, timeout=300)
+    assert r.returncode == 0, r.stderr[-3000:]
+    rows = list(csv.DictReader(open(tmp_path / "lutarc.csv")))
+    kinds = {x["kind"] for x in rows}
+    assert kinds == {"L6", "L6N"} and len(rows) == 80 * 6
+    assert all(x["lock"] == "" for x in rows if x["kind"] == "L6N")
+    md, table = L.analyse(tmp_path)
+    assert "(80 cases; per-case rows in lutarc_table.csv)" in md
+    assert "| L6 | 240 | 0 | 0.000 | - |" in md
+    assert "| L6N | 240 | 120 | 0.500 | X0-9:120/240 |" in md

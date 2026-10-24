@@ -77,6 +77,15 @@ impl_a35t_rest (both tier full:xgmii_tx,biriscv,neorv32,serv), guard_a35t_v5, gu
 
 ## LUT arc context (lutctx-1, prepared 2026-10-24)
 
+**Result (2026-10-24, 20261024T162409Z_lutctx_lutctx, Vivado rc 0, 57 min).** xc7a35t: 310 distinct LUT
+arcs on the 100 worst paths of aes, picorv32, sha256 (same implementations as run 6: periods and WNS
+identical), 116 at 0.295-0.348 ns. The timing-arc property of the cell instance equals the
+report_timing value in 310 of 310: the class belongs to the instance's arc, not to the path. No
+recorded property separates it (best single property INIT, purity 0.37 over groups of >= 5 arcs;
+best pair 0.42), and 5 of 153 configurations (REF, INIT, logical pin, physical pin, sibling, O5/O6)
+occur both slow and fast. xczu3eg: no arc >= 0.25 ns (control). Next: tier grid of run_lutarc.tcl
+(lutarc-2) varies location over the whole die and the pin lock, and records the input-net ROUTE.
+
 Question: which readable property of a LUT arc's context selects the 7-series 0.30 ns class, now
 that no isolated LUT reproduces it (lutarc-1)? run_lutctx.tcl implements aes, picorv32, sha256 as
 run 6 and records for every LUT arc of the 100 worst paths the cell (REF, INIT, BEL, site type,

@@ -21,6 +21,12 @@
 #
 # Usage (through start_run.py):  -tclargs <tier> <out_dir> [parts...]
 #   tier quick: kind L6 and L5S, SLICEL, letter A, first part only; full: everything.
+#   tier grid (lutarc-2): a LUT6 (XOR of six flip-flops) on about GRID_N slices spread over the
+#     whole die, alternately with LOCK_PINS I0:A1..I5:A6 (L6) and with no pin lock (L6N, the
+#     router chooses the physical pins, as in a normal design). Question: lutctx-1 found that the
+#     0.30 ns arcs are a property of the LUT instance (timing-arc property = report value), not
+#     selected by INIT, pin, sibling or output, but concentrated in some regions; every isolated
+#     LUT of lutarc-1 had LOCK_PINS. Here location and pin lock are varied over the die.
 # Default parts: xc7a35tcpg236-1 xczu3eg-sbva484-1-i.
 # Outputs: lutarc.csv (one row per LUT input), lutarc_<part>.v, run_info.txt, events.jsonl
 
@@ -37,24 +43,26 @@ log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: lutarc-1"
-ev driver_start script [file tail [info script]] script_version lutarc-1 tier $tier parts $parts
+log "script_version: lutarc-2"
+ev driver_start script [file tail [info script]] script_version lutarc-2 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
 source [file join $here lib_paths.tcl]
 
 set PERIOD 10.0
-set KINDS   [expr {$tier eq "full" ? {L6 L6R L5 L5S S5} : {L6 L5S}}]
+set KINDS   [expr {$tier eq "full" ? {L6 L6R L5 L5S S5} : ($tier eq "grid" ? {L6 L6N} : {L6 L5S})}]
+set GRID_N 800
 set STYPES  [expr {$tier eq "full" ? {SLICEL SLICEM} : {SLICEL}}]
 set LETTERS [expr {$tier eq "full" ? {A D} : {A}}]
-if {$tier ne "full"} { set parts [lrange $parts 0 0] }
+if {$tier ni {full grid}} { set parts [lrange $parts 0 0] }
 set ARC_PROPS {DELAY_SLOW_MAX_RISE DELAY_SLOW_MAX_FALL DELAY_FAST_MAX_RISE DELAY_FAST_MAX_FALL}
 
 # kind -> {cell ref, number of inputs, BEL suffix of the cell, lock, sibling (0/1)}
 set KIND_DEF {
     L6  {LUT6 6 6LUT {I0:A1 I1:A2 I2:A3 I3:A4 I4:A5 I5:A6} 0}
     L6R {LUT6 6 6LUT {I0:A6 I1:A5 I2:A4 I3:A3 I4:A2 I5:A1} 0}
+    L6N {LUT6 6 6LUT {} 0}
     L5  {LUT5 5 6LUT {I0:A1 I1:A2 I2:A3 I3:A4 I4:A5} 0}
     L5S {LUT5 5 6LUT {I0:A1 I1:A2 I2:A3 I3:A4 I4:A5} 1}
     S5  {LUT5 5 5LUT {I0:A1 I1:A2 I2:A3 I3:A4 I4:A5} 1}
@@ -77,6 +85,27 @@ proc plan_cases {sites_by_type} {
                 lappend cases [list "${k}_${st}_${l}" $k $st $l $s]
             }
         }
+    }
+    return $cases
+}
+
+# tier grid: every k-th slice of the device in (X, Y) order, kinds alternating
+proc plan_grid {sites_by_type} {
+    global GRID_N KINDS
+    set all [concat [dict get $sites_by_type SLICEL] [dict get $sites_by_type SLICEM]]
+    set keyed {}
+    foreach s $all { if {[regexp {^SLICE_X(\d+)Y(\d+)$} $s -> x y]} { lappend keyed [list [format %05d%05d $x $y] $s] } }
+    set keyed [lsort -index 0 $keyed]
+    set k [expr {max(1, [llength $keyed] / $GRID_N)}]
+    set cases {}
+    set i 0
+    for {set j 0} {$j < [llength $keyed]} {incr j $k} {
+        set s [lindex $keyed $j 1]
+        set kind [lindex $KINDS [expr {$i % [llength $KINDS]}]]
+        set st [expr {[lsearch -exact [dict get $sites_by_type SLICEM] $s] >= 0 ? "SLICEM" : "SLICEL"}]
+        regexp {^SLICE_(X\d+Y\d+)$} $s -> xy
+        lappend cases [list "${kind}_$xy" $kind $st A $s]
+        incr i
     }
     return $cases
 }
@@ -145,7 +174,8 @@ proc sibling_used {site bel} {
 
 set csv [open [file join $out_dir lutarc.csv] w]
 puts $csv [join {part case kind site_type letter site_req site bel_req bel lock cell ref logical_pin bel_pin
-                 sibling_used slow_max_rise_ns slow_max_fall_ns fast_max_rise_ns fast_max_fall_ns report_arc report_delay_ns} ,]
+                 sibling_used slow_max_rise_ns slow_max_fall_ns fast_max_rise_ns fast_max_fall_ns report_arc report_delay_ns
+                 in_route} ,]
 
 ev plan phase parts units [llength $parts]
 foreach p $parts {
@@ -166,7 +196,7 @@ foreach p $parts {
             dict lappend by [get_property SITE_TYPE $s] $s
         }
         foreach st {SLICEL SLICEM} { dict set by $st [lsort -dictionary [dict get $by $st]] }
-        set cases [plan_cases $by]
+        set cases [expr {$tier eq "grid" ? [plan_grid $by] : [plan_cases $by]}]
         log "  cases: [llength $cases]"
         set vfile [file join $out_dir "lutarc_$p.v"]
         gen_top $vfile $cases
@@ -179,7 +209,7 @@ foreach p $parts {
             lassign $c name kind st letter site
             lassign [dict get $KIND_DEF $kind] ref n bel lock sib
             set cell [get_cells lut_$name]
-            set_property LOCK_PINS $lock $cell
+            if {$lock ne ""} { set_property LOCK_PINS $lock $cell }
             set_property BEL "${letter}${bel}" $cell
             set_property LOC $site $cell
             if {$sib} {
@@ -210,6 +240,10 @@ foreach p $parts {
                 set row [list $p $name $kind $st $letter $site $loc "${letter}${bel}" $gbel [_csv_escape $lock] lut_$name $ref I$k $bp $sb]
                 foreach v [arc_props lut_$name I$k] { lappend row $v }
                 foreach v [report_arc lut_$name I$k] { lappend row $v }
+                # routing of the input net (ROUTE property, UG912): the last nodes reach this pin
+                set rt ""
+                catch {set rt [string trim [regsub -all {\s+} [get_property ROUTE [get_nets -quiet -of_objects $pin]] " "]]}
+                lappend row [_csv_escape $rt]
                 puts $csv [join $row ,]
                 incr nrow
             }
@@ -226,6 +260,7 @@ foreach p $parts {
                     set row [list $p "${name}_sib" "${kind}_sib" $st $letter $site $sloc "${letter}${other}" $sbel "I0:A1 I1:A2" sib_$name LUT2 I$k $bp [sibling_used $sloc $sbel]]
                     foreach v [arc_props sib_$name I$k] { lappend row $v }
                     foreach v [report_arc sib_$name I$k] { lappend row $v }
+                    lappend row ""
                     puts $csv [join $row ,]
                     incr nrow
                 }

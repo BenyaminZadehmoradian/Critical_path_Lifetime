@@ -2,7 +2,7 @@
 
     python3 vivado/local_run/analyze_lutctx.py <lutctx study dir>
 
-A LUT arc is 'slow' if report_timing books it at >= 0.25 ns (7 series; the classes of run 6 are
+Each distinct arc (cell, input pin) is counted once. A LUT arc is 'slow' if report_timing books it at >= 0.25 ns (7 series; the classes of run 6 are
 ~0.124, 0.14-0.25 and ~0.30 ns). For every recorded property (and for every pair of them) the arcs
 are grouped by value; a property is a selector if every group is pure (all slow or none slow) and
 holds at least 5 arcs (so that a property with one value per arc does not separate trivially).
@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import csv
 import itertools
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -27,7 +28,7 @@ SLOW = 0.25
 MIN_GROUP = 5     # a group counts as pure only with at least this many arcs (no trivial singletons)
 FEATURES = ["design", "ref", "init", "bel", "site_type", "sibling_used", "out_bel_pin", "in_pin", "bel_pin",
             "prev_ref", "prev_pin", "prev_same_site", "in_net_fanout", "out_net_fanout", "out_site_pin",
-            "out_route_head", "next_ref", "next_pin", "next_same_site", "sense", "report_edge"]
+            "out_route_head", "next_ref", "next_pin", "next_same_site", "sense", "report_edge", "x_bin", "y_bin"]
 
 
 def _f(x):
@@ -38,8 +39,15 @@ def _f(x):
 
 
 def load(study: Path) -> list[dict]:
+    """One row per distinct arc (part, design, cell, input pin): the same LUT lies on many of the
+    worst paths and would otherwise be counted once per path."""
     rows = []
+    seen = set()
     for r in csv.DictReader(open(study / "lutctx.csv", newline="")):
+        key = (r["part"], r["design"], r["cell"], r["in_pin"])
+        if key in seen:
+            continue
+        seen.add(key)
         d = _f(r["report_delay_ns"])
         if d is None:
             v = [x for x in (_f(r["slow_max_rise_ns"]), _f(r["slow_max_fall_ns"])) if x is not None]
@@ -51,6 +59,13 @@ def load(study: Path) -> list[dict]:
         # LUT input position only, without the index of the next pin's bus (CARRY4/S[2] -> S)
         r["next_pin"] = r["next_pin"].split("[")[0]
         r["prev_pin"] = r["prev_pin"].split("[")[0]
+        # slice output pin without the site coordinates (SLICE_X4Y5/CMUX -> CMUX)
+        r["out_site_pin"] = re.sub(r"^SLICE_X\d+Y\d+/", "", r["out_site_pin"])
+        m = re.match(r"SLICE_X(\d+)Y(\d+)", r["site"])
+        r["x_bin"] = str(int(m.group(1)) // 10 * 10) if m else "?"
+        r["y_bin"] = str(int(m.group(2)) // 50 * 50) if m else "?"
+        arc = [x for x in (_f(r["slow_max_rise_ns"]), _f(r["slow_max_fall_ns"])) if x is not None]
+        r["arc_eq_report"] = bool(arc) and abs(max(arc) - d) < 1e-6
         rows.append(r)
     return rows
 
@@ -73,8 +88,17 @@ def analyse(study: Path) -> tuple[str, list[list]]:
         pr = [r for r in rows if r["part"] == part]
         n_slow = sum(r["slow"] for r in pr)
         bad = sum(1 for r in pr if r.get("order_ok") not in ("1", "True", "true"))
+        same = sum(1 for r in pr if r["arc_eq_report"])
+        # identical cell configuration, different class
+        cfg = defaultdict(set)
+        for r in pr:
+            cfg[(r["ref"], r["init"], r["in_pin"], r["bel_pin"], r["sibling_used"], r["out_bel_pin"])].add(r["slow"])
+        conflict = sum(1 for v in cfg.values() if len(v) == 2)
         lines += [f"## {part}", "",
-                  f"{len(pr)} LUT arcs on the worst paths, {n_slow} at >= {SLOW} ns "
+                  f"Timing-arc property equal to the report_timing value in {same} of {len(pr)} distinct arcs; "
+                  f"configurations (REF, INIT, logical pin, physical pin, sibling, O5/O6) that occur both slow and "
+                  f"fast: {conflict} of {len(cfg)}.", "",
+                  f"{len(pr)} distinct LUT arcs on the worst paths, {n_slow} at >= {SLOW} ns "
                   f"({100 * n_slow / len(pr):.1f} %); rows with unexpected path pin order: {bad}.", ""]
         by_delay = defaultdict(int)
         for r in pr:
