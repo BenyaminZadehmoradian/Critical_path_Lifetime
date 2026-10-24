@@ -75,6 +75,35 @@ started. Restart 11:06 local: `run_campaign.py --no-smoke --jobs 2 --only res_zy
 res_zynq7 res_artixusp ulm_z7010 ulm_z7020 ulm_a35t act_zu3eg`, plus one chain impl_zu3eg_rest,
 impl_a35t_rest (both tier full:xgmii_tx,biriscv,neorv32,serv), guard_a35t_v5, guard_zu3eg_v5.
 
+## Plan 2026-10-24: studies S1-S12 (activity-12, lutarc-3, ulmro-3; prepared 2026-10-24)
+
+Definitions, sources and validity checks: `docs/STUDY_PLAN_2026-10-24.md`. One command starts
+S1, S3-S11 (each its own study directory, manifest and tier; at most `--jobs` at a time) and runs
+each study's analyses after Vivado exits:
+
+    python3 vivado/local_run/run_campaign.py --plan 2026-10-24 --list
+    python3 vivado/local_run/run_campaign.py --plan 2026-10-24 --jobs 2 [--only lutgrid power_a35t ...]
+
+Log `runs/PLAN_<stamp>.log`, record `runs/PLAN_<stamp>.json`, table `runs/PLAN_<stamp>.md`.
+
+| ID | label(s) | driver / tier | analyses |
+|---|---|---|---|
+| S1 | lutgrid | run_lutarc.tcl `grid` (LUT6 over the die, LOCK_PINS vs unlocked) | analyze_lutarc.py |
+| S2 | – (analysis only) | analyze_aged.py weight models static, wp224, sobas, naouss_worst, naouss_mean -> aged_weights.csv | re-run on every activity study |
+| S3 | mix_a35t, mix_zu3eg | run_activity.tcl `mix` (ACTIVE_PERCENT 10/50/90 within MIX_NS windows) | analyze_activity.py, analyze_aged.py |
+| S4 | mit_a35t, mit_zu3eg | `mitigate` (idle_toggle; keepalive KEEPALIVE_N 64..1024) | same |
+| S5 | act6_a35t, act6_zu3eg | `workload:sha512,chacha,blake2s` | same |
+| S6 | seeds_*, simlen_* | `seeds` (SEED generic, 5 seeds), `simlen` (50-800 us) | same |
+| S7/S8 | power_a35t, power_zu3eg | `power`: vectorless and SAIF (`read_saif -strip_path`) power at ambient 25/50/85 degC, `report_switching_activity` | + analyze_power.py |
+| S9 | volt_lut, volt_ulm | run_lutarc.tcl `full`, run_ulmro.tcl `quick` on part patterns (`get_parts`): every speed grade / VCCINT option | analyze_lutarc.py, analyze_ulmro.py |
+| S10 | clock_a35t, clock_zu3eg | `clock`: clock from a global buffer (HD.CLK_SRC), setup and hold paths with `-path_type full_clock_expanded` | + analyze_clock.py |
+| S11 | kpaths_a35t, kpaths_zu3eg | `kpaths` (K_REPORT 1000) | analyze_activity.py, analyze_aged.py |
+| S12 | – (analysis only) | scripts/exposure_elements.py over the activity studies -> results/cross/2026-10/S12_exposure.csv | – |
+
+Activity tiers can name designs (`workload:sha512,chacha`); bus-only tiers leave picorv32 out.
+Each xsim generic (WORKLOAD, ACTIVE_PERCENT, KEEPALIVE_N, SEED) is checked in the elaborated
+snapshot before the SAIF is used (as in activity-10).
+
 ## LUT arc context (lutctx-1, prepared 2026-10-24)
 
 **Result (2026-10-24, 20261024T162409Z_lutctx_lutctx, Vivado rc 0, 57 min).** xc7a35t: 310 distinct LUT

@@ -43,9 +43,17 @@ log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: lutarc-2"
-ev driver_start script [file tail [info script]] script_version lutarc-2 tier $tier parts $parts
+log "script_version: lutarc-3"
+ev driver_start script [file tail [info script]] script_version lutarc-3 tier $tier parts $parts
 
+# a part argument with '*' is a pattern (study S9: every speed grade / VCCINT option of a device)
+set _exp {}
+foreach p $parts {
+    if {[string first "*" $p] >= 0} { foreach q [lsort [get_parts -quiet $p]] { lappend _exp $q } } else { lappend _exp $p }
+}
+set parts $_exp
+if {![llength $parts]} { error "no installed part matches the part arguments" }
+log "parts (expanded): $parts"
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
 source [file join $here lib_paths.tcl]

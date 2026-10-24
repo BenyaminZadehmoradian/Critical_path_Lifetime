@@ -183,3 +183,32 @@ def test_grid_tier(tmp_path):
     assert "(80 cases; per-case rows in lutarc_table.csv)" in md
     assert "| L6 | 240 | 0 | 0.000 | - |" in md
     assert "| L6N | 240 | 120 | 0.500 | X0-9:120/240 |" in md
+
+
+def test_part_glob(tmp_path):
+    """S9: a part argument with '*' is expanded with get_parts (here mocked to two speed grades)."""
+    import analyze_lutarc as L
+
+    mock = MOCK + 'proc get_parts {args} { return {xczu3eg-sbva484-2LV-e xczu3eg-sbva484-1-i} }\n'
+    script = mock + f'set argv [list full {{{tmp_path}}} xczu3eg-sbva484-*]\n' f'source {{{LOCAL / "run_lutarc.tcl"}}}\n'
+    r = subprocess.run(["tclsh"], input=script, text=True, capture_output=True, timeout=300)
+    assert r.returncode == 0, r.stderr[-3000:]
+    info = (tmp_path / "run_info.txt").read_text()
+    assert "parts (expanded): xczu3eg-sbva484-1-i xczu3eg-sbva484-2LV-e" in info
+    rows = list(csv.DictReader(open(tmp_path / "lutarc.csv")))
+    assert {x["part"] for x in rows} == {"xczu3eg-sbva484-1-i", "xczu3eg-sbva484-2LV-e"}
+    L.analyse(tmp_path)
+
+
+def test_plan_2026_10_24():
+    import run_campaign as C
+
+    labels = [s[0] for s in C.PLAN_2026_10_24]
+    assert len(labels) == len(set(labels))
+    tiers = {s[5].split(":")[0] for s in C.PLAN_2026_10_24}
+    assert tiers <= {"grid", "full", "quick", "mix", "mitigate", "workload", "seeds", "simlen", "power", "clock", "kpaths"}
+    for s in C.PLAN_2026_10_24:
+        assert s[1] in C.ANALYSES or s[6]
+        for script in s[6]:
+            assert (LOCAL / script).exists(), script
+    assert C.main(["--plan", "2026-10-24", "--list"]) == 0

@@ -47,6 +47,46 @@ import provenance as PV  # noqa: E402
 KAPPA = 1.56
 R_MID = 0.57
 W_DYN = (1.0, 0.1)
+
+# ---- weight models of the dynamic-stress sensitivity (study S2, docs/STUDY_PLAN_2026-10-24.md)
+# w(v): ageing weight of an element whose net has static probability v (None = no SAIF: 1).
+# Naouss, Alghoul, Saadi, Marc, MR 186 (2026) 116314, Eq. 14 + Table 3 (65 nm Cyclone III, 1.8 V,
+# 316 K, 25 Hz, duty 0..1): rise/fall shift at T hours; evaluated at 3000 h (their data span).
+# Normalised to the larger of its two static values (duty 0 or 1), as g is the DC0/DC1 envelope.
+NAOUSS = dict(n=0.28874, A=-0.0996598, B=-0.0189055, C=-0.0976401, D=0.0629631,
+              E=-0.0805948, F=0.0504944, G=-0.099185, H=-0.0184892, X=0.0286882, Y=0.0683652)
+
+
+def naouss_shift(alpha: float, T: float = 3000.0) -> tuple[float, float]:
+    """(rise, fall) delay shift in ps, Naouss 2026 Eq. 14."""
+    c = NAOUSS
+    n = c["n"]
+    a, b = alpha * T, (1 - alpha) * T
+    v = (a ** n, a ** (2 * n), T ** n, b ** n, b ** (2 * n))
+    rise = c["E"] * v[0] + c["F"] * v[1] + c["X"] * v[2] + c["A"] * v[3] + c["B"] * v[4]
+    fall = c["G"] * v[0] + c["H"] * v[1] + c["Y"] * v[2] + c["C"] * v[3] + c["D"] * v[4]
+    return rise, fall
+
+
+_NW = max(max(naouss_shift(0.0)), max(naouss_shift(1.0)))
+_NM = max(sum(naouss_shift(0.0)), sum(naouss_shift(1.0)))
+
+
+def _binary(wdyn):
+    return lambda v: 1.0 if v is None or v <= A.SP_STATIC or v >= 1 - A.SP_STATIC else wdyn
+
+
+WEIGHT_MODELS = {
+    "static": lambda v: 1.0,
+    # Xilinx WP224 v1.1 (2005, 90 nm): static stress shifts Vth ~10x more than dynamic stress
+    "wp224": _binary(0.1),
+    # Sobas 2023 thesis p.156 (16 nm UltraScale+): dynamic stress degrades about 3x less
+    "sobas": _binary(1.0 / 3.0),
+    # Naouss 2026 Eq. 14, worst of the two edges, continuous in the duty (static probability)
+    "naouss_worst": lambda v: 1.0 if v is None else max(naouss_shift(min(max(v, 0.0), 1.0))) / _NW,
+    # Naouss 2026 Eq. 14, mean of the two edges (a path alternates rise and fall)
+    "naouss_mean": lambda v: 1.0 if v is None else sum(naouss_shift(min(max(v, 0.0), 1.0))) / _NM,
+}
 PIN_7S_SLOW = {"A1": 0.528, "A2": 0.533, "A3": 0.303, "A4": 0.282, "A5": 0.061, "A6": 0.0}
 
 
@@ -133,7 +173,7 @@ def path_ageing(els, sps, bp, fam, wdyn):
             if fam == "7s" and nxt and nxt["kind"] == "cell" and nxt["ref"].startswith("LUT"):
                 pin = min(PIN_7S_SLOW.get(bp.get(nxt.get("in_pin") or "", "?"), 0.0), d)
             v = sps.get(A._norm(e["net"]))
-            w = 1.0 if static(v) else wdyn
+            w = wdyn(v) if callable(wdyn) else (1.0 if static(v) else wdyn)
             n_all += 1
             n_static += static(v)
             tot += aR * w * (d - pin) + aL * w * pin
@@ -141,19 +181,23 @@ def path_ageing(els, sps, bp, fam, wdyn):
             # a cell is stressed like its output net (the next net element)
             nxt = next((x for x in els[i + 1:] if x["kind"] == "net"), None)
             v = sps.get(A._norm(nxt["net"])) if nxt else None
-            w = 1.0 if static(v) else wdyn
+            w = wdyn(v) if callable(wdyn) else (1.0 if static(v) else wdyn)
             tot += aL * w * d
     return tot, n_static, n_all
 
 
-def analyse(study: Path):
+def analyse(study: Path, sp_override: dict | None = None):
+    """sp_override: {(design, path_index): {net: SP}} replacing the SAIF values (analyze_power.py)."""
     sp, belpin, slack, part, period = load(study)
+    if sp_override is not None:
+        sp = defaultdict(dict, sp_override)
     lines = [f"# Aged static timing of the reported paths ({study.name})", "",
              f"kappa {KAPPA}, r {R_MID}, g 7s {G['7s']:.4f} / UltraScale+ {G['usp']:.4f}, f_RO 7s {F_RO['7s']} / UltraScale+ {F_RO['usp']}, "
              f"dynamic weight {W_DYN[1]} (Xilinx WP224).", "",
              "| design | part | period ns | paths | WNS fresh | aged WNS, all static | aged WNS, activity | margin static | margin activity | "
              "ageing removed by activity | worst path changes (static / activity) | static share of path nets |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    weights = [["design", "part", "period_ns", *[f"margin_{m}" for m in WEIGHT_MODELS]]]
     table = [["design", "part", "period_ns", "paths", "wns", "aged_wns_static", "aged_wns_activity", "margin_static",
               "margin_activity", "removed_share", "worst_changes_static", "worst_changes_activity", "static_share"]]
     for f in sorted((study / "reports").glob("des_*_Slow.txt")):
@@ -177,7 +221,8 @@ def analyse(study: Path):
                 ag.append(t)
             ns += s_
             na += a_
-            res.append((idx, slack[(d, idx)], ag[0], ag[1]))
+            mod = {m: path_ageing(els, sps, bp, fam, fn)[0] for m, fn in WEIGHT_MODELS.items()}
+            res.append((idx, slack[(d, idx)], ag[0], ag[1], mod))
         if not res:
             continue
         wns = min(r[1] for r in res)
@@ -194,19 +239,35 @@ def analyse(study: Path):
                      f"{ns / na if na else float('nan'):.2f} |")
         table.append([d, part[d], P, len(res), wns, aged_s, aged_a, ms, ma, rem, int(ws != worst0), int(wa != worst0),
                       ns / na if na else ""])
+        wrow = [d, part[d], P]
+        for m in WEIGHT_MODELS:
+            aged_m = min(r[1] - r[4][m] for r in res)
+            wrow.append((wns - aged_m) / P)
+        weights.append(wrow)
     lines += ["", "margin = (WNS - aged WNS) / period: the clock-period increase that keeps these paths timed after",
               "20 years at 100 degC and the maximum supply; compare with the flat kappa*g (7 series 5.21 %, UltraScale+ 1.93 %).", ""]
-    return "\n".join(lines), table
+    lines += ["## Dynamic-stress weight models (study S2)", "",
+              "static: every element 1; wp224: 0.1 for non-static nets (Xilinx WP224, 90 nm); sobas: 1/3 (Sobas 2023 p.156, 16 nm);",
+              "naouss_worst / naouss_mean: Naouss et al. 2026 Eq. 14 (65 nm, 1.8 V, 3000 h) as a continuous function of the",
+              "net's static probability, worst edge / mean of the edges, normalised to the larger static value. Out-of-node",
+              "models are a sensitivity, not a calibration.", "",
+              "| design | part | " + " | ".join(WEIGHT_MODELS) + " |", "|---|---|" + "---|" * len(WEIGHT_MODELS)]
+    for w in weights[1:]:
+        lines.append(f"| {w[0]} | {w[1]} | " + " | ".join(f"{100 * x:.2f} %" for x in w[3:]) + " |")
+    lines.append("")
+    return "\n".join(lines), table, weights
 
 
 def main(argv=None) -> int:
     argv = argv or sys.argv
     sd = Path(argv[1])
-    text, table = analyse(sd)
+    text, table, weights = analyse(sd)
     target = PV.analysis_target(sd, "SUMMARY_aged.md")
     target.write_text(PV.stamp(sd) + "\n" + text, encoding="utf-8")
     with open(target.with_name("aged_table.csv"), "w", newline="") as fh:
         csv.writer(fh).writerows(table)
+    with open(target.with_name("aged_weights.csv"), "w", newline="") as fh:
+        csv.writer(fh).writerows(weights)
     print("wrote", target)
     print(text)
     return 0

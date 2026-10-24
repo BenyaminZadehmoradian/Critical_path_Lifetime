@@ -1,0 +1,4 @@
+study,design,part,paths,share_LUT,share_CARRY,share_FF,share_MUXF,share_DSP,share_RAMB,share_other,share_net,margin_all_static,margin_uncharacterised_not_ageing
+results_run6,aes,xc7a35tcpg236-1,100,0.1294,0.0,0.0493,0.0,0.0,0.0,0.0,0.8213,0.04146,0.04146
+results_run6,picorv32,xc7a35tcpg236-1,100,0.1755,0.0048,0.0849,0.0,0.0,0.0,0.0,0.7348,0.04144,0.04144
+results_run6,sha256,xc7a35tcpg236-1,100,0.1133,0.1571,0.0512,0.0,0.0,0.0,0.0,0.6784,0.04815,0.03333

@@ -15,10 +15,10 @@
 # Usage (repository root, Vivado + xsim on the PATH), through start_run.py:
 #   python3 vivado/local_run/start_run.py activity --tier quick|full --purpose "..."
 #   tier quick -> aes only;  full -> picorv32, aes, sha256
-#   tier workload (activity-9, activity-11: own xsim.dir per simulation) -> the three designs, each implemented once and simulated under
+#   tier workload (activity-9, activity-12: own xsim.dir per simulation) -> the three designs, each implemented once and simulated under
 #     three workloads (random = the run-6 workload, constant, idle; see tb/tb_bus_activity.v and
 #     tb/make_picorv32_firmware.py). Rows and sim dirs are labelled <design>.<workload>.
-#   tier timing (activity-11) -> the three designs, each implemented once and simulated with the
+#   tier timing (activity-12) -> the three designs, each implemented once and simulated with the
 #     run-6 workload twice: functional netlist (write_verilog -mode funcsim, zero delay) and
 #     timing netlist with the slow-corner SDF (write_verilog -mode timesim -sdf_anno, write_sdf;
 #     xelab -maxdelay and the transport/pulse options of Vivado's own post-implementation timing
@@ -45,6 +45,9 @@ set here [file dirname [file normalize [info script]]]
 source [file join $here .. export_timing_paths.tcl]
 
 set tier    [expr {[llength $argv] > 0 ? [lindex $argv 0] : "quick"}]
+# <tier>:<design>,<design> restricts the designs (e.g. workload:sha512,chacha,blake2s)
+set DESIGN_SEL {}
+if {[regexp {^([a-z]+):(.+)$} $tier -> tname dsel]} { set tier $tname; set DESIGN_SEL [split $dsel ,] }
 set out_dir [expr {[llength $argv] > 1 ? [lindex $argv 1] : [file join $here activity]}]
 set parts   [expr {[llength $argv] > 2 ? [lrange $argv 2 end] : {xc7a35tcpg236-1}}]
 file mkdir $out_dir
@@ -55,8 +58,8 @@ log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: activity-11"
-ev driver_start script [file tail [info script]] script_version activity-11 tier $tier parts $parts
+log "script_version: activity-12"
+ev driver_start script [file tail [info script]] script_version activity-12 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -64,6 +67,7 @@ source [file join $here lib.tcl]
 set K_REPORT 100
 set P0 10.0
 set SIM_US 200         ;# simulated time; the testbenches loop forever (no $finish)
+set EXTRA_GENERICS {}  ;# bus testbenches: ACTIVE_PERCENT / KEEPALIVE_N / SEED of the current variant
 set TB [file join $here tb]
 
 # ---------------------------------------------------------------- simulation
@@ -71,7 +75,7 @@ set TB [file join $here tb]
 # Returns the SAIF file path, or "" on failure (logged).
 if {[info procs run_xsim] eq ""} {
 proc run_xsim {design top tbmod tbfiles simdir period_ns} {
-    global SIM_US here WORKLOAD SIMMODE
+    global SIM_US here WORKLOAD SIMMODE EXTRA_GENERICS
     # All paths absolute: the simulator steps run with the sim dir as working directory (below).
     set simdir [file normalize $simdir]
     set tbfiles [lmap f $tbfiles {file normalize $f}]
@@ -95,11 +99,13 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
     set half [format %.3f [expr {$period_ns / 2.0}]]
     # only the picorv32 testbench has a FIRMWARE generic (xelab rejects unknown generics)
     # WORKLOAD "" (tiers quick/full) leaves the commands exactly as in activity-8
-    set fwfile [dict get {"" firmware.hex random firmware.hex constant firmware_const.hex idle firmware_idle.hex} $WORKLOAD]
+    set fwmap {"" firmware.hex random firmware.hex constant firmware_const.hex idle firmware_idle.hex}
+    set fwfile [expr {[dict exists $fwmap $WORKLOAD] ? [dict get $fwmap $WORKLOAD] : "firmware.hex"}]
     set fw [expr {$tbmod eq "tb_picorv32_activity" ? [list -generic_top "FIRMWARE=[file normalize [file join $here tb $fwfile]]"] : {}}]
     if {$tbmod ne "tb_picorv32_activity" && $WORKLOAD ne ""} {
-        lappend fw -generic_top "WORKLOAD=[dict get {random 0 constant 1 idle 2} $WORKLOAD]"
+        lappend fw -generic_top "WORKLOAD=[dict get $::WL_CODE $WORKLOAD]"
     }
+    if {$tbmod ne "tb_picorv32_activity"} { foreach g $EXTRA_GENERICS { lappend fw -generic_top $g } }
     set saif [file join $simdir activity.saif]
     set batch [file join $simdir sim.tcl]
     set fh [open $batch w]
@@ -159,9 +165,10 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
     # workload generic (xsim prints overridden generics in the scope name; WORKLOAD=0 is the default).
     set lfh [open [file join $simdir step3_xsim.log] r]; set xlog [read $lfh]; close $lfh
     set want [list "${tbmod}(CLK_HALF_PERIOD="]
-    if {$WORKLOAD ne "" && $tbmod ne "tb_picorv32_activity" && $WORKLOAD ne "random"} {
-        lappend want "WORKLOAD=[dict get {constant 1 idle 2} $WORKLOAD]"
+    if {$WORKLOAD ne "" && $tbmod ne "tb_picorv32_activity" && [dict get $::WL_CODE $WORKLOAD] != 0} {
+        lappend want "WORKLOAD=[dict get $::WL_CODE $WORKLOAD]"
     }
+    if {$tbmod ne "tb_picorv32_activity"} { foreach g $EXTRA_GENERICS { lappend want $g } }
     if {$tbmod eq "tb_picorv32_activity"} { lappend want "$fwfile\"" }
     set top_line ""
     regexp {SCOPES_TOP: (/[^\n]*)} $xlog -> top_line
@@ -216,18 +223,148 @@ proc net_type {net} {
     return $t
 }
 
+# ---------------------------------------------------------------- S7/S8: power, vectorless, Tj
+# Vectorless first (UG907 "Vectorless Power Analysis": Vivado's default input activity propagated
+# through the netlist), then the SAIF of this simulation (read_saif, UG835), each at three ambient
+# temperatures (set_operating_conditions -ambient_temp; Tj from Vivado's thermal model, UG907
+# "Junction Temperature"). The switching activity Vivado assigns to the nets of the K worst paths is
+# written with report_switching_activity for the comparison with the SAIF (analyze_power.py).
+set AMBIENTS {25 50 85}
+proc power_value {text label} {
+    if {[regexp "\\|\\s*${label}\\s*\\|\\s*(\[0-9.\]+)" $text -> v]} { return $v }
+    return ""
+}
+proc power_analysis {label tbmod saif paths} {
+    global out_dir K_REPORT AMBIENTS
+    set pnets {}
+    set i 0
+    foreach pth $paths {
+        if {$i >= $K_REPORT} { break }
+        foreach n [get_nets -quiet -of_objects $pth] { lappend pnets $n }
+        incr i
+    }
+    set pnets [lsort -unique $pnets]
+    set pf [open [file join $out_dir power.csv] a]
+    foreach mode {vectorless saif} {
+        if {$mode eq "saif"} {
+            if {$saif eq ""} { log "  power: no SAIF, mode saif skipped"; break }
+            # xsim names the top instance "tb_x(CLK_HALF_PERIOD=...)" (escaped), which read_saif
+            # cannot match (run-6 smoke test 4): a copy with the plain module name is read instead
+            set fh [open $saif r]; set t [read $fh]; close $fh
+            regsub {\(INSTANCE\s+([A-Za-z0-9_]+)\\\([^\n]*} $t "(INSTANCE  \\1" t
+            set clean [file join [file dirname $saif] activity_plain.saif]
+            set fh [open $clean w]; puts -nonewline $fh $t; close $fh
+            if {[catch {set r [read_saif -strip_path "$tbmod/dut" $clean]} err]} {
+                log "  read_saif failed: $err"
+                break
+            }
+            log "  read_saif ($label): [string range [regsub -all {\s+} $r { }] 0 300]"
+        }
+        foreach amb $AMBIENTS {
+            if {[catch {set_operating_conditions -ambient_temp $amb} err]} { log "  set_operating_conditions failed: $err" }
+            set rf [file join $out_dir reports "power_${label}_${mode}_${amb}C.txt"]
+            if {[catch {report_power -file $rf} err]} { log "  report_power failed: $err"; continue }
+            set fh [open $rf r]; set t [read $fh]; close $fh
+            puts $pf [join [list $label $mode $amb [power_value $t "Total On-Chip Power \\(W\\)"] \
+                [power_value $t "Dynamic \\(W\\)"] [power_value $t "Device Static \\(W\\)"] \
+                [power_value $t "Junction Temperature \\(C\\)"]] ,]
+        }
+        set sw [file join $out_dir reports "swact_${label}_${mode}.txt"]
+        if {[catch {report_switching_activity -static_probability -signal_rate -file $sw $pnets} err]} {
+            log "  report_switching_activity failed: $err"
+        }
+    }
+    close $pf
+    log "  power: [llength $pnets] path nets, ambient $AMBIENTS"
+}
+
+# ---------------------------------------------------------------- S10: clock tree and hold
+# HD.CLK_SRC on the clock port (UG905, out-of-context designs) makes Vivado route the clock from a
+# global buffer site, so the timing contains a clock tree; setup and hold reports with the clock
+# paths expanded (report_timing -path_type full_clock_expanded) are kept for analyze_clock.py.
+proc clock_source_site {} {
+    foreach t {BUFGCTRL BUFGCE} {
+        set s [lindex [lsort -dictionary [get_sites -quiet -filter "SITE_TYPE == $t"]] 0]
+        if {$s ne ""} { return $s }
+    }
+    return ""
+}
+proc clock_reports {label part period} {
+    global K_REPORT out_dir
+    foreach c {Slow Fast} { config_timing_corners -corner $c -delay_type min_max }
+    set hf [open [file join $out_dir hold_paths.csv] a]
+    foreach {kind opt} {setup -setup hold -hold} {
+        set ps [get_timing_paths $opt -max_paths 2000 -nworst 1]
+        set rpt ""
+        set i 0
+        foreach p $ps {
+            if {$kind eq "hold"} { puts $hf "$label,$part,$period,$i,[get_property SLACK $p],[get_property CORNER $p]" }
+            if {$i < $K_REPORT} {
+                append rpt "#### path $i\n" [report_timing -of_objects $p -path_type full_clock_expanded -return_string] "\n"
+            }
+            incr i
+        }
+        write_text "clk_${kind}_${label}.txt" $rpt
+        log "  clock: $kind [llength $ps] paths, worst slack [expr {[llength $ps] ? [get_property SLACK [lindex $ps 0]] : {}}]"
+    }
+    close $hf
+    select_corner Slow
+}
+
 # ---------------------------------------------------------------- designs
 set D [file join $here designs]
 proc vfiles {dir} { return [lsort [glob -nocomplain -directory $dir *.v]] }
 # name top tb_module tb_files
-set designs [list \
+set ALL_DESIGNS [list \
     [list aes      aes      tb_aes                [list [file join $TB tb_bus_activity.v]]] \
     [list picorv32 picorv32 tb_picorv32_activity [list [file join $TB tb_picorv32_activity.v]]] \
     [list sha256   sha256   tb_sha256             [list [file join $TB tb_bus_activity.v]]] \
+    [list sha512   sha512   tb_sha512             [list [file join $TB tb_bus_activity.v]]] \
+    [list chacha   chacha   tb_chacha             [list [file join $TB tb_bus_activity.v]]] \
+    [list blake2s  blake2s  tb_blake2s            [list [file join $TB tb_bus_activity.v]]] \
 ]
-if {$tier ni {full workload timing}} { set designs [lrange $designs 0 0] }
-# variants per design: workloads (tier workload) or simulation modes (tier timing)
-set WORKLOADS [expr {$tier eq "workload" ? {random constant idle} : ($tier eq "timing" ? {func timing} : {""})}]
+# workload codes of the bus testbenches (tb/tb_bus_activity.v)
+set WL_CODE {random 0 constant 1 idle 2 idle_toggle 3 keepalive 4 mix 5}
+# Variants per tier: {label-suffix workload sim-mode extra-generics simulated-us}.
+# quick/full/workload/timing are unchanged (activity-8 .. -11); the others are studies S3, S4, S6, S11.
+set TIER_VARIANTS {
+    quick    {{"" "" func {} 200}}
+    full     {{"" "" func {} 200}}
+    workload {{random random func {} 200} {constant constant func {} 200} {idle idle func {} 200}}
+    timing   {{func "" func {} 200} {timing "" timing {} 200}}
+    mix      {{random random func {} 200} {mix90 mix func {ACTIVE_PERCENT=90} 200}
+              {mix50 mix func {ACTIVE_PERCENT=50} 200} {mix10 mix func {ACTIVE_PERCENT=10} 200}
+              {idle idle func {} 200}}
+    mitigate {{random random func {} 200} {idle idle func {} 200} {idle_toggle idle_toggle func {} 200}
+              {keep64 keepalive func {KEEPALIVE_N=64} 200} {keep1024 keepalive func {KEEPALIVE_N=1024} 200}}
+    seeds    {{seed0 random func {} 200} {seed1 random func {SEED=1} 200} {seed2 random func {SEED=2} 200}
+              {seed3 random func {SEED=3} 200} {seed4 random func {SEED=4} 200}}
+    simlen   {{len50 random func {} 50} {len100 random func {} 100} {len200 random func {} 200}
+              {len400 random func {} 400} {len800 random func {} 800}}
+    kpaths   {{random random func {} 200}}
+    power    {{random random func {} 200}}
+    clock    {{random random func {} 200}}
+}
+if {![dict exists $TIER_VARIANTS $tier]} { log "ERROR unknown tier $tier"; set tier quick }
+set VARIANTS [dict get $TIER_VARIANTS $tier]
+# designs per tier: bus-only tiers have no picorv32 (its firmware has no seed, mix or keep-alive)
+set dnames [dict get {quick {aes} full {aes picorv32 sha256} workload {aes picorv32 sha256}
+                      timing {aes picorv32 sha256} mix {aes sha256} mitigate {aes sha256}
+                      seeds {aes sha256} simlen {aes picorv32 sha256} kpaths {aes picorv32 sha256}
+                      power {aes picorv32 sha256} clock {aes picorv32 sha256}} $tier]
+if {$DESIGN_SEL ne {}} { set dnames $DESIGN_SEL }
+set designs {}
+foreach d $ALL_DESIGNS { if {[lindex $d 0] in $dnames} { lappend designs $d } }
+if {$tier in {mix mitigate seeds}} {
+    set keep {}
+    foreach d $designs { if {[lindex $d 0] ne "picorv32"} { lappend keep $d } }
+    set designs $keep
+}
+if {$tier eq "kpaths"} { set K_REPORT 1000 }
+log "designs: [join [lmap d $designs {lindex $d 0}] { }]"
+set WORKLOADS [lmap v $VARIANTS {lindex $v 0}]
+# tiers quick/full: one unit per design and plain labels, as in activity-8
+set PLAIN_TIER [expr {[llength $VARIANTS] == 1 && [lindex $VARIANTS 0 0] eq ""}]
 set WORKLOAD ""
 set SIMMODE func
 foreach fwf {firmware.hex firmware_const.hex firmware_idle.hex} {
@@ -241,13 +378,15 @@ set d_fh [open [file join $out_dir design_paths.csv] w]
 puts $d_fh "design,part,corner,period_ns,wns_ns,path_index,$EXPORT_TIMING_HEADER"
 set a_fh [open [file join $out_dir net_activity.csv] w]
 puts $a_fh "design,path_index,net,fanout,type,static_probability,toggle_rate,signal_rate,sim_period_ns,saif"
+if {$tier eq "power"} { set fh [open [file join $out_dir power.csv] w]; puts $fh "design,mode,ambient_C,total_W,dynamic_W,static_W,tj_C"; close $fh }
+if {$tier eq "clock"} { set fh [open [file join $out_dir hold_paths.csv] w]; puts $fh "design,part,period_ns,path_index,slack_ns,corner"; close $fh }
 set c_fh [open [file join $out_dir arcs.csv] w]
 puts $c_fh "design,path_index,cell,ref,site,bel,sibling_lut_used,in_pin,bel_pin"
 
 if {![part_ok $part]} { log "ERROR only part $part requested and not available" }
 
 # tier workload: one unit per design (implementation) plus one per design and workload
-set n_units [expr {$WORKLOADS eq {""} ? [llength $designs] : [llength $designs] * (1 + [llength $WORKLOADS])}]
+set n_units [expr {$PLAIN_TIER ? [llength $designs] : [llength $designs] * (1 + [llength $WORKLOADS])}]
 ev plan phase designs units $n_units workloads [join $WORKLOADS " "]
 foreach d $designs {
     lassign $d name top tbmod tbfiles
@@ -262,6 +401,11 @@ foreach d $designs {
             foreach f [vfiles [file join $D $name]] { read_verilog $f }
             synth_design -top $top -part $part -mode out_of_context
             create_clock -name clk -period $period [get_ports clk]
+            if {$tier eq "clock"} {
+                set bsite [clock_source_site]
+                set_property HD.CLK_SRC $bsite [get_ports clk]
+                if {$pass == 1} { log "  clock source HD.CLK_SRC $bsite" }
+            }
             implement
             set wns [get_property SLACK [get_timing_paths -setup -max_paths 1 -nworst 1]]
             log "  pass $pass: period $period ns, WNS $wns ns, slices [used_slices]"
@@ -270,9 +414,9 @@ foreach d $designs {
         }
         select_corner Slow
         set paths [get_timing_paths -setup -max_paths 2000 -nworst 1]
-        foreach wl $WORKLOADS {
+        foreach v $VARIANTS {
+          lassign $v wl WORKLOAD SIMMODE EXTRA_GENERICS SIM_US
           set label [expr {$wl eq "" ? $name : "$name.$wl"}]
-          if {$tier eq "timing"} { set WORKLOAD ""; set SIMMODE $wl } else { set WORKLOAD $wl; set SIMMODE func }
           # tier timing: no negative slack in the simulation (period - WNS); other tiers as before
           set simp [expr {$tier eq "timing" && $wns < 0 ? [format %.3f [expr {$period - $wns}]] : $period}]
           if {$tier eq "timing"} { log "  simulation clock period $simp ns" }
@@ -356,6 +500,8 @@ foreach d $designs {
             }
             flush $d_fh; flush $a_fh; flush $c_fh
             write_text "des_${label}_Slow.txt" $rpt
+            if {$tier eq "power"} { power_analysis $label $tbmod [expr {$have_saif ? $saif : ""}] $paths }
+            if {$tier eq "clock"} { clock_reports $label $part $period }
             log "  exported [llength $paths] paths, reports for [expr {min($i, $K_REPORT)}], saif=$have_saif"
             if {$wl ne ""} { ev unit_end unit $label design $name part $part workload $wl status ok saif $have_saif runtime_s [expr {[clock seconds] - $t1}] }
           } werr]} {
@@ -367,7 +513,7 @@ foreach d $designs {
         catch {select_corner ""}
         # tiers quick/full: one unit per design as in activity-8; tier workload: this closes the
         # design unit (implementation + its workload units, which report their own status)
-        if {$WORKLOADS eq {""}} {
+        if {$PLAIN_TIER} {
             ev unit_end unit $name design $name part $part status ok saif $have_saif runtime_s [expr {[clock seconds] - $t0}]
         } else {
             ev unit_end unit $name design $name part $part status ok phase design runtime_s [expr {[clock seconds] - $t0}]

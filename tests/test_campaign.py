@@ -104,7 +104,7 @@ def test_ulm_driver_and_analysis(ulm_study, tmp_path):
 def test_aged_on_run6():
     import analyze_aged as AG
 
-    text, table = AG.analyse(LOCAL / "results_run6")
+    text, table, weights = AG.analyse(LOCAL / "results_run6")
     rows = {r[0]: r for r in table[1:]}
     assert set(rows) == {"aes", "picorv32", "sha256"}
     for d, r in rows.items():
@@ -171,3 +171,19 @@ def test_impl_spread_tier(tmp_path):
     assert "place_dir;ExtraTimingOpt" in aw["settings"] and aw["guard"] == "aware"
     import start_run as S
     assert S._tier("spread") == "spread"
+
+
+def test_weight_models_s2():
+    import analyze_aged as AG
+
+    r0, f0 = AG.naouss_shift(0.0)
+    assert (round(r0, 3), round(f0, 3)) == (-2.642, 6.117)            # Naouss 2026 Eq. 14, Table 3, 3000 h
+    assert round(max(AG.naouss_shift(0.5)), 3) == 2.099
+    W = AG.WEIGHT_MODELS
+    assert W["static"](0.5) == 1 and W["wp224"](0.5) == 0.1 and W["sobas"](0.5) == pytest.approx(1 / 3)
+    assert W["wp224"](0.01) == 1 and W["naouss_worst"](0.0) == 1 and W["naouss_worst"](None) == 1
+    assert W["naouss_worst"](0.5) == pytest.approx(2.099 / 6.117, abs=1e-3)
+    text, table, weights = AG.analyse(LOCAL / "results_run6")
+    for row in weights[1:]:
+        m = dict(zip(weights[0], row))
+        assert m["margin_static"] >= m["margin_naouss_mean"] and m["margin_sobas"] >= m["margin_wp224"]

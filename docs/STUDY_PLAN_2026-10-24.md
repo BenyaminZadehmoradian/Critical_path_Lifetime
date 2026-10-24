@@ -12,18 +12,18 @@ question, reason (source), method (documented commands), runs, outputs, validity
 
 | ID | Study | Kind | Priority | Status |
 |---|---|---|---|---|
-| S1 | LUT arc over the whole die, pin lock vs router pins | Vivado | high | driver ready (lutarc-2, tier grid) |
-| S2 | Dynamic-stress weight: WP224 vs Sobas 16 nm vs Naouss 2026 duty law | analysis only | **highest** | to implement |
-| S3 | Mixed active/idle profiles simulated directly | Vivado + xsim | high | to implement |
-| S4 | Idle-time mitigation (input-vector control, keep-alive) | Vivado + xsim | medium | to implement |
-| S5 | Activity on three more designs (sha512, chacha, blake2s) | Vivado + xsim | high | to implement |
-| S6 | Statistical validity of the SAIF: simulated length and LFSR seed | Vivado + xsim | high | to implement |
-| S7 | Vectorless activity (no testbench) vs simulated activity | Vivado | medium | to implement |
-| S8 | Self-heating: junction temperature from Vivado power | Vivado | medium | to implement |
-| S9 | Voltage dependence of Vivado's delay model (0.85 V vs 0.72 V devices) | Vivado | medium | to implement; needs part check |
-| S10 | Aged hold and clock-network ageing with a real clock tree | Vivado | medium | to implement |
-| S11 | Aged worst path beyond the 100 reported paths | Vivado | low | to implement |
-| S12 | Exposure to elements no source characterises (CARRY, DSP, BRAM) | analysis only | low | to implement |
+| S1 | LUT arc over the whole die, pin lock vs router pins | Vivado | high | ready: plan label lutgrid (lutarc-3) |
+| S2 | Dynamic-stress weight: WP224 vs Sobas 16 nm vs Naouss 2026 duty law | analysis only | **highest** | implemented (analyze_aged.py); first result on run 6 below |
+| S3 | Mixed active/idle profiles simulated directly | Vivado + xsim | high | ready: tier mix |
+| S4 | Idle-time mitigation (input-vector control, keep-alive) | Vivado + xsim | medium | ready: tier mitigate |
+| S5 | Activity on three more designs (sha512, chacha, blake2s) | Vivado + xsim | high | ready: tier workload:sha512,chacha,blake2s |
+| S6 | Statistical validity of the SAIF: simulated length and LFSR seed | Vivado + xsim | high | ready: tiers seeds, simlen |
+| S7 | Vectorless activity (no testbench) vs simulated activity | Vivado | medium | ready: tier power |
+| S8 | Self-heating: junction temperature from Vivado power | Vivado | medium | ready: tier power |
+| S9 | Voltage dependence of Vivado's delay model (0.85 V vs 0.72 V devices) | Vivado | medium | ready: part patterns (get_parts) |
+| S10 | Aged hold and clock-network ageing with a real clock tree | Vivado | medium | ready: tier clock |
+| S11 | Aged worst path beyond the 100 reported paths | Vivado | low | ready: tier kpaths (1000 paths) |
+| S12 | Exposure to elements no source characterises (CARRY, DSP, BRAM) | analysis only | low | implemented (scripts/exposure_elements.py) |
 
 ## S1 LUT arc over the whole die (prepared)
 * Question: the 0.30 ns 7-series class is a property of the LUT instance (lutctx-1: arc property =
@@ -53,6 +53,20 @@ question, reason (source), method (documented commands), runs, outputs, validity
   removes 33-90 %" survive (b)-(d)? Paper: replaces the single-weight statement by a band.
 * Validity: (c), (d) are 65 nm / 1.8 V shapes, used only as sensitivity, as the authors require
   (their Sec. 6.3).
+
+### S2 first result (run 6, xc7a35t, margin % of the period)
+| model | aes | picorv32 | sha256 |
+|---|---|---|---|
+| static (upper bound) | 4.15 | 4.14 | 4.82 |
+| wp224 (0.1) | 1.17 | 2.76 | 0.48 |
+| sobas (1/3) | 1.86 | 3.12 | 1.61 |
+| naouss_worst | 2.69 | 3.03 | 1.73 |
+| naouss_mean | 3.79 | 3.84 | 4.25 |
+
+The activity reduction depends strongly on the weight: with WP224 it is 33-90 %, with the
+two measured FPGA sources 25-67 % (sobas, naouss_worst) and 7-12 % (naouss_mean). The paper must
+give this band, not the single WP224 value. S12 on run 6: sha256 has 15.7 % CARRY share; its
+margin drops from 4.81 % to 3.33 % if carry elements did not age at all.
 
 ## S3 Mixed active/idle profiles, simulated
 * Question: C9 has only pure profiles (always working, always idle). A real device alternates.
@@ -145,3 +159,6 @@ question, reason (source), method (documented commands), runs, outputs, validity
 * Wu & Marculescu, "Aging-Aware Timing Analysis and Optimization Considering Path Sensitization",
   DATE 2011 (open PDF found) and its refs. 15-16 (standby input vectors).
 * Khaleghi et al., "Stress-Aware Routing to Mitigate Aging Effects in SRAM-based FPGAs", FPL 2016.
+
+## How to run
+`python3 vivado/local_run/run_campaign.py --plan 2026-10-24 --jobs 2` (see vivado/local_run/RUNS.md).

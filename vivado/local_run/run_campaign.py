@@ -60,11 +60,41 @@ STUDIES = [
      "Critical-path switching activity on 16 nm (run-6 driver unchanged); input of analyze_aged.py"),
 ]
 
+# Plan of 2026-10-24 (docs/STUDY_PLAN_2026-10-24.md): label, kind, parts, ordering weight, purpose,
+# tier, analysis scripts. A part with '*' is expanded by the driver (get_parts).
+A7, ZU = "xc7a35tcpg236-1", "xczu3eg-sbva484-1-i"
+ACT = ["analyze_activity.py", "analyze_aged.py"]
+PLAN_2026_10_24 = [
+    ("lutgrid", "lutarc", [A7, ZU], 3, "S1 LUT arc over the whole die, LOCK_PINS vs router pins", "grid", ["analyze_lutarc.py"]),
+    ("mix_a35t", "activity", [A7], 6, "S3 mixed active/idle profiles 28 nm", "mix", ACT),
+    ("mix_zu3eg", "activity", [ZU], 6, "S3 mixed active/idle profiles 16 nm", "mix", ACT),
+    ("mit_a35t", "activity", [A7], 6, "S4 idle-time mitigation 28 nm", "mitigate", ACT),
+    ("mit_zu3eg", "activity", [ZU], 6, "S4 idle-time mitigation 16 nm", "mitigate", ACT),
+    ("act6_a35t", "activity", [A7], 7, "S5 activity of sha512, chacha, blake2s 28 nm", "workload:sha512,chacha,blake2s", ACT),
+    ("act6_zu3eg", "activity", [ZU], 7, "S5 activity of sha512, chacha, blake2s 16 nm", "workload:sha512,chacha,blake2s", ACT),
+    ("seeds_a35t", "activity", [A7], 6, "S6 LFSR seed spread 28 nm", "seeds", ACT),
+    ("seeds_zu3eg", "activity", [ZU], 6, "S6 LFSR seed spread 16 nm", "seeds", ACT),
+    ("simlen_a35t", "activity", [A7], 8, "S6 simulated length 50-800 us 28 nm", "simlen", ACT),
+    ("simlen_zu3eg", "activity", [ZU], 8, "S6 simulated length 50-800 us 16 nm", "simlen", ACT),
+    ("power_a35t", "activity", [A7], 4, "S7/S8 vectorless activity, power and Tj 28 nm", "power", ACT + ["analyze_power.py"]),
+    ("power_zu3eg", "activity", [ZU], 4, "S7/S8 vectorless activity, power and Tj 16 nm", "power", ACT + ["analyze_power.py"]),
+    ("volt_lut", "lutarc", ["xczu3eg-sbva484-*", "xc7a35tcpg236-*"], 2,
+     "S9 LUT arcs on every speed grade / VCCINT option (-2LE 0.85 V, -2LV 0.72 V)", "full", ["analyze_lutarc.py"]),
+    ("volt_ulm", "ulmro", ["xczu3eg-sbva484-*"], 2, "S9 Ulm RO delay per site on every ZU3EG speed grade / VCCINT option",
+     "quick", ["analyze_ulmro.py"]),
+    ("clock_a35t", "activity", [A7], 4, "S10 clock tree (HD.CLK_SRC) and aged hold 28 nm", "clock", ACT + ["analyze_clock.py"]),
+    ("clock_zu3eg", "activity", [ZU], 4, "S10 clock tree (HD.CLK_SRC) and aged hold 16 nm", "clock", ACT + ["analyze_clock.py"]),
+    ("kpaths_a35t", "activity", [A7], 5, "S11 aged worst path among 1000 reported paths 28 nm", "kpaths", ACT),
+    ("kpaths_zu3eg", "activity", [ZU], 5, "S11 aged worst path among 1000 reported paths 16 nm", "kpaths", ACT),
+]
+
 ANALYSES = {
     "impl": ["analyze_impl.py"],
     "resources": ["analyze_resources.py"],
     "ulmro": ["analyze_ulmro.py"],
     "activity": ["analyze_activity.py", "analyze_aged.py"],
+    "lutarc": ["analyze_lutarc.py"],
+    "lutctx": ["analyze_lutctx.py"],
 }
 
 
@@ -107,9 +137,9 @@ def analysis_deps_missing() -> list[str]:
     return [m for m in ("numpy", "scipy", "yaml") if importlib.util.find_spec(m) is None]
 
 
-def run_study(label, kind, parts, purpose, tier, log):
+def run_study(label, kind, parts, purpose, tier, log, analyses=None, tag="campaign 2026-10"):
     cmd = [sys.executable, str(HERE / "start_run.py"), kind, "--tier", tier, "--label", label,
-           "--purpose", f"[campaign 2026-10] {purpose}", "--parts", *parts]
+           "--purpose", f"[{tag}] {purpose}", "--parts", *parts]
     logf = HERE / "runs" / f"campaign_{label}_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.out"
     log(f"start {label}: {' '.join(parts)}")
     t0 = time.time()
@@ -126,7 +156,7 @@ def run_study(label, kind, parts, purpose, tier, log):
             status = PV.read_manifest(sd).get("status")
         except Exception:  # noqa: BLE001
             status = "no manifest"
-        for script in ANALYSES[kind]:
+        for script in (analyses or ANALYSES[kind]):
             r = subprocess.run([sys.executable, str(HERE / script), str(sd)], cwd=ROOT, capture_output=True, text=True)
             ana.append({"script": script, "rc": r.returncode, "tail": (r.stdout + r.stderr)[-600:]})
             (sd.parent / f"{run_id}.{script}.log").write_text(r.stdout + r.stderr)
@@ -141,6 +171,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--jobs", type=int, default=3, help="studies running at the same time (one Vivado each; Vivado logged peaks up to 9.1 GB per process in the 2026-10 campaign, impl_zu3eg)")
     ap.add_argument("--tier", default="full", choices=["quick", "full"])
+    ap.add_argument("--plan", choices=["2026-10", "2026-10-24"], default="2026-10",
+                    help="2026-10: the campaign of C1-C8; 2026-10-24: studies S1-S11 of docs/STUDY_PLAN_2026-10-24.md "
+                         "(each with its own tier; --tier and the smoke stage do not apply)")
     ap.add_argument("--only", nargs="*", help="labels to run")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--no-smoke", action="store_true",
@@ -156,6 +189,8 @@ def main(argv=None) -> int:
         with open(camp_log, "a") as fh:
             fh.write(line + "\n")
 
+    if a.plan == "2026-10-24":
+        return run_plan(a)
     plan = [s for s in STUDIES if not a.only or s[0] in a.only]
     if a.list:
         meas = measured_hours()
@@ -223,6 +258,67 @@ def main(argv=None) -> int:
         md.append(f"| {s['label']} | – | – | skipped: {s['reason']} | – | – |")
     (HERE / "runs" / f"CAMPAIGN_{stamp}.md").write_text("\n".join(md) + "\n")
     log(f"campaign done: runs/CAMPAIGN_{stamp}.md")
+    print("\n".join(md))
+    return 0
+
+
+def run_plan(a) -> int:
+    """Studies S1-S11 of docs/STUDY_PLAN_2026-10-24.md, at most --jobs at a time."""
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    camp_log = HERE / "runs" / f"PLAN_{stamp}.log"
+
+    def log(msg):
+        line = f"{datetime.now().strftime('%H:%M:%S')} {msg}"
+        print(line, flush=True)
+        with open(camp_log, "a") as fh:
+            fh.write(line + "\n")
+
+    plan = [s for s in PLAN_2026_10_24 if not a.only or s[0] in a.only]
+    if a.list:
+        meas = measured_hours()
+        for s in plan:
+            h = meas.get(s[0])
+            ht = f"last measured {h:.1f} h" if h is not None else "not measured yet"
+            print(f"{s[0]:14s} {s[1]:9s} tier {s[5]:32s} {ht:22s} {' '.join(s[2])}\n               {s[4]}")
+        return 0
+    if shutil.which("vivado") is None:
+        print("vivado not on PATH: source <Vivado install>/settings64.sh first")
+        return 4
+    missing = analysis_deps_missing()
+    if missing:
+        print(f"refusing: the analyses need {', '.join(missing)} in {sys.executable} (use ~/.venvs/cpl/bin/python)")
+        return 5
+    if PV.git_info()["dirty"]:
+        print("refusing: uncommitted changes under vivado/ (git status), the manifests would not describe the code")
+        return 2
+    log(f"plan 2026-10-24 {stamp}, jobs {a.jobs}, code {PV.git_info()['commit'][:7]}")
+    concrete = sorted({p for s in plan for p in s[2] if "*" not in p})
+    avail = installed_parts(concrete, log)
+    record = {"plan": "2026-10-24", "campaign": stamp, "code": PV.git_info(), "studies": [], "skipped": []}
+    jobs = []
+    for label, kind, parts, weight, purpose, tier, analyses in sorted(plan, key=lambda s: -s[3]):
+        ps = [p for p in parts if "*" in p or avail.get(p)]
+        if not ps or ps[0] != parts[0]:
+            log(f"skip  {label}: main part {parts[0]} not installed")
+            record["skipped"].append({"label": label, "parts": parts, "reason": "main part not installed"})
+            continue
+        jobs.append((label, kind, ps, purpose, tier, analyses))
+    with ThreadPoolExecutor(max_workers=max(1, a.jobs)) as ex:
+        futs = [ex.submit(run_study, l, k, p, pu, t, log, an, "plan 2026-10-24") for l, k, p, pu, t, an in jobs]
+        for f in as_completed(futs):
+            try:
+                record["studies"].append(f.result())
+            except Exception as e:  # noqa: BLE001
+                log(f"ERROR {e}")
+            (HERE / "runs" / f"PLAN_{stamp}.json").write_text(json.dumps(record, indent=2))
+    md = [f"# Plan 2026-10-24, run {stamp}", "", "| study | kind | run id | status | hours | analyses |", "|---|---|---|---|---|---|"]
+    for s in sorted(record["studies"], key=lambda s: s["label"]):
+        md.append(f"| {s['label']} | {s['kind']} | {s['run_id']} | {s['status']} | {s['hours']} | "
+                  + ", ".join(f"{x['script']}:{x['rc']}" for x in s["analyses"]) + " |")
+    for s in record["skipped"]:
+        md.append(f"| {s['label']} | – | – | skipped: {s['reason']} | – | – |")
+    (HERE / "runs" / f"PLAN_{stamp}.md").write_text("\n".join(md) + "\n")
+    log(f"plan done: runs/PLAN_{stamp}.md")
     print("\n".join(md))
     return 0
 

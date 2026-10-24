@@ -41,6 +41,10 @@ manual) and the project's own procs are listed but not checked.
 | controlled LUT arc experiment (run_lutarc.tcl) | LUT primitives with `LOCK_PINS`, `BEL`, `LOC` (DONT_TOUCH), `get_timing_arcs -from -to` and the timing-arc properties `DELAY_{SLOW,FAST}_MAX_{RISE,FALL}`, `report_timing` on the worst path through each input, `get_bel_pins` | UG903 (LOCK_PINS, BEL, LOC), UG912 (timing_arc properties), UG835 |
 | context of the LUT arcs on the worst paths (run_lutctx.tcl) | same implementation as run 6; `get_timing_paths`, `get_pins -of_objects <path>` (path order), `report_timing -of_objects -return_string`, `get_timing_arcs` + timing-arc properties incl. SENSE, cell properties REF_NAME/INIT/BEL/LOC, `get_bel_pins`, `get_site_pins`, net FLAT_PIN_COUNT | UG835, UG912 |
 | LUT arcs by physical input (analyze_activity.py Q4b) | analysis of the report_timing text and of `get_bel_pins` (arcs.csv); no new Vivado command | - |
+| mixed, mitigation, seed and length tiers (activity-12) | testbench generics with `xelab -generic_top ACTIVE_PERCENT= KEEPALIVE_N= SEED= MIX_NS=`; simulated time with xsim `run` | UG900 |
+| power and junction temperature (tier power, S7/S8) | `read_saif -strip_path <tb>/dut`, `set_operating_conditions -ambient_temp`, `report_power -file`, `report_switching_activity -static_probability -signal_rate -file`; vectorless run without read_saif | UG907 Power Analysis and Optimization (vectorless analysis, junction temperature); UG835 |
+| clock tree and hold (tier clock, S10) | `HD.CLK_SRC` on the clock port (clock routed from a BUFGCTRL/BUFGCE site), `config_timing_corners -delay_type min_max`, `get_timing_paths -setup/-hold`, `report_timing -path_type full_clock_expanded` | UG905 Hierarchical Design (HD.CLK_SRC); UG906; UG835 |
+| part patterns (S9) | `get_parts <pattern>` lists every installed speed grade / VCCINT option (-2LV 0.72 V, -2L 0.85 V per DS923) | UG835; DS923 |
 | activity read-back | Vivado has no `STATIC_PROBABILITY` net property to read back (found in the run-6 smoke test). `analyze_activity.py` parses the SAIF text that xsim writes (T0/T1/TC counts per net and DURATION) | UG900 |
 
 ## 2. Numbers of the ageing model (published sources, not Vivado)
@@ -55,6 +59,8 @@ files are under `params/`, and the PDF of each thesis is in `sources/` with its 
 | κ = 1.56, r = 0.57 (range 0.47–0.67) | `params/path_mapping_factors.yaml`, with the derivation and its sources |
 | f_RO (pin-corrected) 0.30 (7 series) / 0.45 (UltraScale+) | Coutet's chain packing, corrected with our own Vivado pin-booking runs (run 5) |
 | static stress causes about 10 times the Vth shift of dynamic stress (dynamic weight 0.1) | Xilinx WP224 v1.1 |
+| study S2 alternatives: dynamic weight 1/3 (16 nm) | Sobas 2023 thesis p. 156 |
+| study S2 alternatives: duty-cycle law of the rise/fall shift (65 nm, 1.8 V, 3000 h; sensitivity only) | Naouss et al. 2026, Microelectronics Reliability 186, 116314, Eq. 14 and Table 3 |
 | vendor anchors: about 3 % lifetime slow-down; designed for 20 years; HTOL FIT counts | WP224, WP256, UG116 rev 10.20 |
 
 ## 3. Numbers measured by our own runs
