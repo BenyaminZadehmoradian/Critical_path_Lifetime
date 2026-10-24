@@ -75,6 +75,19 @@ started. Restart 11:06 local: `run_campaign.py --no-smoke --jobs 2 --only res_zy
 res_zynq7 res_artixusp ulm_z7010 ulm_z7020 ulm_a35t act_zu3eg`, plus one chain impl_zu3eg_rest,
 impl_a35t_rest (both tier full:xgmii_tx,biriscv,neorv32,serv), guard_a35t_v5, guard_zu3eg_v5.
 
+## LUT arc context (lutctx-1, prepared 2026-10-24)
+
+Question: which readable property of a LUT arc's context selects the 7-series 0.30 ns class, now
+that no isolated LUT reproduces it (lutarc-1)? run_lutctx.tcl implements aes, picorv32, sha256 as
+run 6 and records for every LUT arc of the 100 worst paths the cell (REF, INIT, BEL, site type,
+sibling, O5/O6), the arc (timing-arc properties incl. SENSE, report_timing delay and edge), the
+input side (physical pin, driver cell/pin, same site, fan-out) and the output side (fan-out, slice
+output pin, route head, next cell/pin, same site). analyze_lutctx.py tests every property and pair
+as a selector (purity over groups of >= 5 arcs). Parts xc7a35tcpg236-1 and xczu3eg (control).
+Not simulated, because no simulation can give them: the 28 nm dynamic-stress factor and the
+combination of active and idle phases over the lifetime (physical properties of the silicon;
+Vivado has no ageing model).
+
 ## Timing simulation, LUT arc experiment, Q4b (prepared 2026-10-24)
 
 **Timing-simulation result (2026-10-24, 20261024T122427Z_activity_tim_a35t / _tim_zu3eg, activity-11,

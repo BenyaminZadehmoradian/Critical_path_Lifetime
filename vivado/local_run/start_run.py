@@ -39,7 +39,8 @@ import runlog as L  # noqa: E402
 DRIVER = {"local": "vivado/local_run/run_vivado.tcl", "sweep": "vivado/local_run/run_sweep.tcl",
           "resources": "vivado/local_run/run_resources.tcl", "activity": "vivado/local_run/run_activity.tcl",
           "impl": "vivado/local_run/run_impl.tcl", "ulmro": "vivado/local_run/run_ulmro.tcl",
-          "lutarc": "vivado/local_run/run_lutarc.tcl"}
+          "lutarc": "vivado/local_run/run_lutarc.tcl",
+          "lutctx": "vivado/local_run/run_lutctx.tcl"}
 
 
 def _tier(v: str) -> str:
