@@ -15,9 +15,15 @@
 # Usage (repository root, Vivado + xsim on the PATH), through start_run.py:
 #   python3 vivado/local_run/start_run.py activity --tier quick|full --purpose "..."
 #   tier quick -> aes only;  full -> picorv32, aes, sha256
-#   tier workload (activity-9, activity-10: own xsim.dir per simulation) -> the three designs, each implemented once and simulated under
+#   tier workload (activity-9, activity-11: own xsim.dir per simulation) -> the three designs, each implemented once and simulated under
 #     three workloads (random = the run-6 workload, constant, idle; see tb/tb_bus_activity.v and
 #     tb/make_picorv32_firmware.py). Rows and sim dirs are labelled <design>.<workload>.
+#   tier timing (activity-11) -> the three designs, each implemented once and simulated with the
+#     run-6 workload twice: functional netlist (write_verilog -mode funcsim, zero delay) and
+#     timing netlist with the slow-corner SDF (write_verilog -mode timesim -sdf_anno, write_sdf;
+#     xelab -maxdelay and the transport/pulse options of Vivado's own post-implementation timing
+#     simulation, UG900), so that glitches reach the SAIF. Labels <design>.func / <design>.timing.
+#     Both run at the implemented period, or at period - WNS when WNS < 0 (no timing violation).
 # Part: xc7a35tcpg236-1 (the paper's device). Simulation: write_verilog -mode funcsim of
 # the routed design, xvlog/xelab/xsim with the design's testbench (vivado/local_run/tb/),
 # SAIF of every net under tb/dut, read_saif on the routed design.
@@ -49,8 +55,8 @@ log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: activity-10"
-ev driver_start script [file tail [info script]] script_version activity-10 tier $tier parts $parts
+log "script_version: activity-11"
+ev driver_start script [file tail [info script]] script_version activity-11 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -65,12 +71,23 @@ set TB [file join $here tb]
 # Returns the SAIF file path, or "" on failure (logged).
 if {[info procs run_xsim] eq ""} {
 proc run_xsim {design top tbmod tbfiles simdir period_ns} {
-    global SIM_US here WORKLOAD
+    global SIM_US here WORKLOAD SIMMODE
     # All paths absolute: the simulator steps run with the sim dir as working directory (below).
     set simdir [file normalize $simdir]
     set tbfiles [lmap f $tbfiles {file normalize $f}]
     set netlist [file join $simdir netlist.v]
-    if {[catch {write_verilog -mode funcsim -force $netlist} err]} {
+    set sdf [file join $simdir netlist.sdf]
+    if {$SIMMODE eq "timing"} {
+        # UG900 post-implementation timing simulation: netlist with $sdf_annotate + SDF of the
+        # slow process corner (max delays, the sign-off corner of the aged timing)
+        if {[catch {
+            write_verilog -mode timesim -sdf_anno true -sdf_file $sdf -force $netlist
+            write_sdf -mode timesim -process_corner slow -force $sdf
+        } err]} {
+            log "  write_verilog/write_sdf (timesim) failed: $err"
+            return ""
+        }
+    } elseif {[catch {write_verilog -mode funcsim -force $netlist} err]} {
         log "  write_verilog failed: $err"
         return ""
     }
@@ -105,11 +122,21 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
     # exit (Tcl built-in) rather than quit: quit has no entry in xsim's help (audit_commands.py)
     puts $fh "exit"
     close $fh
+    if {$SIMMODE eq "timing"} {
+        # the options Vivado itself passes to xelab for a post-implementation timing simulation:
+        # max delays of the SDF, transport interconnect delays, no pulse rejection (glitches kept)
+        set elab [list xelab --timescale 1ns/1ps -debug typical --relax -maxdelay -transport_int_delays \
+                      -pulse_r 0 -pulse_int_r 0 -pulse_e 0 -pulse_int_e 0 -L simprims_ver -L secureip \
+                      -generic_top "CLK_HALF_PERIOD=$half" {*}$fw \
+                      -s act_snap work.$tbmod work.glbl]
+    } else {
+        set elab [list xelab --timescale 1ns/1ps -debug typical -L unisims_ver -L unimacro_ver -L secureip \
+                      -generic_top "CLK_HALF_PERIOD=$half" {*}$fw \
+                      -s act_snap work.$tbmod work.glbl]
+    }
     set cmds [list \
         [list xvlog --work work $netlist $glbl {*}$tbfiles] \
-        [list xelab --timescale 1ns/1ps -debug typical -L unisims_ver -L unimacro_ver -L secureip \
-              -generic_top "CLK_HALF_PERIOD=$half" {*}$fw \
-              -s act_snap work.$tbmod work.glbl] \
+        $elab \
         [list xsim act_snap -onfinish stop -onerror quit -tclbatch $batch]]
     # xvlog/xelab/xsim keep their library and snapshot in xsim.dir/ of the working directory
     # (UG900). Two studies started from the same directory shared xsim.dir/work and
@@ -150,6 +177,12 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
         return ""
     }
     if {[string match "*FATAL_ERROR*" $xlog]} { log "  ERROR xsim FATAL_ERROR (see step3_xsim.log)"; return "" }
+    if {$SIMMODE eq "timing"} {
+        # setup/hold checks of the simprims flip-flops report "Timing violation"; none expected
+        set nviol [regexp -all -nocase {timing violation} $xlog]
+        log "  timing simulation: $nviol timing-violation messages in step3_xsim.log"
+        ev timing_check unit $design violations $nviol
+    }
     return $saif
 }
 }
@@ -171,8 +204,8 @@ proc part_ok {p} {
 }
 
 proc sibling_lut_used {site bel} {
-    # 7 series: the two LUT BELs of a slice LUT6 site are <X>5LUT and <X>6LUT.
-    if {![regexp {^([A-D])([56])LUT$} $bel -> x d]} { return "?" }
+    # the two LUT BELs of a LUT site are <X>5LUT and <X>6LUT (7 series A-D, UltraScale+ A-H)
+    if {![regexp {^([A-H])([56])LUT$} $bel -> x d]} { return "?" }
     set other "${site}/${x}[expr {$d == 6 ? 5 : 6}]LUT"
     if {[catch {set c [get_cells -quiet -of_objects [get_bels -quiet $other]]}]} { return "?" }
     return [expr {[llength $c] > 0 ? 1 : 0}]
@@ -192,9 +225,11 @@ set designs [list \
     [list picorv32 picorv32 tb_picorv32_activity [list [file join $TB tb_picorv32_activity.v]]] \
     [list sha256   sha256   tb_sha256             [list [file join $TB tb_bus_activity.v]]] \
 ]
-if {$tier ni {full workload}} { set designs [lrange $designs 0 0] }
-set WORKLOADS [expr {$tier eq "workload" ? {random constant idle} : {""}}]
+if {$tier ni {full workload timing}} { set designs [lrange $designs 0 0] }
+# variants per design: workloads (tier workload) or simulation modes (tier timing)
+set WORKLOADS [expr {$tier eq "workload" ? {random constant idle} : ($tier eq "timing" ? {func timing} : {""})}]
 set WORKLOAD ""
+set SIMMODE func
 foreach fwf {firmware.hex firmware_const.hex firmware_idle.hex} {
     if {$tier eq "workload" || $fwf eq "firmware.hex"} {
         if {![file exists [file join $TB $fwf]]} { log "ERROR missing tb/$fwf (run tb/make_picorv32_firmware.py)" }
@@ -237,13 +272,16 @@ foreach d $designs {
         set paths [get_timing_paths -setup -max_paths 2000 -nworst 1]
         foreach wl $WORKLOADS {
           set label [expr {$wl eq "" ? $name : "$name.$wl"}]
-          set WORKLOAD $wl
+          if {$tier eq "timing"} { set WORKLOAD ""; set SIMMODE $wl } else { set WORKLOAD $wl; set SIMMODE func }
+          # tier timing: no negative slack in the simulation (period - WNS); other tiers as before
+          set simp [expr {$tier eq "timing" && $wns < 0 ? [format %.3f [expr {$period - $wns}]] : $period}]
+          if {$tier eq "timing"} { log "  simulation clock period $simp ns" }
           set t1 [clock seconds]
           if {$wl ne ""} { log "  workload $wl"; ev unit_start unit $label design $name part $part workload $wl }
           if {[catch {
             set simdir [file join $out_dir sim_$label]
             file mkdir $simdir
-            set saif [run_xsim $label $top $tbmod $tbfiles $simdir $period]
+            set saif [run_xsim $label $top $tbmod $tbfiles $simdir $simp]
             set have_saif 0
             # a SAIF without any NET section (nothing logged, or DURATION 0) is a failed simulation
             if {$saif ne ""} {
@@ -278,7 +316,7 @@ foreach d $designs {
             }
             for {set b 0} {$b < 20} {incr b} {
                 set cnt [expr {[dict exists $hist $b] ? [dict get $hist $b] : 0}]
-                puts $a_fh "$label,ALL,bin$b,$cnt,$nall,[format %.3f [expr {$b / 20.0}]],,,$period,$have_saif"
+                puts $a_fh "$label,ALL,bin$b,$cnt,$nall,[format %.3f [expr {$b / 20.0}]],,,$simp,$have_saif"
             }
             set i 0
             set rpt ""
@@ -294,7 +332,7 @@ foreach d $designs {
                             catch {set sp [get_property STATIC_PROBABILITY $n]}
                             catch {set tr [get_property TOGGLE_RATE $n]}
                             catch {set sr [get_property SIGNAL_RATE $n]}
-                            puts $a_fh "$label,$i,[_csv_escape $n],$fo,[net_type $n],$sp,$tr,$sr,$period,$have_saif"
+                            puts $a_fh "$label,$i,[_csv_escape $n],$fo,[net_type $n],$sp,$tr,$sr,$simp,$have_saif"
                         }
                     }
                     # LUT cells and the physical pin the path enters through

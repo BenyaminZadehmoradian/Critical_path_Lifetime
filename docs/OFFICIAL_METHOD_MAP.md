@@ -37,6 +37,9 @@ manual) and the project's own procs are listed but not checked.
 | netlist for simulation | `write_verilog -mode funcsim` (functional; no SDF delays, so glitches are not simulated) | UG900; UG835 |
 | simulation and SAIF | `xvlog`, `xelab -debug typical -L unisims_ver -generic_top -s`, `xsim -tclbatch`, then inside xsim `open_saif`, `log_saif`, `run`, `close_saif` | UG900 Logic Simulation (SAIF dumping); UG835 |
 | workload of the simulation (tier workload, activity-9) | the testbench's top-level generic set with `xelab -generic_top WORKLOAD=<0/1/2>` (aes, sha256) or `-generic_top FIRMWARE=<hex>` (picorv32); netlist, corner and period identical across workloads | UG900 (xelab -generic_top) |
+| timing simulation with glitches (tier timing, activity-11) | `write_verilog -mode timesim -sdf_anno true -sdf_file`, `write_sdf -mode timesim -process_corner slow`; `xelab --relax -maxdelay -transport_int_delays -pulse_r 0 -pulse_int_r 0 -pulse_e 0 -pulse_int_e 0 -L simprims_ver -L secureip` (the options of Vivado's own post-implementation timing simulation) | UG900 (post-implementation timing simulation, SDF annotation); UG835 |
+| controlled LUT arc experiment (run_lutarc.tcl) | LUT primitives with `LOCK_PINS`, `BEL`, `LOC` (DONT_TOUCH), `get_timing_arcs -from -to` and the timing-arc properties `DELAY_{SLOW,FAST}_MAX_{RISE,FALL}`, `report_timing` on the worst path through each input, `get_bel_pins` | UG903 (LOCK_PINS, BEL, LOC), UG912 (timing_arc properties), UG835 |
+| LUT arcs by physical input (analyze_activity.py Q4b) | analysis of the report_timing text and of `get_bel_pins` (arcs.csv); no new Vivado command | - |
 | activity read-back | Vivado has no `STATIC_PROBABILITY` net property to read back (found in the run-6 smoke test). `analyze_activity.py` parses the SAIF text that xsim writes (T0/T1/TC counts per net and DURATION) | UG900 |
 
 ## 2. Numbers of the ageing model (published sources, not Vivado)

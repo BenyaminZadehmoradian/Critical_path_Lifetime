@@ -67,7 +67,7 @@ def test_analysis_recovers_truth(study):
         assert s["sp_mid_share"] == pytest.approx(1 / 3)        # a (0.50)
         assert s["rate_max_mts"] == pytest.approx(100.0)
         assert s["tpc_max"] == pytest.approx(100.0 / (1000.0 / s["period_ns"]))
-    md, table = A.analyse(study)
+    md, table, _ = A.analyse(study)
     assert "SAIF aes: 1004 nets, simulated 1.0 us, path-net rows matched 12/12" in md
     a = A.arc_classes(study)["aes"]
     assert a["arcs"] == 5                                       # p0, p1: 2 LUT arcs; carry: 1

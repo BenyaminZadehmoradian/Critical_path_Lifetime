@@ -103,7 +103,7 @@ def test_workload_tier_events(wl_study):
     ends = [e for e in ev if e["type"] == "unit_end"]
     assert len(ends) == 12 and all(e["status"] == "ok" for e in ends)
     assert {e["unit"] for e in ends if "workload" in e} == {f"{d}.{w}" for d in DESIGNS for w in WLS}
-    assert next(e for e in ev if e["type"] == "driver_start")["script_version"] == "activity-10"
+    assert next(e for e in ev if e["type"] == "driver_start")["script_version"] == "activity-11"
 
 
 def test_workload_analyses(wl_study):
@@ -195,3 +195,31 @@ def test_wrong_snapshot_is_rejected(tmp_path):
     _run(out, "workload", bad)
     info = (out / "run_info.txt").read_text()
     assert info.count("simulated snapshot is not this one") == 9 and "saif ok" not in info
+
+
+def test_timing_tier(tmp_path):
+    """tier timing: per design one functional and one SDF-annotated timing simulation (UG900)."""
+    out = tmp_path / "tim"
+    out.mkdir()
+    sdf_mock = REAL_XSIM + 'set ::SDF {}\nproc write_sdf {args} { lappend ::SDF $args; close [open [lindex $args end] w] }\n'
+    _run(out, "timing", sdf_mock)
+    info = (out / "run_info.txt").read_text()
+    assert "ERROR" not in info and info.count("saif ok") == 6
+    assert info.count("timing simulation: 0 timing-violation messages") == 3
+    labels = {f"{d}.{m}" for d in DESIGNS for m in ("func", "timing")}
+    des = (out / "design_paths.csv").read_text().strip().splitlines()[1:]
+    assert {r.split(",")[0] for r in des} == labels
+    xelab = [l for l in (out / "cmds.txt").read_text().splitlines() if l.startswith("xelab")]
+    assert len(xelab) == 6
+    tim = [l for l in xelab if "-maxdelay" in l]
+    assert len(tim) == 3
+    for l in tim:
+        for opt in ("-transport_int_delays", "-pulse_r 0", "-pulse_int_r 0", "-pulse_e 0", "-pulse_int_e 0",
+                    "simprims_ver"):
+            assert opt in l
+        assert "unisims_ver" not in l
+    for l in set(xelab) - set(tim):
+        assert "unisims_ver" in l and "simprims_ver" not in l and "WORKLOAD=" not in l
+    ev = [json.loads(l) for l in (out / "events.jsonl").read_text().splitlines()]
+    assert next(e for e in ev if e["type"] == "plan")["units"] == 9
+    assert sum(1 for e in ev if e["type"] == "timing_check") == 3

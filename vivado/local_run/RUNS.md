@@ -75,6 +75,26 @@ started. Restart 11:06 local: `run_campaign.py --no-smoke --jobs 2 --only res_zy
 res_zynq7 res_artixusp ulm_z7010 ulm_z7020 ulm_a35t act_zu3eg`, plus one chain impl_zu3eg_rest,
 impl_a35t_rest (both tier full:xgmii_tx,biriscv,neorv32,serv), guard_a35t_v5, guard_zu3eg_v5.
 
+## Timing simulation, LUT arc experiment, Q4b (prepared 2026-10-24)
+
+1. **tier timing (activity-11).** Question: does the zero-delay functional SAIF of run 6 / C4 / C9
+   miss activity that glitches add? Each of aes, picorv32, sha256 is implemented once and simulated
+   with the run-6 workload as functional netlist and as timing netlist with the slow-corner SDF,
+   xelab options as in Vivado's own post-implementation timing simulation (transport interconnect
+   delays, no pulse rejection: every glitch the SDF delays produce reaches the SAIF). Clock period
+   = implemented period, or period - WNS when WNS < 0 (a35t sha256: 12.293 ns) so that the timing
+   simulation has no setup violation; the driver logs the number of "timing violation" messages.
+   Labels <design>.func / <design>.timing. Also: sibling-LUT detection now A-H (UltraScale+).
+2. **run_lutarc.tcl (lutarc-1).** Controlled experiment on the 7-series 0.30 ns LUT arc class:
+   one LUT per slice with hand-set kind (LUT6 alone, reversed lock, LUT5 alone, LUT5 + LUT2 on the
+   same site in both directions), site type and LUT letter; arc = timing-arc property and the
+   report_timing value. Parts xc7a35tcpg236-1 and xczu3eg-sbva484-1-i.
+3. **Q4b (analysis only).** analyze_activity.py now groups the LUT arcs of the worst paths by
+   physical input. On xczu3eg (wl_zu3eg, random): 6LUT A1 0.178, A2 0.149, A3 0.116, A4 0.098,
+   A5 0.063, A6 0.039 ns in all three designs (within 0.004 ns); on run 6 (xc7a35t) the 6LUT median
+   is 0.124 ns on every pin of aes, but 0.30 ns on some pins of picorv32 / sha256 - the 7-series
+   class is not set by the physical pin alone.
+
 ## Workload sensitivity (activity-9, tier "workload"), prepared 2026-10-22
 
 **First attempt rejected (2026-10-22, 20261022T104646Z_activity_wl_a35t / _wl_zu3eg).** Both studies were

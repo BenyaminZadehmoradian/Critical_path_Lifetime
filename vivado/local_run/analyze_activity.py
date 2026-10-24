@@ -24,6 +24,7 @@ Questions answered, each with the quantity the paper needs:
 from __future__ import annotations
 
 import csv
+import statistics
 import re
 import statistics as st
 import sys
@@ -35,6 +36,9 @@ import provenance as P  # noqa: E402
 
 SP_STATIC = 0.05          # |SP - 0 or 1| below this: treated as static
 ARC_RE = re.compile(r"(LUT[1-6](?:_2)?) \(Prop_lut[1-6](?:_2)?_(I\d)_O[56]?\)\s+([0-9.]+)\s+[0-9.]+\s+([rf])\s+(\S+)/O[56]?")
+# UltraScale+ (report_timing names the arc by BEL and site type; the delay is on the next line,
+# because the longer site/arc text wraps): "LUT5 (Prop_D5LUT_SLICEL_I1_O)\n   0.193   0.694 r  cell/O"
+ARC_RE_USP = re.compile(r"(LUT[1-6](?:_2)?) \(Prop_([A-H])([56])LUT_(SLICE[LM])_(I\d)_O\)\s+([0-9.]+)\s+[0-9.]+\s+([rf])\s+(\S+)/O\b")
 
 
 def _f(x):
@@ -274,6 +278,43 @@ def arc_classes(study: Path) -> dict[str, dict]:
     return out
 
 
+def arc_pins(study: Path) -> tuple[dict[str, dict], list[list]]:
+    """LUT arcs of the K worst paths (UltraScale+ and 7 series) grouped by the physical LUT input (A1..A6, from
+    arcs.csv bel_pin) and the LUT BEL (5LUT/6LUT). The 7-series classes of Q4 (0.124/0.30 ns) do not
+    exist on UltraScale+; there Vivado's arc delay is expected to follow the physical pin (paper,
+    pin-delay extraction on xczu3eg). Returns per design {(bel, pin): [delays]} and CSV rows."""
+    belpin, belof = {}, {}
+    if (study / "arcs.csv").exists():
+        for r in csv.DictReader(open(study / "arcs.csv")):
+            belpin[(r["design"], int(r["path_index"]), r["in_pin"])] = r["bel_pin"].rsplit("/", 1)[-1]
+            belof[(r["design"], int(r["path_index"]), r["cell"])] = r["bel"]
+    out, rows = {}, [["design", "lut_bel", "physical_pin", "arcs", "delay_min_ns", "delay_median_ns", "delay_max_ns",
+                      "distinct_delays", "logical_pins"]]
+    for rpt in sorted((study / "reports").glob("des_*_Slow.txt")):
+        design = rpt.name[4:-9]
+        groups = defaultdict(list)
+        logical = defaultdict(set)
+        for chunk in rpt.read_text().split("#### path ")[1:]:
+            idx = int(chunk.split("\n", 1)[0])
+            hits = [(m.group(3), m.group(5), m.group(6), m.group(8)) for m in ARC_RE_USP.finditer(chunk)]
+            if not hits:      # 7 series: the BEL comes from arcs.csv
+                for m in ARC_RE.finditer(chunk):
+                    ref, pin, delay, edge, cell = m.groups()
+                    bel = belof.get((design, idx, cell), "")
+                    hits.append((bel[1:2] if re.match(r"^[A-H][56]LUT$", bel) else "?", pin, delay, cell))
+            for k, pin, delay, cell in hits:
+                phys = belpin.get((design, idx, f"{cell}/{pin}"), "?")
+                groups[(f"{k}LUT", phys)].append(float(delay))
+                logical[(f"{k}LUT", phys)].add(pin)
+        if not groups:
+            continue
+        out[design] = groups
+        for (bel, phys), ds in sorted(groups.items()):
+            rows.append([design, bel, phys, len(ds), f"{min(ds):.3f}", f"{statistics.median(ds):.3f}", f"{max(ds):.3f}",
+                         len(set(ds)), " ".join(sorted(logical[(bel, phys)]))])
+    return out, rows
+
+
 def fmt(x, nd=3):
     if x is None:
         return "n/a"
@@ -334,7 +375,21 @@ def analyse(study: Path) -> tuple[str, list[list]]:
     lines += ["", "Reading: if 'slow arcs on fractured site' is near 1 and 'fast arcs on fractured site' near 0, the",
               "~0.30 ns class is the fractured-LUT6 booking of Vivado, not a pin effect; 'edge-dependent groups' = 0",
               "means the LUT arc delay does not depend on the transition edge (equal-edge assumption of kappa).", ""]
-    return "\n".join(lines) + "\n", table
+    usp, usp_rows = arc_pins(study)
+    if usp:
+        lines += ["## Q4b LUT arcs by physical input (K worst paths)", "",
+                  "Median arc delay in ns (arcs) per physical LUT input; '?' = physical pin not recorded.", "",
+                  "| design | BEL | A1 | A2 | A3 | A4 | A5 | A6 | ? |", "|---|---|---|---|---|---|---|---|---|"]
+        for d, g in sorted(usp.items()):
+            for bel in ("6LUT", "5LUT", "?LUT"):
+                cells = []
+                for phys in ("A1", "A2", "A3", "A4", "A5", "A6", "?"):
+                    ds = g.get((bel, phys), [])
+                    cells.append(f"{statistics.median(ds):.3f} ({len(ds)})" if ds else "-")
+                if any(c != "-" for c in cells):
+                    lines.append(f"| {d} | {bel} | " + " | ".join(cells) + " |")
+        lines.append("")
+    return "\n".join(lines) + "\n", table, usp_rows
 
 
 def main(argv=None) -> int:
@@ -343,7 +398,7 @@ def main(argv=None) -> int:
         print(__doc__)
         return 2
     study = Path(argv[0]).resolve()
-    md, table = analyse(study)
+    md, table, usp_rows = analyse(study)
     out_md = P.analysis_target(study, "SUMMARY_activity.md")
     out_csv = P.analysis_target(study, "activity_table.csv")
     out_md.parent.mkdir(parents=True, exist_ok=True)
@@ -352,6 +407,11 @@ def main(argv=None) -> int:
         csv.writer(fh).writerows(table)
     print(md)
     print(f"written: {out_md}\n         {out_csv}")
+    if len(usp_rows) > 1:
+        out_usp = P.analysis_target(study, "lut_arcs_by_pin.csv")
+        with open(out_usp, "w", newline="") as fh:
+            csv.writer(fh).writerows(usp_rows)
+        print(f"         {out_usp}")
     return 0
 
 

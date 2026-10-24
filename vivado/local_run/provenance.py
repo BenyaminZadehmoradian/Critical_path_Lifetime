@@ -45,6 +45,8 @@ INPUTS = {
              "vivado/local_run/ro_chain.v", "vivado/export_timing_paths.tcl"],
     "ulmro": ["vivado/local_run/run_ulmro.tcl", "vivado/local_run/lib_log.tcl", "vivado/local_run/lib.tcl", "vivado/local_run/lib_paths.tcl",
               "vivado/local_run/ulm_ro4.v", "vivado/export_timing_paths.tcl"],
+    "lutarc": ["vivado/local_run/run_lutarc.tcl", "vivado/local_run/lib_log.tcl", "vivado/local_run/lib.tcl",
+               "vivado/local_run/lib_paths.tcl", "vivado/export_timing_paths.tcl"],
 }
 DESIGN_GLOBS = ("vivado/local_run/designs/**/*.v", "vivado/local_run/designs/**/*.vhd")
 
