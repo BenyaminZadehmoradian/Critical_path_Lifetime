@@ -58,3 +58,14 @@ def test_c10_lut_arcs():
     md = X.c10(X.registry())
     assert "| xc7a35tcpg236-1 | controlled cases (min-max) | 6LUT | 0.124 | 0.124 | 0.124 | 0.124 | 0.124 | 0.124 |" in md
     assert "| xczu3eg-sbva484-1-i | controlled cases (min-max) | 6LUT | 0.174-0.179 |" in md
+
+
+def test_c11_timesim():
+    import importlib, sys as _s
+    from pathlib import Path as _P
+    _s.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    X = importlib.import_module("cross_study_2026_10")
+    md = X.c11(X.registry())
+    rows = list(__import__("csv").DictReader(open(X.OUT / "C11_timesim.csv")))
+    assert len(rows) == 6 and sum(r["usable"] == "1" for r in rows) == 5
+    assert "| xc7a35tcpg236-1 | sha256 | NO |" in md

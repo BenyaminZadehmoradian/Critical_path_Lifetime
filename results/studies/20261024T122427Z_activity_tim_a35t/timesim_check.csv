@@ -1,0 +1,4 @@
+design,nets_common,duration_us,median_abs_dsp,max_abs_dsp,nets_dsp_gt_tol,testbench_results,testbench_results_equal,toggles_ratio_all,path_nets,toggles_ratio_path,timing_check_messages,timing_check_kinds,usable
+aes,10283,200.0,1e-05,0.01249,0,3,yes,4.427,121,4.286,160,hold:80 setup:80 setuphold:160,1
+picorv32,2650,200.0,0.0,0.03785,0,0,n/a,1.335,98,1.635,115172,hold:57586 setup:57586 setuphold:115172,1
+sha256,6840,200.0,0.01183,0.18984,1201,5,no,12.127,220,37.07,2369,hold:1435 setup:934 setuphold:2369,0

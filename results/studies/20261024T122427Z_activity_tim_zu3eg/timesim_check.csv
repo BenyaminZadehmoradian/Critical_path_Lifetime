@@ -1,0 +1,4 @@
+design,nets_common,duration_us,median_abs_dsp,max_abs_dsp,nets_dsp_gt_tol,testbench_results,testbench_results_equal,toggles_ratio_all,path_nets,toggles_ratio_path,timing_check_messages,timing_check_kinds,usable
+aes,10284,200.0,1e-05,0.00657,0,4,yes,3.414,124,3.921,8,recrem:8 removal:8,1
+picorv32,2646,200.0,0.0,0.03106,0,0,n/a,1.313,96,1.307,2882,width:5764,1
+sha256,6831,200.0,0.0,0.00899,0,9,yes,9.873,202,28.755,3,recrem:3 removal:3,1
