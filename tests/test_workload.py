@@ -223,3 +223,31 @@ def test_timing_tier(tmp_path):
     ev = [json.loads(l) for l in (out / "events.jsonl").read_text().splitlines()]
     assert next(e for e in ev if e["type"] == "plan")["units"] == 9
     assert sum(1 for e in ev if e["type"] == "timing_check") == 3
+
+
+def _saif(path, nets, tb="tb_aes"):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = "\n".join(f"   ({n} (T0 {t0}) (T1 {t1}) (TX 0) (TC {tc}))" for n, (t0, t1, tc) in nets.items())
+    path.write_text(f"(SAIFILE\n(SAIFVERSION \"2.0\")\n(DIVIDER / )\n(TIMESCALE 1 ps)\n(DURATION 1000000)\n"
+                    f"(INSTANCE {tb}\n (INSTANCE dut\n  (NET\n{body}\n  )\n )\n)\n)\n")
+
+
+def test_compare_timesim(tmp_path):
+    import compare_timesim as C
+
+    f = {"a": (500000, 500000, 100), "b": (980000, 20000, 4)}
+    _saif(tmp_path / "sim_aes.func" / "activity.saif", f)
+    _saif(tmp_path / "sim_aes.timing" / "activity.saif", {"a": (499000, 501000, 400), "b": (980000, 20000, 12)})
+    (tmp_path / "sim_aes.func" / "step3_xsim.log").write_text("aes op 0 result 431a1d17 at 1\n")
+    (tmp_path / "sim_aes.timing" / "step3_xsim.log").write_text(
+        "aes op 0 result 431a1d17 at 1\nWARNING: Timing violation in scope x $setuphold (posedge C)\n")
+    _saif(tmp_path / "sim_sha256.func" / "activity.saif", f, "tb_sha256")
+    _saif(tmp_path / "sim_sha256.timing" / "activity.saif", {"a": (300000, 700000, 90), "b": (980000, 20000, 4)}, "tb_sha256")
+    (tmp_path / "sim_sha256.func" / "step3_xsim.log").write_text("sha256 op 0 digest ca18983e at 1\n")
+    (tmp_path / "sim_sha256.timing" / "step3_xsim.log").write_text("sha256 op 0 digest f986ded3 at 1\n")
+    md, rows = C.analyse(tmp_path)
+    r = {x["design"]: x for x in rows}
+    assert r["aes"]["usable"] == 1 and r["aes"]["toggles_ratio_all"] == pytest.approx(412 / 104, abs=1e-3)
+    assert r["aes"]["timing_check_messages"] == 1 and r["aes"]["testbench_results_equal"] == "yes"
+    assert r["sha256"]["usable"] == 0 and r["sha256"]["nets_dsp_gt_tol"] == 1
+    assert r["sha256"]["testbench_results_equal"] == "no"

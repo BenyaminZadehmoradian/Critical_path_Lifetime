@@ -60,3 +60,5 @@ run4,yes,all,sensitivity sweep (paper sec. sta-sweep),RUNS.md index
 20261022T120331Z_activity_wl_a35t,yes,all,workload sensitivity 28 nm (activity-10; 9/9 SAIF; top scope checked; random identical to run 6),RUNS.md workload sensitivity
 20261022T120331Z_activity_wl_zu3eg,yes,all,workload sensitivity 16 nm (activity-10; 9/9 SAIF; top scope checked; random identical to act_zu3eg),RUNS.md workload sensitivity
 20261024T122427Z_lutarc_lutarc,yes,all,controlled LUT arc experiment lutarc-1 (2 parts x 20 cases x 124 arcs; all cells on the requested site/BEL; Vivado rc 0),RUNS.md timing simulation / LUT arc experiment
+20261024T122427Z_activity_tim_a35t,partial,designs aes picorv32,timing vs functional simulation 28 nm (activity-11; Vivado rc 0); sha256.timing computes differently from sha256.func (digests differ; 1201 nets move SP > 0.05) at period - WNS = 12.293 ns: excluded (compare_timesim.py),RUNS.md timing simulation / LUT arc experiment
+20261024T122427Z_activity_tim_zu3eg,yes,all,timing vs functional simulation 16 nm (activity-11; Vivado rc 0; all three designs functionally equal in both simulations),RUNS.md timing simulation / LUT arc experiment

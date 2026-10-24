@@ -77,6 +77,16 @@ impl_a35t_rest (both tier full:xgmii_tx,biriscv,neorv32,serv), guard_a35t_v5, gu
 
 ## Timing simulation, LUT arc experiment, Q4b (prepared 2026-10-24)
 
+**Timing-simulation result (2026-10-24, 20261024T122427Z_activity_tim_a35t / _tim_zu3eg, activity-11,
+Vivado rc 0, 64 / 94 min).** compare_timesim.py: 5 of 6 timing simulations compute exactly what the
+functional ones compute (testbench results identical, no net moves its static probability by more
+than 0.05, max 0.006-0.038); glitches raise the toggle count by 1.3x (picorv32) to 3.4-4.4x (aes) and
+9.9x (sha256 16 nm), slow-corner SDF maxima without pulse rejection. a35t sha256.timing at 12.293 ns
+(= period - WNS, zero setup slack in STA) gives different digests (1201 nets |dSP| > 0.05): excluded.
+Timing-check messages: picorv32 a35t 115172 (setup/hold at FFs fed by the testbench's posedge-driven
+memory model; results nevertheless equal), zu3eg aes / sha256 3-8 recovery/removal at reset release,
+zu3eg picorv32 5764 $width.
+
 **LUT arc result (2026-10-24, 20261024T122427Z_lutarc_lutarc, lutarc-1, Vivado rc 0, 190 s).** 2 parts x
 20 cases x 124 arcs, every cell on the requested site/BEL, timing-arc property = report_timing value in
 all 248 arcs. xc7a35t: 6LUT 0.124 ns on every physical pin in every case (alone, reversed lock, LUT5
