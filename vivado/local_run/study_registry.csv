@@ -59,3 +59,4 @@ run4,yes,all,sensitivity sweep (paper sec. sta-sweep),RUNS.md index
 20261022T104646Z_activity_wl_zu3eg,no,all,same shared-xsim.dir defect as 20261022T104646Z_activity_wl_a35t; stopped (rerun after activity-10),RUNS.md workload sensitivity
 20261022T120331Z_activity_wl_a35t,yes,all,workload sensitivity 28 nm (activity-10; 9/9 SAIF; top scope checked; random identical to run 6),RUNS.md workload sensitivity
 20261022T120331Z_activity_wl_zu3eg,yes,all,workload sensitivity 16 nm (activity-10; 9/9 SAIF; top scope checked; random identical to act_zu3eg),RUNS.md workload sensitivity
+20261024T122427Z_lutarc_lutarc,yes,all,controlled LUT arc experiment lutarc-1 (2 parts x 20 cases x 124 arcs; all cells on the requested site/BEL; Vivado rc 0),RUNS.md timing simulation / LUT arc experiment

@@ -1,4 +1,4 @@
-# Run 6: switching activity and LUT arc classes (results_run6)
+# Run 6: switching activity and LUT arc classes (20261017T125327Z_activity)
 
 SAIF aes: 10283 nets, simulated 200.0 us, path-net rows matched 986/986
 SAIF picorv32: 2650 nets, simulated 200.0 us, path-net rows matched 578/578
@@ -31,4 +31,17 @@ SAIF sha256: 6840 nets, simulated 200.0 us, path-net rows matched 1066/1066
 Reading: if 'slow arcs on fractured site' is near 1 and 'fast arcs on fractured site' near 0, the
 ~0.30 ns class is the fractured-LUT6 booking of Vivado, not a pin effect; 'edge-dependent groups' = 0
 means the LUT arc delay does not depend on the transition edge (equal-edge assumption of kappa).
+
+## Q4b LUT arcs by physical input (K worst paths)
+
+Median arc delay in ns (arcs) per physical LUT input; '?' = physical pin not recorded.
+
+| design | BEL | A1 | A2 | A3 | A4 | A5 | A6 | ? |
+|---|---|---|---|---|---|---|---|---|
+| aes | 6LUT | 0.124 (182) | 0.124 (71) | 0.124 (54) | 0.124 (52) | 0.124 (205) | 0.124 (277) | - |
+| aes | 5LUT | 0.152 (10) | - | 0.150 (9) | 0.150 (4) | 0.117 (22) | - | - |
+| picorv32 | 6LUT | 0.124 (6) | 0.299 (8) | 0.295 (64) | 0.124 (78) | 0.330 (104) | 0.124 (93) | - |
+| picorv32 | 5LUT | - | 0.152 (59) | - | 0.150 (29) | 0.328 (28) | - | - |
+| sha256 | 6LUT | 0.124 (20) | 0.124 (42) | 0.124 (41) | 0.306 (51) | 0.306 (118) | 0.124 (169) | - |
+| sha256 | 5LUT | - | 0.150 (40) | 0.152 (35) | 0.332 (10) | 0.299 (14) | - | - |
 

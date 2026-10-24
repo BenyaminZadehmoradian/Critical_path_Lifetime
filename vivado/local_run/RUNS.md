@@ -77,6 +77,14 @@ impl_a35t_rest (both tier full:xgmii_tx,biriscv,neorv32,serv), guard_a35t_v5, gu
 
 ## Timing simulation, LUT arc experiment, Q4b (prepared 2026-10-24)
 
+**LUT arc result (2026-10-24, 20261024T122427Z_lutarc_lutarc, lutarc-1, Vivado rc 0, 190 s).** 2 parts x
+20 cases x 124 arcs, every cell on the requested site/BEL, timing-arc property = report_timing value in
+all 248 arcs. xc7a35t: 6LUT 0.124 ns on every physical pin in every case (alone, reversed lock, LUT5
+alone, fractured), 5LUT 0.116-0.157 ns: no controlled case gives the 0.30 ns class -> it depends on the
+routed-design context. xczu3eg: arc set by the physical pin only (6LUT A1 0.174-0.179 ... A6
+0.038-0.040 ns; L6 = L6R; 5LUT +~0.02 ns), matching the worst-path arcs of all four 16 nm activity
+studies (C10). Audit after activity-11/lutarc-1: 3033 command uses, all ok (docs/command_audit.csv).
+
 1. **tier timing (activity-11).** Question: does the zero-delay functional SAIF of run 6 / C4 / C9
    miss activity that glitches add? Each of aes, picorv32, sha256 is implemented once and simulated
    with the run-6 workload as functional netlist and as timing netlist with the slow-corner SDF,

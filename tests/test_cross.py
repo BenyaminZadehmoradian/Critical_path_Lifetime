@@ -48,3 +48,13 @@ def test_c9_workload():
     for r in rows:
         assert float(r["margin_random_pct"]) <= float(r["margin_idle_pct"]) <= float(r["margin_static_pct"])
     assert "| xczu3eg-sbva484-1-i | picorv32 | 1.17 % | 0.23 % | 0.23 % | 0.6 % |" in md
+
+
+def test_c10_lut_arcs():
+    import importlib, sys as _s
+    from pathlib import Path as _P
+    _s.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    X = importlib.import_module("cross_study_2026_10")
+    md = X.c10(X.registry())
+    assert "| xc7a35tcpg236-1 | controlled cases (min-max) | 6LUT | 0.124 | 0.124 | 0.124 | 0.124 | 0.124 | 0.124 |" in md
+    assert "| xczu3eg-sbva484-1-i | controlled cases (min-max) | 6LUT | 0.174-0.179 |" in md
