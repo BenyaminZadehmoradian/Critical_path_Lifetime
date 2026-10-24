@@ -34,3 +34,17 @@ def test_c7_spread(tmp_path, monkeypatch):
     out = list(csv.DictReader(open(tmp_path / "out" / "C7_guard_spread.csv")))
     assert {r["strategy"] for r in out} == {"base", "guard_flat", "guard_aware"}
     assert X.c7({}).endswith("No spread study registered as usable yet.")
+
+
+def test_c9_workload():
+    """C9 on the committed tables: random rows reproduce the C4 studies; idle never below random."""
+    import importlib, sys as _s
+    from pathlib import Path as _P
+    _s.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    X = importlib.import_module("cross_study_2026_10")
+    md = X.c9(X.registry())
+    rows = list(__import__("csv").DictReader(open(X.OUT / "C9_workload.csv")))
+    assert len(rows) == 6 and all(r["random_equals_c4"] == "True" for r in rows)
+    for r in rows:
+        assert float(r["margin_random_pct"]) <= float(r["margin_idle_pct"]) <= float(r["margin_static_pct"])
+    assert "| xczu3eg-sbva484-1-i | picorv32 | 1.17 % | 0.23 % | 0.23 % | 0.6 % |" in md

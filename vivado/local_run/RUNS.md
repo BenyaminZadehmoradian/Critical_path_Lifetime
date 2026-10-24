@@ -99,6 +99,13 @@ analyze_activity.py / analyze_aged.py read them unchanged. Tiers quick/full keep
 10 ns: constant repeats the same aes result / sha256 digest / picorv32 stores, idle makes no bus
 access / no store, no trap. Parts: xc7a35tcpg236-1 and xczu3eg-sbva484-1-i (two studies).
 
+**Result (2026-10-24, 20261022T120331Z_activity_wl_a35t / _wl_zu3eg, activity-10, Vivado rc 0, 9/9 SAIF
+each, top scope checked, 77 / 101 min).** analyze_activity.py + analyze_aged.py rc 0; C9 in
+results/cross/2026-10. Random rows identical to run 6 and act_zu3eg. Activity-aware margin random /
+constant / idle (static bound): a35t aes 1.17/0.86/4.15 (4.15), picorv32 2.76/2.86/4.14 (4.14), sha256
+0.48/0.48/4.82 (4.82); zu3eg aes 0.27/0.43/1.23 (1.23), picorv32 0.23/0.23/0.60 (1.17), sha256
+0.16/0.16/1.59 (1.59). Q4 (LUT arc classes) is empty on zu3eg, as in act_zu3eg.
+
 ## Ulm factor 1.95 explained (C8, analysis only, 2026-10-22)
 
 `scripts/ulm_barycentric.py runs/20261020T010918Z_ulmro_ulm_z7010` applies Sobas's barycentric

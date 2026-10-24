@@ -57,3 +57,5 @@ run4,yes,all,sensitivity sweep (paper sec. sta-sweep),RUNS.md index
 20261020T130758Z_impl_spread_zu3eg,yes,all,guard strategies under five placer directives 16 nm (impl-7; 165 of 165 units ok; Vivado rc 0),RUNS.md guard-band spread
 20261022T104646Z_activity_wl_a35t,no,all,activity-9 workload study run in parallel with wl_zu3eg from the same working directory: shared xsim.dir (library + snapshot act_snap); sha256.random xsim loaded the other study's snapshot (FATAL_ERROR); no simulation of the study can be trusted (rerun after activity-10),RUNS.md workload sensitivity
 20261022T104646Z_activity_wl_zu3eg,no,all,same shared-xsim.dir defect as 20261022T104646Z_activity_wl_a35t; stopped (rerun after activity-10),RUNS.md workload sensitivity
+20261022T120331Z_activity_wl_a35t,yes,all,workload sensitivity 28 nm (activity-10; 9/9 SAIF; top scope checked; random identical to run 6),RUNS.md workload sensitivity
+20261022T120331Z_activity_wl_zu3eg,yes,all,workload sensitivity 16 nm (activity-10; 9/9 SAIF; top scope checked; random identical to act_zu3eg),RUNS.md workload sensitivity
