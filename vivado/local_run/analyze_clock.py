@@ -38,7 +38,11 @@ SLACK = re.compile(r"^\s*slack(?:\s*\([A-Z]+\))?\s+(-?[0-9.]+)", re.M)
 def segments(text: str) -> tuple[list[str], list[str], list[str]] | None:
     """(source clock, data, destination clock) lines of one full_clock_expanded report."""
     lines = R.unwrap(text).splitlines()
-    seps = [i for i, l in enumerate(lines) if SEP.match(l)]
+    # the report header has its own dashed lines; the path table starts at the "Delay type" header
+    head = next((i for i, l in enumerate(lines) if "Delay type" in l and "Incr" in l), None)
+    if head is None:
+        return None
+    seps = [i for i, l in enumerate(lines) if i > head and SEP.match(l)]
     if len(seps) < 4:
         return None
     a = lines[seps[0] + 1:seps[1]]
@@ -78,7 +82,7 @@ def saif_map(study: Path, design: str) -> dict[str, float]:
     return {k: t1 / (t0 + t1) for k, (t0, t1, tc) in nets.items() if t0 + t1 > 0}
 
 
-def report_slacks(study: Path, design: str, kind: str, sp: dict, fam: str):
+def report_slacks(study: Path, design: str, kind: str, sp: dict, fam: str, bp: dict | None = None):
     f = study / "reports" / f"clk_{kind}_{design}.txt"
     if not f.exists():
         return []
@@ -97,40 +101,46 @@ def report_slacks(study: Path, design: str, kind: str, sp: dict, fam: str):
         aged = {}
         for model, fn in G.WEIGHT_MODELS.items():
             da = G.path_ageing(ea, clk_sp, {}, fam, fn)[0] if ea else 0.0
-            db = G.path_ageing(eb, sp, {}, fam, fn)[0] if eb else 0.0
+            db = G.path_ageing(eb, sp, bp or {}, fam, fn)[0] if eb else 0.0
             dc = G.path_ageing(ec, clk_sp, {}, fam, fn)[0] if ec else 0.0
             aged[model] = (slack - da - db + dc) if kind == "setup" else (slack + da + db - dc)
             aged[model + "_skew"] = dc - da
-        res.append((idx, slack, aged, len(common)))
+        res.append((idx, slack, aged, len(common), len(ea) + len(ec)))
     return res
 
 
 def analyse(study: Path):
-    _, _, _, part, period = G.load(study)
+    _, belpin, _, part, period = G.load(study)
     models = list(G.WEIGHT_MODELS)
     lines = [f"# Aged setup and hold with the clock tree ({study.name})", "",
              "Weight models as in analyze_aged.py (S2); clock elements at static probability 0.5; common clock path removed.", "",
              "| design | check | paths | fresh worst slack | " + " | ".join(f"aged, {m}" for m in models) +
-             " | skew change on the aged worst path, wp224 |", "|---|---|---|---|" + "---|" * len(models) + "---|"]
+             " | skew change on the aged worst path, wp224 | routed clock elements (median per path) |", "|---|---|---|---|" + "---|" * len(models) + "---|---|"]
     table = [["design", "part", "check", "paths", "fresh_worst_ns", *[f"aged_{m}_ns" for m in models], "skew_change_wp224_ns",
-              "common_elements_median"]]
+              "common_elements_median", "routed_clock_elements_median"]]
     for d in sorted(part):
         fam = G.family(part[d])
         sp = saif_map(study, d)
+        # physical LUT pin per input pin of this design (7-series pin move), from the setup-path arcs
+        bp = {k[2]: v for k, v in belpin.items() if k[0] == d}
         for kind in ("setup", "hold"):
-            res = report_slacks(study, d, kind, sp, fam)
+            res = report_slacks(study, d, kind, sp, fam, bp)
             if not res:
                 continue
             fresh = min(r[1] for r in res)
             aged = {m: min(r[2][m] for r in res) for m in models}
             worst = min(res, key=lambda r: r[2]["wp224"])
             commons = sorted(r[3] for r in res)
+            clk_el = sorted(r[4] for r in res)[len(res) // 2]
             lines.append(f"| {d} | {kind} | {len(res)} | {fresh:.3f} | " + " | ".join(f"{aged[m]:.3f}" for m in models) +
-                         f" | {worst[2]['wp224_skew']:+.4f} |")
+                         f" | {worst[2]['wp224_skew']:+.4f} | {clk_el} |")
             table.append([d, part[d], kind, len(res), fresh, *[aged[m] for m in models], worst[2]["wp224_skew"],
-                          commons[len(commons) // 2]])
-    lines += ["", "A negative aged hold slack would be an ageing-induced hold violation; setup values include the",
-              "ageing of the clock paths, unlike analyze_aged.py (data path only).", ""]
+                          commons[len(commons) // 2], clk_el])
+    lines += ["", "A negative aged hold slack would be an ageing-induced hold violation. Only routed clock elements are",
+              "aged: out of context Vivado books the clock path as one estimated 'net (unset)' (HD.CLK_SRC gives an",
+              "estimate, not a routed clock tree), which is not aged; with 0 routed clock elements the skew change is 0",
+              "by construction and the result is data-path ageing only. Hold paths are at the fast corner; the",
+              "slow-corner coefficients are applied to them unchanged.", ""]
     return "\n".join(lines), table
 
 

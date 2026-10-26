@@ -279,9 +279,11 @@ proc power_analysis {label tbmod saif paths} {
 }
 
 # ---------------------------------------------------------------- S10: clock tree and hold
-# HD.CLK_SRC on the clock port (UG905, out-of-context designs) makes Vivado route the clock from a
-# global buffer site, so the timing contains a clock tree; setup and hold reports with the clock
-# paths expanded (report_timing -path_type full_clock_expanded) are kept for analyze_clock.py.
+# HD.CLK_SRC on the clock port (UG905, out-of-context designs) gives Vivado the clock-buffer site for
+# its clock delay/skew estimate. Result of study S10 (2026-10-26): the clock path is still booked as one
+# estimated 'net (fo=N, unset)', not as a routed BUFG tree, so clock-tree ageing needs an in-context
+# design. Setup and hold reports with the clock paths expanded (report_timing -path_type
+# full_clock_expanded) are kept for analyze_clock.py.
 proc clock_source_site {} {
     foreach t {BUFGCTRL BUFGCE} {
         set s [lindex [lsort -dictionary [get_sites -quiet -filter "SITE_TYPE == $t"]] 0]

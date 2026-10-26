@@ -96,9 +96,11 @@ Log `runs/PLAN_<stamp>.log`, record `runs/PLAN_<stamp>.json`, table `runs/PLAN_<
 | S6 | seeds_*, simlen_* | `seeds` (SEED generic, 5 seeds), `simlen` (50-800 us) | same |
 | S7/S8 | power_a35t, power_zu3eg | `power`: vectorless and SAIF (`read_saif -strip_path`) power at ambient 25/50/85 degC, `report_switching_activity` | + analyze_power.py |
 | S9 | volt_lut, volt_ulm | run_lutarc.tcl `full`, run_ulmro.tcl `quick` on part patterns (`get_parts`): every speed grade / VCCINT option | analyze_lutarc.py, analyze_ulmro.py |
-| S10 | clock_a35t, clock_zu3eg | `clock`: clock from a global buffer (HD.CLK_SRC), setup and hold paths with `-path_type full_clock_expanded` | + analyze_clock.py |
+| S10 | clock_a35t, clock_zu3eg | `clock`: HD.CLK_SRC (clock-delay estimate from a BUFG site; out of context the clock stays an unrouted estimate), setup and hold paths with `-path_type full_clock_expanded` | + analyze_clock.py |
 | S11 | kpaths_a35t, kpaths_zu3eg | `kpaths` (K_REPORT 1000) | analyze_activity.py, analyze_aged.py |
 | S12 | – (analysis only) | scripts/exposure_elements.py over the activity studies -> results/cross/2026-10/S12_exposure.csv | – |
+
+Results of the first plan run (PLAN_20261025T081610Z): `docs/STUDY_PLAN_2026-10-24.md`, section "Results".
 
 Activity tiers can name designs (`workload:sha512,chacha`); bus-only tiers leave picorv32 out.
 Each xsim generic (WORKLOAD, ACTIVE_PERCENT, KEEPALIVE_N, SEED) is checked in the elaborated

@@ -1,0 +1,5 @@
+core/sbox_inst/block_w2_reg[6]_i_3__0_0:  static probability = 0.852945 (S)  signal rate = 22.97 (S)
+core/sbox_inst/block_w2_reg[4]_i_3__0_2:  static probability = 0.17356 (S)  signal rate = 24.675 (S)
+core/sbox_inst/block_w2_reg[27]_i_3__0_1:  static probability = 0.848953 (S)  signal rate = 23.545 (S)
+core/sbox_inst/block_w2_reg[25]_i_3__0_0:  static probability = 0.160464 (S)  signal rate = 23.545 (S)
+core/sbox_inst/block_w2_reg[1]_i_3__0:  static probability = 0.807044 (S)  signal rate = 24.275 (S)

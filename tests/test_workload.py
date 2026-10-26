@@ -391,7 +391,8 @@ def test_analyze_clock_math(tmp_path):
     (tmp_path / "reports" / "clk_setup_x.txt").write_text(CLK_REPORT)
     (tmp_path / "reports" / "clk_hold_x.txt").write_text(CLK_REPORT)
     res = AC.report_slacks(tmp_path, "x", "setup", {"a": 0.5}, "7s")
-    (idx, slack, aged, ncommon), = res
+    (idx, slack, aged, ncommon, nclk), = res
+    assert nclk == 2                                            # clk_leaf_a and clk_leaf_b after the common path
     assert slack == 0.5 and ncommon == 2                        # BUFG output pin and clk_BUFG are common
     aL = AG.a_logic("7s")
     aR = AG.R_MID * aL

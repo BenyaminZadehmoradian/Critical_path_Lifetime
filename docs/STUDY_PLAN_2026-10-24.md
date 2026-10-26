@@ -12,17 +12,17 @@ question, reason (source), method (documented commands), runs, outputs, validity
 
 | ID | Study | Kind | Priority | Status |
 |---|---|---|---|---|
-| S1 | LUT arc over the whole die, pin lock vs router pins | Vivado | high | ready: plan label lutgrid (lutarc-3) |
+| S1 | LUT arc over the whole die, pin lock vs router pins | Vivado | high | refused at start (tier check), to restart |
 | S2 | Dynamic-stress weight: WP224 vs Sobas 16 nm vs Naouss 2026 duty law | analysis only | **highest** | implemented (analyze_aged.py); first result on run 6 below |
-| S3 | Mixed active/idle profiles simulated directly | Vivado + xsim | high | ready: tier mix |
-| S4 | Idle-time mitigation (input-vector control, keep-alive) | Vivado + xsim | medium | ready: tier mitigate |
-| S5 | Activity on three more designs (sha512, chacha, blake2s) | Vivado + xsim | high | ready: tier workload:sha512,chacha,blake2s |
-| S6 | Statistical validity of the SAIF: simulated length and LFSR seed | Vivado + xsim | high | ready: tiers seeds, simlen |
-| S7 | Vectorless activity (no testbench) vs simulated activity | Vivado | medium | ready: tier power |
-| S8 | Self-heating: junction temperature from Vivado power | Vivado | medium | ready: tier power |
-| S9 | Voltage dependence of Vivado's delay model (0.85 V vs 0.72 V devices) | Vivado | medium | ready: part patterns (get_parts) |
-| S10 | Aged hold and clock-network ageing with a real clock tree | Vivado | medium | ready: tier clock |
-| S11 | Aged worst path beyond the 100 reported paths | Vivado | low | ready: tier kpaths (1000 paths) |
+| S3 | Mixed active/idle profiles simulated directly | Vivado + xsim | high | done (results below) |
+| S4 | Idle-time mitigation (input-vector control, keep-alive) | Vivado + xsim | medium | done (results below) |
+| S5 | Activity on three more designs (sha512, chacha, blake2s) | Vivado + xsim | high | done (results below) |
+| S6 | Statistical validity of the SAIF: simulated length and LFSR seed | Vivado + xsim | high | done (results below) |
+| S7 | Vectorless activity (no testbench) vs simulated activity | Vivado | medium | done (results below) |
+| S8 | Self-heating: junction temperature from Vivado power | Vivado | medium | done (results below) |
+| S9 | Voltage dependence of Vivado's delay model (0.85 V vs 0.72 V devices) | Vivado | medium | done (results below) |
+| S10 | Aged hold and clock-network ageing with a real clock tree | Vivado | medium | done: no routed clock out of context -> S10b in-context |
+| S11 | Aged worst path beyond the 100 reported paths | Vivado | low | done (results below) |
 | S12 | Exposure to elements no source characterises (CARRY, DSP, BRAM) | analysis only | low | implemented (scripts/exposure_elements.py) |
 
 ## S1 LUT arc over the whole die (prepared)
@@ -159,6 +159,53 @@ margin drops from 4.81 % to 3.33 % if carry elements did not age at all.
 * Wu & Marculescu, "Aging-Aware Timing Analysis and Optimization Considering Path Sensitization",
   DATE 2011 (open PDF found) and its refs. 15-16 (standby input vectors).
 * Khaleghi et al., "Stress-Aware Routing to Mitigate Aging Effects in SRAM-based FPGAs", FPL 2016.
+
+## Results of plan run PLAN_20261025T081610Z (code 56f2c25, 2026-10-25/26)
+
+18 of 19 studies `complete`, rc 0. lutgrid (S1) was refused by start_run.py (tier `grid` missing from
+its tier check; fixed in 6bc0199) and has to be started again. Margins are % of the period (20 y,
+100 degC); "removed" = share of the static-bound margin removed by activity with the WP224 weight.
+
+* S6 length (`simlen`, 50/100/200/400/800 us; 20261025T081618Z_activity_simlen_*): margins identical to
+  0.01 pp at every length for static/wp224/sobas; naouss_worst moves at most 0.07 pp (sha256 28 nm
+  1.75 -> 1.68 %). 50 us is already converged.
+* S6 seed (`seeds`, 5 LFSR seeds; 20261025T152603Z / 20261025T173038Z): spread 0.00 pp (static, wp224,
+  sobas), <= 0.09 pp (naouss_worst), <= 0.03 pp (naouss_mean).
+* S11 (`kpaths`, 1000 paths; 20261025T174449Z / 20261025T184856Z): same aged WNS and margin as with 100
+  paths in all 6 design/part cases; the aged worst path is inside the 100 worst fresh paths.
+* S5 (`act6`; 20261025T095925Z / 20261025T105903Z): sha512, chacha, blake2s. idle = static bound on both
+  nodes (28 nm 4.76-5.00 %, 16 nm 1.52-1.55 %); random removes 90 % (wp224); blake2s constant 83 % /
+  75 %. With six designs the C9 statement holds: idle returns to the static bound.
+* S3 (`mix`; 20261025T112929Z / 20261025T130833Z): removed share (wp224) for 10/50/90 % active:
+  aes 28 nm 21/62/72 %, 16 nm 5/48/57 %; sha256 87/90/90 % (28 nm), 88/90/90 % (16 nm). sha256 needs
+  only 10 % activity to leave the quasi-static band on its path nets, aes needs most of the time.
+  With naouss_mean the activity effect is small throughout (aes 28 nm 3.78-3.79 % vs 4.15 % static).
+* S4 (`mitigate`; 20261025T132459Z / 20261025T145557Z): idle_toggle (LFSR data into the input registers,
+  no start) recovers 0 % (path-net static share 0.99-1.00): the worst paths are inside the cores and
+  are not reached by input toggling. Keep-alive every 64 idle cycles: aes 62 % (28 nm) / 48 % (16 nm),
+  sha256 90 %; every 1024 cycles: aes 21 % / 5 %, sha256 87-88 %. The binary-model values of keep1024
+  equal those of mix10, and keep64 those of mix50 (same static net set; the continuous Naouss models
+  differ), to be checked on the SAIFs.
+* S8 (`power`; 20261025T211312Z / 20261025T212007Z): Vivado Tj - ambient (default board, heat sink,
+  airflow) 0.4-1.0 degC (xc7a35t, 0.08-0.21 W) and 0.6-1.7 degC (xczu3eg, 0.23-0.61 W) at 25/50/85 degC
+  ambient. Self-heating of these designs does not change the 100 degC assumption.
+* S7 (same studies, analyze_power.py fixed 2026-10-26; aes, sha256 28 nm checked here): Vivado's
+  vectorless static probability of the path nets differs from the SAIF by a median 0.03-0.06 and
+  puts many more path nets in the quasi-static band (aes 0.47 vs 0.08, sha256 0.15 vs 0.005), so the
+  vectorless margin is much closer to the static bound (wp224 aes 2.82 vs 1.17 %, sha256 2.72 vs
+  0.48 %). With read_saif Vivado reproduces the SAIF (median difference 0.000-0.002) on the
+  simulated nets; the rest are propagated (aes 19 of 121, sha256 129 of 220).
+* S10 (`clock`; 20261025T225130Z / 20261025T232843Z): HD.CLK_SRC does not produce a routed clock tree
+  out of context; the clock path is one estimated 'net (fo=N, unset)'. Clock-tree ageing (skew) can
+  therefore not be computed in this flow. Data-path ageing alone increases the hold slack (aes 28 nm
+  0.058 -> 0.060-0.077 ns): no ageing-induced hold violation without asymmetric clock ageing.
+  -> S10b: in-context wrapper (IBUF+BUFG, registered and serialised I/O to fit the package).
+* S9 (`volt_lut` 20261026T002640Z, `volt_ulm` 20261026T013819Z): Vivado installs xczu3eg -1/-1L (0.85 V),
+  -1LV and -2LV (0.72 V), -2/-2L (0.85 V); xc7a35t -1, -2, -2L, -3. Same-grade delay ratio 0.72 V /
+  0.85 V (slow max): Ulm RO period x1.337 (-1) and x1.343 (-2); LUT arc A1 x1.42, A6 x1.5; loop
+  nets x1.21. 7-series LUT6 arc: -1 0.124, -2 and -2L 0.105, -3 0.097 ns. -1L and -2L have the same
+  delays as -1 and -2. This is Vivado's own voltage sensitivity, one documented component of the
+  corner headroom (C8).
 
 ## How to run
 `python3 vivado/local_run/run_campaign.py --plan 2026-10-24 --jobs 2` (see vivado/local_run/RUNS.md).

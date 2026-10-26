@@ -49,6 +49,20 @@ def _f(x):
         return None
 
 
+SWACT_LINE = re.compile(r"^\s*(\S+):\s+static probability\s*=\s*(-?[0-9.eE+-]+)\s*\((\w)\)")
+
+
+def swact_sources(path: Path) -> dict[str, int]:
+    """How Vivado obtained each value: S simulated (SAIF), P propagated, D default (UG907)."""
+    n = {}
+    if path.exists():
+        for line in path.read_text(errors="replace").splitlines():
+            m = SWACT_LINE.match(line)
+            if m:
+                n[m.group(3)] = n.get(m.group(3), 0) + 1
+    return n
+
+
 def parse_swact(path: Path) -> dict[str, float]:
     """{normalised net: static probability} from a report_switching_activity table."""
     out = {}
@@ -56,6 +70,11 @@ def parse_swact(path: Path) -> dict[str, float]:
         return out
     col = None
     for line in path.read_text(errors="replace").splitlines():
+        # Vivado 2025.2 form: "<net>:  static probability = 0.85 (S)  signal rate = 22.9 (S)"
+        m = SWACT_LINE.match(line)
+        if m:
+            out[A._norm(m.group(1))] = float(m.group(2))
+            continue
         if "|" not in line:
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -97,22 +116,24 @@ def analyse(study: Path):
             saif_sp[r["design"]][A._norm(r["net"])] = v
     vtable = [["design", "mode", "path_nets_matched", "median_abs_diff_to_saif", "share_static_vivado", "share_static_saif"]]
     lines += ["", "## S7 Static probability of the path nets: Vivado (vectorless / from the SAIF) vs the SAIF parse", "",
-              "| design | mode | nets matched | median abs difference | quasi-static share, Vivado | quasi-static share, SAIF |",
-              "|---|---|---|---|---|---|"]
+              "| design | mode | nets matched | median abs difference | quasi-static share, Vivado | quasi-static share, SAIF | Vivado source of the values (S sim / P propagated / D default) |",
+              "|---|---|---|---|---|---|---|"]
     vec_override = {}
     for d in sorted(saif_sp):
         for mode in ("vectorless", "saif"):
-            v = parse_swact(study / "reports" / f"swact_{d}_{mode}.txt")
+            swf = study / "reports" / f"swact_{d}_{mode}.txt"
+            v = parse_swact(swf)
+            src = " ".join(f"{k}:{n}" for k, n in sorted(swact_sources(swf).items())) or "-"
             common = [n for n in saif_sp[d] if n in v]
             if not common:
-                lines.append(f"| {d} | {mode} | 0 | - | - | - |")
+                lines.append(f"| {d} | {mode} | 0 | - | - | - | {src} |")
                 vtable.append([d, mode, 0, "", "", ""])
                 continue
             diff = st.median(abs(v[n] - saif_sp[d][n]) for n in common)
             stat = lambda x: x <= A.SP_STATIC or x >= 1 - A.SP_STATIC  # noqa: E731
             sv = sum(stat(v[n]) for n in common) / len(common)
             ss = sum(stat(saif_sp[d][n]) for n in common) / len(common)
-            lines.append(f"| {d} | {mode} | {len(common)} | {diff:.3f} | {sv:.3f} | {ss:.3f} |")
+            lines.append(f"| {d} | {mode} | {len(common)} | {diff:.3f} | {sv:.3f} | {ss:.3f} | {src} |")
             vtable.append([d, mode, len(common), round(diff, 4), round(sv, 4), round(ss, 4)])
             if mode == "vectorless":
                 for r in paths:
