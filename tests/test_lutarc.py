@@ -212,3 +212,22 @@ def test_plan_2026_10_24():
         for script in s[6]:
             assert (LOCAL / script).exists(), script
     assert C.main(["--plan", "2026-10-24", "--list"]) == 0
+
+
+def test_start_run_grid_tier(tmp_path):
+    import start_run
+
+    assert start_run.main(["lutarc", "--tier", "grid", "--purpose", "t", "--runs-dir", str(tmp_path), "--label", "lutgrid",
+                           "--parts", "xc7a35tcpg236-1", "xczu3eg-sbva484-1-i", "--dry-run", "--allow-dirty"]) == 0
+
+
+def test_plan_tiers_accepted_by_start_run():
+    import argparse
+    import run_campaign as C
+    import start_run
+
+    for s in C.PLAN_2026_10_24:
+        try:
+            start_run._tier(s[5])
+        except argparse.ArgumentTypeError as e:  # pragma: no cover
+            raise AssertionError(f"{s[0]}: {e}")
