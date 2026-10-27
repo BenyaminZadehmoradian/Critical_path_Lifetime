@@ -1,0 +1,5 @@
+design,part,model,endpoint_index,rank,aged_slack_ns,aged_worst_nworst1_ns
+picorv32,xc7a35tcpg236-1,v2_bound,0,2,0.54483,0.54545
+picorv32,xc7a35tcpg236-1,v2_bound,0,3,0.54483,0.54545
+picorv32,xc7a35tcpg236-1,v1_static,0,2,0.54969,0.55028
+picorv32,xc7a35tcpg236-1,v1_static,0,3,0.54969,0.55028

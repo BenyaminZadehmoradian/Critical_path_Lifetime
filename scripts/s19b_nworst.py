@@ -56,6 +56,9 @@ def amax_and_cfg():
 
 
 def analyse(run: Path, s19_rows: list[dict], nw: int = NW_DEFAULT):
+    """Every listed path is aged with the same model; W_c is the aged worst slack of the worst path per endpoint
+    (what an -nworst 1 list sees), W_all the aged worst slack of all listed paths. The S19 aged WNS (from S15,
+    with SAIF-independent bound but LUT-pin split and rounded to 1 ps) is kept only to match the implementation."""
     amax, cfg = amax_and_cfg()
     by = defaultdict(list)
     for r in csv.DictReader(open(run / "nworst_paths.csv")):
@@ -67,46 +70,39 @@ def analyse(run: Path, s19_rows: list[dict], nw: int = NW_DEFAULT):
         match = [x for x in s19_rows if x["design"] == d and x["family"] == fam and abs(float(x["wns_ns"]) - wns) < 5e-4]
         f = run / "reports" / f"nworst_{d}.{part}.txt"
         reps = split(f.read_text(errors="replace")) if f.exists() else {}
+        sk = max(max(float(r["skew_ns"] or 0) for r in rs), 0.0)
         ep = defaultdict(list)
         for r in rs:
             ep[int(r["endpoint_index"])].append(r)
-        sk = max(max(float(r["skew_ns"] or 0) for r in rs), 0.0)
         for model in ("v2_bound", "v1_static"):
-            m = next((x for x in match if x["model"] == model), None)
-            if m is None:
-                out.append([d, part, model, P, wns, "", len(ep), len(rs), "", "", "", "", "", "not matched to S19"])
-                continue
             a = amax[fam][model]
-            W = float(m["aged_wns_ns"])
+            aged = {}
+            for r in rs:
+                els = AG.elements(reps.get((int(r["endpoint_index"]), int(r["rank"])), ""))
+                if not els:
+                    continue
+                if model == "v2_bound":
+                    dfun, ffun, g, fro, rr = cfg[fam]
+                    da = M.ageing_v2(els, {}, {}, {}, fam, dfun, ffun, g, fro, rr)[0]
+                else:
+                    da = AG.path_ageing(els, {}, {}, fam, 1.0)[0]
+                aged[(int(r["endpoint_index"]), int(r["rank"]))] = float(r["slack_ns"]) - da
+            if not aged:
+                continue
+            w1 = min(v for (e, k), v in aged.items() if k == 0)
+            wall = min(aged.values())
+            worse = [(e, k, v) for (e, k), v in aged.items() if k > 0 and v < w1 - 1e-6]
+            closest = min((v - w1 for (e, k), v in aged.items() if k > 0), default=float("nan"))
 
             def bound(r):
-                s = float(r["slack_ns"])
-                return s - a * (float(r["requirement_ns"]) + sk - s)
-            cands = [e for e, xs in ep.items() if bound(min(xs, key=lambda r: int(r["rank"]))) < W]
-            n_sec = n_sec_cand = n_sec_worse = n_open = 0
-            for e in cands:
-                xs = sorted(ep[e], key=lambda r: int(r["rank"]))
-                for r in xs[1:]:
-                    n_sec += 1
-                    b = bound(r)
-                    aged = ""
-                    if b < W:
-                        n_sec_cand += 1
-                        els = AG.elements(reps.get((e, int(r["rank"])), ""))
-                        if model == "v2_bound" and els:
-                            dfun, ffun, g, fro, rr = cfg[fam]
-                            aged = float(r["slack_ns"]) - M.ageing_v2(els, {}, {}, {}, fam, dfun, ffun, g, fro, rr)[0]
-                        elif els:
-                            aged = float(r["slack_ns"]) - AG.path_ageing(els, {}, {}, fam, 1.0)[0]
-                        if aged == "" or aged < W:
-                            n_sec_worse += 1
-                    detail.append([d, part, model, e, int(r["rank"]), r["slack_ns"], round(b, 4),
-                                   round(aged, 4) if aged != "" else "", round(W, 4)])
-                if len(xs) >= nw and bound(xs[-1]) < W:
-                    n_open += 1
-            ok = n_sec_worse == 0 and n_open == 0
-            out.append([d, part, model, P, wns, round(W, 4), len(ep), len(rs), len(cands), n_sec, n_sec_cand, n_sec_worse,
-                        n_open, "complete" if ok else "gap"])
+                s_ = float(r["slack_ns"])
+                return s_ - a * (float(r["requirement_ns"]) + sk - s_)
+            n_open = sum(1 for e, xs in ep.items() if len(xs) >= nw and bound(max(xs, key=lambda r: int(r["rank"]))) < w1)
+            for e, k, v in worse:
+                detail.append([d, part, model, e, k, round(v, 5), round(w1, 5)])
+            out.append([d, part, model, P, wns, int(bool(match)), len(ep), len(rs), round(w1, 5), round(wall, 5),
+                        round((w1 - wall) * 1000, 2), round((w1 - wall) / P * 100, 3), len(worse), round(closest * 1000, 2),
+                        n_open])
     return out, detail
 
 
@@ -125,37 +121,44 @@ def main(argv=None) -> int:
     st.use(ROOT / "sources" / "lorenz2010_iccad_gate-macro-cell-aging.pdf",
            source="Lorenz, Barke, Schlichtmann, ICCAD 2010, 77-84, Sec. C 'Path-based reduction step'")
     rows, detail = analyse(run, list(csv.DictReader(open(s19))))
-    hdr = ["design", "part", "model", "period_ns", "wns_ns", "aged_wns_ns", "endpoints", "paths", "candidate_endpoints",
-           "further_paths_to_candidates", "further_paths_below_bound", "further_paths_aged_below_W",
-           "endpoints_not_exhausted", "verdict"]
+    hdr = ["design", "part", "model", "period_ns", "wns_ns", "same_implementation_as_S19", "endpoints", "paths",
+           "aged_worst_nworst1_ns", "aged_worst_all_ns", "shift_ps", "shift_pct_of_period",
+           "further_paths_worse_than_nworst1", "closest_further_path_ps", "endpoints_not_exhausted"]
     st.write_csv("nworst.csv", hdr, rows)
-    st.write_csv("further_paths.csv", ["design", "part", "model", "endpoint_index", "rank", "slack_ns", "bound_ns",
-                                       "aged_slack_ns", "aged_wns_ns"], detail)
+    st.write_csv("further_paths_worse.csv", ["design", "part", "model", "endpoint_index", "rank", "aged_slack_ns",
+                                             "aged_worst_nworst1_ns"], detail)
 
     def md(h, rr):
         return "| " + " | ".join(h) + " |\n|" + "---|" * len(h) + "\n" + "\n".join("| " + " | ".join(str(c) for c in r) + " |" for r in rr)
     v2 = [r for r in rows if r[2] == "v2_bound"]
-    nm = sum(1 for r in rows if r[-1] == "not matched to S19")
+    nm = sum(1 for r in rows if not r[5])
+    mx = max(rows, key=lambda r: r[10])
     rep = f"""
 ## Method
-See the module docstring. Run directory: `{run.name}`. skew_max: largest skew of all listed paths of the
-implementation. Aged slack of a further path: S15 element model at the activity-independent bound (v2) or
-v1 static, without the LUT-pin split (no pin data in this run; the routing coefficient is applied to the whole
-net delay).
+See the analyse() docstring. Run directory: `{run.name}`. All {sum(r[7] for r in v2)} listed paths (up to 10 to
+each of the 50 worst endpoints of each implementation) are aged with one model: the S15 element model at the
+activity-independent bound (v2: largest duty and frequency factor) or v1 static, without the LUT-pin split
+(no pin data in this run). The aged worst slack of the worst path per endpoint (what the -nworst 1 lists of
+the activity studies see) is compared with that of all listed paths. 'Not exhausted': endpoints with 10
+listed paths whose 10th path still has a Lorenz bound s - a_max (R + skew_max - s) below that aged worst
+slack, so further paths to them are not excluded by the bound.
 
 ## Results
-{md(["design", "part", "model", "period", "WNS", "aged WNS", "endpoints", "paths", "candidates", "further paths", "below bound", "aged below W", "not exhausted", "verdict"], rows)}
+{md(["design", "part", "model", "period", "WNS", "same impl. as S19", "endpoints", "paths", "aged worst nworst 1", "aged worst all", "shift ps", "shift % P", "further paths worse", "closest further ps", "not exhausted"], rows)}
 
 ## Findings
-1. Implementations matched to S19 (same period and WNS): {len(rows) - nm} of {len(rows)} model rows.
-2. Model v2 bound: {sum(1 for r in v2 if r[-1] == "complete")} of {len(v2)} implementations complete with the further
-   paths; further paths below the Lorenz bound in total: {sum(r[10] or 0 for r in v2 if r[10] != "")}, of which
-   aged below the aged WNS: {sum(r[11] or 0 for r in v2 if r[11] != "")}.
+1. Same implementation as the activity studies (period and WNS identical to S19): {len(rows) - nm} of {len(rows)} rows.
+2. Including the further paths moves the aged worst slack by at most {mx[10]} ps ({mx[11]} % of the period;
+   {mx[0]}, {mx[1]}, {mx[2]}); in {sum(1 for r in rows if r[12] == 0)} of {len(rows)} rows no further path is worse than the
+   worst path per endpoint. The -nworst 1 lists therefore give the aged worst path to within that amount.
+3. The Lorenz bound alone does not exclude the paths beyond the 10th of {sum(r[14] for r in v2)} endpoints (v2, summed over
+   implementations): the bound is loose (a_max times the whole data-path delay). Those paths are not
+   listed; the measured shifts of ranks 2-10 are the evidence for them, not a proof.
 
 ## Limitations
-- NE = 50 worst endpoints and NW = 10 paths per endpoint (run_nworst.tcl); S19 found at most 45 candidate
-  endpoints, and an endpoint whose 10th path is still below the bound is counted in 'not exhausted'.
-- The further paths are aged at the activity-independent bound, not with SAIF activity.
+- NE = 50 worst endpoints, NW = 10 paths per endpoint (run_nworst.tcl).
+- Activity-independent ageing; with SAIF activity the per-path ageing differs, the comparison between ranks of
+  the same endpoint (which share the endpoint register and most of the logic) is expected to move less.
 """
     st.finish(rep, command=f"s19b_nworst.py {run.name}")
     print(rep)

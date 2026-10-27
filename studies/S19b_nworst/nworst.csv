@@ -1,0 +1,13 @@
+design,part,model,period_ns,wns_ns,same_implementation_as_S19,endpoints,paths,aged_worst_nworst1_ns,aged_worst_all_ns,shift_ps,shift_pct_of_period,further_paths_worse_than_nworst1,closest_further_path_ps,endpoints_not_exhausted
+aes,xc7a35tcpg236-1,v2_bound,9.896,0.347,1,50,500,-0.02071,-0.02071,0.0,0.0,0,0.0,45
+aes,xc7a35tcpg236-1,v1_static,9.896,0.347,1,50,500,-0.01345,-0.01345,0.0,0.0,0,0.0,42
+aes,xczu3eg-sbva484-1-i,v2_bound,6.495,1.496,1,50,500,1.35716,1.35716,0.0,0.0,0,0.0,2
+aes,xczu3eg-sbva484-1-i,v1_static,6.495,1.496,1,50,500,1.4158,1.4158,0.0,0.0,0,0.0,1
+picorv32,xc7a35tcpg236-1,v2_bound,6.692,0.79,1,50,484,0.54545,0.54483,0.62,0.009,2,-0.62,0
+picorv32,xc7a35tcpg236-1,v1_static,6.692,0.79,1,50,484,0.55028,0.54969,0.59,0.009,2,-0.59,0
+picorv32,xczu3eg-sbva484-1-i,v2_bound,3.099,0.77,1,50,500,0.70714,0.70714,0.0,0.0,0,0.0,0
+picorv32,xczu3eg-sbva484-1-i,v1_static,3.099,0.77,1,50,500,0.73371,0.73371,0.0,0.0,0,0.0,0
+sha256,xc7a35tcpg236-1,v2_bound,12.127,-0.166,1,50,500,-0.73563,-0.73563,0.0,0.0,0,0.0,5
+sha256,xc7a35tcpg236-1,v1_static,12.127,-0.166,1,50,500,-0.72438,-0.72438,0.0,0.0,0,0.0,5
+sha256,xczu3eg-sbva484-1-i,v2_bound,6.242,0.508,1,50,500,0.33467,0.33467,0.0,0.0,0,0.0,2
+sha256,xczu3eg-sbva484-1-i,v1_static,6.242,0.508,1,50,500,0.40888,0.40888,0.0,0.0,0,0.0,1

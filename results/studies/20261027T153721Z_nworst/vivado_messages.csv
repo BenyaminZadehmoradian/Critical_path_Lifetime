@@ -1,0 +1,77 @@
+severity,id,count,first_line,first_text
+WARNING,Route 35-198,480,1102,"Port ""reset_n"" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal ""reset_n"". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported."
+WARNING,Synth 8-7129,400,2350,Port pcpi_wr in module picorv32 is either unconnected or has no load
+WARNING,Synth 8-6014,180,2305,Unused sequential element mem_la_firstword_reg_reg was removed.  [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/picorv32/picorv32.v:392]
+WARNING,DRC 23-814,36,691,Not all possible (connectivity based) DRCs may have been run because this design is seen as Out of Context.
+WARNING,Synth 8-151,32,2294,case item 1'b0 is unreachable [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/picorv32/picorv32.v:1268]
+WARNING,Timing 38-242,18,1316,"The property HD.CLK_SRC of clock port ""clk"" is not set. In out-of-context mode, this prevents timing estimation for clock delay/skew"
+WARNING,Synth 8-3917,16,2501,design picorv32 has port mem_la_addr[1] driven by constant 0
+WARNING,Route 35-197,12,1101,"Clock port ""clk"" does not have an associated HD.CLK_SRC. Without this constraint, timing analysis may not be accurate and upstream checks cannot be done to ensure correct clock placement."
+WARNING,Netlist 29-101,4,2666,"Netlist 'picorv32' is not ideal for floorplanning, since the cellview 'picorv32' contains a large number of primitives.  Please consider enabling hierarchy in synthesis if you want to do floorplanning."
+WARNING,Route 35-328,2,5202,Router estimated timing not met.
+WARNING,Constraints 18-8777,1,1145,Unable to split tiles. All required files are not available.
+INFO,Opt 31-389,60,744,Phase Retarget created 0 cells and removed 0 cells
+INFO,Physopt 32-775,54,918,"End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell"
+INFO,Common 17-349,48,397,Got license for feature 'Synthesis' and/or device 'xc7a35t'
+INFO,Common 17-83,48,678,Releasing license: Synthesis
+INFO,Synth 8-6155,48,408,done synthesizing module 'aes_encipher_block' (0#1) [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_encipher_block.v:43]
+INFO,Synth 8-6157,48,404,synthesizing module 'aes' [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes.v:41]
+INFO,Route 35-416,43,1168,Intermediate Timing Summary | WNS=0.946  | TNS=0.000  | WHS=0.103  | THS=0.000  |
+INFO,Physopt 32-670,41,2917,No setup violation found.  DSP Register Optimization was not performed.
+INFO,DRC 23-27,36,690,Running DRC with 8 threads
+INFO,Opt 31-138,36,672,Pushed 0 inverter(s) to 0 load pin(s).
+INFO,Timing 38-35,36,698,Done setting XDC timing constraints.
+INFO,Common 17-2834,24,682,synth_design peak Physical Memory [PSS] (MB): overall = 1778.657; main = 1684.097; forked = 222.188
+INFO,Synth 8-3354,24,447,encoded FSM with state register 'enc_ctrl_reg_reg' using encoding 'sequential' in module 'aes_encipher_block'
+INFO,Synth 8-802,24,435,inferred FSM for state register 'enc_ctrl_reg_reg' in module 'aes_encipher_block'
+INFO,Vivado_Tcl 4-198,24,844,DRC finished with 0 Errors
+INFO,Vivado_Tcl 4-199,24,845,Please refer to the DRC report (report_drc) for more information.
+INFO,Constraints 18-11670,12,755,"Building netlist checker database with flags, 0x8"
+INFO,Opt 31-1064,12,771,SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+INFO,Opt 31-1834,12,737,Total Chains To Be Transformed Were: 0 AND Number of Transformed insts Created are: 0
+INFO,Opt 31-1851,12,736,Number of loadless carry chains removed were: 0
+INFO,Opt 31-49,12,739,Retargeted 0 cell(s).
+INFO,Opt 31-662,12,768,Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
+INFO,Physopt 32-1035,12,913,"Found 9 LUTNM shape to break, 104 LUT instances to create LUTNM shape"
+INFO,Physopt 32-1044,12,914,"Break lutnm for timing: one critical 9, two critical 0, total 9, new lutff created 0"
+INFO,Physopt 32-1138,12,915,"End 1 Pass. Optimized 57 nets or LUTs. Breaked 9 LUTs, combined 48 existing LUTs and moved 0 existing LUT"
+INFO,Physopt 32-232,12,917,Optimized 0 net. Created 0 new instance.
+INFO,Physopt 32-619,12,1025,Estimated Timing Summary | WNS=-0.343 | TNS=-1.103 |
+INFO,Physopt 32-65,12,916,No nets found for high-fanout optimization.
+INFO,Physopt 32-721,12,1024,Multithreading enabled for phys_opt_design using a maximum of 8 CPUs
+INFO,Physopt 32-949,12,932,No candidate nets found for dynamic/static region interface net replication
+INFO,Place 30-611,12,852,Multithreading enabled for place_design using a maximum of 8 CPUs
+INFO,Place 30-612,12,1057,Post-Placement Estimated Congestion 
+INFO,Place 30-746,12,1039,Post Placement Timing Summary WNS=0.505. For the most accurate timing information please run report_timing.
+INFO,Place 46-56,12,1030,"BUFG insertion identified 1 candidate nets. Inserted BUFG: 0, Replicated BUFG Driver: 0, Skipped due to Placement/Routing Conflicts: 1, Skipped due to Timing Degradation: 0, Skipped due to netlist editing failed: 0."
+INFO,Project 1-111,12,674,Unisim Transformation Summary:
+INFO,Project 1-461,12,692,DRC finished with 0 Errors
+INFO,Project 1-462,12,693,Please refer to the DRC report (report_drc) for more information.
+INFO,Project 1-570,12,671,Preparing netlist for logic optimization
+INFO,Project 1-571,12,669,Translating synthesized netlist
+INFO,Pwropt 34-132,12,824,Skipping clock gating for clocks with a period < 2.00 ns.
+INFO,Route 35-16,12,1306,Router Completed Successfully
+INFO,Route 35-254,12,1097,Multithreading enabled for route_design using a maximum of 8 CPUs
+INFO,Route 35-57,12,1294,Estimated Timing Summary | WNS=0.098  | TNS=0.000  | WHS=0.109  | THS=0.000  |
+INFO,Synth 8-155,12,2296,case statement is not full and has no default [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/picorv32/picorv32.v:1314]
+INFO,Synth 8-226,12,407,default block is never used [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_encipher_block.v:423]
+INFO,Synth 8-7079,12,398,Multithreading enabled for synth_design using a maximum of 7 processes.
+INFO,Physopt 32-846,10,928,No candidate cells for URAM register optimization found in the design
+INFO,Route 35-327,10,1296,"The final timing numbers are based on the router estimated timing analysis. For a complete and accurate timing signoff, please run report_timing_summary."
+INFO,Netlist 29-17,8,2664,Analyzing 97 Unisim elements for replacement
+INFO,Netlist 29-28,8,2665,Unisim Transformation completed in 0 CPU seconds
+INFO,Opt 31-1077,6,6494,Phase BUFG optimization inserted 0 global clock buffer(s) for CLOCK_LOW_FANOUT.
+INFO,Place 30-3164,6,6626,Check ILP status : ILP-based clock placer is skipped.
+INFO,Synth 8-6742,6,6173,Reading net delay rules and data
+INFO,Synth 8-6904,6,8175,"The RAM ""picorv32/cpuregs_reg"" of size (depth=32 x width=32) is automatically implemented using LUTRAM. BRAM implementation would be inefficient "
+INFO,Physopt 32-1123,5,921,No candidate cells found for Shift Register to Pipeline optimization
+INFO,Physopt 32-1401,5,923,No candidate cells found for Shift Register optimization.
+INFO,Physopt 32-456,5,919,No candidate cells for DSP register optimization found in the design.
+INFO,Physopt 32-526,5,926,No candidate cells for BRAM register optimization found in the design
+INFO,Physopt 32-677,5,924,No candidate cells for Shift Register optimization found in the design
+INFO,Common 17-14,4,2536,Message 'Synth 8-7129' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+INFO,Place 46-33,4,1029,"Processed net core/keymem/reset_n_0, BUFG insertion was skipped due to placement/routing conflicts."
+INFO,Device 21-403,2,431,Loading part xc7a35tcpg236-1
+INFO,Common 17-206,1,11935,Exiting Vivado at Tue Oct 27 17:25:49 2026...
+INFO,Synth 8-7075,1,400,Helper process launched with PID 4041871
+INFO,Synth 8-7078,1,399,Launching helper process for spawning children vivado processes

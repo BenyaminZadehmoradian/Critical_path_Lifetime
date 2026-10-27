@@ -1,0 +1,30 @@
+vivado_version: 2025.2.1
+tier: full
+parts: xc7a35tcpg236-1 xczu3eg-sbva484-1-i
+script_version: nworst-1
+designs: aes picorv32 sha256
+design aes.xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 0.104 ns
+  pass 2: period 9.896 ns, WNS 0.347 ns
+  endpoints 50, paths 500
+design picorv32.xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS 3.308 ns
+  pass 2: period 6.692 ns, WNS 0.790 ns
+  endpoints 50, paths 484
+design sha256.xc7a35tcpg236-1
+  pass 1: period 10.0 ns, WNS -2.127 ns
+  pass 2: period 12.127 ns, WNS -0.166 ns
+  endpoints 50, paths 500
+design aes.xczu3eg-sbva484-1-i
+  pass 1: period 10.0 ns, WNS 3.505 ns
+  pass 2: period 6.495 ns, WNS 1.496 ns
+  endpoints 50, paths 500
+design picorv32.xczu3eg-sbva484-1-i
+  pass 1: period 10.0 ns, WNS 6.901 ns
+  pass 2: period 3.099 ns, WNS 0.770 ns
+  endpoints 50, paths 500
+design sha256.xczu3eg-sbva484-1-i
+  pass 1: period 10.0 ns, WNS 3.758 ns
+  pass 2: period 6.242 ns, WNS 0.508 ns
+  endpoints 50, paths 500
+done

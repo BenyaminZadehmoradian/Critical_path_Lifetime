@@ -1,0 +1,44 @@
+{
+  "id": "S19b",
+  "title": "Further paths to the candidate endpoints (report_timing -nworst 10)",
+  "question": "Can a path that is not the worst path of its endpoint become the aged worst path (the gap left by S19)?",
+  "status": "complete",
+  "started_utc": "2026-10-27T18:44:44+00:00",
+  "finished_utc": "2026-10-27T18:44:48+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "b26cc46217b537a7a0a5fd47bcb59c4df64187b7",
+    "dirty": true
+  },
+  "command": "s19b_nworst.py 20261027T153721Z_nworst",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "Lorenz, Barke, Schlichtmann, ICCAD 2010, 77-84, Sec. C 'Path-based reduction step'"
+  ],
+  "inputs": {
+    "studies/S19_path_completeness/completeness.csv": "b64ea74cfdcdff189dffc1478198aa7e6a43e3398c385089850ba9bf1d028a34",
+    "scripts/s19b_nworst.py": "2b3ba7dcd6e31acf4cf05c562ecef09b9de0b214853753940326f3d6ba321681",
+    "scripts/s15_element_model_v2.py": "019bda55dc76a8aa8a354d917b46927ab276ce9112805c653211a5dfe3a57a60",
+    "params/element_model_v2.yaml": "3d9db0653a9ff53e1734a0bc90b456aba05f183919a3baff29c25fa334f9d4c7",
+    "vivado/local_run/run_nworst.tcl": "81fad35a215250f540cf0edd9889b41f8058ba4b29a02e4c143c1af4d56800e6",
+    "results/studies/20261027T153721Z_nworst/nworst_paths.csv": "8706c49724540b4ca27b7c87ae45cf1126d1635c12beae399bdef2947cbbde8b",
+    "results/studies/20261027T153721Z_nworst/run_info.txt": "9a1ffc8f2c80b1c74192f4ef032c13149858a19ee277e4aac59c68f3ee34f79f",
+    "results/studies/20261027T153721Z_nworst/reports/nworst_aes.xc7a35tcpg236-1.txt": "caba9f47781f04eb10c86e0d4b24367cc4abe0b0b12e08e1aa1c3d96d6649c0e",
+    "results/studies/20261027T153721Z_nworst/reports/nworst_aes.xczu3eg-sbva484-1-i.txt": "90283ee4a7ba0f2908476416cc7904a17269b320cb5d2ca1bda0bd1f40cc2d56",
+    "results/studies/20261027T153721Z_nworst/reports/nworst_picorv32.xc7a35tcpg236-1.txt": "b23d37c9a0d4938b49fec07eae5c8a804cd79092e5e73a48c46b13357a3876e0",
+    "results/studies/20261027T153721Z_nworst/reports/nworst_picorv32.xczu3eg-sbva484-1-i.txt": "66844fda16790b4ecb85f3c70f7619873ad351aa0069a84b4871edd0c2de5c22",
+    "results/studies/20261027T153721Z_nworst/reports/nworst_sha256.xc7a35tcpg236-1.txt": "efca6126acba08f41a6b39e11340c2cfe432230f48a3410a3e3e03ba26050eae",
+    "results/studies/20261027T153721Z_nworst/reports/nworst_sha256.xczu3eg-sbva484-1-i.txt": "a9126ef819b547a6b1385361a381c00fe800771058c493cbfe8366aa9d216ef3",
+    "results/studies/20261027T153721Z_nworst/MANIFEST.json": "c64043218bce5d064bb91f142d0f15e29a328c175e5d681ab29d00174b72d95c",
+    "sources/lorenz2010_iccad_gate-macro-cell-aging.pdf": "8888126c916aaae4a94adb57b19937b441765ede685232db4a11f419323af66c"
+  },
+  "outputs": {
+    "studies/S19b_nworst/nworst.csv": "bf1931e761b43c75e928eb74e11f18b14209f91878bfb0a2538f29535aa5c7f5",
+    "studies/S19b_nworst/further_paths_worse.csv": "3175653e911cc48d15cdc81e2d53a36ac5809fd2c74e929d538a6907370c4ec8",
+    "studies/S19b_nworst/REPORT.md": "ad25e42faff545c6704d7e680ea1d497f4c8b85d43eff0c10fd0694a5d14723b"
+  }
+}

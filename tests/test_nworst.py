@@ -62,7 +62,6 @@ def test_nworst_driver_and_analysis(tmp_path):
            for m in ("v2_bound", "v1_static")]
     res, detail = S.analyse(out, s19)
     aes = [x for x in res if x[0] == "aes" and x[2] == "v2_bound"][0]
-    assert aes[8] == 2                                           # both endpoints are candidates (bound < W)
-    assert aes[9] == 4                                           # two further paths per candidate
-    assert [x for x in res if x[0] == "sha256"][0][-1] == "not matched to S19"
-    assert all(d[7] != "" for d in detail if d[6] < d[8])        # aged slack computed below the bound
+    assert aes[5] == 1 and aes[7] == 6                           # matched to S19; 2 endpoints x 3 paths
+    assert aes[8] == pytest.approx(aes[9] + aes[10] / 1000)      # shift = nworst-1 worst minus all-path worst
+    assert [x for x in res if x[0] == "sha256"][0][5] == 0       # no S19 row with that WNS

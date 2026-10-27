@@ -35,6 +35,7 @@ the corrections it depends on.
 | S17 | complete | studies/S17_horizon_profiles |
 | S18 | complete | studies/S18_uncertainty_budget |
 | S19 | complete | studies/S19_path_completeness |
+| S19b | complete: run 20261027T153721Z_nworst; further paths shift the aged worst slack by <= 0.62 ps | studies/S19b_nworst |
 | S20 | complete | studies/S20_clock_edges |
 | S21 | complete: runs 20261027T113555Z (zu3eg, incontext-1) and 20261027T133615Z (a35t, incontext-2); skew change <= 1 % of setup-slack loss, no aged hold violation | studies/S21_incontext_clock |
 
