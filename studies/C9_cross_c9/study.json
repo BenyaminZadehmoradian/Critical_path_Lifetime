@@ -1,0 +1,44 @@
+{
+  "id": "C9",
+  "title": "Cross-study comparison C9 Workload sensitivity",
+  "question": "Named cross-study comparison C9 of the 2026-10 campaign (scripts/cross_study_2026_10.py).",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "results/cross/2026-10/CROSS_2026-10.md: 'C9 Workload sensitivity'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_activity.tcl": "2567490fce757c77e70c5d4a7f217f71e5dc5cc1153f7a8974356bdf7e15e52c",
+    "vivado/local_run/analyze_activity.py": "5fd8f7231a4cdc42583766e0ba799fd31fd1dd80f02092121ab88434b80f0882",
+    "vivado/local_run/analyze_aged.py": "456a67dfca1c1e48442666dddf08363fdc6e54ccb65a16d01fcd6d7629a321b3",
+    "scripts/cross_study_2026_10.py": "8262dc8a22820a734b601314286b81cdf2c1a652850f64a219450bdda1a7bcda",
+    "results/cross/2026-10/CROSS_2026-10.md": "971b1f269e0d6fd08e95628bde3d7d58a4a9bfad10cd8f9c4483be84c7de55c4",
+    "results/manifests/20261022T120331Z_activity_wl_a35t.json": "e5006f6de58fb9fc2306bb11ab07fd7d22f86f7809aa4f08c9d4ed10c9916d3e",
+    "results/manifests/20261022T120331Z_activity_wl_zu3eg.json": "223457fe2e724880c88806e41e5e5dcb59d948a735b54e1927698624c77c0a3b",
+    "results/cross/2026-10/C9_workload.csv": "7a8f04a71b82eba658bbd1ec6f25fa262eedf4f3ea1aa24d49a592893b044045"
+  },
+  "outputs": {
+    "studies/C9_cross_c9/runs.csv": "e36d4ed6bc42ec010fb3c308dfa09946955db611b14f96b3e422b6db54103e5a",
+    "studies/C9_cross_c9/results.csv": "7a8f04a71b82eba658bbd1ec6f25fa262eedf4f3ea1aa24d49a592893b044045",
+    "studies/C9_cross_c9/REPORT.md": "4209f1edaa59b7d137edd8dfb0c1cb9ed4227954fdcc6f3d19792556159e627d"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-22T12:03:31+00:00 to 2026-10-22T13:44:35+00:00",
+    "Original code commit(s)": "`db668cab45`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (14 commits), Claude Fable 5.1 (1 commits)",
+    "Status": "complete"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "LUTCTX1",
+  "title": "LUT arc context lutctx-1: which property of the routed context selects the 0.30 ns class",
+  "question": "Which readable property of a LUT arc's context in the routed designs selects the 7-series 0.30 ns class?",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "vivado/local_run/RUNS.md: 'LUT arc context'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_lutctx.tcl": "dd623822373705ec447ebbc74a480eec8acf9ae6fbb2af557c0a1e43e2c22bdf",
+    "vivado/local_run/analyze_lutctx.py": "5b86e09be0119db8c662018f3932bc932ba7b4b736b78b59a8f4227333f10dac",
+    "vivado/local_run/RUNS.md": "6ff2438f4ad2944e24aade0e35c33fd6a10ed56dd91f9c6d6cb47fadbabe341d",
+    "results/manifests/20261024T162409Z_lutctx_lutctx.json": "f801aae6714baa20104b0a09443e2ce7e1da34ae6bf3cb5c1fa398afbdcf69ff",
+    "results/studies/20261024T162409Z_lutctx_lutctx/lutctx_selectors.csv": "c2ce48feb2beef39e62a1bee43742e7bcf091b5fbdf7004b646ee5159f7bac29"
+  },
+  "outputs": {
+    "studies/LUTCTX1_lutctx_context/runs.csv": "6576e979351796d70c75eef16756aa3b548c1f8fdc7c8549ff5c7f56122465d2",
+    "studies/LUTCTX1_lutctx_context/results.csv": "c2ce48feb2beef39e62a1bee43742e7bcf091b5fbdf7004b646ee5159f7bac29",
+    "studies/LUTCTX1_lutctx_context/REPORT.md": "424f227284658e349aaaa8968ad4259d99452eb4658eefa2f2bec4a8ce387276"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-24T16:24:09+00:00 to 2026-10-24T17:20:45+00:00",
+    "Original code commit(s)": "`a34d94814b`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (1 commits)",
+    "Status": "complete"
+  }
+}

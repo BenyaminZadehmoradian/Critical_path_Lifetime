@@ -1,0 +1,45 @@
+{
+  "id": "S4",
+  "title": "idle-time mitigation (input toggling, keep-alive)",
+  "question": "an idle design returns to the static bound (C9). Can a designer avoid it? Known methods: input-vector control in standby (Wu & Marculescu, DATE 2011, refs. 15-16), duty-cycle balancing (Khaleghi et al., FPL 2016 / TVLSI 2019), FPGA lifetime countermeasures (Srinivasan et al., TDSC 2008).",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "docs/STUDY_PLAN_2026-10-24.md: 'S4 Idle-time'",
+    "docs/STUDY_PLAN_2026-10-24.md: 'Results of plan run'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_activity.tcl": "2567490fce757c77e70c5d4a7f217f71e5dc5cc1153f7a8974356bdf7e15e52c",
+    "vivado/local_run/analyze_activity.py": "5fd8f7231a4cdc42583766e0ba799fd31fd1dd80f02092121ab88434b80f0882",
+    "vivado/local_run/analyze_aged.py": "456a67dfca1c1e48442666dddf08363fdc6e54ccb65a16d01fcd6d7629a321b3",
+    "docs/STUDY_PLAN_2026-10-24.md": "371fa33433758af36c67c72e2f5c5ec18b8e7b2e8f8bbd981bd9365c3a02ba47",
+    "results/manifests/20261025T132459Z_activity_mit_a35t.json": "87d8dda1b9470796d11ba7e458fe3f13ed85eff6a92d028dbba8f031e4cb7422",
+    "results/manifests/20261025T145557Z_activity_mit_zu3eg.json": "567b13f3091a6b41c1b6a494f6f97842eabd52199f8693df84443e4d6bf0d0d8",
+    "results/studies/20261025T132459Z_activity_mit_a35t/aged_weights.csv": "a43e1d48bad91aef4bd13b775402aea066da5e5a13d6236e408d05cd039249cd",
+    "results/studies/20261025T145557Z_activity_mit_zu3eg/aged_weights.csv": "2620e578e62dda433aa7ae07da4aa759c37fb2a316f5526710e6170761cd5ff4"
+  },
+  "outputs": {
+    "studies/S4_idle_mitigation/runs.csv": "c74d3fdb9c7b814783fa23f83c620790bb332d0be7af99f291b6219a69e09bef",
+    "studies/S4_idle_mitigation/results.csv": "954c7692bbee8aec14c5902db58ecdc1b44041f9cee2c27d8e365c567f7811da",
+    "studies/S4_idle_mitigation/REPORT.md": "6c6a65439bd9dd18042f61b8432b7833210bec9fabf6a45f262e3fdaa6b70ca7"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-25T13:24:59+00:00 to 2026-10-25T17:30:30+00:00",
+    "Original code commit(s)": "`56f2c25d0f`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (12 commits), Claude Fable 5.1 (1 commits)",
+    "Status": "complete"
+  }
+}

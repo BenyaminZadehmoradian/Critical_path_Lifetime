@@ -1,0 +1,39 @@
+{
+  "id": "S12",
+  "title": "exposure to elements no source characterises (CARRY, DSP, BRAM)",
+  "question": "carry chains (CARRY4/CARRY8), DSP and BRAM paths age by no published model.",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "docs/STUDY_PLAN_2026-10-24.md: 'S12 Exposure'",
+    "docs/STUDY_PLAN_2026-10-24.md: 'S2 first result'"
+  ],
+  "inputs": {
+    "scripts/exposure_elements.py": "5bf93a4309e9b105148bdafac8707e49c39be314466e782d7ff80d39b68e0e2c",
+    "docs/STUDY_PLAN_2026-10-24.md": "371fa33433758af36c67c72e2f5c5ec18b8e7b2e8f8bbd981bd9365c3a02ba47",
+    "results/cross/2026-10/S12_exposure.csv": "6b1b791c432b0a5dd3cb5e6c5abb6b2ca7506e10e17cf02039eeeb1903b8c299"
+  },
+  "outputs": {
+    "studies/S12_exposure/results.csv": "6b1b791c432b0a5dd3cb5e6c5abb6b2ca7506e10e17cf02039eeeb1903b8c299",
+    "studies/S12_exposure/REPORT.md": "f3a0a06f3c9f8486d8521362ae34480184d70b6e2b153e52a97c5cbec77f39a9"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "no Vivado run",
+    "Original code commit(s)": "-",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (1 commits)",
+    "Status": "complete"
+  }
+}

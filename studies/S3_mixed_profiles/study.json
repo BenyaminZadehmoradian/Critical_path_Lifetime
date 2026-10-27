@@ -1,0 +1,45 @@
+{
+  "id": "S3",
+  "title": "mixed active/idle profiles, simulated",
+  "question": "C9 has only pure profiles (always working, always idle). A real device alternates. A workload that works a fraction f of the time and idles otherwise can be simulated directly, so the time-averaged static probability of every net comes from xsim, not from an assumed rule.",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "docs/STUDY_PLAN_2026-10-24.md: 'S3 Mixed'",
+    "docs/STUDY_PLAN_2026-10-24.md: 'Results of plan run'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_activity.tcl": "2567490fce757c77e70c5d4a7f217f71e5dc5cc1153f7a8974356bdf7e15e52c",
+    "vivado/local_run/analyze_activity.py": "5fd8f7231a4cdc42583766e0ba799fd31fd1dd80f02092121ab88434b80f0882",
+    "vivado/local_run/analyze_aged.py": "456a67dfca1c1e48442666dddf08363fdc6e54ccb65a16d01fcd6d7629a321b3",
+    "docs/STUDY_PLAN_2026-10-24.md": "371fa33433758af36c67c72e2f5c5ec18b8e7b2e8f8bbd981bd9365c3a02ba47",
+    "results/manifests/20261025T112929Z_activity_mix_a35t.json": "1c46e03896291ea760f3ddecf8788f05bda265a87838bd68918c02e21a9a5d58",
+    "results/manifests/20261025T130833Z_activity_mix_zu3eg.json": "9498550cec3efe84f930905dab56c4704193bee10df89592ee71fd0cb5eff133",
+    "results/studies/20261025T112929Z_activity_mix_a35t/aged_weights.csv": "b23a7813ae6a529842a0d1bb0425e5cf2b9656d4696de86a3d90b2a300c6d0bb",
+    "results/studies/20261025T130833Z_activity_mix_zu3eg/aged_weights.csv": "397019a0452c8e6e465b3b04b4cf767ebb8c4b5491793bca43f4f8e5640a1f44"
+  },
+  "outputs": {
+    "studies/S3_mixed_profiles/runs.csv": "f2048dc5f2309b508347a55fc4895762f6791eb9af557dee802b5a749e3b4901",
+    "studies/S3_mixed_profiles/results.csv": "376cf85ffb58c1c143b5264b4ae258db6931b13fcb44052e294a576f312e857b",
+    "studies/S3_mixed_profiles/REPORT.md": "b8d0f44c3e3505e857b619a6e6dc62da82495eb225a824fd20d654875a27ee12"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-25T11:29:29+00:00 to 2026-10-25T15:25:56+00:00",
+    "Original code commit(s)": "`56f2c25d0f`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (12 commits), Claude Fable 5.1 (1 commits)",
+    "Status": "complete"
+  }
+}

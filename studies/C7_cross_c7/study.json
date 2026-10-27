@@ -1,0 +1,45 @@
+{
+  "id": "C7",
+  "title": "Cross-study comparison C7 Guard-band strategies",
+  "question": "Named cross-study comparison C7 of the 2026-10 campaign (scripts/cross_study_2026_10.py).",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "results/cross/2026-10/CROSS_2026-10.md: 'C7 Guard-band strategies'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_impl.tcl": "4b69ce02e2c242ab907b10e0834cab5c7c52a6c75aa327ecd79920a87b80d932",
+    "vivado/local_run/analyze_impl.py": "2e856d0f629574984777eb448d908de74358625054f2311868f18f3216a7812f",
+    "scripts/cross_study_2026_10.py": "8262dc8a22820a734b601314286b81cdf2c1a652850f64a219450bdda1a7bcda",
+    "results/cross/2026-10/CROSS_2026-10.md": "971b1f269e0d6fd08e95628bde3d7d58a4a9bfad10cd8f9c4483be84c7de55c4",
+    "results/manifests/20261020T130758Z_impl_spread_a35t.json": "193cc1918c9da3bc1ef1adac1ae223cb95a00b9b6831898484186dc142c8aee9",
+    "results/manifests/20261020T130758Z_impl_spread_zu3eg.json": "30c2bab128ecc4e93c1eb6a60d662b897565545dd3e7d9c99294c9ca0060e6b8",
+    "results/cross/2026-10/C7_guard_spread.csv": "a4ef999a262eae37a9feeadb3e7eca6ca95455f7b8dd92f6735c7a1cd6c822e9",
+    "results/cross/2026-10/C7_guard_spread_per_design.csv": "9018c75829c2b0ebca42f96c9bc75335d437915b59ea13d791b59e52a5005762"
+  },
+  "outputs": {
+    "studies/C7_cross_c7/runs.csv": "a244b17a14d860f5357dc69fa8829db0f679940c190b8c80c7a0bee3c1e1a480",
+    "studies/C7_cross_c7/results.csv": "a4ef999a262eae37a9feeadb3e7eca6ca95455f7b8dd92f6735c7a1cd6c822e9",
+    "studies/C7_cross_c7/results_2.csv": "9018c75829c2b0ebca42f96c9bc75335d437915b59ea13d791b59e52a5005762",
+    "studies/C7_cross_c7/REPORT.md": "2ff75c6351a5671a1809105af2a280820b0bccbf3a3963db3a6bfdb5b1ed5dfc"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-20T13:07:58+00:00 to 2026-10-21T12:06:04+00:00",
+    "Original code commit(s)": "`a0ac4f803a`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (8 commits)",
+    "Status": "complete"
+  }
+}

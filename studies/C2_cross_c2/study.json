@@ -1,0 +1,43 @@
+{
+  "id": "C2",
+  "title": "Cross-study comparison C2 Guard band",
+  "question": "Named cross-study comparison C2 of the 2026-10 campaign (scripts/cross_study_2026_10.py).",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "results/cross/2026-10/CROSS_2026-10.md: 'C2 Guard band'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_impl.tcl": "4b69ce02e2c242ab907b10e0834cab5c7c52a6c75aa327ecd79920a87b80d932",
+    "vivado/local_run/analyze_impl.py": "2e856d0f629574984777eb448d908de74358625054f2311868f18f3216a7812f",
+    "scripts/cross_study_2026_10.py": "8262dc8a22820a734b601314286b81cdf2c1a652850f64a219450bdda1a7bcda",
+    "results/cross/2026-10/CROSS_2026-10.md": "971b1f269e0d6fd08e95628bde3d7d58a4a9bfad10cd8f9c4483be84c7de55c4",
+    "results/manifests/20261020T070949Z_impl_guard_a35t_v5.json": "c9c47f62e3405c254713384fa52e92799fe18a28c156285e4c7f522d6400dfe5",
+    "results/manifests/20261020T083602Z_impl_guard_zu3eg_v5.json": "393e7a4135fbcb25076b3878c32eacebf42b2df601d17294cab51161cc3e821f",
+    "results/cross/2026-10/C2_guard_band.csv": "fdb4356be122388ee32a3ea052155e8f6decea9e10e5fe33499a8bac90196615"
+  },
+  "outputs": {
+    "studies/C2_cross_c2/runs.csv": "dfc831ff8a17ebb546aade2197769ee1f9d61103a2193ea0c2879b4cf6c0b21f",
+    "studies/C2_cross_c2/results.csv": "fdb4356be122388ee32a3ea052155e8f6decea9e10e5fe33499a8bac90196615",
+    "studies/C2_cross_c2/REPORT.md": "71cff89924bda6d5508c87a2861d5bd9ef2051082a8c248ec824986e8f5e50af"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-20T07:09:49+00:00 to 2026-10-20T11:32:37+00:00",
+    "Original code commit(s)": "`6be4327592`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (5 commits)",
+    "Status": "complete"
+  }
+}

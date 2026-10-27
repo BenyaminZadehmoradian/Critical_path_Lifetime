@@ -1,0 +1,41 @@
+{
+  "id": "C8",
+  "title": "Cross-study comparison C8 Ulm boards",
+  "question": "Named cross-study comparison C8 of the 2026-10 campaign (scripts/cross_study_2026_10.py).",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "results/cross/2026-10/CROSS_2026-10.md: 'C8 Ulm boards'"
+  ],
+  "inputs": {
+    "scripts/ulm_barycentric.py": "fae593a2346f1b252fcddf489f2a164ffc8740dae71e61247971356a98dd8c0d",
+    "scripts/cross_study_2026_10.py": "8262dc8a22820a734b601314286b81cdf2c1a652850f64a219450bdda1a7bcda",
+    "results/cross/2026-10/CROSS_2026-10.md": "971b1f269e0d6fd08e95628bde3d7d58a4a9bfad10cd8f9c4483be84c7de55c4",
+    "results/manifests/20261020T010918Z_ulmro_ulm_z7010.json": "a46ce53734c446883f7dec619a09483389c763f6dde0b412d6138a9a2a6c85b6",
+    "results/cross/2026-10/C8_ulm_barycentric.csv": "049f04c34970ef17cdb51ade3f488e0798c5a6f4af6260124a64195f123d4605"
+  },
+  "outputs": {
+    "studies/C8_cross_c8/runs.csv": "15186ecb525d5e6cdb69fa33ce48cb9aea3361f24b67ffca876ea453d96b9812",
+    "studies/C8_cross_c8/results.csv": "049f04c34970ef17cdb51ade3f488e0798c5a6f4af6260124a64195f123d4605",
+    "studies/C8_cross_c8/REPORT.md": "621cfebaae5a2886c339e58ae55bfc53c785f9b5551fa8ac4828f4f69ef455af"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-20T01:09:18+00:00 to 2026-10-20T01:40:23+00:00",
+    "Original code commit(s)": "`6be4327592`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "no commit found for these files",
+    "Status": "complete"
+  }
+}

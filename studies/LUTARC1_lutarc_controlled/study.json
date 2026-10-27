@@ -1,0 +1,41 @@
+{
+  "id": "LUTARC1",
+  "title": "LUT arc experiment lutarc-1: isolated LUTs, both parts",
+  "question": "Does any controlled single-LUT configuration (pin, lock, fracturing, site type) give the 7-series 0.30 ns arc class?",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "vivado/local_run/RUNS.md: 'Timing simulation, LUT arc experiment'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_lutarc.tcl": "8a18780d264aca856ee914aaf3613cc6d4aa92d17b7a1179a57a04af1f42ee39",
+    "vivado/local_run/analyze_lutarc.py": "2eb3ab7b4765474ae800555b0070b5cfe4c92177905a5ed17d303ce7a4125b4a",
+    "vivado/local_run/RUNS.md": "6ff2438f4ad2944e24aade0e35c33fd6a10ed56dd91f9c6d6cb47fadbabe341d",
+    "results/manifests/20261024T122427Z_lutarc_lutarc.json": "0e4907f809cb3ccc2f7401771c69d18ab3840222c14a161118b75ffcef6b3c3c",
+    "results/studies/20261024T122427Z_lutarc_lutarc/lutarc_table.csv": "062f40ddac875b125c582919d122a40467dfef3656794cfead2933674cbe957c"
+  },
+  "outputs": {
+    "studies/LUTARC1_lutarc_controlled/runs.csv": "c8f03c5de623c46a3214d71701eb786bf8b8e7a6b2aeb9312b914bce945a83ab",
+    "studies/LUTARC1_lutarc_controlled/results.csv": "062f40ddac875b125c582919d122a40467dfef3656794cfead2933674cbe957c",
+    "studies/LUTARC1_lutarc_controlled/REPORT.md": "cf85d927abdc72fcf1306a92345d13bfe3ca6e07220ec707c540906fee5c1b28"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-24T12:24:27+00:00 to 2026-10-24T12:27:37+00:00",
+    "Original code commit(s)": "`f6c35a00c1`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (1 commits)",
+    "Status": "complete"
+  }
+}

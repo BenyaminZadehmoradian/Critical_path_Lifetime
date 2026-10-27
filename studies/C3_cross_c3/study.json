@@ -1,0 +1,49 @@
+{
+  "id": "C3",
+  "title": "Cross-study comparison C3 FPGA families",
+  "question": "Named cross-study comparison C3 of the 2026-10 campaign (scripts/cross_study_2026_10.py).",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "results/cross/2026-10/CROSS_2026-10.md: 'C3 FPGA families'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_resources.tcl": "a0ca8badbbda5a03470aca2bca4c44b4736dc48a133ff51cd278056cbbd4c695",
+    "vivado/local_run/analyze_resources.py": "24db441c0f208a20d5aa9f18e997af56ff231c63970a6c87558c2aa86ae7d483",
+    "scripts/cross_study_2026_10.py": "8262dc8a22820a734b601314286b81cdf2c1a652850f64a219450bdda1a7bcda",
+    "results/cross/2026-10/CROSS_2026-10.md": "971b1f269e0d6fd08e95628bde3d7d58a4a9bfad10cd8f9c4483be84c7de55c4",
+    "results/manifests/20261017T134926Z_resources.json": "fe9e2ce599d53efcb9d9a9e5d9ea99eb7316c8669d7e579acb5b28ba266df366",
+    "results/manifests/20261018T091231Z_resources_res_artix7_big.json": "fe9a739b2a7963125d068598d7599b52c5a75b08f39addadcc3be400ce9635d7",
+    "results/manifests/20261018T153535Z_resources_res_kintex7.json": "98e1a0e26301cd4dd6b6b39e3319c674ac912c59e54f81c6b4f18e5e94fe149a",
+    "results/manifests/20261018T212926Z_resources_res_kintexusp.json": "9c6c73b49cf61c75dab0aa5ef2b16bc3460ebd608b6ec1d0fa09219a51d7b373",
+    "results/manifests/20261019T090645Z_resources_res_spartan7.json": "e23ded15419c7a191f794f2cb0c26ac0b7cc874a5f65382c96a07fe2bbd28d49",
+    "results/manifests/20261019T090645Z_resources_res_zynqusp.json": "a799683f94a5eb96224cec6f8a8a3778dd0883694549255c1d40b1a671d21d65",
+    "results/manifests/20261019T133746Z_resources_res_zynq7.json": "7c048ed2334a7bd7c8df06cb62a22472685e67d815903ff6f116fc4bfb29c5f5",
+    "results/manifests/20261019T170706Z_resources_res_artixusp.json": "8a361a9a3b3565cb3fc260188ab092597778adc9ea0f1da04e922a7b3cc8fbfa",
+    "results/cross/2026-10/C3_families.csv": "7513b66227492104078b2a54616fcea8ad9ad00f2ade7e108501ef5a02cde7bb"
+  },
+  "outputs": {
+    "studies/C3_cross_c3/runs.csv": "b3d14a788a22fdac04c080afef03ae4977765f49374894f73c53b1d6868e990f",
+    "studies/C3_cross_c3/results.csv": "7513b66227492104078b2a54616fcea8ad9ad00f2ade7e108501ef5a02cde7bb",
+    "studies/C3_cross_c3/REPORT.md": "1ddd4a794eec97ea4b23cf8512fa994040a8f7d10c47f49a2713ae5b3845aad7"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-17T13:49:26+00:00 to 2026-10-20T01:56:18+00:00",
+    "Original code commit(s)": "`2436ade9f6`, `6be4327592`, `dfa4fe8528`, `f91750d579`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (4 commits)",
+    "Status": "complete"
+  }
+}

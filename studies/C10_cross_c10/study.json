@@ -1,0 +1,43 @@
+{
+  "id": "C10",
+  "title": "Cross-study comparison C10 LUT arc delay",
+  "question": "Named cross-study comparison C10 of the 2026-10 campaign (scripts/cross_study_2026_10.py).",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "results/cross/2026-10/CROSS_2026-10.md: 'C10 LUT arc delay'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_lutarc.tcl": "8a18780d264aca856ee914aaf3613cc6d4aa92d17b7a1179a57a04af1f42ee39",
+    "vivado/local_run/analyze_lutarc.py": "2eb3ab7b4765474ae800555b0070b5cfe4c92177905a5ed17d303ce7a4125b4a",
+    "vivado/local_run/analyze_activity.py": "5fd8f7231a4cdc42583766e0ba799fd31fd1dd80f02092121ab88434b80f0882",
+    "scripts/cross_study_2026_10.py": "8262dc8a22820a734b601314286b81cdf2c1a652850f64a219450bdda1a7bcda",
+    "results/cross/2026-10/CROSS_2026-10.md": "971b1f269e0d6fd08e95628bde3d7d58a4a9bfad10cd8f9c4483be84c7de55c4",
+    "results/manifests/20261024T122427Z_lutarc_lutarc.json": "0e4907f809cb3ccc2f7401771c69d18ab3840222c14a161118b75ffcef6b3c3c",
+    "results/cross/2026-10/C10_lut_arcs.csv": "2a9906e300b743065e21ef851d897ddceb0dd0ae464fad8dca6e7703953d161c"
+  },
+  "outputs": {
+    "studies/C10_cross_c10/runs.csv": "c8f03c5de623c46a3214d71701eb786bf8b8e7a6b2aeb9312b914bce945a83ab",
+    "studies/C10_cross_c10/results.csv": "2a9906e300b743065e21ef851d897ddceb0dd0ae464fad8dca6e7703953d161c",
+    "studies/C10_cross_c10/REPORT.md": "ab599cf38801c23923f1352580ebbbcf3fd7d3581d3c4533d4a1478d3207b66a"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-24T12:24:27+00:00 to 2026-10-24T12:27:37+00:00",
+    "Original code commit(s)": "`f6c35a00c1`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (9 commits), Claude Fable 5.1 (1 commits)",
+    "Status": "complete"
+  }
+}

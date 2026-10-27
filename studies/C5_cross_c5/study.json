@@ -1,0 +1,44 @@
+{
+  "id": "C5",
+  "title": "Cross-study comparison C5 Ulm RO",
+  "question": "Named cross-study comparison C5 of the 2026-10 campaign (scripts/cross_study_2026_10.py).",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "results/cross/2026-10/CROSS_2026-10.md: 'C5 Ulm RO'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_ulmro.tcl": "0bb0a32118842df6b5ed791482e4ad52953c17293781d645c26643672f5c55c8",
+    "vivado/local_run/analyze_ulmro.py": "9c3bdb251c8d3df88f4ec8029394f62b8fb092ea9d1c7734ec5feda99b488d94",
+    "scripts/cross_study_2026_10.py": "8262dc8a22820a734b601314286b81cdf2c1a652850f64a219450bdda1a7bcda",
+    "results/cross/2026-10/CROSS_2026-10.md": "971b1f269e0d6fd08e95628bde3d7d58a4a9bfad10cd8f9c4483be84c7de55c4",
+    "results/manifests/20261019T223048Z_ulmro_ulm_z7020.json": "a06568a7c03c456899bbd97a2346bc09a772ea5b1e134627b8f0f23f7c91a9f6",
+    "results/manifests/20261020T010918Z_ulmro_ulm_z7010.json": "a46ce53734c446883f7dec619a09483389c763f6dde0b412d6138a9a2a6c85b6",
+    "results/manifests/20261020T014023Z_ulmro_ulm_a35t.json": "4c66a23ad64b5b5f6325870794ea782a8c59292d3e584dfb1703a122647bc865",
+    "results/cross/2026-10/C5_ulm_vivado.csv": "dc73e010a2d10801f7e4610bb63de611c4c84924e39bf076e3f90f7e59862542"
+  },
+  "outputs": {
+    "studies/C5_cross_c5/runs.csv": "3c80e0e01a8017249a2d0a6cfc011370e2b7c00530c82c654efcac02af1e7415",
+    "studies/C5_cross_c5/results.csv": "dc73e010a2d10801f7e4610bb63de611c4c84924e39bf076e3f90f7e59862542",
+    "studies/C5_cross_c5/REPORT.md": "4d97395220971581aa853c4c78e2c6cdbb5e5b1b34998cce76c478c56806d39b"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-19T22:30:48+00:00 to 2026-10-20T02:44:41+00:00",
+    "Original code commit(s)": "`6be4327592`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (1 commits)",
+    "Status": "complete"
+  }
+}

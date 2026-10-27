@@ -1,0 +1,41 @@
+{
+  "id": "RUN5",
+  "title": "Run 5: LUT input pin vs routing (get_bel_pins, get_nodes), 10 designs, two parts",
+  "question": "How much of Vivado's net delay is LUT input-pin delay, and what is the pin-corrected routing share of RO chains and designs on xc7a35t and xczu3eg?",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "vivado/local_run/RUNS.md: 'run 5 (complete_with_errors'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_resources.tcl": "a0ca8badbbda5a03470aca2bca4c44b4736dc48a133ff51cd278056cbbd4c695",
+    "vivado/local_run/analyze_resources.py": "24db441c0f208a20d5aa9f18e997af56ff231c63970a6c87558c2aa86ae7d483",
+    "vivado/local_run/RUNS.md": "6ff2438f4ad2944e24aade0e35c33fd6a10ed56dd91f9c6d6cb47fadbabe341d",
+    "results/manifests/20261017T134926Z_resources.json": "fe9e2ce599d53efcb9d9a9e5d9ea99eb7316c8669d7e579acb5b28ba266df366",
+    "results/studies/20261017T134926Z_resources/resources_table.csv": "7258d2b560e0c464612b9b5dc35aeb728debb22c91aca0329b2b8f098820669a"
+  },
+  "outputs": {
+    "studies/RUN5_run5_pin_vs_routing/runs.csv": "a0881d53a6a2babcaa6a6a5397c99b347f57ceadf5d44654b0a84de437d4ac10",
+    "studies/RUN5_run5_pin_vs_routing/results.csv": "7258d2b560e0c464612b9b5dc35aeb728debb22c91aca0329b2b8f098820669a",
+    "studies/RUN5_run5_pin_vs_routing/REPORT.md": "e27c370d82598361f93e20b8da5c0293f688f7fafd9695150752e0ef24451a7d"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-17T13:49:26+00:00 to 2026-10-17T19:30:22+00:00",
+    "Original code commit(s)": "`2436ade9f6`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (3 commits)",
+    "Status": "complete"
+  }
+}

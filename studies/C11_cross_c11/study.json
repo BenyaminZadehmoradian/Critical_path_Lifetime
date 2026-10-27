@@ -1,0 +1,45 @@
+{
+  "id": "C11",
+  "title": "Cross-study comparison C11 Functional vs timing",
+  "question": "Named cross-study comparison C11 of the 2026-10 campaign (scripts/cross_study_2026_10.py).",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "results/cross/2026-10/CROSS_2026-10.md: 'C11 Functional vs timing'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_activity.tcl": "2567490fce757c77e70c5d4a7f217f71e5dc5cc1153f7a8974356bdf7e15e52c",
+    "vivado/local_run/analyze_activity.py": "5fd8f7231a4cdc42583766e0ba799fd31fd1dd80f02092121ab88434b80f0882",
+    "vivado/local_run/analyze_aged.py": "456a67dfca1c1e48442666dddf08363fdc6e54ccb65a16d01fcd6d7629a321b3",
+    "vivado/local_run/compare_timesim.py": "2062d59b37c0cafee6d4c2107574ff860bffdceaffd81ed77acafd55ae6089bf",
+    "scripts/cross_study_2026_10.py": "8262dc8a22820a734b601314286b81cdf2c1a652850f64a219450bdda1a7bcda",
+    "results/cross/2026-10/CROSS_2026-10.md": "971b1f269e0d6fd08e95628bde3d7d58a4a9bfad10cd8f9c4483be84c7de55c4",
+    "results/manifests/20261024T122427Z_activity_tim_a35t.json": "a42f9884a539530fedb0b0b044f6c62ccf1cdd5c77efb16276e1cd30f03a4969",
+    "results/manifests/20261024T122427Z_activity_tim_zu3eg.json": "8caa5359214df3272ac301bd0390f6d204e7b18f7d8a7bc4a86ca56ee93d20e7",
+    "results/cross/2026-10/C11_timesim.csv": "5b201016cc3ff62f9f42012ae7837b22c52abe187bd5aad5ef0d4267407486f6"
+  },
+  "outputs": {
+    "studies/C11_cross_c11/runs.csv": "0531ed439fb080cd0c76116da63321d9889b39c82a08016cd6933fc55c3a2e8e",
+    "studies/C11_cross_c11/results.csv": "5b201016cc3ff62f9f42012ae7837b22c52abe187bd5aad5ef0d4267407486f6",
+    "studies/C11_cross_c11/REPORT.md": "ddbe74b507ea8dda8a0cb8b878737222713988588727bf540b57cb70d3a70e17"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-24T12:24:27+00:00 to 2026-10-24T13:58:11+00:00",
+    "Original code commit(s)": "`f6c35a00c1`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (16 commits), Claude Fable 5.1 (1 commits)",
+    "Status": "complete"
+  }
+}

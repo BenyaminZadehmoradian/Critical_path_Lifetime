@@ -1,0 +1,7 @@
+run_id,design,part,period_ns,margin_static_pct,margin_activity_pct,removed_share,static_share_path_nets
+20261017T125327Z_activity,aes,xc7a35tcpg236-1,9.896,4.15,1.17,0.718,0.223
+20261017T125327Z_activity,picorv32,xc7a35tcpg236-1,6.692,4.14,2.76,0.334,0.356
+20261017T125327Z_activity,sha256,xc7a35tcpg236-1,12.127,4.82,0.48,0.9,0.038
+20261020T015618Z_activity_act_zu3eg,aes,xczu3eg-sbva484-1-i,6.495,1.23,0.27,0.781,0.217
+20261020T015618Z_activity_act_zu3eg,picorv32,xczu3eg-sbva484-1-i,3.099,1.17,0.23,0.808,0.209
+20261020T015618Z_activity_act_zu3eg,sha256,xczu3eg-sbva484-1-i,6.242,1.59,0.16,0.9,0.066

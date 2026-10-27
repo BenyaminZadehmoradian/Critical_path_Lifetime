@@ -1,0 +1,13 @@
+source,design,part,check,paths,fresh_worst_ns,aged_static_ns,aged_wp224_ns,aged_sobas_ns,aged_naouss_worst_ns,aged_naouss_mean_ns,skew_change_wp224_ns,common_elements_median
+20261025T225130Z_activity_clock_a35t,aes.random,xc7a35tcpg236-1,setup,100,0.429,0.429,0.429,0.429,0.429,0.429,0.0,0
+20261025T225130Z_activity_clock_a35t,aes.random,xc7a35tcpg236-1,hold,100,0.058,0.058,0.058,0.058,0.058,0.058,0.0,0
+20261025T225130Z_activity_clock_a35t,picorv32.random,xc7a35tcpg236-1,setup,100,0.842,0.842,0.842,0.842,0.842,0.842,0.0,0
+20261025T225130Z_activity_clock_a35t,picorv32.random,xc7a35tcpg236-1,hold,100,0.088,0.088,0.088,0.088,0.088,0.088,0.0,0
+20261025T225130Z_activity_clock_a35t,sha256.random,xc7a35tcpg236-1,setup,100,-0.184,-0.184,-0.184,-0.184,-0.184,-0.184,0.0,0
+20261025T225130Z_activity_clock_a35t,sha256.random,xc7a35tcpg236-1,hold,100,0.049,0.049,0.049,0.049,0.049,0.049,0.0,0
+20261025T232843Z_activity_clock_zu3eg,aes.random,xczu3eg-sbva484-1-i,setup,100,1.549,1.549,1.549,1.549,1.549,1.549,0.0,0
+20261025T232843Z_activity_clock_zu3eg,aes.random,xczu3eg-sbva484-1-i,hold,100,0.012,0.012,0.012,0.012,0.012,0.012,0.0,0
+20261025T232843Z_activity_clock_zu3eg,picorv32.random,xczu3eg-sbva484-1-i,setup,100,0.666,0.666,0.666,0.666,0.666,0.666,0.0,0
+20261025T232843Z_activity_clock_zu3eg,picorv32.random,xczu3eg-sbva484-1-i,hold,100,0.015,0.015,0.015,0.015,0.015,0.015,0.0,0
+20261025T232843Z_activity_clock_zu3eg,sha256.random,xczu3eg-sbva484-1-i,setup,100,0.619,0.619,0.619,0.619,0.619,0.619,0.0,0
+20261025T232843Z_activity_clock_zu3eg,sha256.random,xczu3eg-sbva484-1-i,hold,100,0.019,0.019,0.019,0.019,0.019,0.019,0.0,0

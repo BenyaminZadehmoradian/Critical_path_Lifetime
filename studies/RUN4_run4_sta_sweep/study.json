@@ -1,0 +1,42 @@
+{
+  "id": "RUN4",
+  "title": "Run 4: sensitivity sweep of f_RO / f_path (part, grade, corner, pin, packing, placement, directives)",
+  "question": "How sensitive are f_RO and f_path to the part, speed grade, corner, LUT pin, packing, placement and tool directives?",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "vivado/local_run/RUNS.md: 'table row run4'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_sweep.tcl": "2b217fb58cfb30e3c08bcb21ca4f574018bbd35bf495ada127b8731809eb9508",
+    "vivado/local_run/analyze_sweep.py": "64049f74fc1e4698b8ff32bbd0e073b78be9dbdb4ccde9f8e2ca6583825079ba",
+    "vivado/local_run/RUNS.md": "6ff2438f4ad2944e24aade0e35c33fd6a10ed56dd91f9c6d6cb47fadbabe341d",
+    "results/studies/run4/sweep_table.csv": "52370c859e67cf82437a9e751be776a117bd762d91436becfac551036d20f2ef",
+    "results/studies/run4/SUMMARY_sweep.md": "caef2e121f4f1c7e29e930b6dd083847c5d5d6791ac52324e9fbee10b8359d38"
+  },
+  "outputs": {
+    "studies/RUN4_run4_sta_sweep/runs.csv": "55dd45e0acc26c2a14fbc908c9a07a27011111d21faa0972a3eac5775b45243d",
+    "studies/RUN4_run4_sta_sweep/SUMMARY_sweep.md": "caef2e121f4f1c7e29e930b6dd083847c5d5d6791ac52324e9fbee10b8359d38",
+    "studies/RUN4_run4_sta_sweep/results.csv": "52370c859e67cf82437a9e751be776a117bd762d91436becfac551036d20f2ef",
+    "studies/RUN4_run4_sta_sweep/REPORT.md": "fbac2f948e489f1b18cbed840c05ff8d2087ef7292aae5a1e6ebca0133fa0fbd"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-16T08:43:41+00:00 to 2026-10-16T17:39:05+00:00",
+    "Original code commit(s)": "`2169838393`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Fable 5.1 (1 commits)",
+    "Status": "complete"
+  }
+}

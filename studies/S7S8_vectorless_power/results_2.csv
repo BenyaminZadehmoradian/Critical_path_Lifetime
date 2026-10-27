@@ -1,0 +1,13 @@
+source,design,mode,path_nets_matched,median_abs_diff_to_saif,share_static_vivado,share_static_saif
+20261025T211312Z_activity_power_a35t,aes.random,vectorless,0,,,
+20261025T211312Z_activity_power_a35t,aes.random,saif,0,,,
+20261025T211312Z_activity_power_a35t,picorv32.random,vectorless,0,,,
+20261025T211312Z_activity_power_a35t,picorv32.random,saif,0,,,
+20261025T211312Z_activity_power_a35t,sha256.random,vectorless,0,,,
+20261025T211312Z_activity_power_a35t,sha256.random,saif,0,,,
+20261025T212007Z_activity_power_zu3eg,aes.random,vectorless,0,,,
+20261025T212007Z_activity_power_zu3eg,aes.random,saif,0,,,
+20261025T212007Z_activity_power_zu3eg,picorv32.random,vectorless,0,,,
+20261025T212007Z_activity_power_zu3eg,picorv32.random,saif,0,,,
+20261025T212007Z_activity_power_zu3eg,sha256.random,vectorless,0,,,
+20261025T212007Z_activity_power_zu3eg,sha256.random,saif,0,,,

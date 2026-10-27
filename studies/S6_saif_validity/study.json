@@ -1,0 +1,49 @@
+{
+  "id": "S6",
+  "title": "statistical validity of the SAIF (length, seed)",
+  "question": "is 200 us enough, and how much does the LFSR seed move the margin?",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "docs/STUDY_PLAN_2026-10-24.md: 'S6 Statistical'",
+    "docs/STUDY_PLAN_2026-10-24.md: 'Results of plan run'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_activity.tcl": "2567490fce757c77e70c5d4a7f217f71e5dc5cc1153f7a8974356bdf7e15e52c",
+    "vivado/local_run/analyze_activity.py": "5fd8f7231a4cdc42583766e0ba799fd31fd1dd80f02092121ab88434b80f0882",
+    "vivado/local_run/analyze_aged.py": "456a67dfca1c1e48442666dddf08363fdc6e54ccb65a16d01fcd6d7629a321b3",
+    "docs/STUDY_PLAN_2026-10-24.md": "371fa33433758af36c67c72e2f5c5ec18b8e7b2e8f8bbd981bd9365c3a02ba47",
+    "results/manifests/20261025T081618Z_activity_simlen_a35t.json": "42fdf42296569c081e882b5d10947e3c8fb3bceab2fbea84c6ca41f5e509b93e",
+    "results/manifests/20261025T081618Z_activity_simlen_zu3eg.json": "2e7f55cc6cc09a29bde17d5f1262f082cdbda88826b4e2a6969276d234196abb",
+    "results/manifests/20261025T152603Z_activity_seeds_a35t.json": "a90aeb83931e35bf09fdc46b5ba7eecff7ef3d48d96d654891787f0f8c09c31b",
+    "results/manifests/20261025T173038Z_activity_seeds_zu3eg.json": "519dba955e4d664b21ede077b10149cc38a3415b6a177864179f22f7e3c3d9bf",
+    "results/studies/20261025T081618Z_activity_simlen_a35t/aged_weights.csv": "91cf5c7cfe066294a36f738242969208bf1413f9fff6b478fa11bf0270d4a4d1",
+    "results/studies/20261025T081618Z_activity_simlen_zu3eg/aged_weights.csv": "360b7576ec0bcdd7d130209612b2c8075b7b5e6e22d44121c58f84986046ca96",
+    "results/studies/20261025T152603Z_activity_seeds_a35t/aged_weights.csv": "caf0216d7e63ceb33d0db5336175654b930f2e6d6a1a265e8c3ed53775e062db",
+    "results/studies/20261025T173038Z_activity_seeds_zu3eg/aged_weights.csv": "f96ef6f0831c6a31c2df78479e47b3e37a68dc09aa1dabcf333fe990b1e0a231"
+  },
+  "outputs": {
+    "studies/S6_saif_validity/runs.csv": "b8b3a5f70b0e85a562aef1da159c4e85ba05362a6c9d645234290d7de20de283",
+    "studies/S6_saif_validity/results.csv": "f409108fceaace2132f4d601076d5fedc965b1b4e7bede593fe62008faea41ec",
+    "studies/S6_saif_validity/REPORT.md": "4df86d3ac8db0579170d18b8701ece0d0daabd95f29683968185fb967450508d"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-25T08:16:18+00:00 to 2026-10-25T21:19:56+00:00",
+    "Original code commit(s)": "`56f2c25d0f`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (12 commits), Claude Fable 5.1 (1 commits)",
+    "Status": "complete"
+  }
+}

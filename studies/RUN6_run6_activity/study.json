@@ -1,0 +1,46 @@
+{
+  "id": "RUN6",
+  "title": "Run 6: switching activity of the critical-path nets and LUT arc classes (xc7a35t)",
+  "question": "Are the nets of the 100 worst paths quasi-static under a realistic workload (xsim SAIF), and which LUT arc classes occur?",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "vivado/local_run/RUNS.md: 'run 6 (complete'"
+  ],
+  "inputs": {
+    "vivado/local_run/run_activity.tcl": "2567490fce757c77e70c5d4a7f217f71e5dc5cc1153f7a8974356bdf7e15e52c",
+    "vivado/local_run/analyze_activity.py": "5fd8f7231a4cdc42583766e0ba799fd31fd1dd80f02092121ab88434b80f0882",
+    "vivado/local_run/analyze_aged.py": "456a67dfca1c1e48442666dddf08363fdc6e54ccb65a16d01fcd6d7629a321b3",
+    "vivado/local_run/RUNS.md": "6ff2438f4ad2944e24aade0e35c33fd6a10ed56dd91f9c6d6cb47fadbabe341d",
+    "results/manifests/20261017T125327Z_activity.json": "8282bfff0f1c3a0b55ce299287a7fde243ab7ba232314d38663da6e0c2deb12c",
+    "results/studies/20261017T125327Z_activity/activity_table.csv": "41b19070546b894a8345d417716c4105e85b0f631847a4c636711c327d4b20d6",
+    "results/studies/20261017T125327Z_activity/aged_table.csv": "d9efe29b87bcb2ac2ee593621352c3c374afb527a65d1d9fa06da5c1d865ebef",
+    "results/studies/20261017T125327Z_activity/aged_weights.csv": "d0dba50380201348846c0fc3ba389917ffb5e4b3d669acf92e8ec52aafb3162d"
+  },
+  "outputs": {
+    "studies/RUN6_run6_activity/runs.csv": "60b74b13de3ce4c5c10a1d5a0079c718f243ff0897825f7885de3cc481e184fc",
+    "studies/RUN6_run6_activity/results.csv": "41b19070546b894a8345d417716c4105e85b0f631847a4c636711c327d4b20d6",
+    "studies/RUN6_run6_activity/results_2.csv": "d9efe29b87bcb2ac2ee593621352c3c374afb527a65d1d9fa06da5c1d865ebef",
+    "studies/RUN6_run6_activity/results_3.csv": "d0dba50380201348846c0fc3ba389917ffb5e4b3d669acf92e8ec52aafb3162d",
+    "studies/RUN6_run6_activity/REPORT.md": "9311507ddb2eb233b692e593f2f4db2db2045629c22168c7b55ddc0157f0c0e8"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-17T12:53:27+00:00 to 2026-10-17T13:13:15+00:00",
+    "Original code commit(s)": "`5fb431ef20`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (5 commits), Claude Fable 5.1 (1 commits)",
+    "Status": "complete"
+  }
+}

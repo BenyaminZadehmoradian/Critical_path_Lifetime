@@ -1,0 +1,51 @@
+{
+  "id": "S2",
+  "title": "dynamic-stress weight models (WP224, Sobas, Naouss) on the activity studies",
+  "question": "How much of the activity-aware margin depends on the dynamic-stress weight model?",
+  "status": "complete",
+  "started_utc": "2026-10-27T11:08:16+00:00",
+  "finished_utc": "2026-10-27T11:08:16+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "18037ee318e318d9c92890d700d33833226b550a",
+    "dirty": false
+  },
+  "command": "retro_records.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "docs/STUDY_PLAN_2026-10-24.md: 'S2 Dynamic-stress weight'",
+    "docs/STUDY_PLAN_2026-10-24.md: 'S2 first result'"
+  ],
+  "inputs": {
+    "vivado/local_run/analyze_aged.py": "456a67dfca1c1e48442666dddf08363fdc6e54ccb65a16d01fcd6d7629a321b3",
+    "docs/STUDY_PLAN_2026-10-24.md": "371fa33433758af36c67c72e2f5c5ec18b8e7b2e8f8bbd981bd9365c3a02ba47",
+    "results/manifests/20261017T125327Z_activity.json": "8282bfff0f1c3a0b55ce299287a7fde243ab7ba232314d38663da6e0c2deb12c",
+    "results/manifests/20261020T015618Z_activity_act_zu3eg.json": "227dc39126a7c94b286ca8c55bd01f227f74d3ab2eb7cdd0c085f0cb4771b394",
+    "results/manifests/20261022T120331Z_activity_wl_a35t.json": "e5006f6de58fb9fc2306bb11ab07fd7d22f86f7809aa4f08c9d4ed10c9916d3e",
+    "results/manifests/20261022T120331Z_activity_wl_zu3eg.json": "223457fe2e724880c88806e41e5e5dcb59d948a735b54e1927698624c77c0a3b",
+    "results/manifests/20261024T122427Z_activity_tim_a35t.json": "a42f9884a539530fedb0b0b044f6c62ccf1cdd5c77efb16276e1cd30f03a4969",
+    "results/manifests/20261024T122427Z_activity_tim_zu3eg.json": "8caa5359214df3272ac301bd0390f6d204e7b18f7d8a7bc4a86ca56ee93d20e7",
+    "results/studies/20261017T125327Z_activity/aged_weights.csv": "d0dba50380201348846c0fc3ba389917ffb5e4b3d669acf92e8ec52aafb3162d",
+    "results/studies/20261020T015618Z_activity_act_zu3eg/aged_weights.csv": "0059e4106f72152d62ca35ade6e2769fba44a8dfb7c82cddcce867519af4900f",
+    "results/studies/20261022T120331Z_activity_wl_a35t/aged_weights.csv": "f74db7fbc2c3eb77421c538228559a66af21e56334b9ff58bedb2f0e1c0f3bc3",
+    "results/studies/20261022T120331Z_activity_wl_zu3eg/aged_weights.csv": "624f74af8dd02a5f3be19cba941e8813cb9b6f8e8020c6697ae573d7468ccca3",
+    "results/studies/20261024T122427Z_activity_tim_a35t/aged_weights.csv": "88bb6038912edd7ccf61598e21626ab40eb9436bf2b5d5001ce9c1c7cfd6a11e",
+    "results/studies/20261024T122427Z_activity_tim_zu3eg/aged_weights.csv": "030c6e4265b4547e69ad528bddd4d4c139489045dc072db6d78067db8ff69953"
+  },
+  "outputs": {
+    "studies/S2_dynamic_weight/runs.csv": "4dd8fd8f7befd4167e2e82d9fc7072f173a65c5888a1fba8a5ebc5b14444357e",
+    "studies/S2_dynamic_weight/results.csv": "55f5e0b9326b2d2b87cfd17e9a49485918c09916606763501088478c5a836e22",
+    "studies/S2_dynamic_weight/REPORT.md": "0ad76a6dfce31e2ca8cdd582d551c3f3a79310ce668f9c6c9cbc05697afba26f"
+  },
+  "record_header": {
+    "Record type": "retroactive record, written 2026-10-27 by claude-opus-5-5 (configured session model; Claude Code, Anthropic); nothing recomputed",
+    "Original runs (UTC)": "2026-10-17T12:53:27+00:00 to 2026-10-24T13:58:11+00:00",
+    "Original code commit(s)": "`5fb431ef20`, `6be4327592`, `db668cab45`, `f6c35a00c1`",
+    "Original implementation (git trailers of the driver/analysis commits up to the run)": "Claude Opus 5.5 (1 commits)",
+    "Status": "complete"
+  }
+}
