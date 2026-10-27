@@ -1,0 +1,15 @@
+family,case,n,min_pct,median_pct,max_pct
+7s,v1_static,79,4.046,4.146,5.002
+7s,v1_wp224,79,0.476,1.169,5.002
+7s,v2_bound,79,4.128,4.229,5.102
+7s,v2_activity,79,3.447,3.526,4.836
+7s,v2_activity_nofreq,79,3.331,3.396,4.836
+7s,v2_activity_alt,79,2.857,3.458,4.998
+7s,share_removed_by_activity_v2,79,3.6,17.5,29.6
+usp,v1_static,81,1.166,1.235,1.588
+usp,v1_wp224,81,0.117,0.225,1.588
+usp,v2_bound,81,2.01,2.138,2.777
+usp,v2_activity,81,0.612,0.996,2.764
+usp,v2_activity_nofreq,81,0.612,0.996,2.764
+usp,v2_activity_alt,81,0.667,1.086,3.016
+usp,share_removed_by_activity_v2,81,0.0,58.5,71.8

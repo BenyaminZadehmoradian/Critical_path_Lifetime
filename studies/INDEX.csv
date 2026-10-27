@@ -1,3 +1,4 @@
 id,title,status,finished_utc,implemented_by,code_commit,report
 S13,"28 nm dynamic-stress data from the Coutet 2020 thesis (Figs. 99, 103, 105)",complete,2026-10-27T10:04:43+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",bca0e7a10a,studies/S13_coutet_dynamic_stress/REPORT.md
 S14,16 nm (Zynq UltraScale+) parameters re-derived from the sources,complete,2026-10-27T10:14:37+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",2bb97be17b,studies/S14_usp_parameters/REPORT.md
+S15,Element ageing model v2 on all activity studies,complete,2026-10-27T10:39:47+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",c29800a051,studies/S15_element_model_v2/REPORT.md
