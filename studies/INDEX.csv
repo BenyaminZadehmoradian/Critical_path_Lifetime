@@ -1,0 +1,2 @@
+id,title,status,finished_utc,implemented_by,code_commit,report
+S13,"28 nm dynamic-stress data from the Coutet 2020 thesis (Figs. 99, 103, 105)",complete,2026-10-27T10:04:43+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",bca0e7a10a,studies/S13_coutet_dynamic_stress/REPORT.md

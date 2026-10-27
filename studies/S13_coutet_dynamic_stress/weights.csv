@@ -1,0 +1,61 @@
+quantity,condition,series,value,reference,ratio,note
+fig99 RO mean,"Tj 90 degC, 1.1 V, 25 Hz",0.25,,1.802,,not computed: a series is hidden under the others
+fig99 RO mean,"Tj 90 degC, 1.1 V, 25 Hz",0.50,1.699,1.802,0.943,"RO drift / larger of DC0, DC1"
+fig99 RO mean,"Tj 90 degC, 1.1 V, 25 Hz",0.75,1.528,1.802,0.848,"RO drift / larger of DC0, DC1"
+fig99 RO mean,"Tj 90 degC, 1.3 V, 25 Hz",0.25,,2.344,,not computed: a series is hidden under the others
+fig99 RO mean,"Tj 90 degC, 1.3 V, 25 Hz",0.50,2.687,2.344,1.146,"RO drift / larger of DC0, DC1"
+fig99 RO mean,"Tj 90 degC, 1.3 V, 25 Hz",0.75,2.55,2.344,1.088,"RO drift / larger of DC0, DC1"
+fig99 RO mean,"Tj 90 degC, 1.5 V, 25 Hz",0.25,5.184,6.451,0.804,"RO drift / larger of DC0, DC1"
+fig99 RO mean,"Tj 90 degC, 1.5 V, 25 Hz",0.50,5.629,6.451,0.873,"RO drift / larger of DC0, DC1"
+fig99 RO mean,"Tj 90 degC, 1.5 V, 25 Hz",0.75,5.817,6.451,0.902,"RO drift / larger of DC0, DC1"
+fig99 RO mean,"Tj 115 degC, 1.1 V, 25 Hz",0.25,,,,not computed: a series is hidden under the others
+fig99 RO mean,"Tj 115 degC, 1.1 V, 25 Hz",0.50,2.219,,,not computed: a series is hidden under the others
+fig99 RO mean,"Tj 115 degC, 1.1 V, 25 Hz",0.75,1.979,,,not computed: a series is hidden under the others
+fig99 RO mean,"Tj 115 degC, 1.3 V, 25 Hz",0.25,2.836,3.179,0.892,"RO drift / larger of DC0, DC1"
+fig99 RO mean,"Tj 115 degC, 1.3 V, 25 Hz",0.50,2.939,3.179,0.925,"RO drift / larger of DC0, DC1"
+fig99 RO mean,"Tj 115 degC, 1.3 V, 25 Hz",0.75,2.974,3.179,0.936,"RO drift / larger of DC0, DC1"
+fig99 RO mean,"Tj 115 degC, 1.5 V, 25 Hz",0.25,6.078,8.977,0.677,"RO drift / larger of DC0, DC1"
+fig99 RO mean,"Tj 115 degC, 1.5 V, 25 Hz",0.50,6.953,8.977,0.775,"RO drift / larger of DC0, DC1"
+fig99 RO mean,"Tj 115 degC, 1.5 V, 25 Hz",0.75,7.416,8.977,0.826,"RO drift / larger of DC0, DC1"
+fig105 worst edge,"Tj 115 degC, 1.10 V, 25 Hz",0.00,9.54,9.54,1.0,"rise 2.91 ps, fall 9.54 ps"
+fig105 mean edge,"Tj 115 degC, 1.10 V, 25 Hz",0.00,6.22,6.22,1.0,
+fig105 edge asymmetry worst/mean,"Tj 115 degC, 1.10 V, 25 Hz",0.00,9.54,6.22,1.533,kappa of this duty
+fig105 worst edge,"Tj 115 degC, 1.10 V, 25 Hz",0.25,7.15,9.54,0.75,"rise 5.56 ps, fall 7.15 ps"
+fig105 mean edge,"Tj 115 degC, 1.10 V, 25 Hz",0.25,6.36,6.22,1.021,
+fig105 edge asymmetry worst/mean,"Tj 115 degC, 1.10 V, 25 Hz",0.25,7.15,6.36,1.125,kappa of this duty
+fig105 worst edge,"Tj 115 degC, 1.10 V, 25 Hz",0.50,6.62,9.54,0.694,"rise 6.62 ps, fall 6.09 ps"
+fig105 mean edge,"Tj 115 degC, 1.10 V, 25 Hz",0.50,6.36,6.22,1.021,
+fig105 edge asymmetry worst/mean,"Tj 115 degC, 1.10 V, 25 Hz",0.50,6.62,6.36,1.042,kappa of this duty
+fig105 worst edge,"Tj 115 degC, 1.10 V, 25 Hz",0.75,8.48,9.54,0.889,"rise 8.48 ps, fall 3.70 ps"
+fig105 mean edge,"Tj 115 degC, 1.10 V, 25 Hz",0.75,6.09,6.22,0.979,
+fig105 edge asymmetry worst/mean,"Tj 115 degC, 1.10 V, 25 Hz",0.75,8.48,6.09,1.392,kappa of this duty
+fig105 worst edge,"Tj 115 degC, 1.10 V, 25 Hz",1.00,7.68,9.54,0.805,"rise 7.68 ps, fall 1.84 ps"
+fig105 mean edge,"Tj 115 degC, 1.10 V, 25 Hz",1.00,4.76,6.22,0.765,
+fig105 edge asymmetry worst/mean,"Tj 115 degC, 1.10 V, 25 Hz",1.00,7.68,4.76,1.613,kappa of this duty
+fig105 worst edge,"Tj 115 degC, 1.50 V, 25 Hz",0.00,25.43,61.84,0.411,"rise -9.60 ps, fall 25.43 ps"
+fig105 mean edge,"Tj 115 degC, 1.50 V, 25 Hz",0.00,7.91,26.46,0.299,
+fig105 edge asymmetry worst/mean,"Tj 115 degC, 1.50 V, 25 Hz",0.00,25.43,7.91,3.214,kappa of this duty
+fig105 worst edge,"Tj 115 degC, 1.50 V, 25 Hz",0.25,25.2,61.84,0.407,"rise 25.20 ps, fall 8.65 ps"
+fig105 mean edge,"Tj 115 degC, 1.50 V, 25 Hz",0.25,16.92,26.46,0.64,
+fig105 edge asymmetry worst/mean,"Tj 115 degC, 1.50 V, 25 Hz",0.25,25.2,16.92,1.489,kappa of this duty
+fig105 worst edge,"Tj 115 degC, 1.50 V, 25 Hz",0.50,33.37,61.84,0.54,"rise 33.37 ps, fall 6.14 ps"
+fig105 mean edge,"Tj 115 degC, 1.50 V, 25 Hz",0.50,19.76,26.46,0.747,
+fig105 edge asymmetry worst/mean,"Tj 115 degC, 1.50 V, 25 Hz",0.50,33.37,19.76,1.689,kappa of this duty
+fig105 worst edge,"Tj 115 degC, 1.50 V, 25 Hz",0.75,49.98,61.84,0.808,"rise 49.98 ps, fall -7.86 ps"
+fig105 mean edge,"Tj 115 degC, 1.50 V, 25 Hz",0.75,21.06,26.46,0.796,
+fig105 edge asymmetry worst/mean,"Tj 115 degC, 1.50 V, 25 Hz",0.75,49.98,21.06,2.373,kappa of this duty
+fig105 worst edge,"Tj 115 degC, 1.50 V, 25 Hz",1.00,61.84,61.84,1.0,"rise 61.84 ps, fall -8.92 ps"
+fig105 mean edge,"Tj 115 degC, 1.50 V, 25 Hz",1.00,26.46,26.46,1.0,
+fig105 edge asymmetry worst/mean,"Tj 115 degC, 1.50 V, 25 Hz",1.00,61.84,26.46,2.337,kappa of this duty
+fig103 frequency,"Tj -30 degC, 1.5 V, 50 % duty",50e6,1.106,1.033,1.071,RO drift / RO drift at 25 Hz
+fig103 frequency,"Tj -30 degC, 1.5 V, 50 % duty",400e6,1.283,1.033,1.242,RO drift / RO drift at 25 Hz
+fig103 frequency,"Tj -30 degC, 1.5 V, 50 % duty",800e6,1.534,1.033,1.485,RO drift / RO drift at 25 Hz
+fig103 frequency,"Tj 55 degC, 1.5 V, 50 % duty",50e6,2.563,2.374,1.08,RO drift / RO drift at 25 Hz
+fig103 frequency,"Tj 55 degC, 1.5 V, 50 % duty",400e6,2.641,2.374,1.112,RO drift / RO drift at 25 Hz
+fig103 frequency,"Tj 55 degC, 1.5 V, 50 % duty",800e6,2.441,2.374,1.028,RO drift / RO drift at 25 Hz
+fig103 frequency,"Tj 90 degC, 1.5 V, 50 % duty",50e6,5.992,5.75,1.042,RO drift / RO drift at 25 Hz
+fig103 frequency,"Tj 90 degC, 1.5 V, 50 % duty",400e6,4.869,5.75,0.847,RO drift / RO drift at 25 Hz
+fig103 frequency,"Tj 90 degC, 1.5 V, 50 % duty",800e6,3.46,5.75,0.602,RO drift / RO drift at 25 Hz
+fig103 frequency,"Tj 115 degC, 1.5 V, 50 % duty",50e6,7.088,6.877,1.031,RO drift / RO drift at 25 Hz
+fig103 frequency,"Tj 115 degC, 1.5 V, 50 % duty",400e6,4.509,6.877,0.656,RO drift / RO drift at 25 Hz
+fig103 frequency,"Tj 115 degC, 1.5 V, 50 % duty",800e6,3.298,6.877,0.48,RO drift / RO drift at 25 Hz

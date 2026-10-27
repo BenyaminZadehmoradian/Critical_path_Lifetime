@@ -1,0 +1,133 @@
+"""Record of an analysis study: studies/<ID>_<slug>/ with REPORT.md, CSV results and study.json.
+
+Every study (new from 2026-10-27, and retroactive records of the earlier ones) carries:
+  * id, title, question, status, dates (UTC) of start and finish;
+  * who implemented it: the Claude model of the session (MODEL below) and the git commit of the code;
+  * every input file with its SHA-256 (sources, params, study data), every output file with its SHA-256;
+  * the software versions (Python, numpy) and the command that produced it.
+REPORT.md is written by the study script from the same record, so numbers in the report and in the CSV
+come from one run. tests/test_studies.py re-hashes the outputs listed in every study.json.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import platform
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+STUDIES = ROOT / "studies"
+# Configured model of the session that implements the studies. The serving model of a turn can
+# differ from the configured one; the record states the configured identifier only.
+MODEL = "claude-opus-5-5 (configured session model; Claude Code, Anthropic)"
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def git_commit() -> dict:
+    def run(*a):
+        try:
+            return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, timeout=20).stdout.strip()
+        except Exception:  # noqa: BLE001
+            return ""
+    return {"commit": run("rev-parse", "HEAD"), "dirty": bool(run("status", "--porcelain", "--", "src", "scripts", "params"))}
+
+
+def rel(p: Path) -> str:
+    p = Path(p).resolve()
+    try:
+        return str(p.relative_to(ROOT))
+    except ValueError:
+        return str(p)
+
+
+class Study:
+    def __init__(self, sid: str, slug: str, title: str, question: str):
+        self.sid, self.title, self.question = sid, title, question
+        self.dir = STUDIES / f"{sid}_{slug}"
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.started = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self.inputs: dict[str, str] = {}
+        self.outputs: dict[str, str] = {}
+        self.sources: list[str] = []
+        self.notes: list[str] = []
+
+    # ---- inputs / sources
+    def use(self, *paths, source: str | None = None):
+        for p in paths:
+            p = Path(p)
+            if p.exists():
+                self.inputs[rel(p)] = sha256(p)
+            else:
+                self.inputs[rel(p)] = "MISSING"
+        if source:
+            self.sources.append(source)
+        return paths[0] if len(paths) == 1 else paths
+
+    def cite(self, source: str):
+        self.sources.append(source)
+
+    # ---- outputs
+    def write_csv(self, name: str, header: list, rows: list) -> Path:
+        out = self.dir / name
+        with open(out, "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(header)
+            w.writerows(rows)
+        self.outputs[rel(out)] = sha256(out)
+        return out
+
+    def add_output(self, path: Path):
+        self.outputs[rel(path)] = sha256(path)
+
+    # ---- finish
+    def finish(self, report_md: str, status: str = "complete", command: str | None = None):
+        import numpy
+        rec = {
+            "id": self.sid, "title": self.title, "question": self.question, "status": status,
+            "started_utc": self.started, "finished_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "implemented_by": MODEL, "code": git_commit(),
+            "command": command or " ".join([Path(sys.argv[0]).name] + sys.argv[1:]),
+            "software": {"python": platform.python_version(), "numpy": numpy.__version__, "platform": platform.platform()},
+            "sources": self.sources, "inputs": self.inputs, "outputs": {},
+        }
+        report = self.dir / "REPORT.md"
+        header = (f"# {self.sid}: {self.title}\n\n"
+                  f"| | |\n|---|---|\n| Study | {self.sid} |\n| Status | {status} |\n"
+                  f"| Started (UTC) | {rec['started_utc']} |\n| Finished (UTC) | {rec['finished_utc']} |\n"
+                  f"| Implemented by | {MODEL} |\n| Code commit | `{rec['code']['commit'][:10]}`"
+                  f"{' (uncommitted changes in src/scripts/params)' if rec['code']['dirty'] else ''} |\n"
+                  f"| Command | `{rec['command']}` |\n| Python / numpy | {rec['software']['python']} / {rec['software']['numpy']} |\n\n"
+                  f"**Question.** {self.question}\n\n")
+        tail = "\n\n## Provenance\n\nSources:\n\n" + "\n".join(f"- {s}" for s in self.sources) + \
+               "\n\nInputs (SHA-256):\n\n" + "\n".join(f"- `{k}` {v[:16]}" for k, v in sorted(self.inputs.items())) + \
+               "\n\nOutputs: listed with SHA-256 in `study.json`.\n"
+        report.write_text(header + report_md.strip() + tail)
+        self.add_output(report)
+        rec["outputs"] = self.outputs
+        (self.dir / "study.json").write_text(json.dumps(rec, indent=2) + "\n")
+        update_index()
+        return report
+
+
+def update_index():
+    rows = []
+    for j in sorted(STUDIES.glob("*/study.json")):
+        r = json.loads(j.read_text())
+        rows.append([r["id"], r["title"], r["status"], r.get("finished_utc", ""), r.get("implemented_by", ""),
+                     r.get("code", {}).get("commit", "")[:10], rel(j.parent / "REPORT.md")])
+    with open(STUDIES / "INDEX.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["id", "title", "status", "finished_utc", "implemented_by", "code_commit", "report"])
+        w.writerows(rows)
