@@ -19,6 +19,7 @@ __pycache__/
 
 # Copyrighted source PDFs (download with scripts/fetch_sources.sh)
 sources/*.pdf
+sources/txt/
 vivado/local_run/out/
 vivado/local_run/sweep/
 vivado/local_run/*.log
