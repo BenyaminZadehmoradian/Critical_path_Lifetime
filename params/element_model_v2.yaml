@@ -1,0 +1,37 @@
+# Element ageing model v2 (study S15, 2026-10-27). Every number has its source; the 28 nm duty and
+# frequency tables are not copied here but read from the S13 results (studies/S13_coutet_dynamic_stress/
+# weights.csv), so that this file and S13 cannot disagree.
+
+common:
+  margin: "(WNS - aged WNS) / period over the reported paths (one method; as analyze_aged.py)"
+  sp_static: 0.05            # |SP - 0 or 1| below this: quasi-static (analyze_activity.SP_STATIC)
+  unmatched_net: static_worst  # a path net without a SAIF value takes the largest duty factor (conservative)
+  saif_match_guard: 0.90     # a design-condition with less than this share of path nets matched is flagged
+
+f28:                         # Artix-7 xc7a35t-1, 28 nm
+  g_delay: 0.0334            # 20 y, 100 degC, 1.05 V, DC0/DC1 envelope (Coutet 2020; analyze_aged.G['7s'])
+  f_RO: 0.30                 # pin-corrected Coutet packing, run 5 (analyze_aged.F_RO['7s'])
+  r: 0.57                    # centre of [0.47, 0.67] (analyze_aged.R_MID)
+  duty_table: {study: S13, file: weights.csv, quantity: "fig105 worst edge", condition: "Tj 115 degC, 1.10 V, 25 Hz"}
+  duty_table_alt: {study: S13, file: weights.csv, quantity: "fig105 worst edge", condition: "Tj 115 degC, 1.50 V, 25 Hz"}
+  duty_normaliser: "largest DC mean edge (fig105 mean edge at duty 0 or 1) = the RO-mean drift that g describes"
+  freq_table: {study: S13, file: weights.csv, quantity: "fig103 frequency", rows_Tj_C: [90, 115], interpolate_to_C: 100}
+  freq_rule: >
+    nets that toggle get the measured ratio of 50 MHz (interpolated to 100 degC) up to 50 MHz stress
+    frequency (f = toggle rate / 2), log-linear interpolation between the measured 50/400/800 MHz points
+    above; quasi-static nets 1. Measured only at 1.5 V (Coutet Fig. 103).
+
+f16:                         # Zynq UltraScale+ xczu3eg-1I, 16 nm
+  g_delay: 0.011491          # S14 drift.csv: thesis DC0/DC1 envelope at 0.876 V (DS925 max), 100 degC, 20 y
+  f_RO: 0.625                # S14: thesis Fig. 3.27 (LUT share 0.39 / 0.36)
+  r: 0.53                    # S14: thesis Fig. 3.32 (0.009 / 0.017)
+  kappa_measured: {min: 2.41, median: 2.90, max: 3.25}   # S14 kappa.csv (MR 2023 Fig. 6, 2000-4000 h)
+  duty_model:                # Sobas & Marc, Microelectron. Reliab. 150 (2023) 115065
+    source: "Eqs. (3), (7)-(10) p. 3-6; Table 2 p. 6, columns RO B, rows A*** (common b, Ea, gamma of RO ALL); B0, B1, beta0, beta1 p. 6"
+    V_op: 0.85
+    T_op_K: 298
+    degradation:  {b: 0.312, Ea: 0.366, gamma: 4.12, DC0_fall: {A: 46.7e-6, tau0_ps: 146}, DC1_rise: {A: 39.2e-6, tau0_ps: 148}}
+    improvement:  {b: 0.392, Ea: 0.451, gamma: 5.96, DC0_rise: {A: -2.2e-6, tau0_ps: 143}, DC1_fall: {A: -3.3e-6, tau0_ps: 148}}
+    recovery: {B0: 0.9287, B1: 1.2369, beta0: 0.0934, beta1: 0.0191}   # RF0 = 0.52, RF1 = 0.45 at duty 0.5 (p. 6)
+    frequency: "recovery nearly independent of the stress frequency 100 Hz - 1500 MHz (p. 6, Fig. 13): factor 1"
+  evaluate: {Tj_C: 100, V: 0.876, years: 20}
