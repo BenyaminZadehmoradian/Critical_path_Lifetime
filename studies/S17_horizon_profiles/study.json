@@ -1,0 +1,39 @@
+{
+  "id": "S17",
+  "title": "Lifetime horizon and temperature mission profiles",
+  "question": "How does the end-of-life drift and margin change if the 20 y / 100 degC assumption is replaced by the vendor lifetimes (AMD 10 y, Altera 11.4 y) or by the automotive mission profiles (AEC-Q100, ZVEI)?",
+  "status": "complete",
+  "started_utc": "2026-10-27T10:45:46+00:00",
+  "finished_utc": "2026-10-27T10:45:47+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "4928ba6118260f860ee74b5690cf56b876bdc156",
+    "dirty": false
+  },
+  "command": "s17_horizon_profiles.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "AMD WP517 v1.0 (2019-10-23)",
+    "Altera AN 950 (2026-02-03)",
+    "AEC-Q100 Rev J (2023-08-11), Appendix 7, Table A7.1",
+    "ZVEI Robustness Validation Handbook, 3rd ed. 2015, Appendix F"
+  ],
+  "inputs": {
+    "params/coutet2020_artix7_28nm.yaml": "d8e72c9b237040eaa4b5f15436bdde0d76d9f2d8bcbeb2d5189ee072316db0f8",
+    "params/sobas2023_zynqusp_16nm.yaml": "bfc7437a05e49d209cb029d7e4a90ed663f40aaf89f963f012a7d963ff2bbe43",
+    "studies/S15_element_model_v2/aggregate.csv": "6231718532c4e2ea692a293cd8b82a3f9fe0b53e5d192067604334ba9a19fa59",
+    "scripts/s17_horizon_profiles.py": "c9e22edb2757026e36a78e9da19b0c7051ee5354da845db9a172ec7c9d659703",
+    "sources/amd-wp517-v1.0_excursion-temperatures.pdf": "6ed14a8bf96d804089dd1f2dd35c2f51ccb16bc7b2ec328c3fec15eae8fbcaba",
+    "sources/altera-an950-2026.02.03_temperature-excursions.pdf": "2a032d35640c65c69de747824d4b5ee4bd641c983f4bced4d8f1514a95d1ad9c",
+    "sources/aec2023_q100-revj.pdf": "23de2b78511149e30c3ef22f7befe85106c7009426191e22dfbfcd6797d53976",
+    "sources/zvei2015_robustness-validation-handbook.pdf": "46fb5944ac6e4f2d6d6f3607423dfacc90c54751202150c87ad13c03bd83994d"
+  },
+  "outputs": {
+    "studies/S17_horizon_profiles/profiles.csv": "ab7ae0b2bf94b17d63de4a2f4b1b38e9ae2726959c9a68d157b01fe6dbec6619",
+    "studies/S17_horizon_profiles/REPORT.md": "0936557fe87866f0300df88df90da9bca7c6ea52d3e9f8c4ce6ffeff80e7290b"
+  }
+}

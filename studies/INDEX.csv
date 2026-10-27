@@ -3,3 +3,4 @@ S13,"28 nm dynamic-stress data from the Coutet 2020 thesis (Figs. 99, 103, 105)"
 S14,16 nm (Zynq UltraScale+) parameters re-derived from the sources,complete,2026-10-27T10:14:37+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",2bb97be17b,studies/S14_usp_parameters/REPORT.md
 S15,Element ageing model v2 on all activity studies,complete,2026-10-27T10:39:47+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",c29800a051,studies/S15_element_model_v2/REPORT.md
 S16,Drift amplitude of the 28 nm datasets against the Coutet model,complete,2026-10-27T10:43:15+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",49991e35d6,studies/S16_interdataset_28nm/REPORT.md
+S17,Lifetime horizon and temperature mission profiles,complete,2026-10-27T10:45:47+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",4928ba6118,studies/S17_horizon_profiles/REPORT.md
