@@ -1,0 +1,12 @@
+design,posedge_clk,rising_edge,negedge_clk,falling_edge,clock_buffer_enable_or_mux,negedge_any,negedge_signals
+aes,5,0,0,0,0,5,reset_n
+biriscv,65,0,0,0,0,0,
+blake2s,3,0,0,0,0,0,
+chacha,2,0,0,0,0,0,
+fpu_add,1,0,0,0,0,0,
+neorv32,0,212,0,0,0,0,
+picorv32,25,0,0,0,0,0,
+serv,30,0,0,0,0,0,
+sha256,3,0,0,0,0,3,reset_n
+sha512,3,0,0,0,0,3,reset_n
+xgmii_tx,1,0,0,0,0,0,
