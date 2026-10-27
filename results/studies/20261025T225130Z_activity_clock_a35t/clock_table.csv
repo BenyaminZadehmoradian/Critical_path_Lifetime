@@ -1,0 +1,7 @@
+design,part,check,paths,fresh_worst_ns,aged_static_ns,aged_wp224_ns,aged_sobas_ns,aged_naouss_worst_ns,aged_naouss_mean_ns,skew_change_wp224_ns,common_elements_median
+aes.random,xc7a35tcpg236-1,setup,100,0.429,0.429,0.429,0.429,0.429,0.429,0.0,0
+aes.random,xc7a35tcpg236-1,hold,100,0.058,0.058,0.058,0.058,0.058,0.058,0.0,0
+picorv32.random,xc7a35tcpg236-1,setup,100,0.842,0.842,0.842,0.842,0.842,0.842,0.0,0
+picorv32.random,xc7a35tcpg236-1,hold,100,0.088,0.088,0.088,0.088,0.088,0.088,0.0,0
+sha256.random,xc7a35tcpg236-1,setup,100,-0.184,-0.184,-0.184,-0.184,-0.184,-0.184,0.0,0
+sha256.random,xc7a35tcpg236-1,hold,100,0.049,0.049,0.049,0.049,0.049,0.049,0.0,0

@@ -1,0 +1,26 @@
+<!-- study: 20261025T225130Z_activity_clock_a35t | code 56f2c25 | manifest sha256 efae4cee3724 | status complete | analysis code 56f2c25 -->
+# Aged static timing of the reported paths (20261025T225130Z_activity_clock_a35t)
+
+kappa 1.56, r 0.57, g 7s 0.0334 / UltraScale+ 0.0123, f_RO 7s 0.3 / UltraScale+ 0.45, dynamic weight 0.1 (Xilinx WP224).
+
+| design | part | period ns | paths | WNS fresh | aged WNS, all static | aged WNS, activity | margin static | margin activity | ageing removed by activity | worst path changes (static / activity) | static share of path nets |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| aes.random | xc7a35tcpg236-1 | 9.775 | 100 | 0.429 | 0.019 | 0.349 | 4.20 % | 0.82 % | 80 % | no / no | 0.10 |
+| picorv32.random | xc7a35tcpg236-1 | 6.809 | 100 | 0.842 | 0.566 | 0.725 | 4.05 % | 1.72 % | 57 % | no / no | 0.37 |
+| sha256.random | xc7a35tcpg236-1 | 12.067 | 100 | -0.184 | -0.768 | -0.242 | 4.84 % | 0.48 % | 90 % | no / no | 0.03 |
+
+margin = (WNS - aged WNS) / period: the clock-period increase that keeps these paths timed after
+20 years at 100 degC and the maximum supply; compare with the flat kappa*g (7 series 5.21 %, UltraScale+ 1.93 %).
+
+## Dynamic-stress weight models (study S2)
+
+static: every element 1; wp224: 0.1 for non-static nets (Xilinx WP224, 90 nm); sobas: 1/3 (Sobas 2023 p.156, 16 nm);
+naouss_worst / naouss_mean: Naouss et al. 2026 Eq. 14 (65 nm, 1.8 V, 3000 h) as a continuous function of the
+net's static probability, worst edge / mean of the edges, normalised to the larger static value. Out-of-node
+models are a sensitivity, not a calibration.
+
+| design | part | static | wp224 | sobas | naouss_worst | naouss_mean |
+|---|---|---|---|---|---|---|
+| aes.random | xc7a35tcpg236-1 | 4.20 % | 0.82 % | 1.69 % | 2.63 % | 3.62 % |
+| picorv32.random | xc7a35tcpg236-1 | 4.05 % | 1.72 % | 2.32 % | 2.89 % | 3.26 % |
+| sha256.random | xc7a35tcpg236-1 | 4.84 % | 0.48 % | 1.61 % | 1.78 % | 4.28 % |

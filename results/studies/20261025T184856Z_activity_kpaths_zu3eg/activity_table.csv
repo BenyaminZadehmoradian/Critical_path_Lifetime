@@ -1,0 +1,4 @@
+design,nets,saif,static_share,mid_share,default_share,rate_median_mts,rate_max_mts,tpc_median,tpc_max,arcs,share_slow_arcs,slow_on_fractured,fast_on_fractured
+aes.random,9540,1,0.193,0.163,0.000,23.04,49.97,0.150,0.325,,n/a,n/a,n/a
+picorv32.random,2889,1,0.394,0.312,0.000,25.65,396.27,0.079,1.228,,n/a,n/a,n/a
+sha256.random,3879,1,0.535,0.461,0.000,2.71,87.97,0.017,0.549,,n/a,n/a,n/a

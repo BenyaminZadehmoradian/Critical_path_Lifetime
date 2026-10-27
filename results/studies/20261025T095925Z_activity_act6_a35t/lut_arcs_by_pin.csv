@@ -1,0 +1,61 @@
+design,lut_bel,physical_pin,arcs,delay_min_ns,delay_median_ns,delay_max_ns,distinct_delays,logical_pins
+blake2s.constant,5LUT,A1,1,0.336,0.336,0.336,1,I3
+blake2s.constant,5LUT,A3,1,0.328,0.328,0.328,1,I3
+blake2s.constant,6LUT,A1,27,0.124,0.124,0.306,2,I0 I1
+blake2s.constant,6LUT,A2,99,0.124,0.124,0.296,2,I0 I2
+blake2s.constant,6LUT,A3,30,0.124,0.124,0.302,2,I1 I2
+blake2s.constant,6LUT,A4,4,0.124,0.124,0.306,2,I0
+blake2s.constant,6LUT,A5,431,0.124,0.124,0.306,5,I0 I1 I2 I3 I5
+blake2s.constant,6LUT,A6,453,0.124,0.299,0.316,6,I0 I1 I2 I3 I4 I5
+blake2s.idle,5LUT,A1,1,0.336,0.336,0.336,1,I3
+blake2s.idle,5LUT,A3,1,0.328,0.328,0.328,1,I3
+blake2s.idle,6LUT,A1,27,0.124,0.124,0.306,2,I0 I1
+blake2s.idle,6LUT,A2,99,0.124,0.124,0.296,2,I0 I2
+blake2s.idle,6LUT,A3,30,0.124,0.124,0.302,2,I1 I2
+blake2s.idle,6LUT,A4,4,0.124,0.124,0.306,2,I0
+blake2s.idle,6LUT,A5,431,0.124,0.124,0.306,5,I0 I1 I2 I3 I5
+blake2s.idle,6LUT,A6,453,0.124,0.299,0.316,6,I0 I1 I2 I3 I4 I5
+blake2s.random,5LUT,A1,1,0.336,0.336,0.336,1,I3
+blake2s.random,5LUT,A3,1,0.328,0.328,0.328,1,I3
+blake2s.random,6LUT,A1,27,0.124,0.124,0.306,2,I0 I1
+blake2s.random,6LUT,A2,99,0.124,0.124,0.296,2,I0 I2
+blake2s.random,6LUT,A3,30,0.124,0.124,0.302,2,I1 I2
+blake2s.random,6LUT,A4,4,0.124,0.124,0.306,2,I0
+blake2s.random,6LUT,A5,431,0.124,0.124,0.306,5,I0 I1 I2 I3 I5
+blake2s.random,6LUT,A6,453,0.124,0.299,0.316,6,I0 I1 I2 I3 I4 I5
+chacha.constant,6LUT,A1,33,0.124,0.124,0.306,2,I2 I3
+chacha.constant,6LUT,A2,68,0.124,0.124,0.124,1,I1 I3
+chacha.constant,6LUT,A3,1,0.124,0.124,0.124,1,I0
+chacha.constant,6LUT,A4,6,0.124,0.124,0.302,3,I0 I3
+chacha.constant,6LUT,A5,133,0.124,0.124,0.306,6,I0 I1 I3 I5
+chacha.constant,6LUT,A6,513,0.124,0.301,0.307,8,I0 I1 I3 I4 I5
+chacha.idle,6LUT,A1,33,0.124,0.124,0.306,2,I2 I3
+chacha.idle,6LUT,A2,68,0.124,0.124,0.124,1,I1 I3
+chacha.idle,6LUT,A3,1,0.124,0.124,0.124,1,I0
+chacha.idle,6LUT,A4,6,0.124,0.124,0.302,3,I0 I3
+chacha.idle,6LUT,A5,133,0.124,0.124,0.306,6,I0 I1 I3 I5
+chacha.idle,6LUT,A6,513,0.124,0.301,0.307,8,I0 I1 I3 I4 I5
+chacha.random,6LUT,A1,33,0.124,0.124,0.306,2,I2 I3
+chacha.random,6LUT,A2,68,0.124,0.124,0.124,1,I1 I3
+chacha.random,6LUT,A3,1,0.124,0.124,0.124,1,I0
+chacha.random,6LUT,A4,6,0.124,0.124,0.302,3,I0 I3
+chacha.random,6LUT,A5,133,0.124,0.124,0.306,6,I0 I1 I3 I5
+chacha.random,6LUT,A6,513,0.124,0.301,0.307,8,I0 I1 I3 I4 I5
+sha512.constant,5LUT,A2,2,0.328,0.328,0.328,1,I0
+sha512.constant,5LUT,A4,8,0.328,0.328,0.328,1,I0
+sha512.constant,6LUT,A3,99,0.124,0.124,0.124,1,I3
+sha512.constant,6LUT,A4,3,0.124,0.295,0.299,3,I0 I4
+sha512.constant,6LUT,A5,529,0.124,0.124,0.306,5,I0 I1 I3 I4
+sha512.constant,6LUT,A6,434,0.124,0.299,0.307,8,I0 I1 I2 I3 I4
+sha512.idle,5LUT,A2,2,0.328,0.328,0.328,1,I0
+sha512.idle,5LUT,A4,8,0.328,0.328,0.328,1,I0
+sha512.idle,6LUT,A3,99,0.124,0.124,0.124,1,I3
+sha512.idle,6LUT,A4,3,0.124,0.295,0.299,3,I0 I4
+sha512.idle,6LUT,A5,529,0.124,0.124,0.306,5,I0 I1 I3 I4
+sha512.idle,6LUT,A6,434,0.124,0.299,0.307,8,I0 I1 I2 I3 I4
+sha512.random,5LUT,A2,2,0.328,0.328,0.328,1,I0
+sha512.random,5LUT,A4,8,0.328,0.328,0.328,1,I0
+sha512.random,6LUT,A3,99,0.124,0.124,0.124,1,I3
+sha512.random,6LUT,A4,3,0.124,0.295,0.299,3,I0 I4
+sha512.random,6LUT,A5,529,0.124,0.124,0.306,5,I0 I1 I3 I4
+sha512.random,6LUT,A6,434,0.124,0.299,0.307,8,I0 I1 I2 I3 I4

@@ -1,0 +1,7 @@
+design,part,check,paths,fresh_worst_ns,aged_static_ns,aged_wp224_ns,aged_sobas_ns,aged_naouss_worst_ns,aged_naouss_mean_ns,skew_change_wp224_ns,common_elements_median
+aes.random,xczu3eg-sbva484-1-i,setup,100,1.549,1.549,1.549,1.549,1.549,1.549,0.0,0
+aes.random,xczu3eg-sbva484-1-i,hold,100,0.012,0.012,0.012,0.012,0.012,0.012,0.0,0
+picorv32.random,xczu3eg-sbva484-1-i,setup,100,0.666,0.666,0.666,0.666,0.666,0.666,0.0,0
+picorv32.random,xczu3eg-sbva484-1-i,hold,100,0.015,0.015,0.015,0.015,0.015,0.015,0.0,0
+sha256.random,xczu3eg-sbva484-1-i,setup,100,0.619,0.619,0.619,0.619,0.619,0.619,0.0,0
+sha256.random,xczu3eg-sbva484-1-i,hold,100,0.019,0.019,0.019,0.019,0.019,0.019,0.0,0

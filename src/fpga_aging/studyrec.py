@@ -53,8 +53,11 @@ def rel(p: Path) -> str:
 
 
 class Study:
-    def __init__(self, sid: str, slug: str, title: str, question: str):
+    def __init__(self, sid: str, slug: str, title: str, question: str, extra_header: list | None = None):
+        """extra_header: additional (label, value) rows of the REPORT.md header table (used by the
+        retroactive records: original run dates, code commits and implementation attribution)."""
         self.sid, self.title, self.question = sid, title, question
+        self.extra_header = list(extra_header or [])
         self.dir = STUDIES / f"{sid}_{slug}"
         self.dir.mkdir(parents=True, exist_ok=True)
         self.started = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -102,13 +105,16 @@ class Study:
             "software": {"python": platform.python_version(), "numpy": numpy.__version__, "platform": platform.platform()},
             "sources": self.sources, "inputs": self.inputs, "outputs": {},
         }
+        if self.extra_header:
+            rec["record_header"] = {k: v for k, v in self.extra_header}
         report = self.dir / "REPORT.md"
         header = (f"# {self.sid}: {self.title}\n\n"
                   f"| | |\n|---|---|\n| Study | {self.sid} |\n| Status | {status} |\n"
                   f"| Started (UTC) | {rec['started_utc']} |\n| Finished (UTC) | {rec['finished_utc']} |\n"
                   f"| Implemented by | {MODEL} |\n| Code commit | `{rec['code']['commit'][:10]}`"
                   f"{' (uncommitted changes in src/scripts/params)' if rec['code']['dirty'] else ''} |\n"
-                  f"| Command | `{rec['command']}` |\n| Python / numpy | {rec['software']['python']} / {rec['software']['numpy']} |\n\n"
+                  f"| Command | `{rec['command']}` |\n| Python / numpy | {rec['software']['python']} / {rec['software']['numpy']} |\n"
+                  + "".join(f"| {k} | {v} |\n" for k, v in self.extra_header) + "\n"
                   f"**Question.** {self.question}\n\n")
         tail = "\n\n## Provenance\n\nSources:\n\n" + "\n".join(f"- {s}" for s in self.sources) + \
                "\n\nInputs (SHA-256):\n\n" + "\n".join(f"- `{k}` {v[:16]}" for k, v in sorted(self.inputs.items())) + \

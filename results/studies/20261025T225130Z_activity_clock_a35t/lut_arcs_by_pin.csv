@@ -1,0 +1,29 @@
+design,lut_bel,physical_pin,arcs,delay_min_ns,delay_median_ns,delay_max_ns,distinct_delays,logical_pins
+aes.random,5LUT,A1,15,0.152,0.152,0.152,1,I1 I3
+aes.random,5LUT,A3,17,0.150,0.150,0.153,3,I1 I3
+aes.random,5LUT,A4,2,0.150,0.150,0.150,1,I1
+aes.random,5LUT,A5,17,0.116,0.117,0.118,3,I0 I1
+aes.random,6LUT,A1,150,0.124,0.299,0.299,2,I0 I1 I3 I5
+aes.random,6LUT,A2,67,0.124,0.124,0.327,3,I0 I1 I3 I4 I5
+aes.random,6LUT,A3,99,0.124,0.124,0.348,4,I0 I1 I2 I4
+aes.random,6LUT,A4,43,0.124,0.124,0.332,3,I0 I1 I3 I4 I5
+aes.random,6LUT,A5,143,0.124,0.124,0.332,3,I0 I1 I2 I3 I4 I5
+aes.random,6LUT,A6,339,0.124,0.124,0.328,3,I0 I1 I2 I3 I4 I5
+picorv32.random,5LUT,A1,1,0.330,0.330,0.330,1,I1
+picorv32.random,5LUT,A3,1,0.334,0.334,0.334,1,I1
+picorv32.random,5LUT,A4,58,0.149,0.149,0.149,1,I4
+picorv32.random,5LUT,A5,52,0.116,0.117,0.120,3,I1 I2 I3 I4
+picorv32.random,6LUT,A1,63,0.124,0.355,0.355,2,I1 I2
+picorv32.random,6LUT,A3,60,0.124,0.301,0.301,2,I1 I2 I3
+picorv32.random,6LUT,A4,19,0.124,0.124,0.328,2,I0 I1 I3 I5
+picorv32.random,6LUT,A5,150,0.124,0.124,0.332,5,I0 I1 I2 I3 I4 I5
+picorv32.random,6LUT,A6,73,0.124,0.124,0.348,5,I0 I1 I2 I3 I4 I5
+sha256.random,5LUT,A3,2,0.153,0.153,0.153,1,I0
+sha256.random,5LUT,A4,46,0.150,0.150,0.320,2,I0 I1
+sha256.random,5LUT,A5,11,0.116,0.116,0.303,4,I0 I1
+sha256.random,6LUT,A1,12,0.124,0.124,0.327,2,I0 I2 I4
+sha256.random,6LUT,A2,32,0.124,0.124,0.327,3,I0 I3 I4
+sha256.random,6LUT,A3,16,0.124,0.124,0.306,4,I0
+sha256.random,6LUT,A4,131,0.124,0.124,0.306,3,I0 I3 I4
+sha256.random,6LUT,A5,159,0.124,0.124,0.348,8,I0 I1 I3 I4 I5
+sha256.random,6LUT,A6,204,0.124,0.295,0.307,8,I0 I1 I2 I3 I5

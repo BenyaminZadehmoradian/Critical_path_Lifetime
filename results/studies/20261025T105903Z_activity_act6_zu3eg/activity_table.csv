@@ -1,0 +1,10 @@
+design,nets,saif,static_share,mid_share,default_share,rate_median_mts,rate_max_mts,tpc_median,tpc_max,arcs,share_slow_arcs,slow_on_fractured,fast_on_fractured
+blake2s.constant,2345,1,0.148,0.039,0.000,31.06,39.05,0.250,0.314,,n/a,n/a,n/a
+blake2s.idle,2345,1,1.000,0.000,0.000,0.00,0.00,0.000,0.000,,n/a,n/a,n/a
+blake2s.random,2345,1,0.000,0.634,0.000,35.06,39.05,0.282,0.314,,n/a,n/a,n/a
+chacha.constant,2187,1,0.004,0.000,0.000,24.41,28.27,0.166,0.192,,n/a,n/a,n/a
+chacha.idle,2187,1,1.000,0.000,0.000,0.00,0.00,0.000,0.000,,n/a,n/a,n/a
+chacha.random,2187,1,0.000,0.046,0.000,29.11,33.65,0.198,0.229,,n/a,n/a,n/a
+sha512.constant,2015,1,0.000,0.224,0.000,42.52,61.20,0.312,0.449,,n/a,n/a,n/a
+sha512.idle,2015,1,1.000,0.000,0.000,0.00,0.00,0.000,0.000,,n/a,n/a,n/a
+sha512.random,2015,1,0.000,0.886,0.000,45.66,60.63,0.335,0.445,,n/a,n/a,n/a

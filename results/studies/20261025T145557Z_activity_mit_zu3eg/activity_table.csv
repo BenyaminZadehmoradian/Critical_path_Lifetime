@@ -1,0 +1,11 @@
+design,nets,saif,static_share,mid_share,default_share,rate_median_mts,rate_max_mts,tpc_median,tpc_max,arcs,share_slow_arcs,slow_on_fractured,fast_on_fractured
+aes.idle,940,1,1.000,0.000,0.000,0.00,0.01,0.000,0.000,,n/a,n/a,n/a
+aes.idle_toggle,940,1,1.000,0.000,0.000,0.00,0.01,0.000,0.000,,n/a,n/a,n/a
+aes.keep1024,940,1,0.867,0.113,0.000,1.67,5.01,0.011,0.033,,n/a,n/a,n/a
+aes.keep64,940,1,0.398,0.133,0.000,10.92,32.30,0.071,0.210,,n/a,n/a,n/a
+aes.random,940,1,0.217,0.133,0.000,16.64,49.30,0.108,0.320,,n/a,n/a,n/a
+sha256.idle,1120,1,1.000,0.000,0.000,0.00,0.00,0.000,0.000,,n/a,n/a,n/a
+sha256.idle_toggle,1120,1,1.000,0.000,0.000,0.00,0.00,0.000,0.000,,n/a,n/a,n/a
+sha256.keep1024,1120,1,0.193,0.799,0.000,6.47,9.19,0.040,0.057,,n/a,n/a,n/a
+sha256.keep64,1120,1,0.066,0.840,0.000,40.55,57.46,0.253,0.359,,n/a,n/a,n/a
+sha256.random,1120,1,0.066,0.934,0.000,62.13,87.97,0.388,0.549,,n/a,n/a,n/a

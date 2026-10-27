@@ -1,0 +1,7 @@
+design,mode,path_nets_matched,median_abs_diff_to_saif,share_static_vivado,share_static_saif
+aes.random,vectorless,0,,,
+aes.random,saif,0,,,
+picorv32.random,vectorless,0,,,
+picorv32.random,saif,0,,,
+sha256.random,vectorless,0,,,
+sha256.random,saif,0,,,
