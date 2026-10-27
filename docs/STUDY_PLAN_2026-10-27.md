@@ -36,7 +36,7 @@ the corrections it depends on.
 | S18 | complete | studies/S18_uncertainty_budget |
 | S19 | complete | studies/S19_path_completeness |
 | S20 | complete | studies/S20_clock_edges |
-| S21 | driver and analysis ready (run_incontext.tcl, scripts/s21_incontext_clock.py); waiting for the Vivado run on the user's machine | - |
+| S21 | complete: runs 20261027T113555Z (zu3eg, incontext-1) and 20261027T133615Z (a35t, incontext-2); skew change <= 1 % of setup-slack loss, no aged hold violation | studies/S21_incontext_clock |
 
 Retroactive records of the earlier studies (RUN1-6, C1-C11, LUTARC1, LUTCTX1, S1-S12): scripts/retro_records.py,
 studies/<ID>_*/; every record is listed in studies/INDEX.csv and checked by tests/test_studies.py.

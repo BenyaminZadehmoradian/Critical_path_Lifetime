@@ -1,0 +1,5 @@
+design,variant,part,runs,run_names,period_ns,wns_ns,whs_ns,identical
+aes,bufg,xc7a35tcpg236-1,2,20261027T133615Z_incontext 20261027T113555Z_incontext,9.886,0.045,0.058,True
+aes,bufgce,xc7a35tcpg236-1,2,20261027T133615Z_incontext 20261027T113555Z_incontext,9.832,0.144,0.048,True
+sha256,bufg,xc7a35tcpg236-1,2,20261027T133615Z_incontext 20261027T113555Z_incontext,11.999,-0.385,0.035,True
+sha256,bufgce,xc7a35tcpg236-1,2,20261027T133615Z_incontext 20261027T113555Z_incontext,13.059,0.423,0.048,True

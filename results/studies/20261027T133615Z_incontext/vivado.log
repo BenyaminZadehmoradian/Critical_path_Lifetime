@@ -1,0 +1,622 @@
+#-----------------------------------------------------------
+# Vivado v2025.2.1 (64-bit)
+# SW Build 6403652 on Thu Mar 19 13:47:00 MDT 2026
+# IP Build 6403511 on Thu Mar 19 12:41:45 MDT 2026
+# SharedData Build 6403650 on Thu Mar 19 14:02:13 MDT 2026
+# Start of session at: Tue Oct 27 14:36:20 2026
+# Process ID         : 2279451
+# Current directory  : /home/benyamin/Critical_path_Lifetime
+# Command line       : vivado -mode batch -nojournal -log /home/benyamin/Critical_path_Lifetime/vivado/local_run/runs/20261027T133615Z_incontext/vivado.log -source /home/benyamin/Critical_path_Lifetime/vivado/local_run/run_incontext.tcl -tclargs full /home/benyamin/Critical_path_Lifetime/vivado/local_run/runs/20261027T133615Z_incontext xc7a35tcpg236-1
+# Log file           : /home/benyamin/Critical_path_Lifetime/vivado/local_run/runs/20261027T133615Z_incontext/vivado.log
+# Journal file       : 
+# Running On         : ea06c189
+# Platform           : Ubuntu
+# Operating System   : Ubuntu 26.04.1 LTS
+# Processor Detail   : Intel(R) Core(TM) i7-10700 CPU @ 2.90GHz
+# CPU Frequency      : 3699.997 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 16
+# Host memory        : 98510 MB
+# Swap memory        : 8589 MB
+# Total Virtual      : 107100 MB
+# Available Virtual  : 57244 MB
+#-----------------------------------------------------------
+source /home/benyamin/Critical_path_Lifetime/vivado/local_run/run_incontext.tcl
+# set here [file dirname [file normalize [info script]]]
+# set tier    [expr {[llength $argv] > 0 ? [lindex $argv 0] : "quick"}]
+# set out_dir [expr {[llength $argv] > 1 ? [lindex $argv 1] : [file join $here incontext]}]
+# set parts   [expr {[llength $argv] > 2 ? [lrange $argv 2 end] : {xc7a35tcpg236-1 xczu3eg-sbva484-1-i}}]
+# file mkdir $out_dir
+# file mkdir [file join $out_dir reports]
+# source [file join $here lib_log.tcl]
+## proc _log_utc {} {
+##     set ms [clock milliseconds]
+##     return "[clock format [expr {$ms / 1000}] -format %Y-%m-%dT%H:%M:%S -gmt 1].[format %03d [expr {$ms % 1000}]]Z"
+## }
+## proc _log_js {s} {
+##     set s [string map [list "\\" "\\\\" "\"" "\\\"" "\n" "\\n" "\r" "\\r" "\t" "\\t"] $s]
+##     # any other control character is dropped (none is expected in Vivado messages)
+##     regsub -all {[\x00-\x1f]} $s "" s
+##     return $s
+## }
+## proc log_open {out_dir} {
+##     global info_fh _log_tsv _log_ev _log_t0
+##     set info_fh [open [file join $out_dir run_info.txt] w]
+##     set _log_tsv [open [file join $out_dir run_log.tsv] a]
+##     set _log_ev  [open [file join $out_dir events.jsonl] a]
+##     set _log_t0  [clock milliseconds]
+## }
+## proc ev {type args} {
+##     global _log_ev
+##     if {![info exists _log_ev]} { return }
+##     set s "{\"t\":\"[_log_utc]\",\"src\":\"tcl\",\"type\":\"[_log_js $type]\""
+##     foreach {k v} $args {
+##         if {[regexp {^-?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?$} $v]} {
+##             append s ",\"[_log_js $k]\":$v"
+##         } else {
+##             append s ",\"[_log_js $k]\":\"[_log_js $v]\""
+##         }
+##     }
+##     append s "}"
+##     puts $_log_ev $s
+##     flush $_log_ev
+## }
+## proc log {msg} {
+##     global info_fh _log_tsv _log_t0
+##     puts $msg
+##     puts $info_fh $msg
+##     flush $info_fh
+##     if {[info exists _log_tsv]} {
+##         set el [format %.3f [expr {([clock milliseconds] - $_log_t0) / 1000.0}]]
+##         puts $_log_tsv "[_log_utc]\t$el\t[string map {"\t" " " "\n" " | "} $msg]"
+##         flush $_log_tsv
+##     }
+##     if {[string first "ERROR" $msg] >= 0} {
+##         ev error message [string trim $msg]
+##     } elseif {[string first "WARNING" $msg] >= 0} {
+##         ev warning message [string trim $msg]
+##     }
+## }
+## proc log_close {} {
+##     global info_fh _log_tsv _log_ev
+##     ev driver_end
+##     catch {close $_log_tsv}
+##     catch {close $_log_ev}
+##     unset -nocomplain _log_tsv _log_ev
+##     catch {close $info_fh}
+## }
+# log_open $out_dir
+# if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
+vivado_version: 2025.2.1
+# log "tier: $tier"
+tier: full
+# log "parts: $parts"
+parts: xc7a35tcpg236-1
+# log "script_version: incontext-2"
+script_version: incontext-2
+# log "designs: [expr {$tier eq {full} ? {aes sha256} : {aes}}]"
+designs: aes sha256
+# ev driver_start script [file tail [info script]] script_version incontext-2 tier $tier parts $parts
+# set part [lindex $parts 0]
+# source [file join $here lib.tcl]
+## set LUT_BELS {A6LUT B6LUT C6LUT D6LUT}
+## proc fresh {} {
+##     global part
+##     catch {close_design}
+##     catch {close_project}
+##     create_project -in_memory -part $part
+## }
+## proc implement {} {
+##     opt_design
+##     place_design
+##     route_design
+## }
+## proc write_text {name text} {
+##     global out_dir
+##     set fh [open [file join $out_dir reports $name] w]
+##     puts $fh $text
+##     close $fh
+## }
+## proc slice_columns {} {
+##     set cols [dict create]
+##     foreach s [get_sites -filter {SITE_TYPE == SLICEL || SITE_TYPE == SLICEM}] {
+##         if {[regexp {^SLICE_X(\d+)Y(\d+)$} $s -> x y]} { dict lappend cols $x $y }
+##     }
+##     dict for {x ys} $cols { dict set cols $x [lsort -integer $ys] }
+##     return $cols
+## }
+## proc find_run {cols x need y_target} {
+##     if {![dict exists $cols $x]} { return -1 }
+##     set ys [dict get $cols $x]
+##     set best -1
+##     set best_d 1e9
+##     set run_start [lindex $ys 0]
+##     set prev [expr {$run_start - 1}]
+##     foreach y [concat $ys [list -10]] {
+##         if {$y != $prev + 1} {
+##             # run [run_start, prev]
+##             for {set s $run_start} {$s + $need - 1 <= $prev} {incr s} {
+##                 set d [expr {abs($s - $y_target)}]
+##                 if {$d < $best_d} { set best $s; set best_d $d }
+##             }
+##             set run_start $y
+##         }
+##         set prev $y
+##     }
+##     return $best
+## }
+## proc pick_bases {need} {
+##     set cols [slice_columns]
+##     set xs [lsort -integer [dict keys $cols]]
+##     set ymax 0
+##     dict for {x ys} $cols { if {[lindex $ys end] > $ymax} { set ymax [lindex $ys end] } }
+##     set result {}
+##     foreach {frac yfrac} {0.33 0.33 0.67 0.75} {
+##         set xt [lindex $xs [expr {int([llength $xs] * $frac)}]]
+##         # nearest column to the target that has a long enough run
+##         set found {}
+##         foreach x [lsort -command [list _by_dist $xt] $xs] {
+##             set y [find_run $cols $x $need [expr {int($ymax * $yfrac)}]]
+##             if {$y >= 0} { set found [list $x $y]; break }
+##         }
+##         if {$found eq {}} { error "no column with $need consecutive slices" }
+##         lappend result $found
+##     }
+##     return $result
+## }
+## proc _by_dist {t a b} { return [expr {abs($a - $t) - abs($b - $t)}] }
+## proc stage_site {mode i} {
+##     global BASES LUT_BELS
+##     lassign [lindex $BASES 0] x0 y0
+##     lassign [lindex $BASES 1] x1 y1
+##     switch -- $mode {
+##         free          { return {} }
+##         column        { return [list "SLICE_X${x0}Y[expr {$y0 + $i / 4}]" [lindex $LUT_BELS [expr {$i % 4}]]] }
+##         one_per_slice { return [list "SLICE_X${x0}Y[expr {$y0 + $i}]" A6LUT] }
+##         spread {
+##             if {$i % 2 == 0} { return [list "SLICE_X${x0}Y[expr {$y0 + $i / 2}]" A6LUT] }
+##             return [list "SLICE_X${x1}Y[expr {$y1 + $i / 2}]" A6LUT]
+##         }
+##         default { error "unknown mode $mode" }
+##     }
+## }
+## proc chain_luts {} {
+##     set tagged {}
+##     foreach c [get_cells -hierarchical -filter {REF_NAME =~ LUT* && NAME =~ *g_stage*}] {
+##         if {[regexp {g_stage\[(\d+)\]} $c -> idx]} { lappend tagged [list $idx $c] }
+##     }
+##     set out {}
+##     foreach t [lsort -integer -index 0 $tagged] { lappend out [lindex $t 1] }
+##     return $out
+## }
+## proc fix_placement {mode} {
+##     set applied 0
+##     set i 0
+##     foreach c [chain_luts] {
+##         set sb [stage_site $mode $i]
+##         if {[llength $sb] == 2} {
+##             lassign $sb site bel
+##             if {[llength [get_sites -quiet $site]] == 0} {
+##                 log "  ERROR missing site $site (stage $i, $mode)"
+##             } elseif {[catch {
+##                 set_property BEL $bel $c
+##                 set_property LOC $site $c
+##             } err]} {
+##                 log "  ERROR BEL/LOC $site/$bel on $c: $err"
+##             } else {
+##                 incr applied
+##             }
+##         }
+##         incr i
+##     }
+##     return $applied
+## }
+## proc chain_sites {} {
+##     set s {}
+##     foreach c [chain_luts] { lappend s "[get_property LOC $c]/[get_property BEL $c]" }
+##     return $s
+## }
+## proc used_slices {} {
+##     return [llength [get_sites -filter {IS_USED && SITE_TYPE =~ SLICE*}]]
+## }
+## proc constrain_density_from {need util} {
+##     set target [expr {int(ceil(double($need) / $util))}]
+##     set cols [slice_columns]
+##     set xs [lsort -integer [dict keys $cols]]
+##     set w [expr {int(ceil(sqrt(double($target))))}]
+##     if {$w > [llength $xs]} { set w [llength $xs] }
+##     set h [expr {int(ceil(double($target) / $w))}]
+##     set x0 [lindex $xs 0]
+##     set x1 [lindex $xs [expr {$w - 1}]]
+##     set y0 [lindex [dict get $cols $x0] 0]
+##     set y1 [expr {$y0 + $h - 1}]
+##     set range "SLICE_X${x0}Y${y0}:SLICE_X${x1}Y${y1}"
+##     create_pblock pb_density
+##     add_cells_to_pblock [get_pblocks pb_density] [get_cells -hierarchical -filter {IS_PRIMITIVE && PRIMITIVE_GROUP != CLOCK}]
+##     resize_pblock [get_pblocks pb_density] -add $range
+##     return "$range (used $need, target $target)"
+## }
+## proc select_corner {corner} {
+##     if {$corner eq ""} {
+##         config_timing_corners -corner Slow -delay_type max
+##         config_timing_corners -corner Fast -delay_type max
+##     } else {
+##         foreach c {Slow Fast} {
+##             config_timing_corners -corner $c -delay_type [expr {$c eq $corner ? "max" : "none"}]
+##         }
+##     }
+## }
+# source [file join $here lib_paths.tcl]
+## proc part_ok {p} {
+##     if {[catch {create_project -in_memory -part $p} err]} {
+##         log "ERROR part $p not available: $err"
+##         catch {close_project}
+##         return 0
+##     }
+##     catch {close_project}
+##     return 1
+## }
+## proc select_min_corner {} {
+##     config_timing_corners -corner Slow -delay_type min
+##     config_timing_corners -corner Fast -delay_type none
+## }
+## proc bel_pin_of {pin} {
+##     if {[catch {set b [get_bel_pins -quiet -of_objects $pin]}] || [llength $b] == 0} { return "?" }
+##     return [lindex $b 0]
+## }
+## proc lut_out_info {cell} {
+##     set sp "?"
+##     set rh "?"
+##     set op ""
+##     if {[catch {
+##         foreach q [get_pins -quiet -of_objects $cell -filter {DIRECTION == OUT}] {
+##             if {[string first "$cell/" $q] == 0 && [get_property DIRECTION $q] eq "OUT"} { set op $q; break }
+##         }
+##     }] || $op eq ""} { return [list $sp $rh] }
+##     if {[catch {set onet [lindex [get_nets -quiet -of_objects $op] 0]}] || $onet eq ""} { return [list $sp $rh] }
+##     set site ""
+##     catch {set site [get_property LOC $cell]}
+##     if {![catch {set sps [get_site_pins -quiet -of_objects $onet]}]} {
+##         if {[llength $sps] == 0} { set sp "intrasite" }
+##         foreach s $sps {
+##             set d ""
+##             catch {set d [get_property DIRECTION $s]}
+##             if {$d eq "OUT" && ($site eq "" || [string first "$site/" $s] == 0)} { set sp $s; break }
+##         }
+##     }
+##     if {![catch {set r [get_property ROUTE $onet]}]} {
+##         set rh [lindex [string trim [string map {"\{" " " "\}" " "} $r]] 0]
+##         if {$rh eq ""} { set rh "-" }
+##     }
+##     return [list $sp $rh]
+## }
+## proc write_pin_rows {fh tag idx pth} {
+##     if {[catch {set pins [get_pins -quiet -of_objects $pth]} err]} {
+##         log "  pins of path failed: $err"
+##         return
+##     }
+##     foreach pin $pins {
+##         if {[catch {set dir [get_property DIRECTION $pin]}] || $dir ne "IN"} { continue }
+##         set ref ""
+##         catch {set ref [get_property REF_NAME [get_cells -quiet -of_objects $pin]]}
+##         set fo ""
+##         set nodes ""
+##         if {![catch {set net [get_nets -quiet -of_objects $pin]}] && [llength $net]} {
+##             catch {set fo [expr {[get_property FLAT_PIN_COUNT [lindex $net 0]] - 1}]}
+##             if {$fo eq "1"} {
+##                 catch {set nodes [join [get_nodes -quiet -of_objects [lindex $net 0]] ";"]}
+##             }
+##         }
+##         set osp ""
+##         set orh ""
+##         if {[string match "LUT*" $ref]} {
+##             lassign [lut_out_info [get_cells -quiet -of_objects $pin]] osp orh
+##         }
+##         puts $fh [join [list $tag $idx [_csv_escape $pin] $ref [bel_pin_of $pin] $fo $nodes $osp $orh] ,]
+##     }
+## }
+## proc path_split {pth} {
+##     set l ""
+##     set r ""
+##     if {![catch {set rpt [report_timing -of_objects $pth -return_string]}]} {
+##         regexp {Data Path Delay:[^\n]*?logic\s+([0-9.]+)\s*ns[^\n]*?route\s+([0-9.]+)\s*ns} $rpt -> l r
+##     }
+##     return [list $l $r]
+## }
+## proc is_usp {p} { return [regexp {^xc(zu|au|ku[0-9]+p|vu[0-9]+p)} $p] }
+## proc ageing_g {p} { return [expr {[is_usp $p] ? 0.01234 : 0.0334}] }
+## set KAPPA 1.56
+## set R_MID 0.57
+# set K 100
+# set P0 10.0
+# set D  [file join $here designs]
+# set DI [file join $here designs_incontext]
+# set DESIGNS [expr {$tier eq "full" ? {aes sha256} : {aes}}]
+# if {$tier ne "full"} { set parts [lrange $parts 0 0] }
+# proc vfiles {dir} { return [lsort [glob -nocomplain -directory $dir *.v]] }
+# proc place_clock_pin {} {
+#     global part
+#     # 7-series: IS_CLK_CAPABLE + IS_GENERAL_PURPOSE matches the MRCC/SRCC pins. On UltraScale+ (incontext-1
+#     # run 20261027T113555Z, zu3eg) that filter matched nothing, so further filters are tried in order and the
+#     # one used is logged; the chosen pin's properties are written to reports/clock_pin_<part>.txt.
+#     set pin ""
+#     set used ""
+#     foreach flt {{IS_CLK_CAPABLE == 1 && IS_GENERAL_PURPOSE == 1} {IS_GLOBAL_CLK == 1 && IS_GENERAL_PURPOSE == 1}
+#                  {IS_CLK_CAPABLE == 1 && BANK_TYPE !~ *PS*} {IS_GLOBAL_CLK == 1} {IS_CLK_CAPABLE == 1}} {
+#         catch {set pin [lindex [lsort -dictionary [get_package_pins -quiet -filter $flt]] 0]}
+#         if {$pin ne ""} { set used $flt; break }
+#     }
+#     if {$pin ne "" && ![catch {set_property PACKAGE_PIN $pin [get_ports clk]}]} {
+#         log "  clock port on clock-capable pin $pin (filter: $used)"
+#         catch {write_text "clock_pin_${part}.txt" [report_property -return_string [get_package_pins $pin]]}
+#     } else {
+#         log "  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE"
+#         catch {set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets -quiet -of_objects [get_pins -quiet -hier -filter {REF_PIN_NAME == O && PARENT_CELL =~ *clk_IBUF*}]]}
+#     }
+# }
+# proc clock_buffers {} {
+#     set n {}
+#     foreach t {BUFG BUFGCE BUFGCTRL BUFG_PS BUFGCE_DIV} {
+#         set c [llength [get_cells -quiet -hier -filter "REF_NAME == $t"]]
+#         if {$c} { lappend n "$t:$c" }
+#     }
+#     return [join $n " "]
+# }
+# set sfh [open [file join $out_dir timing_summary.csv] w]
+# puts $sfh "design,variant,part,period_ns,wns_ns,whs_ns,clock_buffers"
+# close $sfh
+# foreach part $parts {
+#     if {![part_ok $part]} { log "ERROR part $part not available"; continue }
+#     foreach name $DESIGNS {
+#         foreach {variant gated} {bufg 0 bufgce 1} {
+#             set label "${name}.${variant}.${part}"
+#             log "design $label part $part"
+#             ev unit_start unit $label design $name part $part variant $variant
+#             set t0 [clock seconds]
+#             if {[catch {
+#                 set period $P0
+#                 set wns 0
+#                 foreach pass {1 2} {
+#                     fresh
+#                     foreach f [vfiles [file join $D $name]] { read_verilog $f }
+#                     read_verilog [file join $DI ic_${name}.v]
+#                     synth_design -top ic_${name} -part $part -generic GATED=$gated
+#                     create_clock -name clk -period $period [get_ports clk]
+#                     place_clock_pin
+#                     implement
+#                     set wns [get_property SLACK [get_timing_paths -setup -max_paths 1 -nworst 1]]
+#                     log "  pass $pass: period $period ns, WNS $wns ns"
+#                     if {$pass == 1} { set period [format %.3f [expr {$period - $wns}]] }
+#                 }
+#                 foreach c {Slow Fast} { config_timing_corners -corner $c -delay_type min_max }
+#                 set whs [get_property SLACK [get_timing_paths -hold -max_paths 1 -nworst 1]]
+#                 foreach {kind opt} {setup -setup hold -hold} {
+#                     set rpt ""
+#                     set i 0
+#                     foreach p [get_timing_paths $opt -max_paths $K -nworst 1] {
+#                         append rpt "#### path $i\n" [report_timing -of_objects $p -path_type full_clock_expanded -return_string] "\n"
+#                         incr i
+#                     }
+#                     write_text "clk_${kind}_${label}.txt" $rpt
+#                     log "  $kind: $i paths reported"
+#                 }
+#                 write_text "clock_util_${label}.txt" [report_clock_utilization -return_string]
+#                 set sfh [open [file join $out_dir timing_summary.csv] a]
+#                 puts $sfh "$name,$variant,$part,$period,$wns,$whs,[clock_buffers]"
+#                 close $sfh
+#                 select_corner Slow
+#             } err]} {
+#                 log "ERROR $label $part: $err"
+#                 ev unit_error unit $label part $part error $err
+#             }
+#             ev unit_end unit $label part $part seconds [expr {[clock seconds] - $t0}]
+#         }
+#     }
+# }
+create_project: Time (s): cpu = 00:00:14 ; elapsed = 00:00:06 . Memory (MB): peak = 1696.184 ; gain = 159.059 ; free physical = 11152 ; free virtual = 53766
+design aes.bufg.xc7a35tcpg236-1 part xc7a35tcpg236-1
+Command: synth_design -top ic_aes -part xc7a35tcpg236-1 -generic GATED=0
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7a35t'
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 7 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 2279913
+---------------------------------------------------------------------------------
+Starting Synthesize : Time (s): cpu = 00:00:09 ; elapsed = 00:00:14 . Memory (MB): peak = 2160.605 ; gain = 464.422 ; free physical = 10149 ; free virtual = 52801
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'ic_aes' [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs_incontext/ic_aes.v:6]
+	Parameter GATED bound to: 0 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'aes' [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes.v:41]
+INFO: [Synth 8-6157] synthesizing module 'aes_core' [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_core.v:42]
+INFO: [Synth 8-6157] synthesizing module 'aes_encipher_block' [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_encipher_block.v:43]
+INFO: [Synth 8-226] default block is never used [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_encipher_block.v:423]
+INFO: [Synth 8-6155] done synthesizing module 'aes_encipher_block' (0#1) [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_encipher_block.v:43]
+INFO: [Synth 8-6157] synthesizing module 'aes_decipher_block' [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_decipher_block.v:43]
+INFO: [Synth 8-6157] synthesizing module 'aes_inv_sbox' [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_inv_sbox.v:40]
+INFO: [Synth 8-6155] done synthesizing module 'aes_inv_sbox' (0#1) [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_inv_sbox.v:40]
+INFO: [Synth 8-226] default block is never used [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_decipher_block.v:463]
+INFO: [Synth 8-6155] done synthesizing module 'aes_decipher_block' (0#1) [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_decipher_block.v:43]
+INFO: [Synth 8-6157] synthesizing module 'aes_key_mem' [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_key_mem.v:41]
+INFO: [Synth 8-226] default block is never used [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_key_mem.v:236]
+INFO: [Synth 8-6155] done synthesizing module 'aes_key_mem' (0#1) [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_key_mem.v:41]
+INFO: [Synth 8-6157] synthesizing module 'aes_sbox' [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_sbox.v:42]
+INFO: [Synth 8-6155] done synthesizing module 'aes_sbox' (0#1) [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_sbox.v:42]
+INFO: [Synth 8-6155] done synthesizing module 'aes_core' (0#1) [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_core.v:42]
+INFO: [Synth 8-6155] done synthesizing module 'aes' (0#1) [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes.v:41]
+INFO: [Synth 8-6155] done synthesizing module 'ic_aes' (0#1) [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs_incontext/ic_aes.v:6]
+WARNING: [Synth 8-7129] Port clk_en in module ic_aes is either unconnected or has no load
+---------------------------------------------------------------------------------
+Finished Synthesize : Time (s): cpu = 00:00:13 ; elapsed = 00:00:20 . Memory (MB): peak = 2263.574 ; gain = 567.391 ; free physical = 10074 ; free virtual = 52680
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:15 ; elapsed = 00:00:24 . Memory (MB): peak = 2263.574 ; gain = 567.391 ; free physical = 10046 ; free virtual = 52703
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7a35tcpg236-1
+INFO: [Device 21-403] Loading part xc7a35tcpg236-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:15 ; elapsed = 00:00:24 . Memory (MB): peak = 2263.574 ; gain = 567.391 ; free physical = 10045 ; free virtual = 52705
+---------------------------------------------------------------------------------
+INFO: [Synth 8-802] inferred FSM for state register 'enc_ctrl_reg_reg' in module 'aes_encipher_block'
+INFO: [Synth 8-802] inferred FSM for state register 'dec_ctrl_reg_reg' in module 'aes_decipher_block'
+INFO: [Synth 8-802] inferred FSM for state register 'key_mem_ctrl_reg_reg' in module 'aes_key_mem'
+INFO: [Synth 8-802] inferred FSM for state register 'aes_core_ctrl_reg_reg' in module 'aes_core'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+               CTRL_IDLE |                               00 |                               00
+               CTRL_INIT |                               01 |                               01
+               CTRL_SBOX |                               10 |                               10
+               CTRL_MAIN |                               11 |                               11
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'enc_ctrl_reg_reg' using encoding 'sequential' in module 'aes_encipher_block'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+               CTRL_IDLE |                               00 |                               00
+               CTRL_INIT |                               01 |                               01
+               CTRL_SBOX |                               10 |                               10
+               CTRL_MAIN |                               11 |                               11
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'dec_ctrl_reg_reg' using encoding 'sequential' in module 'aes_decipher_block'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+               CTRL_IDLE |                             0001 |                              000
+               CTRL_INIT |                             0010 |                              001
+           CTRL_GENERATE |                             0100 |                              010
+               CTRL_DONE |                             1000 |                              011
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'key_mem_ctrl_reg_reg' using encoding 'one-hot' in module 'aes_key_mem'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+               CTRL_IDLE |                               00 |                               00
+               CTRL_INIT |                               01 |                               01
+               CTRL_NEXT |                               10 |                               10
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'aes_core_ctrl_reg_reg' using encoding 'sequential' in module 'aes_core'
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:18 ; elapsed = 00:00:27 . Memory (MB): peak = 2293.535 ; gain = 597.352 ; free physical = 9829 ; free virtual = 52460
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input   32 Bit       Adders := 1     
+	   2 Input    4 Bit       Adders := 3     
+	   2 Input    2 Bit       Adders := 2     
++---XORs : 
+	   2 Input    128 Bit         XORs := 5     
+	   2 Input     32 Bit         XORs := 14    
+	   3 Input     32 Bit         XORs := 2     
+	   4 Input     32 Bit         XORs := 1     
+	   2 Input      8 Bit         XORs := 91    
+	   4 Input      8 Bit         XORs := 12    
+	   5 Input      8 Bit         XORs := 4     
+	   8 Input      8 Bit         XORs := 8     
+	   9 Input      8 Bit         XORs := 8     
++---Registers : 
+	              128 Bit    Registers := 18    
+	               32 Bit    Registers := 20    
+	                8 Bit    Registers := 1     
+	                4 Bit    Registers := 3     
+	                2 Bit    Registers := 2     
+	                1 Bit    Registers := 11    
++---Muxes : 
+	   2 Input  128 Bit        Muxes := 12    
+	   4 Input   32 Bit        Muxes := 2     
+	   5 Input   32 Bit        Muxes := 2     
+	   2 Input   32 Bit        Muxes := 9     
+	   6 Input   32 Bit        Muxes := 1     
+	   3 Input    8 Bit        Muxes := 1     
+	   2 Input    4 Bit        Muxes := 8     
+	   3 Input    4 Bit        Muxes := 1     
+	   4 Input    4 Bit        Muxes := 1     
+	   2 Input    3 Bit        Muxes := 2     
+	   4 Input    3 Bit        Muxes := 2     
+	   2 Input    2 Bit        Muxes := 12    
+	   4 Input    2 Bit        Muxes := 2     
+	   3 Input    2 Bit        Muxes := 1     
+	   2 Input    1 Bit        Muxes := 40    
+	   4 Input    1 Bit        Muxes := 14    
+	   8 Input    1 Bit        Muxes := 8     
+	   3 Input    1 Bit        Muxes := 6     
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 90 (col length:60)
+BRAMs: 100 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-7129] Port clk_en in module ic_aes is either unconnected or has no load
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:01:03 ; elapsed = 00:01:44 . Memory (MB): peak = 2585.184 ; gain = 889.000 ; free physical = 10248 ; free virtual = 54570
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+ROM: Preliminary Mapping Report
++-------------+----------------+---------------+----------------+
+|Module Name  | RTL Object     | Depth x Width | Implemented As | 
++-------------+----------------+---------------+----------------+
+|aes_inv_sbox | inv_sbox       | 256x8         | LUT            | 
+|aes_inv_sbox | inv_sbox       | 256x8         | LUT            | 
+|aes_inv_sbox | inv_sbox       | 256x8         | LUT            | 
+|aes_inv_sbox | inv_sbox       | 256x8         | LUT            | 
+|aes_sbox     | sbox           | 256x8         | LUT            | 
+|aes_sbox     | sbox           | 256x8         | LUT            | 
+|aes_sbox     | sbox           | 256x8         | LUT            | 
+|aes_sbox     | sbox           | 256x8         | LUT            | 
+|aes_core     | sbox_inst/sbox | 256x8         | LUT            | 
+|aes_core     | sbox_inst/sbox | 256x8         | LUT            | 
+|aes_core     | sbox_inst/sbox | 256x8         | LUT            | 
+|aes_core     | sbox_inst/sbox | 256x8         | LUT            | 
++-------------+----------------+---------------+----------------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:01:08 ; elapsed = 00:01:50 . Memory (MB): peak = 2585.184 ; gain = 889.000 ; free physical = 9827 ; free virtual = 54323
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:01:12 ; elapsed = 00:01:58 . Memory (MB): peak = 2585.184 ; gain = 889.000 ; free physical = 9488 ; free virtual = 54004
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------

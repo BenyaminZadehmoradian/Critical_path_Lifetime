@@ -3,14 +3,14 @@
   "title": "Aged setup, hold and skew with an in-context clock tree (BUFG, gated BUFGCE)",
   "question": "With a routed global clock tree (in context) and with a gated clock, how much do the clock paths age, does the skew change shift setup or hold, and can ageing cause a hold violation?",
   "status": "complete",
-  "started_utc": "2026-10-27T13:34:42+00:00",
-  "finished_utc": "2026-10-27T13:34:43+00:00",
+  "started_utc": "2026-10-27T15:04:49+00:00",
+  "finished_utc": "2026-10-27T15:04:50+00:00",
   "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
   "code": {
-    "commit": "aeac5b28c290eafd594a087cc16e98beed2dbc85",
+    "commit": "9ec5b042d46f2f42a6673ea6e89f6c35bfc8f914",
     "dirty": true
   },
-  "command": "s21_incontext_clock.py 20261027T113555Z_incontext",
+  "command": "s21_incontext_clock.py 20261027T133615Z_incontext 20261027T113555Z_incontext",
   "software": {
     "python": "3.13.16",
     "numpy": "2.5.3",
@@ -18,13 +18,24 @@
   },
   "sources": [],
   "inputs": {
-    "results/studies/20261027T113555Z_incontext/timing_summary.csv": "d7cae7ff92171a5f9a70bf0368385226b0b6b1fc6b79140e6732056cfb6d688e",
-    "results/studies/20261027T113555Z_incontext/run_info.txt": "ef8a3f73a3191f7f03b54069c598c7c581146334e77c9707656e5a2a89d61c8c",
-    "scripts/s21_incontext_clock.py": "d37c42e7cceab65c938098a3f11afea3bd74707f9d5e06bb4fad9834b0b8a347",
+    "scripts/s21_incontext_clock.py": "3a1b75503cb6b29e11a935b31e0f4db3cac6d5e13961448f28fe09368b1fc21b",
     "scripts/s15_element_model_v2.py": "019bda55dc76a8aa8a354d917b46927ab276ce9112805c653211a5dfe3a57a60",
     "vivado/local_run/analyze_clock.py": "a59cfd2db351fee55daf1581ef0d52534b5ab04453abad93d094ebac7c808b39",
     "vivado/local_run/run_incontext.tcl": "f784a1bac39605974d0ab65267be69486aea6d5af6614060e4ffb32296b11ea9",
     "params/element_model_v2.yaml": "3d9db0653a9ff53e1734a0bc90b456aba05f183919a3baff29c25fa334f9d4c7",
+    "results/studies/20261027T133615Z_incontext/timing_summary.csv": "101bcf050007b5a6b972dae42c34f285a5054de20a5f27cb8ab5700ceeefcf05",
+    "results/studies/20261027T133615Z_incontext/run_info.txt": "d78d69205664a6143deacbef8712ceb9c11355b1eb09b9ed4f42664df43262c3",
+    "results/studies/20261027T133615Z_incontext/reports/clk_hold_aes.bufg.xc7a35tcpg236-1.txt": "5d2588889b862ff36d3b16232a73a28e457e3ed57b8455a17ffbc5b519005db9",
+    "results/studies/20261027T133615Z_incontext/reports/clk_hold_aes.bufgce.xc7a35tcpg236-1.txt": "10d2c9615a731e952922b3d460d2ce96575c0c10d3d2471a919771b51f75aa4b",
+    "results/studies/20261027T133615Z_incontext/reports/clk_hold_sha256.bufg.xc7a35tcpg236-1.txt": "cc1d40815358772e3cfb26e92e8e0e925d1338d063395babe4cd225764f291ba",
+    "results/studies/20261027T133615Z_incontext/reports/clk_hold_sha256.bufgce.xc7a35tcpg236-1.txt": "353b2fb2d3a1cfbc407ab501c2a3aa3fed60626fc43cc95c3897627065d6c689",
+    "results/studies/20261027T133615Z_incontext/reports/clk_setup_aes.bufg.xc7a35tcpg236-1.txt": "ecab868fbd4233580cdae44f4c7e7939c24dfcbf5e653a7cd7e0793b851f164c",
+    "results/studies/20261027T133615Z_incontext/reports/clk_setup_aes.bufgce.xc7a35tcpg236-1.txt": "6e186f229c3acd830df68de96f10bfc59a90357d5467e0faa2f113bdcc97e2b7",
+    "results/studies/20261027T133615Z_incontext/reports/clk_setup_sha256.bufg.xc7a35tcpg236-1.txt": "630e81f68ae60eafdf08b7a9b399a61bc211a8032df06329b9c9701e923de5c4",
+    "results/studies/20261027T133615Z_incontext/reports/clk_setup_sha256.bufgce.xc7a35tcpg236-1.txt": "4b64c208c2d04fca59d55849d5f96bc9dcc0f53680f443528e9337d54bdf9f3b",
+    "results/studies/20261027T133615Z_incontext/MANIFEST.json": "9a3ab86d772a6ad3f20a04b4a267eb8ba92cec598cfd5733472367f3ef1f6128",
+    "results/studies/20261027T113555Z_incontext/timing_summary.csv": "d7cae7ff92171a5f9a70bf0368385226b0b6b1fc6b79140e6732056cfb6d688e",
+    "results/studies/20261027T113555Z_incontext/run_info.txt": "ef8a3f73a3191f7f03b54069c598c7c581146334e77c9707656e5a2a89d61c8c",
     "results/studies/20261027T113555Z_incontext/reports/clk_hold_aes.bufg.txt": "af9f8ecc4ad3243fecd5f24170b6d11a22293bd090a01d8c0d95c666716941b0",
     "results/studies/20261027T113555Z_incontext/reports/clk_hold_aes.bufgce.txt": "3e18e266d5e34c775df297740407f3602568f415192d17bf5abd252c9fa68a07",
     "results/studies/20261027T113555Z_incontext/reports/clk_hold_sha256.bufg.txt": "0eb8d8b95c9964461f72925982335b4435f9f369370d48e7b36ca921250419c4",
@@ -36,7 +47,9 @@
     "results/studies/20261027T113555Z_incontext/MANIFEST.json": "c5cd6e7c3ddd5c3c1d80ec1cbb845af3d2b2aa5106469850f0c2cbd2768ac0ab"
   },
   "outputs": {
-    "studies/S21_incontext_clock/clock_ageing.csv": "2d4b3700e54f4fde8db0ee9b63b1130766b06f36496417bdef28a24ecda2cf68",
-    "studies/S21_incontext_clock/REPORT.md": "cd720c6015fbb270fa19cc08fd9b152d80f06ea02b3557972328af5327b6d04a"
+    "studies/S21_incontext_clock/clock_ageing.csv": "28468142691fbce2576858d805cc440741503999ace39b2e2e1d1e3fa6370dbd",
+    "studies/S21_incontext_clock/runs.csv": "a3e2da88f16564cb611082ec0332259174fec009ce2588a811b5378dc1fe39f1",
+    "studies/S21_incontext_clock/repeatability.csv": "0ca2879079602c34332a41568dd1e7c26877441c60f770d7e0b4ed07e97496ed",
+    "studies/S21_incontext_clock/REPORT.md": "5a696f3e98a6ea031f658dc57431939459a4218fed8f059f87907c144cfe52e2"
   }
 }

@@ -1,0 +1,34 @@
+vivado_version: 2025.2.1
+tier: full
+parts: xc7a35tcpg236-1
+script_version: incontext-2
+designs: aes sha256
+design aes.bufg.xc7a35tcpg236-1 part xc7a35tcpg236-1
+  clock port on clock-capable pin A16 (filter: IS_CLK_CAPABLE == 1 && IS_GENERAL_PURPOSE == 1)
+  pass 1: period 10.0 ns, WNS 0.114 ns
+  clock port on clock-capable pin A16 (filter: IS_CLK_CAPABLE == 1 && IS_GENERAL_PURPOSE == 1)
+  pass 2: period 9.886 ns, WNS 0.045 ns
+  setup: 100 paths reported
+  hold: 100 paths reported
+design aes.bufgce.xc7a35tcpg236-1 part xc7a35tcpg236-1
+  clock port on clock-capable pin A16 (filter: IS_CLK_CAPABLE == 1 && IS_GENERAL_PURPOSE == 1)
+  pass 1: period 10.0 ns, WNS 0.168 ns
+  clock port on clock-capable pin A16 (filter: IS_CLK_CAPABLE == 1 && IS_GENERAL_PURPOSE == 1)
+  pass 2: period 9.832 ns, WNS 0.144 ns
+  setup: 100 paths reported
+  hold: 100 paths reported
+design sha256.bufg.xc7a35tcpg236-1 part xc7a35tcpg236-1
+  clock port on clock-capable pin A16 (filter: IS_CLK_CAPABLE == 1 && IS_GENERAL_PURPOSE == 1)
+  pass 1: period 10.0 ns, WNS -1.999 ns
+  clock port on clock-capable pin A16 (filter: IS_CLK_CAPABLE == 1 && IS_GENERAL_PURPOSE == 1)
+  pass 2: period 11.999 ns, WNS -0.385 ns
+  setup: 100 paths reported
+  hold: 100 paths reported
+design sha256.bufgce.xc7a35tcpg236-1 part xc7a35tcpg236-1
+  clock port on clock-capable pin A16 (filter: IS_CLK_CAPABLE == 1 && IS_GENERAL_PURPOSE == 1)
+  pass 1: period 10.0 ns, WNS -3.059 ns
+  clock port on clock-capable pin A16 (filter: IS_CLK_CAPABLE == 1 && IS_GENERAL_PURPOSE == 1)
+  pass 2: period 13.059 ns, WNS 0.423 ns
+  setup: 100 paths reported
+  hold: 100 paths reported
+done

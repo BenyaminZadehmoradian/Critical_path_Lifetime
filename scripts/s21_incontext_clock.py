@@ -1,6 +1,6 @@
 """Study S21: aged setup, hold and skew with an in-context (routed) clock tree, plain BUFG and gated BUFGCE.
 
-    python3 scripts/s21_incontext_clock.py <run directory of start_run.py incontext>
+    python3 scripts/s21_incontext_clock.py <run directory of start_run.py incontext> [more run directories]
 
 Input: the outputs of vivado/local_run/run_incontext.tcl (timing_summary.csv, reports/clk_setup_<label>.txt,
 reports/clk_hold_<label>.txt; label <design>.<variant>.<part>, variant bufg or bufgce). Runs of driver
@@ -109,60 +109,101 @@ def analyse(run: Path):
 
 def main(argv=None) -> int:
     argv = argv or sys.argv
-    run = Path(argv[1])
+    runs = [Path(x) for x in argv[1:]]
     st = Study("S21", "incontext_clock", "Aged setup, hold and skew with an in-context clock tree (BUFG, gated BUFGCE)",
                "With a routed global clock tree (in context) and with a gated clock, how much do the clock paths age, does "
                "the skew change shift setup or hold, and can ageing cause a hold violation?")
-    st.use(run / "timing_summary.csv", run / "run_info.txt", Path(__file__), HERE / "s15_element_model_v2.py",
-           ROOT / "vivado" / "local_run" / "analyze_clock.py", ROOT / "vivado" / "local_run" / "run_incontext.tcl",
-           ROOT / "params" / "element_model_v2.yaml")
-    for f in sorted((run / "reports").glob("clk_*.txt")):
-        st.use(f)
-    if (run / "MANIFEST.json").exists():
-        st.use(run / "MANIFEST.json")
-    rows = analyse(run)
+    st.use(Path(__file__), HERE / "s15_element_model_v2.py", ROOT / "vivado" / "local_run" / "analyze_clock.py",
+           ROOT / "vivado" / "local_run" / "run_incontext.tcl", ROOT / "params" / "element_model_v2.yaml")
+    rows, summ, notes, seen = [], [], [], {}
+    for run in runs:
+        st.use(run / "timing_summary.csv", run / "run_info.txt")
+        for f in sorted((run / "reports").glob("clk_*.txt")):
+            st.use(f)
+        if (run / "MANIFEST.json").exists():
+            st.use(run / "MANIFEST.json")
+        info = (run / "run_info.txt").read_text(errors="replace")
+        ver = re.search(r"script_version: (\S+)", info)
+        log = (run / "run_log.tsv").read_text(errors="replace") if (run / "run_log.tsv").exists() else ""
+        notes.append([run.name, ver.group(1) if ver else "?", log.count("no clock-capable pin found"),
+                      " ".join(sorted(set(re.findall(r"on clock-capable pin (\S+)", log))))])
+        for r in analyse(run):
+            k = (r[0], r[1], r[2], r[5])
+            if k in seen:                      # same unit in an earlier run: keep the first, record agreement
+                continue
+            seen[k] = run.name
+            rows.append(r + [run.name])
+        summ += [dict(x, run=run.name) for x in csv.DictReader(open(run / "timing_summary.csv"))]
     hdr = ["design", "variant", "part", "period_ns", "clock_buffers", "check", "paths", "fresh_worst_ns",
            "aged_worst_v2_ns", "skew_change_v2_ns", "aged_worst_v1_static_ns", "skew_change_v1_static_ns",
-           "common_clock_elements_median", "aged_clock_elements_median", "clock_buffer_cells_median"]
+           "common_clock_elements_median", "aged_clock_elements_median", "clock_buffer_cells_median", "run"]
     st.write_csv("clock_ageing.csv", hdr, rows)
+    st.write_csv("runs.csv", ["run", "script_version", "passes_without_clock_pin", "clock_pins"], notes)
+    # repeatability: the same unit implemented in two runs (same Vivado version, same inputs)
+    rep_rows = []
+    by = {}
+    for x in summ:
+        by.setdefault((x["design"], x["variant"], x["part"]), []).append(x)
+    for k, xs in sorted(by.items()):
+        if len(xs) > 1:
+            same = all((y["period_ns"], y["wns_ns"], y["whs_ns"]) == (xs[0]["period_ns"], xs[0]["wns_ns"], xs[0]["whs_ns"]) for y in xs)
+            rep_rows.append([*k, len(xs), " ".join(y["run"] for y in xs), xs[0]["period_ns"], xs[0]["wns_ns"], xs[0]["whs_ns"], same])
+    st.write_csv("repeatability.csv", ["design", "variant", "part", "runs", "run_names", "period_ns", "wns_ns", "whs_ns",
+                                       "identical"], rep_rows)
 
     def md(h, rr):
         return "| " + " | ".join(h) + " |\n|" + "---|" * len(h) + "\n" + "\n".join("| " + " | ".join(str(c) for c in r) + " |" for r in rr)
     hold = [r for r in rows if r[5] == "hold"]
     neg = [r for r in hold if r[8] < 0 or r[10] < 0]
     routed = [r for r in rows if r[14] > 0]
-    summ = list(csv.DictReader(open(run / "timing_summary.csv")))
     done = {(r[0], r[1], r[2]) for r in rows}
-    missing = [f"{x['design']}.{x['variant']} ({x['part']})" for x in summ if (x["design"], x["variant"], x["part"]) not in done]
+    missing = sorted({f"{x['design']}.{x['variant']} ({x['part']})" for x in summ if (x["design"], x["variant"], x["part"]) not in done})
     setup = [r for r in rows if r[5] == "setup"]
-    ratio = max((abs(r[9]) / (r[7] - r[8]) for r in setup if r[7] > r[8]), default=float("nan"))
-    log = (run / "run_log.tsv").read_text(errors="replace") if (run / "run_log.tsv").exists() else ""
-    nodedic = log.count("no clock-capable pin found")
+    fam_ratio = {}
+    for r in setup:
+        if r[7] > r[8]:
+            f = AG.family(r[2])
+            fam_ratio[f] = max(fam_ratio.get(f, 0.0), abs(r[9]) / (r[7] - r[8]))
+    loss = {f: (min(r[7] - r[8] for r in setup if AG.family(r[2]) == f), max(r[7] - r[8] for r in setup if AG.family(r[2]) == f))
+            for f in fam_ratio}
+    hold_gain = [round(r[8] - r[7], 4) for r in hold]
+    nclk = (min(r[13] for r in rows), max(r[13] for r in rows)) if rows else (0, 0)
+    ident = sum(1 for r in rep_rows if r[-1])
     rep = f"""
 ## Method
-See the module docstring. Run directory: `{run.name}`. Clock elements at duty 0.5 and stress frequency
-1 / period; data elements at the v2 bound (largest duty and frequency factor).
+See the module docstring. Run directories: {", ".join(f"`{r.name}`" for r in runs)} (runs.csv). Clock elements
+at duty 0.5 and stress frequency 1 / period; data elements at the v2 bound (largest duty and frequency factor).
+When a unit appears in several runs, the first run with a usable report is analysed.
 
 ## Results
-{md(["design", "variant", "part", "period", "buffers", "check", "paths", "fresh", "aged v2", "skew change v2", "aged v1", "skew change v1", "common", "aged clock el.", "buffer cells"], rows)}
+{md(["design", "variant", "part", "period", "buffers", "check", "paths", "fresh", "aged v2", "skew change v2", "aged v1", "skew change v1", "common", "aged clock el.", "buffer cells", "run"], [[*r[:-1], r[-1].split("_")[0]] for r in rows])}
+
+Runs (runs.csv):
+
+{md(["run", "driver", "passes without clock-capable pin", "clock pins"], notes)}
 
 ## Findings
 1. Clock buffers appear in the reported clock paths of {len(routed)} of {len(rows)} report sets (the clock tree is
    routed in context, unlike S10).
-2. Hold: {len(neg)} of {len(hold)} hold report sets have a negative aged hold slack (v2 or v1).
-3. Setup: the largest skew change |dC - dA| (v2) is {ratio:.1%} of the loss of worst setup slack (fresh worst minus aged worst).
-   The clock elements shared by launch and capture paths (column common) are removed by clock pessimism
-   removal, so only the last 0 to 2 clock elements per side age differentially.
-4. Summary rows without a usable report: {", ".join(missing) if missing else "none"}.
+2. Hold: {len(neg)} of {len(hold)} hold report sets have a negative aged hold slack (v2 or v1). The aged worst hold
+   slack changes by {min(hold_gain) if hold_gain else "n/a"} to {max(hold_gain) if hold_gain else "n/a"} ns (v2).
+3. Setup: the largest skew change |dC - dA| (v2) is {", ".join(f"{v:.1%} ({k})" for k, v in sorted(fam_ratio.items()))} of the
+   loss of worst setup slack (fresh worst minus aged worst; loss {", ".join(f"{a:.3f}-{b:.3f} ns ({k})" for k, (a, b) in sorted(loss.items()))}).
+   Clock elements shared by launch and capture paths (column common) are removed by clock pessimism removal;
+   {nclk[0]} to {nclk[1]} clock elements (median) per path remain and age differentially.
+4. Repeatability: {ident} of {len(rep_rows)} units implemented in two runs gave identical period, WNS and WHS
+   (repeatability.csv).
+5. Summary rows without a usable report in any run: {", ".join(missing) if missing else "none"}.
 
 ## Limitations
 - Data paths at the activity-independent bound (no SAIF of the in-context netlist).
 - Hold paths are reported at the fast corner; the slow-corner coefficients are applied to them unchanged.
 - One clock domain; I/O paths are not constrained (register-to-register paths only).
-- {nodedic} implementation passes of this run found no clock-capable pin with the filter of the driver and
-  used CLOCK_DEDICATED_ROUTE FALSE (log). Driver incontext-2 tries further pin filters and logs the one used.
+- Passes without a clock-capable pin (runs.csv) used CLOCK_DEDICATED_ROUTE FALSE; this affects the zu3eg units of
+  run 20261027T113555Z (driver incontext-1). The IBUF-BUFGCTRL route is then general routing, so its delay is not
+  that of the dedicated path; it lies in the common clock path and is removed by pessimism removal.
 """
-    st.finish(rep, command=f"s21_incontext_clock.py {run.name}")
+    st.finish(rep, command="s21_incontext_clock.py " + " ".join(r.name for r in runs))
     print(rep)
     return 0
 

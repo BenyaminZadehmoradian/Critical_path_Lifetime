@@ -1,0 +1,16 @@
+{"t": "2026-10-27T13:36:15.376Z", "src": "launcher", "type": "launcher_start", "run_id": "20261027T133615Z_incontext", "kind": "incontext", "label": "", "purpose": "S21 in-context clock tree a35t (rerun, driver incontext-2)", "tier": "full", "parts": ["xc7a35tcpg236-1"], "launcher_pid": 2279323, "commit": "9ec5b042d46f2f42a6673ea6e89f6c35bfc8f914", "command": ["vivado", "-mode", "batch", "-nojournal", "-log", "/home/benyamin/Critical_path_Lifetime/vivado/local_run/runs/20261027T133615Z_incontext/vivado.log", "-source", "/home/benyamin/Critical_path_Lifetime/vivado/local_run/run_incontext.tcl", "-tclargs", "full", "/home/benyamin/Critical_path_Lifetime/vivado/local_run/runs/20261027T133615Z_incontext", "xc7a35tcpg236-1"]}
+{"t": "2026-10-27T13:36:15.377Z", "src": "launcher", "type": "vivado_start", "pid": 2279335}
+{"t":"2026-10-27T13:36:31.245Z","src":"tcl","type":"driver_start","script":"run_incontext.tcl","script_version":"incontext-2","tier":"full","parts":"xc7a35tcpg236-1"}
+{"t":"2026-10-27T13:36:37.098Z","src":"tcl","type":"unit_start","unit":"aes.bufg.xc7a35tcpg236-1","design":"aes","part":"xc7a35tcpg236-1","variant":"bufg"}
+{"t":"2026-10-27T13:51:56.529Z","src":"tcl","type":"unit_end","unit":"aes.bufg.xc7a35tcpg236-1","part":"xc7a35tcpg236-1","seconds":919}
+{"t":"2026-10-27T13:51:56.533Z","src":"tcl","type":"unit_start","unit":"aes.bufgce.xc7a35tcpg236-1","design":"aes","part":"xc7a35tcpg236-1","variant":"bufgce"}
+{"t":"2026-10-27T14:06:54.241Z","src":"tcl","type":"unit_end","unit":"aes.bufgce.xc7a35tcpg236-1","part":"xc7a35tcpg236-1","seconds":898}
+{"t":"2026-10-27T14:06:54.251Z","src":"tcl","type":"unit_start","unit":"sha256.bufg.xc7a35tcpg236-1","design":"sha256","part":"xc7a35tcpg236-1","variant":"bufg"}
+{"t":"2026-10-27T14:20:34.461Z","src":"tcl","type":"unit_end","unit":"sha256.bufg.xc7a35tcpg236-1","part":"xc7a35tcpg236-1","seconds":820}
+{"t":"2026-10-27T14:20:34.468Z","src":"tcl","type":"unit_start","unit":"sha256.bufgce.xc7a35tcpg236-1","design":"sha256","part":"xc7a35tcpg236-1","variant":"bufgce"}
+{"t":"2026-10-27T14:40:42.314Z","src":"tcl","type":"unit_end","unit":"sha256.bufgce.xc7a35tcpg236-1","part":"xc7a35tcpg236-1","seconds":1208}
+{"t":"2026-10-27T14:40:42.319Z","src":"tcl","type":"driver_end"}
+{"t":"2026-10-27T14:40:42.320Z","src":"tcl","type":"driver_end"}
+{"t": "2026-10-27T14:40:44.569Z", "src": "launcher", "type": "vivado_end", "rc": 0, "wall_s": 3869.2, "peak_tree_rss_kB": 3197556, "min_mem_available_kB": 23022412, "samples": 129}
+{"t": "2026-10-27T14:40:44.593Z", "src": "launcher", "type": "messages", "warning": 416, "info": 808}
+{"t": "2026-10-27T14:40:44.593Z", "src": "launcher", "type": "sealing"}
