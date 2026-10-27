@@ -1,0 +1,10 @@
+check,condition,published,computed,ratio
+ESREF Table 2 HT short (<=1000 h),"65 degC, 0.9775 V, 20000 h",0.474,0.465,0.98
+ESREF Table 2 HT short (<=1000 h),"65 degC, 0.9775 V, 262980 h",1.078,1.059,0.983
+ESREF Table 2 HT short (<=1000 h),"25 degC, 1.1050 V, 20000 h",0.194,0.19,0.98
+ESREF Table 2 HT short (<=1000 h),"25 degC, 1.1050 V, 262980 h",0.442,0.433,0.981
+ESREF Table 2 HT long (<=20000 h),"65 degC, 0.9775 V, 20000 h",0.399,0.369,0.926
+ESREF Table 2 HT long (<=20000 h),"65 degC, 0.9775 V, 262980 h",0.729,0.668,0.916
+ESREF Table 2 HT long (<=20000 h),"25 degC, 1.1050 V, 20000 h",0.189,0.174,0.922
+ESREF Table 2 HT long (<=20000 h),"25 degC, 1.1050 V, 262980 h",0.345,0.315,0.913
+project g (16 nm) as used,"100 degC, 0.90 V, 20 y",1.234,1.2346,1.0005

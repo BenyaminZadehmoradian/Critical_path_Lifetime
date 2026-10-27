@@ -1,0 +1,9 @@
+stress,t_h,worst_edge_ps,other_edge_ps,mean_ps,kappa_worst_over_mean
+DC0,2000,1.372,-0.444,0.464,2.957
+DC1,2000,1.132,-0.191,0.47,2.406
+DC0,4000,1.649,-0.633,0.508,3.245
+DC1,4000,1.32,-0.39,0.465,2.839
+DC0 extrapolated (not used),20000,2.725,-1.189,0.768,3.548
+DC0 extrapolated (not used),175320,5.364,-2.784,1.29,4.159
+DC1 extrapolated (not used),20000,2.182,-0.733,0.724,3.013
+DC1 extrapolated (not used),175320,4.295,-1.718,1.288,3.333

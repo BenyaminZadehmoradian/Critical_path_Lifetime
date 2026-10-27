@@ -1,0 +1,22 @@
+model,VCCINT_V,Tj_C,years,freq_drift_pct,delay_drift_pct
+"thesis DC0_exp (Table 4.4, 8000 h fit)",0.85,100,20,1.052,1.0631
+"thesis DC1_exp (Table 4.4, 8000 h fit)",0.85,100,20,0.9742,0.9837
+"thesis envelope max(DC0, DC1)",0.85,100,20,1.052,1.0631
+ESREF 2025 DC0 HT short (<=1000 h),0.85,100,20,1.5862,1.6118
+ESREF 2025 DC0 HT long (<=20000 h),0.85,100,20,0.9512,0.9604
+MR 2026 short_path_DC1 HT long,0.85,100,20,0.8482,0.8554
+MR 2026 long_path_DC1 HT long,0.85,100,20,0.5368,0.5397
+"thesis DC0_exp (Table 4.4, 8000 h fit)",0.876,100,20,1.136,1.1491
+"thesis DC1_exp (Table 4.4, 8000 h fit)",0.876,100,20,1.0575,1.0688
+"thesis envelope max(DC0, DC1)",0.876,100,20,1.136,1.1491
+ESREF 2025 DC0 HT short (<=1000 h),0.876,100,20,1.6875,1.7165
+ESREF 2025 DC0 HT long (<=20000 h),0.876,100,20,1.0033,1.0135
+MR 2026 short_path_DC1 HT long,0.876,100,20,0.8955,0.9036
+MR 2026 long_path_DC1 HT long,0.876,100,20,0.5533,0.5563
+"thesis DC0_exp (Table 4.4, 8000 h fit)",0.9,100,20,1.2196,1.2346
+"thesis DC1_exp (Table 4.4, 8000 h fit)",0.9,100,20,1.1407,1.1538
+"thesis envelope max(DC0, DC1)",0.9,100,20,1.2196,1.2346
+ESREF 2025 DC0 HT short (<=1000 h),0.9,100,20,1.7867,1.8192
+ESREF 2025 DC0 HT long (<=20000 h),0.9,100,20,1.0539,1.0651
+MR 2026 short_path_DC1 HT long,0.9,100,20,0.9416,0.9505
+MR 2026 long_path_DC1 HT long,0.9,100,20,0.5689,0.5721
