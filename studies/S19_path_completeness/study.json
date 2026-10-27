@@ -1,0 +1,59 @@
+{
+  "id": "S19",
+  "title": "Path completeness of the reported path set (Lorenz 2010 bound)",
+  "question": "Is the aged worst path provably inside the set of paths whose ageing was computed, and if not, how many endpoints and which kind of paths remain unchecked?",
+  "status": "complete",
+  "started_utc": "2026-10-27T10:53:08+00:00",
+  "finished_utc": "2026-10-27T10:53:11+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "661e4dc3c74f6f2abe992b64cc1865b2ed931a75",
+    "dirty": false
+  },
+  "command": "s19_path_completeness.py <runs> <registry> <plan>",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "Lorenz, Barke, Schlichtmann, ICCAD 2010, 77-84, Sec. C 'Path-based reduction step' (pp. 5-6 of the PDF)"
+  ],
+  "inputs": {
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/study_registry.csv": "b90c6258159adb725a5c65d0f15b8b30f9b394047f2d9d368d4acadff26ab63c",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/PLAN_20261025T081610Z.md": "ced5c93255450d8d8907327a7eb94b6a616692c99db656da3d40c5e0daec2b4a",
+    "scripts/s19_path_completeness.py": "979b9759b50c3ba45ac5a9b9428e1692d38c3a32ef2e0b543e27788b83da1065",
+    "studies/S15_element_model_v2/margins.csv": "6912018994c5233a6d9e2b694d9c424149ca8a0eb4d3ed5639e357ccd3d4360e",
+    "params/element_model_v2.yaml": "3d9db0653a9ff53e1734a0bc90b456aba05f183919a3baff29c25fa334f9d4c7",
+    "vivado/local_run/run_activity.tcl": "2567490fce757c77e70c5d4a7f217f71e5dc5cc1153f7a8974356bdf7e15e52c",
+    "sources/lorenz2010_iccad_gate-macro-cell-aging.pdf": "8888126c916aaae4a94adb57b19937b441765ede685232db4a11f419323af66c",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261017T125327Z_activity/design_paths.csv": "bee34d8b9750636a27d29a7450cf81973711ae602113a310c1c72bae2b82bb35",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261020T015618Z_activity_act_zu3eg/design_paths.csv": "080f1ddf759aecee371549d76b7fa250f770ea98f64ba972771cc66bd64d52a5",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261022T120331Z_activity_wl_a35t/design_paths.csv": "6074c7cce05dcf15edf186d0f3cb4008fb02aca3710a693c21182bbfc5ecbb23",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261022T120331Z_activity_wl_zu3eg/design_paths.csv": "dddf7ea42bdb07f788be9465742479a2ca880276b7624f58ac3ec5a6b206c849",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261024T122427Z_activity_tim_a35t/design_paths.csv": "412e5ff051b0f72ebae252091a787211b1534d5ca1660aea0b77b0cca6cabced",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261024T122427Z_activity_tim_zu3eg/design_paths.csv": "6e0846fb7dcd2245048bda082874ec7b817f7f8adfb84cd3ccacef8e27209284",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T081618Z_activity_simlen_a35t/design_paths.csv": "16cf361bd220c69132f0d8ef313daaa14b1db79fde34ffa2814b0a0ec622faa7",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T081618Z_activity_simlen_zu3eg/design_paths.csv": "6dee0295b09fcb4cc4d6714f96b28c17d4b842045935e2d750d308a22508da9f",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T095925Z_activity_act6_a35t/design_paths.csv": "d046a7b92fd190af32d67dfb6f9dea2d27ca1718261ed4cfe5e5ffbb2a00a34e",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T105903Z_activity_act6_zu3eg/design_paths.csv": "48f2e257bb3c7259c47935c40b02ca6c1856ee2ac36272116d8fc84211c6ed25",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T112929Z_activity_mix_a35t/design_paths.csv": "e889bf7a695b811cdf9112bdbfbf53cae5570bcef29e4877ba5d872ac1fdd3d3",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T130833Z_activity_mix_zu3eg/design_paths.csv": "5c45af8099c0927d9c211c56b0482be861b8542b36e9ccedd9d4763e33618b85",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T132459Z_activity_mit_a35t/design_paths.csv": "5881cda8b375eadb0450e6645463e1109c3c29d6066265f5c79e1c87c55c8214",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T145557Z_activity_mit_zu3eg/design_paths.csv": "05aa89686ea80d7bd443793146a0d10be0cf1be3504fab9a7d43247ed486be75",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T152603Z_activity_seeds_a35t/design_paths.csv": "83c6606eca62ea25bfbe3566b2b7b7673d7f9d14563d1fe440cc43f66f8aef1d",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T173038Z_activity_seeds_zu3eg/design_paths.csv": "be547efc0f62998ac445be3da4806d2a86c856bc348442fcbc1cbc5a9670573e",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T174449Z_activity_kpaths_a35t/design_paths.csv": "777f8c7f815ec0d168b32497d36e2ea52fab0549d4b783b5250c6327e9a3d70b",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T184856Z_activity_kpaths_zu3eg/design_paths.csv": "7dda0f47e34c4394175ef360086a892fa943eeb788c6021bd85da711d3a4124f",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T211312Z_activity_power_a35t/design_paths.csv": "777f8c7f815ec0d168b32497d36e2ea52fab0549d4b783b5250c6327e9a3d70b",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T212007Z_activity_power_zu3eg/design_paths.csv": "7dda0f47e34c4394175ef360086a892fa943eeb788c6021bd85da711d3a4124f",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T225130Z_activity_clock_a35t/design_paths.csv": "04288ed8d285eea4a8d480834ae602e4630938db0d6e5e8921a76d0975982f75",
+    "/tmp/claude-0/-home-claude/a84bc438-85ca-5379-a102-ef8f1a45f1e5/scratchpad/s15/runs/20261025T232843Z_activity_clock_zu3eg/design_paths.csv": "ced360a2ecdca35393643ee9228fca39f3abbee339d841e05ca225a63598a8c0"
+  },
+  "outputs": {
+    "studies/S19_path_completeness/completeness.csv": "b64ea74cfdcdff189dffc1478198aa7e6a43e3398c385089850ba9bf1d028a34",
+    "studies/S19_path_completeness/summary.csv": "37564ff889da0235056e1d03dc78fb756e76c2a5aae8f0c7f341219af3293c2d",
+    "studies/S19_path_completeness/commands.tcl": "a030740ac4e2319ee6cdae88329a3737a9cd06dfd162fc8e9cc87a9d90575c16",
+    "studies/S19_path_completeness/REPORT.md": "1403b652a6a656588087d69844e3bbf45798a1e3347c1a6db84e30bb6019726f"
+  }
+}

@@ -1,0 +1,3 @@
+model,distinct_implementations,complete_per_endpoint,tail_excluded,min_candidates,max_candidates
+v1_static,18,18,18,1,43
+v2_bound,18,18,18,2,45
