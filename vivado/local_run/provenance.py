@@ -49,6 +49,9 @@ INPUTS = {
                "vivado/local_run/lib_paths.tcl", "vivado/export_timing_paths.tcl"],
     "lutarc": ["vivado/local_run/run_lutarc.tcl", "vivado/local_run/lib_log.tcl", "vivado/local_run/lib.tcl",
                "vivado/local_run/lib_paths.tcl", "vivado/export_timing_paths.tcl"],
+    "incontext": ["vivado/local_run/run_incontext.tcl", "vivado/local_run/lib_log.tcl", "vivado/local_run/lib.tcl",
+                  "vivado/local_run/lib_paths.tcl", "vivado/local_run/designs_incontext/ic_aes.v",
+                  "vivado/local_run/designs_incontext/ic_sha256.v"],
 }
 DESIGN_GLOBS = ("vivado/local_run/designs/**/*.v", "vivado/local_run/designs/**/*.vhd")
 
