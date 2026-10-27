@@ -97,3 +97,12 @@ lut_input_delays:               # Sobas 2023 thesis, Table 3.3 (p.118), ZU3EG
     Fig. 3.26 shows the fit to Vivado slow-min delays and to measurements on one board agree.
   delay_ps: {A1: 104, A2: 91, A3: 69, A4: 62, A5: 31, A6: 14}
   used_by: "vivado/local_run/analyze_resources.py (comparison with run 5 on xczu3eg)"
+
+s14_mapping:                    # study S14 (studies/S14_usp_parameters), 2026-10-27
+  source: "S14: DS925 v1.30 Table 2; thesis Figs. 3.27 / 3.32; MR 2023 Fig. 6 (digitised); ESREF 2025 Tables 1-2"
+  vccint_max_V: 0.876           # DS925 v1.30 Table 2, -1I PL VCCINT 0.825/0.850/0.876 V (0.90 V is -3E)
+  g_delay_pct_100C_20y: {V0p850: 1.063, V0p876: 1.149, V0p900: 1.235}   # thesis DC0/DC1 envelope; drift.csv
+  g_delay_pct_long_window_DC0_0p876V: 1.014   # ESREF 2025 HT long (<=20000 h)
+  f_RO: {L1_B: 0.61, L2_XB: 0.64, used: 0.625}  # 1 - LUT share printed in thesis Fig. 3.27 (p. 119)
+  r_degraded_edge: 0.53         # 0.009 / 0.017, thesis Fig. 3.32 (p. 123), 100 degC / Vnom
+  kappa: {min: 2.41, median: 2.90, max: 3.25, window_h: [2000, 4000]}   # MR 2023 Fig. 6, kappa.csv
