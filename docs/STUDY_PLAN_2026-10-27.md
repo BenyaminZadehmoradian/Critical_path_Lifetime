@@ -23,3 +23,20 @@ does not change the margin), so it runs last if at all.
 Corrections that are not studies (factual errors listed in SYNTHESIS.md section 4) are made in the
 parameter files, code and documents together with the study that needs them, and each report lists
 the corrections it depends on.
+
+## Status (2026-10-27)
+
+| ID | status | record |
+|---|---|---|
+| S13 | complete | studies/S13_coutet_dynamic_stress |
+| S14 | complete | studies/S14_usp_parameters |
+| S15 | complete | studies/S15_element_model_v2 |
+| S16 | complete | studies/S16_interdataset_28nm |
+| S17 | complete | studies/S17_horizon_profiles |
+| S18 | complete | studies/S18_uncertainty_budget |
+| S19 | complete | studies/S19_path_completeness |
+| S20 | complete | studies/S20_clock_edges |
+| S21 | driver and analysis ready (run_incontext.tcl, scripts/s21_incontext_clock.py); waiting for the Vivado run on the user's machine | - |
+
+Retroactive records of the earlier studies (RUN1-6, C1-C11, LUTARC1, LUTCTX1, S1-S12): scripts/retro_records.py,
+studies/<ID>_*/; every record is listed in studies/INDEX.csv and checked by tests/test_studies.py.
