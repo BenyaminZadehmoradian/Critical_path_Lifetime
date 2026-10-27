@@ -1,0 +1,41 @@
+{
+  "id": "S16",
+  "title": "Drift amplitude of the 28 nm datasets against the Coutet model",
+  "question": "At each dataset's own temperature, voltage and stress time, how far is the measured 28 nm RO drift from the Coutet 2020 model used in the paper, and how wide is the band of the in-range datasets?",
+  "status": "complete",
+  "started_utc": "2026-10-27T10:43:15+00:00",
+  "finished_utc": "2026-10-27T10:43:15+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "49991e35d6936cd9a206c49632ff389289ae9993",
+    "dirty": false
+  },
+  "command": "s16_interdataset_28nm.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "Slimani, Benkalaia, Naviner, Microelectron. Reliab. 76-77 (2017) 168-173",
+    "Li et al., Sensors 22 (2022) 4439",
+    "Gehrer, Leger, Sigl, ReConFig 2015",
+    "Cook et al., ACM TRETS 15(4) (2022) 41",
+    "Coutet 2020 thesis, Tables 26-27 (model), Fig. 99 via S13"
+  ],
+  "inputs": {
+    "params/coutet2020_artix7_28nm.yaml": "d8e72c9b237040eaa4b5f15436bdde0d76d9f2d8bcbeb2d5189ee072316db0f8",
+    "scripts/s16_interdataset_28nm.py": "8c41d0beeac84ca57ec00a5ebf6d39e8f8c21bbdc34925aee05507220b797d2a",
+    "studies/S13_coutet_dynamic_stress/fig99_duty.csv": "32dd2fc9c1237020e88154bdbc40c9cd5f49c5376d705bd67106b4417cefc60e",
+    "sources/slimani2017_mr_artix7-ageing.pdf": "267b1956b2b6cb06cce4df6821df493f7ee33bbf9fefca029289c719024ff6a4",
+    "sources/li2022_sensors_7series-aging.pdf": "c446d5c76f90df921986894d1d78c2ea2b8d5e9fe0299899627828f21dbee11e",
+    "sources/gehrer2015_reconfig_ro-puf-aging-zynq.pdf": "746ab6f7ca469799cc9fdf1caf3f8b352115a37d97c97c29e8d797282a626b25",
+    "sources/cook2022_trets_nonuniform-aging-short-circuits.pdf": "c48750c33fef759287c8aafab30402bd97012e6d8f16a92d16c2d0cd4449618c",
+    "sources/coutet2020_thesis.pdf": "ef091cc98c42232a1ef1a5d05b84244cd7f939727ffb1468b2f8f535cdc8a471"
+  },
+  "outputs": {
+    "studies/S16_interdataset_28nm/ratios.csv": "0dc64d06baa6db1f178b477b0fbd131ea7fa9b0bb6636e2a1a23acdcb083ab1f",
+    "studies/S16_interdataset_28nm/summary.csv": "88ca9f12a7f0b98d686b85bc2c6a1f8cd060ccc4da850b00555ff7c9eb054e6e",
+    "studies/S16_interdataset_28nm/REPORT.md": "cfb677bac24480c2f050c24dcce1730b9be6a8d796135b5c2ba348749f913d4b"
+  }
+}

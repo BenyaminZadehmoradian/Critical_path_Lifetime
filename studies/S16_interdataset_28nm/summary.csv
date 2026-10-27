@@ -1,0 +1,4 @@
+group,n,min_ratio,max_ratio,median_ratio
+"external, inside the model range (Tj 55-115 C, V 1.0-1.5 V)",2,0.542,2.029,1.285
+"external, all except Cook (incl. 25/35 C)",6,0.542,2.618,1.478
+Coutet own Fig. 99 (fit self-check),11,0.941,1.276,1.017
