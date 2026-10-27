@@ -13,6 +13,7 @@ sim:
 figures:
 	$(PY) scripts/make_paper_figures.py
 	$(PY) scripts/make_revision_figures.py
+	$(PY) scripts/make_paper_v2_figures.py
 	$(PY) scripts/make_vivado_figure.py
 
 diagram:

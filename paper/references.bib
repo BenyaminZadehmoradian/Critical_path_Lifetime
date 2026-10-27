@@ -274,33 +274,34 @@
 }
 
 @misc{ug116,
-  author       = {{AMD/Xilinx}},
-  title        = {Device Reliability Report (UG116)},
-  howpublished = {\url{https://www.amd.com/content/dam/xilinx/support/documents/user_guides/ug116.pdf}},
-  note         = {Revision 10.20, 2025-07-23, Tables 14 and 16: 7 series 432 XC7Z020, 778,000 h at $T_J\ge\SI{125}{\celsius}$, 0 failures, 12 FIT; UltraScale+ 324 devices (180 XCZU3EG), 11 FIT; FIT at $T_J=\SI{55}{\celsius}$, $E_a=\SI{0.7}{eV}$, 60\% CL}
+  author       = {{AMD}},
+  title        = {Device Reliability Report ({UG116})},
+  howpublished = {v10.21},
+  year         = {2026},
+  month        = sep,
+  note         = {Table 22 (HTOL summary), Table 35 (7 series and Zynq 7000: 475 XC7Z020 in 11 lots, 864,000 device hours at $T_J=\SI{125}{\celsius}$, no failure, 11 FIT), Table 37 (UltraScale+: 321 devices of which 225 XCZU3EG, 594,000 device hours, no failure, 10 FIT); FIT at $T_J=\SI{55}{\celsius}$, 60\% confidence}
 }
 
 @misc{ds181,
-  author       = {{AMD/Xilinx}},
-  title        = {Artix-7 {FPGAs} Data Sheet: {DC} and {AC} Switching Characteristics (DS181)},
-  howpublished = {v1.27, February 2022},
-  note         = {Table 2: $V_{CCINT}$ 0.95--1.05~V (-1/-2), 0.87--0.93~V (-2L at 0.9~V); $T_J$ 0--85 (C), 0--100 (E), $-40$--100~\si{\celsius} (I)}
+  author       = {{AMD}},
+  title        = {Artix-7 {FPGAs} Data Sheet: {DC} and {AC} Switching Characteristics ({DS181})},
+  howpublished = {v1.27.1},
+  note         = {Table 2: $V_{CCINT}$ 0.95--1.05~V for the $-1$/$-2$/$-3$ grades}
 }
 
 @manual{ug906,
-  author       = {{AMD/Xilinx}},
-  title        = {Vivado Design Suite User Guide: Design Analysis and Closure Techniques (UG906)},
-  edition      = {v2022.2},
-  year         = {2022},
-  note         = {p.~236: on 7 series the variable part of LUT delay is reported as net delay}
+  author  = {{AMD}},
+  title   = {Vivado Design Suite User Guide: Design Analysis and Closure Techniques ({UG906})},
+  edition = {v2026.1},
+  year    = {2026},
+  note    = {on 7 series the pin-dependent part of the LUT delay is reported as net delay}
 }
 
 @manual{ug835,
-  author       = {{AMD/Xilinx}},
-  title        = {Vivado Design Suite Tcl Command Reference Guide (UG835)},
-  edition      = {v2022.2},
-  year         = {2022},
-  note         = {report\_timing: -of\_objects, -return\_string}
+  author  = {{AMD}},
+  title   = {Vivado Design Suite Tcl Command Reference Guide ({UG835})},
+  edition = {v2026.1},
+  year    = {2026}
 }
 
 % ---- Added in the October 2026 revision (all read; see sources/INDEX.md) ----
@@ -647,4 +648,128 @@
   year         = {2019},
   doi          = {10.18725/OPARU-14107},
   note         = {CC BY 4.0; file \texttt{new\_ro\_csv.zip}, SHA-256 \texttt{91e47e17\ldots}}
+}
+
+% ---- Added for the rewrite of 2026-10-27 (all in sources/INDEX.md, except the two methodology references) ----
+@misc{ds925,
+  author       = {{AMD}},
+  title        = {Zynq {UltraScale+} {MPSoC} Data Sheet: {DC} and {AC} Switching Characteristics ({DS925})},
+  howpublished = {v1.30},
+  year         = {2026},
+  note         = {Table 2: PL $V_{CCINT}$ 0.825/0.850/0.876~V (min/typ/max) for the $-1$ grades; 0.90~V belongs to the $-3$E grade (Table 3)}
+}
+@techreport{wp517,
+  author      = {{Xilinx}},
+  title       = {Extending the Thermal Solution by Utilizing Excursion Temperatures ({WP517} v1.0)},
+  institution = {Xilinx Inc.},
+  year        = {2019},
+  note        = {p.~1: extended and industrial grades maintain continuous operation up to \SI{100}{\celsius} over a ten-year lifetime}
+}
+@techreport{an950,
+  author      = {{Altera}},
+  title       = {{AN} 950: Temperature Excursions for Stratix 10 and Agilex 7 {F}-Series/{I}-Series Device Families},
+  institution = {Altera Corp.},
+  year        = {2026},
+  note        = {extended and industrial ranges support continuous operation over 11.4 years}
+}
+@misc{aecq100,
+  author       = {{Automotive Electronics Council}},
+  title        = {{AEC-Q100} Rev {J}: Failure Mechanism Based Stress Test Qualification for Integrated Circuits in Automotive Applications},
+  year         = {2023},
+  note         = {Table A7.1: example mission profile, 12,000 operating hours}
+}
+@misc{zvei2015,
+  author       = {{ZVEI}},
+  title        = {Handbook for Robustness Validation of Semiconductor Devices in Automotive Applications},
+  edition      = {3rd},
+  year         = {2015},
+  note         = {Table F1: binned temperature profile (example)}
+}
+@inproceedings{sobas2025esref,
+  author       = {J. Sobas and F. Marc},
+  title        = {Comparison of semi empirical modelling of {FinFET} {FPGA} ageing based on high stress short time with 20000 hours low stress measures},
+  booktitle    = {European Symposium on Reliability of Electron Devices, Failure Physics and Analysis (ESREF)},
+  year         = {2025},
+  note         = {HAL hal-05323090; Table 1 (DC0 fits on at most 1,000~h and 20,000~h), Table 2}
+}
+@inproceedings{krishnan2010,
+  author    = {A. T. Krishnan and others},
+  title     = {Product drift from {NBTI}: guardbanding, circuit and statistical effects},
+  booktitle = {IEEE International Electron Devices Meeting (IEDM)},
+  year      = {2010},
+  doi       = {10.1109/IEDM.2010.5703294}
+}
+@inproceedings{lorenz2010,
+  author    = {D. Lorenz and M. Barke and U. Schlichtmann},
+  title     = {Aging analysis at gate and macro cell level},
+  booktitle = {IEEE/ACM International Conference on Computer-Aided Design (ICCAD)},
+  pages     = {77--84},
+  year      = {2010},
+  doi       = {10.1109/ICCAD.2010.5654309}
+}
+@article{saltelli2010,
+  author  = {A. Saltelli and P. Annoni and I. Azzini and F. Campolongo and M. Ratto and S. Tarantola},
+  title   = {Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index},
+  journal = {Computer Physics Communications},
+  volume  = {181},
+  number  = {2},
+  pages   = {259--270},
+  year    = {2010},
+  doi     = {10.1016/j.cpc.2009.09.018}
+}
+@article{jansen1999,
+  author  = {M. J. W. Jansen},
+  title   = {Analysis of variance designs for model output},
+  journal = {Computer Physics Communications},
+  volume  = {117},
+  number  = {1--2},
+  pages   = {35--43},
+  year    = {1999},
+  doi     = {10.1016/S0010-4655(98)00154-4}
+}
+@inproceedings{reisinger2010,
+  author    = {H. Reisinger and T. Grasser and K. Hofmann and W. Gustin and C. Schl{\"u}nder},
+  title     = {The impact of recovery on {BTI} reliability assessments},
+  booktitle = {IEEE International Integrated Reliability Workshop (IIRW)},
+  year      = {2010},
+  doi       = {10.1109/IIRW.2010.5706474}
+}
+@techreport{jep122h,
+  author      = {{JEDEC}},
+  title       = {{JEP122H}: Failure Mechanisms and Models for Semiconductor Devices},
+  institution = {JEDEC Solid State Technology Association},
+  year        = {2016},
+  month       = sep
+}
+@inproceedings{arasu2014,
+  author    = {S. Arasu and M. Nourani and F. Cano and J. M. Carulli and V. Reddy},
+  title     = {Asymmetric aging of clock networks in power efficient designs},
+  booktitle = {International Symposium on Quality Electronic Design (ISQED)},
+  pages     = {484--489},
+  year      = {2014},
+  doi       = {10.1109/ISQED.2014.6783365}
+}
+@manual{ug903,
+  author  = {{AMD}},
+  title   = {Vivado Design Suite User Guide: Using Constraints ({UG903})},
+  edition = {v2026.1},
+  year    = {2026}
+}
+@manual{ug900,
+  author  = {{AMD}},
+  title   = {Vivado Design Suite User Guide: Logic Simulation ({UG900})},
+  edition = {v2026.1},
+  year    = {2026}
+}
+@manual{ug904,
+  author  = {{AMD}},
+  title   = {Vivado Design Suite User Guide: Implementation ({UG904})},
+  edition = {v2026.1},
+  year    = {2026}
+}
+@manual{ug907,
+  author  = {{AMD}},
+  title   = {Vivado Design Suite User Guide: Power Analysis and Optimization ({UG907})},
+  edition = {v2026.1},
+  year    = {2026}
 }
