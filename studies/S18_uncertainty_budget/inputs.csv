@@ -1,0 +1,14 @@
+family,input,low,high,distribution,source
+7s,s_data,0.542,2.618,log-uniform,S16 summary.csv: external 28 nm datasets / Coutet model (all except Cook)
+7s,V,1.0,1.05,uniform,"AMD DS181 Table 2: VCCINT 1.00 V nominal, 1.05 V maximum (-1 grade)"
+7s,years,10.0,20.0,uniform,S17: AMD WP517 10 y to the paper's 20 y
+7s,f_RO,0.26,0.35,uniform,"analyze_aged.py docstring: pin-corrected Coutet packing, run 5, xc7a 0.26-0.35"
+7s,r,0.4737,0.6667,uniform,"params/path_mapping_factors.yaml routing_to_lut_ratio.range_used (Sobas 2023 p. 143, Stott 2010 via Sobas p. 52)"
+7s,w_duty,0.0,1.0,uniform,"S15: duty table 1.10 V (0) to 1.50 V (1), Coutet Fig. 105 via S13"
+7s,w_freq,0.0,1.0,uniform,"S15: frequency factor off (0) to on (1), Coutet Fig. 103 via S13"
+usp,s_data,0.882,1.494,log-uniform,S14 drift.csv at 0.876 V: ESREF 2025 HT long / thesis to HT short / thesis
+usp,V,0.85,0.876,uniform,"DS925 v1.30 Table 2: VCCINT 0.850 V typical, 0.876 V maximum (-1I)"
+usp,years,10.0,20.0,uniform,S17: AMD WP517 10 y to the paper's 20 y
+usp,f_RO,0.61,0.64,uniform,"S14: thesis Fig. 3.27 (L1 B 0.61, L2 XB 0.64)"
+usp,r,0.4737,0.6667,uniform,"params/path_mapping_factors.yaml routing_to_lut_ratio.range_used (Sobas 2023 p. 143, Stott 2010 via Sobas p. 52)"
+usp,kappa,2.41,3.25,uniform,S14 kappa.csv: measured 16 nm kappa 2000-4000 h; scales the duty factor D
