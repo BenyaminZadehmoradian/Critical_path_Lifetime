@@ -1,0 +1,7 @@
+part,design,workload,ref_period_ns,ref_wns_ns,other_period_ns,other_wns_ns,other_runs,bound_ref_P,bound_other_P,bound_change_pct,activity_ref_P,activity_other_P,activity_change_pct,activity_ref_crit,activity_other_crit,activity_crit_change_pct
+xc7a35tcpg236-1,aes,random,9.896,0.347,9.775,0.429,clock_a35t,4.229,4.281,1.2,3.489,3.65,4.6,3.616,3.817,5.6
+xc7a35tcpg236-1,picorv32,random,6.692,0.79,6.809,0.842,clock_a35t,4.227,4.128,-2.4,3.691,3.611,-2.2,4.184,4.12,-1.5
+xc7a35tcpg236-1,sha256,random,12.127,-0.166,12.067,-0.184,clock_a35t,4.912,4.941,0.6,3.46,3.483,0.7,3.413,3.431,0.5
+xczu3eg-sbva484-1-i,aes,random,6.495,1.496,6.516,1.549,clock_zu3eg,2.138,2.01,-6.0,1.074,0.612,-43.0,1.395,0.803,-42.5
+xczu3eg-sbva484-1-i,picorv32,random,3.099,0.77,3.007,0.666,clock_zu3eg,2.028,2.2,8.4,0.839,1.331,58.7,1.116,1.71,53.2
+xczu3eg-sbva484-1-i,sha256,random,6.242,0.508,6.272,0.619,clock_zu3eg,2.777,2.665,-4.0,0.787,0.79,0.3,0.857,0.876,2.2

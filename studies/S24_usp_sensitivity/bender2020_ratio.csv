@@ -1,0 +1,5 @@
+"Bender TTF to 10 % (117 degC core, 1.06 V)",TTF_bender_h,TTF_thesis_model_h (Table 4.4 envelope),amplitude_ratio_bender_over_model
+"Fig. 4 lowest early failure, ln(TTF) = 17.3",3.261e+07,2.637e+07,0.948
+"Fig. 4 highest of the first 60 failures, ln(TTF) = 18.3",8.863e+07,2.637e+07,0.739
+"Eq. (1) Weibull scale theta (small rings, ~970 MHz)",1.400e+08,2.637e+07,0.659
+theta / 0.339 (Table II: 1 GHz TTF = 33.9 % of 0 Hz),4.130e+08,2.637e+07,0.503

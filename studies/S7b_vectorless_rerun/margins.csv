@@ -1,0 +1,7 @@
+run,design,part,v2_bound_pct,v2_activity_saif_pct,v2_activity_vectorless_pct,nets_vectorless,nets_saif
+20261025T211312Z_activity_power_a35t,aes.random,xc7a35tcpg236-1,4.229,3.489,3.82,121,121
+20261025T211312Z_activity_power_a35t,picorv32.random,xc7a35tcpg236-1,4.227,3.69,3.916,98,98
+20261025T211312Z_activity_power_a35t,sha256.random,xc7a35tcpg236-1,4.912,3.46,4.165,220,220
+20261025T212007Z_activity_power_zu3eg,aes.random,xczu3eg-sbva484-1-i,2.138,1.074,2.046,124,124
+20261025T212007Z_activity_power_zu3eg,picorv32.random,xczu3eg-sbva484-1-i,2.028,0.839,0.878,96,96
+20261025T212007Z_activity_power_zu3eg,sha256.random,xczu3eg-sbva484-1-i,2.777,0.787,2.764,202,202

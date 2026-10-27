@@ -1,0 +1,19 @@
+part,design,period_ns,wns_ns,wns_pct_of_period,conditions,distinct_activity_margins,bound_pct_of_P,bound_pct_of_critical_delay,runs
+xc7a35tcpg236-1,aes,9.775,0.429,4.39,1,1,4.281,4.477,clock_a35t
+xc7a35tcpg236-1,aes,9.896,0.347,3.51,28,16,4.229,4.383,activity wl_a35t tim_a35t simlen_a35t mix_a35t mit_a35t seeds_a35t kpaths_a35t power_a35t
+xc7a35tcpg236-1,blake2s,16.282,-0.214,-1.31,3,3,4.857,4.794,act6_a35t
+xc7a35tcpg236-1,chacha,13.605,-0.244,-1.79,3,3,5.04,4.951,act6_a35t
+xc7a35tcpg236-1,picorv32,6.692,0.79,11.81,13,8,4.227,4.793,activity wl_a35t tim_a35t simlen_a35t kpaths_a35t power_a35t
+xc7a35tcpg236-1,picorv32,6.809,0.842,12.37,1,1,4.128,4.71,clock_a35t
+xc7a35tcpg236-1,sha256,12.067,-0.184,-1.52,1,1,4.941,4.867,clock_a35t
+xc7a35tcpg236-1,sha256,12.127,-0.166,-1.37,26,16,4.912,4.846,activity wl_a35t simlen_a35t mix_a35t mit_a35t seeds_a35t kpaths_a35t power_a35t
+xc7a35tcpg236-1,sha512,13.221,-0.477,-3.61,3,3,5.103,4.925,act6_a35t
+xczu3eg-sbva484-1-i,aes,6.495,1.496,23.03,28,16,2.138,2.777,act_zu3eg wl_zu3eg tim_zu3eg simlen_zu3eg mix_zu3eg mit_zu3eg seeds_zu3eg kpaths_zu3eg power_zu3eg
+xczu3eg-sbva484-1-i,aes,6.516,1.549,23.77,1,1,2.01,2.636,clock_zu3eg
+xczu3eg-sbva484-1-i,blake2s,8.04,0.897,11.16,3,3,2.656,2.99,act6_zu3eg
+xczu3eg-sbva484-1-i,chacha,6.805,0.801,11.77,3,3,2.68,3.037,act6_zu3eg
+xczu3eg-sbva484-1-i,picorv32,3.007,0.666,22.15,1,1,2.2,2.825,clock_zu3eg
+xczu3eg-sbva484-1-i,picorv32,3.099,0.77,24.85,13,8,2.028,2.699,act_zu3eg wl_zu3eg tim_zu3eg simlen_zu3eg kpaths_zu3eg power_zu3eg
+xczu3eg-sbva484-1-i,sha256,6.242,0.508,8.14,28,16,2.777,3.023,act_zu3eg wl_zu3eg tim_zu3eg simlen_zu3eg mix_zu3eg mit_zu3eg seeds_zu3eg kpaths_zu3eg power_zu3eg
+xczu3eg-sbva484-1-i,sha256,6.272,0.619,9.87,1,1,2.665,2.957,clock_zu3eg
+xczu3eg-sbva484-1-i,sha512,7.343,0.817,11.13,3,3,2.724,3.064,act6_zu3eg

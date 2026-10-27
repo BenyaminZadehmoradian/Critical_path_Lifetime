@@ -24,6 +24,13 @@
 #     xelab -maxdelay and the transport/pulse options of Vivado's own post-implementation timing
 #     simulation, UG900), so that glitches reach the SAIF. Labels <design>.func / <design>.timing.
 #     Both run at the implemented period, or at period - WNS when WNS < 0 (no timing violation).
+#   tier spread (activity-13, review 2026-10-28 SYNTHESIS item 1) -> the six designs, each implemented
+#     under the five placer directives of study C7 (UG904 place_design -directive Default, Explore,
+#     ExtraTimingOpt, ExtraNetDelay_high, WLDrivenBlockPlacement; two passes as the other tiers) and once
+#     more with the Default directive and the period iterated until |WNS| < 2 % of the period (at most
+#     four passes; label 'tight'); every implementation simulated with the random workload for 50 us
+#     (study S6: converged). Labels <design>.<impl>.random.<part> (part in the label: no collision
+#     between the runs of the two parts, cf. the S21 report-name bug). periods.csv records every pass.
 # Part: xc7a35tcpg236-1 (the paper's device). Simulation: write_verilog -mode funcsim of
 # the routed design, xvlog/xelab/xsim with the design's testbench (vivado/local_run/tb/),
 # SAIF of every net under tb/dut, read_saif on the routed design.
@@ -58,8 +65,8 @@ log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: activity-12"
-ev driver_start script [file tail [info script]] script_version activity-12 tier $tier parts $parts
+log "script_version: activity-13"
+ev driver_start script [file tail [info script]] script_version activity-13 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -346,6 +353,7 @@ set TIER_VARIANTS {
     kpaths   {{random random func {} 200}}
     power    {{random random func {} 200}}
     clock    {{random random func {} 200}}
+    spread   {{random random func {} 50}}
 }
 if {![dict exists $TIER_VARIANTS $tier]} { log "ERROR unknown tier $tier"; set tier quick }
 set VARIANTS [dict get $TIER_VARIANTS $tier]
@@ -353,7 +361,8 @@ set VARIANTS [dict get $TIER_VARIANTS $tier]
 set dnames [dict get {quick {aes} full {aes picorv32 sha256} workload {aes picorv32 sha256}
                       timing {aes picorv32 sha256} mix {aes sha256} mitigate {aes sha256}
                       seeds {aes sha256} simlen {aes picorv32 sha256} kpaths {aes picorv32 sha256}
-                      power {aes picorv32 sha256} clock {aes picorv32 sha256}} $tier]
+                      power {aes picorv32 sha256} clock {aes picorv32 sha256}
+                      spread {aes picorv32 sha256 sha512 chacha blake2s}} $tier]
 if {$DESIGN_SEL ne {}} { set dnames $DESIGN_SEL }
 set designs {}
 foreach d $ALL_DESIGNS { if {[lindex $d 0] in $dnames} { lappend designs $d } }
@@ -363,6 +372,13 @@ if {$tier in {mix mitigate seeds}} {
     set designs $keep
 }
 if {$tier eq "kpaths"} { set K_REPORT 1000 }
+# Implementations per design: {tag place-directive mode}; mode 2pass = period P0, then P0 - WNS (all tiers),
+# tight = the period iterated until |WNS| < TIGHT_FRAC * period, at most TIGHT_MAX passes.
+set TIGHT_FRAC 0.02
+set TIGHT_MAX 4
+set IMPLS [expr {$tier eq "spread" ? {{Default Default 2pass} {Explore Explore 2pass} {ExtraTimingOpt ExtraTimingOpt 2pass}
+                                      {ExtraNetDelay_high ExtraNetDelay_high 2pass} {WLDrivenBlockPlacement WLDrivenBlockPlacement 2pass}
+                                      {tight Default tight}} : {{"" "" 2pass}}}]
 log "designs: [join [lmap d $designs {lindex $d 0}] { }]"
 set WORKLOADS [lmap v $VARIANTS {lindex $v 0}]
 # tiers quick/full: one unit per design and plain labels, as in activity-8
@@ -382,13 +398,15 @@ set a_fh [open [file join $out_dir net_activity.csv] w]
 puts $a_fh "design,path_index,net,fanout,type,static_probability,toggle_rate,signal_rate,sim_period_ns,saif"
 if {$tier eq "power"} { set fh [open [file join $out_dir power.csv] w]; puts $fh "design,mode,ambient_C,total_W,dynamic_W,static_W,tj_C"; close $fh }
 if {$tier eq "clock"} { set fh [open [file join $out_dir hold_paths.csv] w]; puts $fh "design,part,period_ns,path_index,slack_ns,corner"; close $fh }
+set pf_fh [open [file join $out_dir periods.csv] w]
+puts $pf_fh "design,impl,place_directive,part,pass,period_ns,wns_ns,wns_over_period"
 set c_fh [open [file join $out_dir arcs.csv] w]
 puts $c_fh "design,path_index,cell,ref,site,bel,sibling_lut_used,in_pin,bel_pin"
 
 if {![part_ok $part]} { log "ERROR only part $part requested and not available" }
 
 # tier workload: one unit per design (implementation) plus one per design and workload
-set n_units [expr {$PLAIN_TIER ? [llength $designs] : [llength $designs] * (1 + [llength $WORKLOADS])}]
+set n_units [expr {$PLAIN_TIER ? [llength $designs] : [llength $designs] * (1 + [llength $IMPLS] * [llength $WORKLOADS])}]
 ev plan phase designs units $n_units workloads [join $WORKLOADS " "]
 foreach d $designs {
     lassign $d name top tbmod tbfiles
@@ -396,9 +414,12 @@ foreach d $designs {
     ev unit_start unit $name design $name part $part
     set t0 [clock seconds]
     if {[catch {
+      foreach impl $IMPLS {
+        lassign $impl itag pdir imode
         set period $P0
         set wns 0
-        foreach pass {1 2} {
+        set npass [expr {$imode eq "tight" ? $TIGHT_MAX : 2}]
+        for {set pass 1} {$pass <= $npass} {incr pass} {
             fresh
             foreach f [vfiles [file join $D $name]] { read_verilog $f }
             synth_design -top $top -part $part -mode out_of_context
@@ -408,17 +429,32 @@ foreach d $designs {
                 set_property HD.CLK_SRC $bsite [get_ports clk]
                 if {$pass == 1} { log "  clock source HD.CLK_SRC $bsite" }
             }
-            implement
+            if {$pdir eq ""} {
+                implement
+            } else {
+                opt_design
+                place_design -directive $pdir
+                route_design
+            }
             set wns [get_property SLACK [get_timing_paths -setup -max_paths 1 -nworst 1]]
-            log "  pass $pass: period $period ns, WNS $wns ns, slices [used_slices]"
-            if {$wns ne ""} { ev measured unit $name pass $pass period_ns $period wns_ns $wns slices [used_slices] }
-            if {$pass == 1} { set period [format %.3f [expr {$period - $wns}]] }
+            log "  [expr {$itag eq {} ? {} : "$itag "}]pass $pass: period $period ns, WNS $wns ns, slices [used_slices]"
+            if {$wns ne ""} {
+                ev measured unit $name impl $itag pass $pass period_ns $period wns_ns $wns slices [used_slices]
+                puts $pf_fh "$name,$itag,$pdir,$part,$pass,$period,$wns,[format %.4f [expr {$wns / $period}]]"
+                flush $pf_fh
+            }
+            if {$imode eq "tight"} {
+                if {$wns eq "" || abs($wns) < $TIGHT_FRAC * $period} { break }
+                if {$pass < $npass} { set period [format %.3f [expr {$period - $wns}]] }
+            } elseif {$pass == 1} { set period [format %.3f [expr {$period - $wns}]] }
         }
         select_corner Slow
         set paths [get_timing_paths -setup -max_paths 2000 -nworst 1]
         foreach v $VARIANTS {
           lassign $v wl WORKLOAD SIMMODE EXTRA_GENERICS SIM_US
-          set label [expr {$wl eq "" ? $name : "$name.$wl"}]
+          set label [expr {$itag eq "" ? $name : "$name.$itag"}]
+          if {$wl ne ""} { append label ".$wl" }
+          if {$tier eq "spread"} { append label ".$part" }
           # tier timing: no negative slack in the simulation (period - WNS); other tiers as before
           set simp [expr {$tier eq "timing" && $wns < 0 ? [format %.3f [expr {$period - $wns}]] : $period}]
           if {$tier eq "timing"} { log "  simulation clock period $simp ns" }
@@ -512,6 +548,7 @@ foreach d $designs {
             ev unit_end unit $label design $name part $part workload $wl status error runtime_s [expr {[clock seconds] - $t1}] message $werr
           }
         }
+      }
         catch {select_corner ""}
         # tiers quick/full: one unit per design as in activity-8; tier workload: this closes the
         # design unit (implementation + its workload units, which report their own status)
@@ -528,6 +565,7 @@ foreach d $designs {
 close $d_fh
 close $a_fh
 close $c_fh
+close $pf_fh
 
 log "done"
 log_close

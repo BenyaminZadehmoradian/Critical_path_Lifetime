@@ -1,0 +1,8 @@
+node,exponent,sigma (lognormal TTF),sigma_ln_amplitude,factor_90pct,factor_99pct
+16 nm,"n = 0.251 (Table 4.4 DC0, governs at 0.876 V)",sigma 0.70 (lower),0.1757,1.253,1.505
+16 nm,"n = 0.251 (Table 4.4 DC0, governs at 0.876 V)",sigma 0.82 (standard),0.2058,1.302,1.614
+16 nm,"n = 0.251 (Table 4.4 DC0, governs at 0.876 V)",sigma 0.94 (upper),0.2359,1.353,1.731
+16 nm,b = 0.30 (thesis Eq. 4.24),sigma 0.70 (lower),0.21,1.309,1.63
+16 nm,b = 0.30 (thesis Eq. 4.24),sigma 0.82 (standard),0.246,1.371,1.772
+16 nm,b = 0.30 (thesis Eq. 4.24),sigma 0.94 (upper),0.282,1.435,1.927
+28 nm (paper),n = 0.262,sigma 0.8021 (Coutet Table 29),0.2102,1.309,1.63

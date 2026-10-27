@@ -1,0 +1,35 @@
+{
+  "id": "S22",
+  "title": "End-of-life margins per design, normalised to the critical delay, and the spread between implementations",
+  "question": "Counted once per design rather than per re-run, and normalised to the fresh critical delay P - WNS instead of the period P, how large are the bound and activity-aware margins of S15, and how much do they move when the same design is implemented again?",
+  "status": "complete",
+  "started_utc": "2026-10-27T21:17:45+00:00",
+  "finished_utc": "2026-10-27T21:17:45+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "c056eb4c6698ff4a2716650eadcb329bbf6dd7bf",
+    "dirty": true
+  },
+  "command": "s22_per_design_margins.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "Study S15 margins.csv (model v2, 20 y, 100 degC; 28 nm 1.05 V, 16 nm 0.876 V)",
+    "docs/review_2026-10-28/SYNTHESIS.md items R-1, R-2, R-3; R8 (period normalisation), R9 F2, R10 items 1-2"
+  ],
+  "inputs": {
+    "studies/S15_element_model_v2/margins.csv": "6912018994c5233a6d9e2b694d9c424149ca8a0eb4d3ed5639e357ccd3d4360e",
+    "scripts/s22_per_design_margins.py": "a07cffd3cd21eec3b11d1cbcec50e90f12fb2e9d9e8a8bc3346564d6883a5ac0"
+  },
+  "outputs": {
+    "studies/S22_per_design_margins/implementations.csv": "94abc5dcb688dc5c4b43b5428e86461ccae12f151d9b0b65d192b9d6876d4dea",
+    "studies/S22_per_design_margins/per_design.csv": "3d7655726b0d1434146ad8b1d65335695bdc722cfe146f4ff7bb0cd4c41bae8f",
+    "studies/S22_per_design_margins/medians_over_designs.csv": "59b983f370258cdde7acc9c3344c7fb1fb9929ac5815c76f552f40c656b98531",
+    "studies/S22_per_design_margins/medians_over_conditions.csv": "769e9da4cedcbfe565de2ec4a1ad794dafc461d519e846a81e509e24349f2fd2",
+    "studies/S22_per_design_margins/implementation_spread.csv": "74030e5eae9c8184294409fdb29a807d0974a9d37c50c2fec97b9dda9c5875df",
+    "studies/S22_per_design_margins/REPORT.md": "9153d247473c58a12844483294cb2942f278d40ea1d305e790f8d92710ef8809"
+  }
+}

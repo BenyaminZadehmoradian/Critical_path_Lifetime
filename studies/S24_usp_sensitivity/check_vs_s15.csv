@@ -1,0 +1,25 @@
+run,design,bound_here,bound_S15,activity_here,activity_S15
+wl_zu3eg,aes.idle,2.138,2.138,2.046,2.046
+wl_zu3eg,aes.idle (anchored 2.90 vs S15 alt),,,2.232,2.232
+wl_zu3eg,aes.random,2.138,2.138,1.073,1.074
+wl_zu3eg,aes.random (anchored 2.90 vs S15 alt),,,1.171,1.171
+wl_zu3eg,picorv32.idle,2.028,2.028,1.276,1.276
+wl_zu3eg,picorv32.idle (anchored 2.90 vs S15 alt),,,1.391,1.391
+wl_zu3eg,picorv32.random,2.028,2.028,0.839,0.839
+wl_zu3eg,picorv32.random (anchored 2.90 vs S15 alt),,,0.915,0.915
+wl_zu3eg,sha256.idle,2.777,2.777,2.764,2.764
+wl_zu3eg,sha256.idle (anchored 2.90 vs S15 alt),,,3.016,3.016
+wl_zu3eg,sha256.random,2.777,2.777,0.787,0.787
+wl_zu3eg,sha256.random (anchored 2.90 vs S15 alt),,,0.859,0.859
+act6_zu3eg,blake2s.idle,2.656,2.656,2.656,2.656
+act6_zu3eg,blake2s.idle (anchored 2.90 vs S15 alt),,,2.897,2.897
+act6_zu3eg,blake2s.random,2.656,2.656,0.929,0.93
+act6_zu3eg,blake2s.random (anchored 2.90 vs S15 alt),,,1.014,1.014
+act6_zu3eg,chacha.idle,2.68,2.68,2.632,2.632
+act6_zu3eg,chacha.idle (anchored 2.90 vs S15 alt),,,2.871,2.871
+act6_zu3eg,chacha.random,2.68,2.68,1.186,1.187
+act6_zu3eg,chacha.random (anchored 2.90 vs S15 alt),,,1.294,1.295
+act6_zu3eg,sha512.idle,2.724,2.724,2.7,2.7
+act6_zu3eg,sha512.idle (anchored 2.90 vs S15 alt),,,2.945,2.946
+act6_zu3eg,sha512.random,2.724,2.724,0.816,0.816
+act6_zu3eg,sha512.random (anchored 2.90 vs S15 alt),,,0.89,0.89

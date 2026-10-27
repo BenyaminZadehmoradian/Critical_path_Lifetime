@@ -1,0 +1,7 @@
+part,workload,designs,bound_P_median,bound_P_range,activity_P_median,activity_P_range,bound_crit_median,bound_crit_range,activity_crit_median,activity_crit_range,removed_by_activity_median_pct,removed_by_activity_range_pct
+xc7a35tcpg236-1,random,6,4.885,4.23-5.10,3.651,3.46-4.34,4.82,4.38-4.95,3.633,3.41-4.26,20.7,12.7-29.6
+xc7a35tcpg236-1,constant,6,4.885,4.23-5.10,4.03,3.53-4.48,4.82,4.38-4.95,4.02,3.65-4.41,16.3,11.0-18.9
+xc7a35tcpg236-1,idle,6,4.885,4.23-5.10,4.665,3.87-4.84,4.82,4.38-4.95,4.604,4.22-4.67,5.3,3.6-8.5
+xczu3eg-sbva484-1-i,random,6,2.668,2.03-2.78,0.885,0.79-1.19,3.006,2.70-3.06,1.082,0.86-1.40,61.8,49.8-71.7
+xczu3eg-sbva484-1-i,constant,6,2.668,2.03-2.78,1.085,0.84-1.36,3.006,2.70-3.06,1.276,1.11-1.54,55.7,46.3-63.4
+xczu3eg-sbva484-1-i,idle,6,2.668,2.03-2.78,2.644,1.28-2.76,3.006,2.70-3.06,2.987,1.70-3.04,1.3,0.0-37.1

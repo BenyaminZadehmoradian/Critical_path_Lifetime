@@ -1,0 +1,6 @@
+name,s_p5,s_p50,s_p95
+loguniform_near_nominal,0.579,1.052,1.899
+lognormal_near_nominal,0.38,0.857,1.942
+empirical_lab_weighted,0.542,1.405,2.383
+empirical_lab_weighted_plus_ebrahimi_lower_bound,0.542,1.405,2.383
+loguniform_S16_old,0.587,1.195,2.421

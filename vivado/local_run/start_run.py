@@ -42,7 +42,8 @@ DRIVER = {"local": "vivado/local_run/run_vivado.tcl", "sweep": "vivado/local_run
           "lutarc": "vivado/local_run/run_lutarc.tcl",
           "lutctx": "vivado/local_run/run_lutctx.tcl",
           "incontext": "vivado/local_run/run_incontext.tcl",
-          "nworst": "vivado/local_run/run_nworst.tcl"}
+          "nworst": "vivado/local_run/run_nworst.tcl",
+          "xdomain": "vivado/local_run/run_xdomain.tcl"}
 
 
 def _tier(v: str) -> str:

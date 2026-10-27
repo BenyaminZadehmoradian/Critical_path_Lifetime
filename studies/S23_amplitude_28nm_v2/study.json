@@ -1,0 +1,58 @@
+{
+  "id": "S23",
+  "title": "28 nm drift-amplitude evidence against the Coutet model, rebuilt",
+  "question": "Measured against the Coutet 2020 model at their own conditions, what do all usable 28 nm data say about the drift amplitude near nominal voltage (incl. Coutet's own 1.0 V data, Slimani's figure, Ebrahimi's path data relative to the clock period), what voltage slope do they imply, and which amplitude distributions can a budget defend?",
+  "status": "complete",
+  "started_utc": "2026-10-27T21:24:36+00:00",
+  "finished_utc": "2026-10-27T21:24:37+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "c056eb4c6698ff4a2716650eadcb329bbf6dd7bf",
+    "dirty": true
+  },
+  "command": "s23_amplitude_28nm_v2.py",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "Coutet 2020 thesis (tel-03352879): Figs. 117 (p. 163, PDF p. 184) and 118 (p. 165, PDF p. 186); text p. 163 (coloured lines = exp-form model at the mean voltage of each range), p. 165 (DC0 'encore proches de la marge de bruit'), noise 850 kHz = 0.42 % (txt line 4835-4837); Tables 26-27 (model), Table 29 and Eq. 111 (statistical gamma)",
+    "Slimani et al., MR 76-77 (2017) 168-173: Fig. 9 (PDF p. 5, embedded raster image), text p. 170 ('1.8% ... at 125 C versa 0.3% at 35 C'), time exponent 0.25",
+    "Li et al., Sensors 22 (2022) 4439: Sec. 4.2.1 p. 8 (1.8 % at 100 C, 0.9 % at 25 C after 1000 h), Table 1 p. 5 (stress 1.1 V, 373 K)",
+    "Gehrer, Leger, Sigl, ReConFig 2015: p. 4 text ('around 99%' high V/T, '99.5%' low V/T after 4 months), Fig. 5 (curves start at 1.000 at about day 7), stress/measure cycle p. 4",
+    "Ebrahimi & Navabi, IEEE TCAD 39(10) 2020: Table I (PDF p. 6), Table III (PDF p. 11), Table V (PDF p. 12), validation on XC7A200T (txt line 350-351), six months (line 763)",
+    "Bernstein, Bensoussan, Bender, MR 68 (2017): Table 1 (BTI 28 nm Ea 0.52 eV, gamma 17.2 /V on FIT), Eqs. 4-7 (FIT from sqrt(t) slope), BTI decay 'proportional to the 4th root of time' (txt l. 340-343)"
+  ],
+  "inputs": {
+    "sources/coutet2020_thesis.pdf": "ef091cc98c42232a1ef1a5d05b84244cd7f939727ffb1468b2f8f535cdc8a471",
+    "params/coutet2020_artix7_28nm.yaml": "d8e72c9b237040eaa4b5f15436bdde0d76d9f2d8bcbeb2d5189ee072316db0f8",
+    "scripts/s23_amplitude_28nm_v2.py": "19dfe37c3fedf48df9d9a2eba228bfe2631c19875f9f854f1d6bd3379afaafa9",
+    "scripts/digitise.py": "e296f57175a7d34475b5f75999e44d3927ffc3e99df8a0cf40199427649a899f",
+    "studies/S16_interdataset_28nm/ratios.csv": "0dc64d06baa6db1f178b477b0fbd131ea7fa9b0bb6636e2a1a23acdcb083ab1f",
+    "studies/S13_coutet_dynamic_stress/fig99_duty.csv": "32dd2fc9c1237020e88154bdbc40c9cd5f49c5376d705bd67106b4417cefc60e",
+    "sources/slimani2017_mr_artix7-ageing.pdf": "267b1956b2b6cb06cce4df6821df493f7ee33bbf9fefca029289c719024ff6a4",
+    "sources/li2022_sensors_7series-aging.pdf": "c446d5c76f90df921986894d1d78c2ea2b8d5e9fe0299899627828f21dbee11e",
+    "sources/gehrer2015_reconfig_ro-puf-aging-zynq.pdf": "746ab6f7ca469799cc9fdf1caf3f8b352115a37d97c97c29e8d797282a626b25",
+    "sources/ebrahimi2020_tcad_representative-critical-paths.pdf": "0ac21903284d4071aa7c306372c3ca476a19df8060799b0b66dabb69aba96534",
+    "sources/bernstein2017_mr_mtol-28nm.pdf": "70e1783c64d9e2a5ec24449482e2986ae6514d9a428120deff992c6cf76d3de3",
+    "/tmp/s23_bf82ft6g/img-000.png": "66916d6490f27cc9ee787d8e64d3cff234f2a7c992897b79730da786eee62e1f",
+    "/tmp/s23_bf82ft6g/img-001.png": "27e6787c44169f6869ce1552fa036a8ea78e3e82dc7b886cc4794a4481885646",
+    "/tmp/s23s_uuaueb84/sl-000.jpg": "4e6fb9f32139c988f815285bfaaecdb75c72c7b059d3a64a641a94f70c5bc284",
+    "params/element_model_v2.yaml": "3d9db0653a9ff53e1734a0bc90b456aba05f183919a3baff29c25fa334f9d4c7",
+    "studies/S15_element_model_v2/duty_factor.csv": "c925c971c06a25655841637e8bf4961c8396edb785c0e9e74b1f2c378de20f5d"
+  },
+  "outputs": {
+    "studies/S23_amplitude_28nm_v2/coutet_fig117_118_ratios.csv": "267484d26e6df122d06c65ee8c88edd0dd6b38dffe5b551ca8eea420c9c9f138",
+    "studies/S23_amplitude_28nm_v2/calibration.csv": "7eae3d116a8238e64258d272fa9704156f4396c86ab0332e694b68d4c4dd5eef",
+    "studies/S23_amplitude_28nm_v2/ebrahimi_table5_relative.csv": "ef905faff71dbb45d9696d703d4eec8cdfcb6aac73a3fca658a8aa0f7178fc96",
+    "studies/S23_amplitude_28nm_v2/ebrahimi_vs_model.csv": "4f7c6be5a5bce8cf9e7c2db7a4b469b162fac87148271fb474f4f9ff47ce8253",
+    "studies/S23_amplitude_28nm_v2/ebrahimi_table1_duty.csv": "9021f21f402a267ba5af2f07b1a5fca5dbe9a85f796fb4e09c87d2d6f54e70e2",
+    "studies/S23_amplitude_28nm_v2/voltage_slope.csv": "6e46fe531dbee6fdb7c12ab04fd93e7511eeacffe13c5f08bbfbe3dac23a5c90",
+    "studies/S23_amplitude_28nm_v2/amplitude_at_1p05V.csv": "dace2e1fc28d3537d7b0ac0544adbd357d31b1c21ab0838cb86c2ef21f233794",
+    "studies/S23_amplitude_28nm_v2/evidence.csv": "680b80ca20098395bb2afd1ead27b191c5fb76d41bc78034d5159d5c9d9b75bb",
+    "studies/S23_amplitude_28nm_v2/distributions.csv": "fe105a4275bf1bfc7b1bb74e553d3000ad6742377a25edec64b28500a8de8809",
+    "studies/S23_amplitude_28nm_v2/distribution_quantiles.csv": "f71c9131e2c9dbf33182a1f5b24de9ce4e98773499c761aaed6671030c4a1ad2",
+    "studies/S23_amplitude_28nm_v2/REPORT.md": "6a884d21ff322f04bf46c0bceafb5157bc79ef52021844b7bb825d2114e914e6"
+  }
+}

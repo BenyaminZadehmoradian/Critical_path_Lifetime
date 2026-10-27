@@ -1,0 +1,69 @@
+{
+  "id": "S24",
+  "title": "16 nm margin: edge-factor growth, duty model, quasi-static threshold, amplitude, population",
+  "question": "How much do the 16 nm (xczu3eg) bound and activity-aware margins change with the edge factor extrapolated to 20 years, with the thesis' per-resource duty model instead of the RO-level one, with the quasi-static threshold and the low-duty extrapolation, with a second laboratory's amplitude, and what is the 16 nm population factor?",
+  "status": "complete",
+  "started_utc": "2026-10-27T21:21:42+00:00",
+  "finished_utc": "2026-10-27T21:21:52+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "c056eb4c6698ff4a2716650eadcb329bbf6dd7bf",
+    "dirty": true
+  },
+  "command": "s24_usp_sensitivity.py /mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "Sobas & Marc, Microelectron. Reliab. 150 (2023) 115065: Eqs. 3, 7-10; Table 2 (b = 0.312 degradation, 0.392 improvement); Fig. 6 via S14",
+    "Sobas 2023 thesis: Table 4.1 p. 141 (LUT, Eq. 4.4), Table 4.2 p. 145 (routing, Eqs. 4.5-4.6), Table 3.4 p. 125 (L1 B tau), Eq. 4.12 p. 150, Eqs. 4.26-4.27 p. 164, Fig. 3.27 p. 119 (LUT share 0.39), Table 4.5 p. 162 (sigma), Table 4.4 p. 157 (n), Table 2.1 p. 61 (lowest stress duty 0.1), SP RO = 13 LUTs (sources/txt/sobas2023_thesis.txt:6639)",
+    "Bender, Bernstein, Bensoussan, Microelectron. Reliab. 114 (2020) 113809: Table I, Fig. 2, Fig. 3, Eq. (1), Table II"
+  ],
+  "inputs": {
+    "scripts/s24_usp_sensitivity.py": "8174ddeaadc3a2eaf50ee131fc987a511f1fc2999502def2090d62ff22a68a6b",
+    "scripts/s15_element_model_v2.py": "019bda55dc76a8aa8a354d917b46927ab276ce9112805c653211a5dfe3a57a60",
+    "params/element_model_v2.yaml": "3d9db0653a9ff53e1734a0bc90b456aba05f183919a3baff29c25fa334f9d4c7",
+    "studies/S14_usp_parameters/kappa_fig6_readings.csv": "2f1fbeaf0f3c710fddb57e2d278859ad9af4bd44b02550e64da4f901f3bd2c3c",
+    "params/sobas2023_zynqusp_16nm.yaml": "bfc7437a05e49d209cb029d7e4a90ed663f40aaf89f963f012a7d963ff2bbe43",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261022T120331Z_activity_wl_zu3eg/net_activity.csv": "c5c5f8a58e5a30e82bfb25247078cd9d46db2b3e938a58093f3bba7cb7e35f88",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261022T120331Z_activity_wl_zu3eg/design_paths.csv": "dddf7ea42bdb07f788be9465742479a2ca880276b7624f58ac3ec5a6b206c849",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261022T120331Z_activity_wl_zu3eg/arcs.csv": "ba6e17d0e3e30fa36b3b241301bc427c8e1e1faddaea05c17b3a3d3aa763670d",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261022T120331Z_activity_wl_zu3eg/reports/des_aes.constant_Slow.txt": "5cdc26947ede21fd31bcdc58964240de049d2340b10a99b29d5c82e95e571e50",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261022T120331Z_activity_wl_zu3eg/reports/des_aes.idle_Slow.txt": "1a5b0caa458e794a703b7223a98e2a6e0a15cf12ef1aaedb1202b8119ded5995",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261022T120331Z_activity_wl_zu3eg/reports/des_aes.random_Slow.txt": "7c770d2d2466221fe20fbc47a171f36b6ead326bfe43f199c6b483de37312ff2",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261022T120331Z_activity_wl_zu3eg/reports/des_picorv32.constant_Slow.txt": "fd88d404f3b70c9c4b69955bdab16d1f088fab51c6a62b546eed4613ba563a39",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261022T120331Z_activity_wl_zu3eg/reports/des_picorv32.idle_Slow.txt": "44c77f79c6e410002961f061c637d420dd94a5b0e4fed0caba4a5c87b749d0ea",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261022T120331Z_activity_wl_zu3eg/reports/des_picorv32.random_Slow.txt": "daec5db8d2712482dc58d52180146e89f37039be6c5398dc5201284144f17a5f",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261022T120331Z_activity_wl_zu3eg/reports/des_sha256.constant_Slow.txt": "c80c6e27be38a2e3e4f1296599a18a96edde882a3154fe39ab56ca4608c31764",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261022T120331Z_activity_wl_zu3eg/reports/des_sha256.idle_Slow.txt": "e733c7fb5ec18d648b26702039c7ea24749f98ccb90649db18b7dadb1113b9df",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261022T120331Z_activity_wl_zu3eg/reports/des_sha256.random_Slow.txt": "ab63b88f9ed01e9182ee5ce5db1edb5b92786f49ec4ad0440189a2dc2938f786",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T105903Z_activity_act6_zu3eg/net_activity.csv": "5bbe592f0f572d9d5207979b1f15cd186ea9da1e05e1799b9f06456d1e324cc1",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T105903Z_activity_act6_zu3eg/design_paths.csv": "48f2e257bb3c7259c47935c40b02ca6c1856ee2ac36272116d8fc84211c6ed25",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T105903Z_activity_act6_zu3eg/arcs.csv": "83c7383ff90067e72033ea11c2c021a96e014e7e8918f2aac2eb080369ae69b0",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T105903Z_activity_act6_zu3eg/reports/des_blake2s.constant_Slow.txt": "543fa59654d43b53785a68ebb09bca818fdab595984d3c42ad128ce2db3293fa",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T105903Z_activity_act6_zu3eg/reports/des_blake2s.idle_Slow.txt": "d4f7aa85330e331643064cd0f681cc3d01ea666216bbaeef703ef7664211df27",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T105903Z_activity_act6_zu3eg/reports/des_blake2s.random_Slow.txt": "d55d15ae63c4855a2b9844d1e775f050522a9edf747bfacb4b1832d1c17f96d7",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T105903Z_activity_act6_zu3eg/reports/des_chacha.constant_Slow.txt": "dfd0b607b29f19017b2a66a424df13f7605dadc7dd4a1e84b2337432aeb54cb4",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T105903Z_activity_act6_zu3eg/reports/des_chacha.idle_Slow.txt": "648a3f2e924824b17908011642155f193f65c1d00b732af4e0d4d3e5f74a5484",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T105903Z_activity_act6_zu3eg/reports/des_chacha.random_Slow.txt": "54b522de3e1b508534061f436997f6eb265f267f6f5f86076ba382b86d659b90",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T105903Z_activity_act6_zu3eg/reports/des_sha512.constant_Slow.txt": "218f531deaa0ffacefefbf1cc93363e1a178fdc5d6eee8593ed262c3dada075e",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T105903Z_activity_act6_zu3eg/reports/des_sha512.idle_Slow.txt": "6c976d900c6467fa9526e2120e8ca06d02035d5ce2b76812ea7457e84ab2807f",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T105903Z_activity_act6_zu3eg/reports/des_sha512.random_Slow.txt": "f5638dcc2e0303b65e8ffc03e4154059a38a546c2ad8e623121f145a2481008f",
+    "studies/S15_element_model_v2/margins.csv": "6912018994c5233a6d9e2b694d9c424149ca8a0eb4d3ed5639e357ccd3d4360e"
+  },
+  "outputs": {
+    "studies/S24_usp_sensitivity/kappa_growth.csv": "be30e341daa69eaceeb9978341d3b762766717bc318d5833c5609971d36b63fa",
+    "studies/S24_usp_sensitivity/duty_curves.csv": "f3fa8694797de3e773cd6ac7fe463a314c95a0fb338e6935f3657a20d7979c46",
+    "studies/S24_usp_sensitivity/resource_model_summary.csv": "064f46fa51f2fc29f37e7eb51f868418086802ef92ac0bcb8f07b5762de53207",
+    "studies/S24_usp_sensitivity/margins.csv": "12a75e53f586bb98d3fb6e95c35cf816450d8dfd8dfc3a5748e12cafb66fe980",
+    "studies/S24_usp_sensitivity/check_vs_s15.csv": "30e748daa056cefdc161272bb42c09d12218babcb824dd0f924581b527d50921",
+    "studies/S24_usp_sensitivity/sp_histogram.csv": "6407bbd56e8cbc1b3b3abd5f53c90d5e66584c3a509a5157e919debaa025cd84",
+    "studies/S24_usp_sensitivity/sp_bands.csv": "e9552b02b91e71bd2a70c1e342b721236cb591d83e6978f82089315df9d08e38",
+    "studies/S24_usp_sensitivity/bender2020_ratio.csv": "477203573a07a1c8f22e4eae3617f77f8944899920db7b6560a45c13bc90aa7f",
+    "studies/S24_usp_sensitivity/population_factor.csv": "ca318ef4c7807f9ac1e85b0953b7a1b2feb4063a4b571986701877c30c275f24",
+    "studies/S24_usp_sensitivity/summary.csv": "8c0d4d8a9083a78cca2c9a3e50499c251b5bfe5b273474807b5eb4fa22557c16",
+    "studies/S24_usp_sensitivity/REPORT.md": "130f7886412dfd8c5cb5e861fcc68588fb0af9201dd8e6667370b51556e5b082"
+  }
+}

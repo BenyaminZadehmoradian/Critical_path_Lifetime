@@ -1,0 +1,7 @@
+image,stress,panel,y_gridlines,y_rms_decades,y_px_per_decade,x_gridlines,x_rms_decades,x_px_per_decade
+img-001.png,DC0,55,12,0.001,238.04,27,0.002,138.39
+img-001.png,DC0,90,12,0.001,238.04,27,0.0021,138.24
+img-001.png,DC0,115,12,0.001,237.68,27,0.002,138.39
+img-000.png,DC1,55,21,0.002,150.73,27,0.0021,136.68
+img-000.png,DC1,90,21,0.002,150.73,27,0.0017,136.87
+img-000.png,DC1,115,21,0.0019,150.7,27,0.0021,136.68

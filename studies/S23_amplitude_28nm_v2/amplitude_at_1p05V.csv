@@ -1,0 +1,6 @@
+slope,gamma_per_V,ratio_at_1p1V_anchor,amplitude_factor_1p05V,amplitude_factor_1p00V
+DC0 fit,1.231,1.143,1.143,1.143
+Coutet local 1.0-1.1 V (median),4.91,1.143,0.951,0.791
+statistical n*gamma_stat,3.11,1.143,1.041,0.947
+Bernstein n*gamma_FIT,4.3,1.143,0.98,0.841
+Bernstein gamma_FIT/2,8.6,1.143,0.791,0.547

@@ -18,6 +18,8 @@
 #                                           part overwrote those of the first)
 #                                           K worst setup / hold paths, -path_type full_clock_expanded
 #   reports/clock_util_<label>.txt          report_clock_utilization
+#   path_props.csv                          UG912 TIMING_PATH properties of every reported path, incl.
+#                                           CLOCK_PESSIMISM (incontext-3)
 #   run_info.txt, events.jsonl
 # NOT RUN HERE: written in the cloud copy; the user runs it with Vivado on the local machine.
 
@@ -33,9 +35,9 @@ log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: incontext-2"
+log "script_version: incontext-3"
 log "designs: [expr {$tier eq {full} ? {aes sha256} : {aes}}]"
-ev driver_start script [file tail [info script]] script_version incontext-2 tier $tier parts $parts
+ev driver_start script [file tail [info script]] script_version incontext-3 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -49,39 +51,14 @@ set DESIGNS [expr {$tier eq "full" ? {aes sha256} : {aes}}]
 if {$tier ne "full"} { set parts [lrange $parts 0 0] }
 proc vfiles {dir} { return [lsort [glob -nocomplain -directory $dir *.v]] }
 
-proc place_clock_pin {} {
-    global part
-    # 7-series: IS_CLK_CAPABLE + IS_GENERAL_PURPOSE matches the MRCC/SRCC pins. On UltraScale+ (incontext-1
-    # run 20261027T113555Z, zu3eg) that filter matched nothing, so further filters are tried in order and the
-    # one used is logged; the chosen pin's properties are written to reports/clock_pin_<part>.txt.
-    set pin ""
-    set used ""
-    foreach flt {{IS_CLK_CAPABLE == 1 && IS_GENERAL_PURPOSE == 1} {IS_GLOBAL_CLK == 1 && IS_GENERAL_PURPOSE == 1}
-                 {IS_CLK_CAPABLE == 1 && BANK_TYPE !~ *PS*} {IS_GLOBAL_CLK == 1} {IS_CLK_CAPABLE == 1}} {
-        catch {set pin [lindex [lsort -dictionary [get_package_pins -quiet -filter $flt]] 0]}
-        if {$pin ne ""} { set used $flt; break }
-    }
-    if {$pin ne "" && ![catch {set_property PACKAGE_PIN $pin [get_ports clk]}]} {
-        log "  clock port on clock-capable pin $pin (filter: $used)"
-        catch {write_text "clock_pin_${part}.txt" [report_property -return_string [get_package_pins $pin]]}
-    } else {
-        log "  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE"
-        catch {set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets -quiet -of_objects [get_pins -quiet -hier -filter {REF_PIN_NAME == O && PARENT_CELL =~ *clk_IBUF*}]]}
-    }
-}
-
-proc clock_buffers {} {
-    set n {}
-    foreach t {BUFG BUFGCE BUFGCTRL BUFG_PS BUFGCE_DIV} {
-        set c [llength [get_cells -quiet -hier -filter "REF_NAME == $t"]]
-        if {$c} { lappend n "$t:$c" }
-    }
-    return [join $n " "]
-}
+source [file join $here lib_incontext.tcl]
 
 set sfh [open [file join $out_dir timing_summary.csv] w]
 puts $sfh "design,variant,part,period_ns,wns_ns,whs_ns,clock_buffers"
 close $sfh
+set pfh [open [file join $out_dir path_props.csv] w]
+puts $pfh "design,variant,part,check,path_index,[path_props_header]"
+close $pfh
 
 foreach part $parts {
     if {![part_ok $part]} { log "ERROR part $part not available"; continue }
@@ -111,10 +88,13 @@ foreach part $parts {
                 foreach {kind opt} {setup -setup hold -hold} {
                     set rpt ""
                     set i 0
+                    set pfh [open [file join $out_dir path_props.csv] a]
                     foreach p [get_timing_paths $opt -max_paths $K -nworst 1] {
                         append rpt "#### path $i\n" [report_timing -of_objects $p -path_type full_clock_expanded -return_string] "\n"
+                        puts $pfh "$name,$variant,$part,$kind,$i,[path_props_row $p]"
                         incr i
                     }
+                    close $pfh
                     write_text "clk_${kind}_${label}.txt" $rpt
                     log "  $kind: $i paths reported"
                 }

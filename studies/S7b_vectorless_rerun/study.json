@@ -1,0 +1,67 @@
+{
+  "id": "S7b",
+  "title": "Vectorless against simulated activity, re-analysed from the Vivado reports",
+  "question": "How far is the static probability that Vivado's vectorless propagation assigns to the critical-path nets from the simulated (SAIF) value, and what does it do to the model-v2 end-of-life margin?",
+  "status": "complete",
+  "started_utc": "2026-10-27T21:21:58+00:00",
+  "finished_utc": "2026-10-27T21:22:11+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "c056eb4c6698ff4a2716650eadcb329bbf6dd7bf",
+    "dirty": true
+  },
+  "command": "s7b_vectorless.py 20261025T211312Z_activity_power_a35t 20261025T212007Z_activity_power_zu3eg",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "AMD UG907 v2026.1 (vectorless propagation, report_switching_activity source letters S/P/D)",
+    "Study S7S8 (runs 20261025T211312Z_activity_power_a35t, 20261025T212007Z_activity_power_zu3eg); reviewer R9 of 2026-10-28"
+  ],
+  "inputs": {
+    "scripts/s7b_vectorless.py": "6f08dffa2ca0f16257be5f10869ac6b285978f6bab0308cbea2efb7a716a2f2f",
+    "scripts/s15_element_model_v2.py": "019bda55dc76a8aa8a354d917b46927ab276ce9112805c653211a5dfe3a57a60",
+    "vivado/local_run/analyze_power.py": "894b2e71491e9904d8dcfaeced6b84c4518190cb702b388e495c15795d1976e4",
+    "vivado/local_run/analyze_activity.py": "5fd8f7231a4cdc42583766e0ba799fd31fd1dd80f02092121ab88434b80f0882",
+    "params/element_model_v2.yaml": "3d9db0653a9ff53e1734a0bc90b456aba05f183919a3baff29c25fa334f9d4c7",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/net_activity.csv": "c1458f632f02b9e5d2fcfc62a81c2726440451b2822b3a6a78a32356246a9385",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/design_paths.csv": "777f8c7f815ec0d168b32497d36e2ea52fab0549d4b783b5250c6327e9a3d70b",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/arcs.csv": "40962f8a28d4a24e18089a38fc998506ec0880c722419da81858335e54a97b28",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/reports/swact_aes.random_saif.txt": "2286b203c8e3251eb75370155f5424e3ea17f8aad1098028510dd642af07593c",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/reports/swact_aes.random_vectorless.txt": "a7fd9c6cc8aa9a876838a97c5d1a714f340e8abf7c80b50905ffe1a00e71d35f",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/reports/swact_picorv32.random_saif.txt": "48b4b8e16ba3be8252587f1b29a9cb2b7e925dbdf744a7fac2dfdd311d0ebd98",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/reports/swact_picorv32.random_vectorless.txt": "3f2ed8ddd664a25f60e45077ff84e9d7273accc628d5f0ec96d6878a34ce12f6",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/reports/swact_sha256.random_saif.txt": "d6ddabfb63e1543c73be07304ff44df33d1138cde9dbec6b86c6c391074bb1f1",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/reports/swact_sha256.random_vectorless.txt": "7b2f99eced4c53d0f6068058539c52dfb616b32cd746756c7f33d9423d1ec077",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/reports/des_aes.random_Slow.txt": "935ea19c7b3b27ded270a1a5f6309fbffafd119914b6db25c995a1dfce21b24b",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/reports/des_picorv32.random_Slow.txt": "a7700ec6e3e53208b72f4e7164c3a8685fd72e88b0dae4e428ca5c1c1da245c4",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/reports/des_sha256.random_Slow.txt": "6ad21de7ce38bd4fb0fac739e285f6fe9535f98556b95e42b485a2e4ef411dca",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/sim_aes.random/activity.saif": "ef88642176c4357ea06414c09ebe9a7369cd2b182aefed24096780c162645e4e",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/sim_picorv32.random/activity.saif": "8f6c0828dd4003a64ba57114a1da362e336949a849568968fde728a6161804a5",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/sim_sha256.random/activity.saif": "a189e27aa7813028853c595c580eec4b168ac8f99955a90b8c5b2d5dadd343bd",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T211312Z_activity_power_a35t/MANIFEST.json": "a293009268d402583231f435727deb9abaa76639d011ed52759982c8cc7c17b3",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/net_activity.csv": "b15c59c1a8b06de9998fd6944d5101a7e8d81e14bef8cc54b6d0a8e0105abb22",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/design_paths.csv": "7dda0f47e34c4394175ef360086a892fa943eeb788c6021bd85da711d3a4124f",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/arcs.csv": "ac7d9f9e3c5ae1da761dcaf3c1c241b4efede5ab528f55bc8891129d093c20d4",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/reports/swact_aes.random_saif.txt": "61fa08f75ef244b0472143885444ee9d3fd7919f1970f7e6617e077ec6ca159b",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/reports/swact_aes.random_vectorless.txt": "43447964318092a8c51c8de213a31516dd2820d362e1dc5056c9cf2f5a3a8d2b",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/reports/swact_picorv32.random_saif.txt": "978c1f2ccdc3695310f67a75a1364354b663d9ff15e60ead78a7b67095b97189",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/reports/swact_picorv32.random_vectorless.txt": "ae9e0dadc3a225e7a481bf6ed06990d3e067939fe143c67d66c8eb8921dde3e9",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/reports/swact_sha256.random_saif.txt": "28228c6f01d7198de7f3e48f817c3928d1d7ad254943b9974c7d78ad1ae7b7ce",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/reports/swact_sha256.random_vectorless.txt": "2b714174740f1e7a179cd72708eead8a500492d0cd87e05342beeea6a22d79f2",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/reports/des_aes.random_Slow.txt": "41a352526f873c26f2235aa864c908bf9b810ab53bc0649a47f24bdd1b848e5c",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/reports/des_picorv32.random_Slow.txt": "786a48cbfdd3de0f8a61efc809a0ded5a5480b6a2d6aa8c44a21584f5b525a54",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/reports/des_sha256.random_Slow.txt": "9f6e3d790391221bae0143210ac4508c1cf115fc925f328e8b3a40e442c5b172",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/sim_aes.random/activity.saif": "8305f7fc84c8a4dbd97724355a98f00cefefe6b634a6720665837b6509261d08",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/sim_picorv32.random/activity.saif": "597221eef60c1deeb917dfd568c5179928c2c640c1ca1355fc13778e2112935c",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/sim_sha256.random/activity.saif": "79bf4331969c7e295514f4f2e978bc1c7fdc0516b0babeafca887e819abdd53f",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T212007Z_activity_power_zu3eg/MANIFEST.json": "cf770efe4854edf0338c230b85d142d046c391df590b9be28a894c13b52b9b67"
+  },
+  "outputs": {
+    "studies/S7b_vectorless_rerun/sp_comparison.csv": "e718ecf1d649b2cbda1f2e2fea3e4c0fe60918e20cc4aa6f822a3f18b2d3eec0",
+    "studies/S7b_vectorless_rerun/margins.csv": "fae7b031b66be75394b04e520e263656d084b0c22b1aab8a5231f80832453795",
+    "studies/S7b_vectorless_rerun/REPORT.md": "d621cc86c5045feb72948f4952957562b9e217629dddfd10e9aa520276e5141b"
+  }
+}

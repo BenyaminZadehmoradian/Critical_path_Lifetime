@@ -1,0 +1,11 @@
+source,panel_Tj_C,t_h,drift_1p0V_pct,drift_1p1V_pct,gamma_per_V,note
+"Coutet Fig. 118 DC0, 1.0 vs 1.1 V data",90,1000,0.5402,0.926,5.39,label voltages 0.1 V apart; data medians; NOT USED: IQR ratio > 2.0 (bimodal or noise-dominated cloud)
+"Coutet Fig. 118 DC0, 1.0 vs 1.1 V data",90,3000,0.5872,0.366,-4.73,label voltages 0.1 V apart; data medians; NOT USED: IQR ratio > 2.0 (bimodal or noise-dominated cloud)
+"Coutet Fig. 118 DC0, 1.0 vs 1.1 V data",90,8000,0.8748,0.6765,-2.57,label voltages 0.1 V apart; data medians; NOT USED: IQR ratio > 2.0 (bimodal or noise-dominated cloud)
+"Coutet Fig. 118 DC0, 1.0 vs 1.1 V data",115,1000,0.5973,0.9793,4.94,label voltages 0.1 V apart; data medians
+"Coutet Fig. 118 DC0, 1.0 vs 1.1 V data",115,3000,0.738,1.2018,4.88,label voltages 0.1 V apart; data medians
+Coutet DC0 fit (Table 27),,,,,1.231,model of the paper
+Coutet DC1 fit (Table 26),,,,,4.804,
+"Coutet statistical fit, n x gamma_stat (Eq. 111, Table 29)",,,,,3.11,gamma_stat 11.88 /V from DC1 ROs to 10 % (thesis Table 29); n of DC0
+"Bernstein 2017 BTI 28 nm, gamma_FIT 17.2 /V x n = 1/4 (stated BTI decay)",,,,,4.3,FIT ~ a^(1/n) for a power law a t^n reaching a fixed criterion
+"Bernstein 2017, gamma_FIT / 2 (authors' sqrt(t) FIT convention, Eqs. 4-7)",,,,,8.6,"authors' FIT convention, inconsistent with their stated t^(1/4)"

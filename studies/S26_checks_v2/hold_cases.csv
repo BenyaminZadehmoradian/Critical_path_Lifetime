@@ -1,0 +1,9 @@
+run,design,variant,part,D_best_edge,fresh_worst_hold_ns,aged_no_data_ageing_ns,aged_best_edge_ns,aged_s21_bound_ns
+20261027T133615Z_incontext,aes,bufg,xc7a35tcpg236-1,0.2963,0.058,0.05205,0.05564,0.07133
+20261027T133615Z_incontext,aes,bufgce,xc7a35tcpg236-1,0.2963,0.048,0.04206,0.04579,0.06212
+20261027T133615Z_incontext,sha256,bufg,xc7a35tcpg236-1,0.2963,0.035,0.02896,0.03239,0.04737
+20261027T133615Z_incontext,sha256,bufgce,xc7a35tcpg236-1,0.2963,0.048,0.04183,0.04556,0.06187
+20261027T113555Z_incontext,aes,bufg,xczu3eg-sbva484-1-i,-1.2461,0.025,0.025,0.02183,0.03175
+20261027T113555Z_incontext,aes,bufgce,xczu3eg-sbva484-1-i,-1.2461,0.041,0.041,0.03893,0.04543
+20261027T113555Z_incontext,sha256,bufg,xczu3eg-sbva484-1-i,-1.2461,0.033,0.033,0.03098,0.03731
+20261027T113555Z_incontext,sha256,bufgce,xczu3eg-sbva484-1-i,-1.2461,0.031,0.031,0.02795,0.03692

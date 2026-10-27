@@ -1,0 +1,13 @@
+run,design,path_nets_matched,SP=0,0<SP<=0.02,0.02<SP<=0.05,0.05<SP<=0.10,0.10<SP<0.90,0.90<=SP<0.95,0.95<=SP<0.98,0.98<=SP<1,SP=1
+wl_zu3eg,aes.idle,124,105,0,0,0,0,0,0,2,17
+wl_zu3eg,aes.random,124,0,2,5,17,100,0,0,0,0
+wl_zu3eg,picorv32.idle,96,61,15,0,0,8,0,0,3,9
+wl_zu3eg,picorv32.random,96,17,8,18,7,42,3,0,0,1
+wl_zu3eg,sha256.idle,202,170,0,0,0,0,0,0,0,32
+wl_zu3eg,sha256.random,202,0,2,0,0,200,0,0,0,0
+act6_zu3eg,blake2s.idle,326,325,0,0,0,0,0,0,0,1
+act6_zu3eg,blake2s.random,326,0,0,0,0,326,0,0,0,0
+act6_zu3eg,chacha.idle,299,219,0,0,0,0,0,0,0,80
+act6_zu3eg,chacha.random,299,0,0,0,0,299,0,0,0,0
+act6_zu3eg,sha512.idle,253,216,0,0,0,0,0,0,0,37
+act6_zu3eg,sha512.random,253,0,0,0,0,253,0,0,0,0

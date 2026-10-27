@@ -1,0 +1,13 @@
+run,design,vivado_mode,path_nets_saif,matched,median_abs_diff,quasi_static_share_vivado,quasi_static_share_saif,vivado_sources
+20261025T211312Z_activity_power_a35t,aes.random,vectorless,121,121,0.0547,0.4711,0.0826,P:121
+20261025T211312Z_activity_power_a35t,aes.random,saif,121,121,0.0,0.0826,0.0826,P:19 S:102
+20261025T211312Z_activity_power_a35t,picorv32.random,vectorless,98,98,0.1058,0.398,0.1224,P:98
+20261025T211312Z_activity_power_a35t,picorv32.random,saif,98,98,0.0003,0.1224,0.1224,P:50 S:48
+20261025T211312Z_activity_power_a35t,sha256.random,vectorless,220,220,0.0336,0.1455,0.0045,P:220
+20261025T211312Z_activity_power_a35t,sha256.random,saif,220,220,0.0023,0.0045,0.0045,P:129 S:91
+20261025T212007Z_activity_power_zu3eg,aes.random,vectorless,124,124,0.1738,0.9919,0.0565,P:124
+20261025T212007Z_activity_power_zu3eg,aes.random,saif,124,124,0.0,0.0645,0.0565,P:34 S:90
+20261025T212007Z_activity_power_zu3eg,picorv32.random,vectorless,96,96,0.0967,0.2396,0.4583,P:97
+20261025T212007Z_activity_power_zu3eg,picorv32.random,saif,96,96,0.0,0.4375,0.4583,P:37 S:60
+20261025T212007Z_activity_power_zu3eg,sha256.random,vectorless,202,202,0.4858,1.0,0.0099,P:202
+20261025T212007Z_activity_power_zu3eg,sha256.random,saif,202,202,0.0004,0.0099,0.0099,P:107 S:95

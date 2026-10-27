@@ -1,0 +1,10 @@
+quantity,value
+"RO mean static (tables, %)",1.3003
+LUT worst static (%),5.8173
+routing worst static (%),3.9342
+RO kappa (tables),3.59
+routing / LUT worst static (r_deg),0.676
+scale to g (S14),0.8837
+model D(0),2.6584
+model D(0.5),0.7621
+resource RO D(0.5),1.2323

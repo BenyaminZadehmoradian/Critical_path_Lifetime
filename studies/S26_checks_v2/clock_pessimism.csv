@@ -1,0 +1,17 @@
+run,design,variant,part,check,paths,max_clock_pessimism_ns,max_cpr_not_matched_ns,a_clk_max,error_bound_whole_cpr_ps,error_bound_unmatched_ps
+20261027T133615Z_incontext,aes,bufg,xc7a35tcpg236-1,setup,100,0.351,0.095,0.038655,13.568,3.672
+20261027T133615Z_incontext,aes,bufg,xc7a35tcpg236-1,hold,100,0.524,0.269,0.038655,20.255,10.398
+20261027T133615Z_incontext,aes,bufgce,xc7a35tcpg236-1,setup,100,0.35,0.094,0.038626,13.519,3.631
+20261027T133615Z_incontext,aes,bufgce,xc7a35tcpg236-1,hold,100,0.525,0.258,0.038626,20.279,9.966
+20261027T133615Z_incontext,sha256,bufg,xc7a35tcpg236-1,setup,100,0.349,0.08,0.03967,13.845,3.174
+20261027T133615Z_incontext,sha256,bufg,xc7a35tcpg236-1,hold,100,0.513,0.257,0.03967,20.351,10.195
+20261027T133615Z_incontext,sha256,bufgce,xc7a35tcpg236-1,setup,100,0.35,0.08,0.040114,14.04,3.209
+20261027T133615Z_incontext,sha256,bufgce,xc7a35tcpg236-1,hold,100,0.524,0.257,0.040114,21.02,10.309
+20261027T113555Z_incontext,aes,bufg,xczu3eg-sbva484-1-i,setup,100,0.515,0.194,0.012399,6.386,2.405
+20261027T113555Z_incontext,aes,bufg,xczu3eg-sbva484-1-i,hold,100,0.455,0.129,0.012399,5.642,1.599
+20261027T113555Z_incontext,aes,bufgce,xczu3eg-sbva484-1-i,setup,100,0.545,0.222,0.012399,6.757,2.753
+20261027T113555Z_incontext,aes,bufgce,xczu3eg-sbva484-1-i,hold,100,0.441,0.141,0.012399,5.468,1.748
+20261027T113555Z_incontext,sha256,bufg,xczu3eg-sbva484-1-i,setup,100,0.407,0.084,0.012399,5.046,1.042
+20261027T113555Z_incontext,sha256,bufg,xczu3eg-sbva484-1-i,hold,100,0.343,0.044,0.012399,4.253,0.546
+20261027T113555Z_incontext,sha256,bufgce,xczu3eg-sbva484-1-i,setup,100,0.409,0.02,0.012399,5.071,0.248
+20261027T113555Z_incontext,sha256,bufgce,xczu3eg-sbva484-1-i,hold,100,0.344,0.044,0.012399,4.265,0.546
