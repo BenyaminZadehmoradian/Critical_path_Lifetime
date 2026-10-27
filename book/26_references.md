@@ -54,7 +54,7 @@
 - **L. Lanzieri و همکاران**, "Studying the Degradation of Propagation Delay on FPGAs at the European XFEL", arXiv:2407.06643, 2024؛ و "Switching Frequency as FPGA Monitor…", arXiv:2412.15720, 2024 — داده‌ی میدانی ۲۹۸ تراشه‌ی Virtex-6 (فصل ۲۰).
 - **L. Lanzieri و همکاران**, داده‌ی خام XFEL، figshare، DOI: 10.6084/m9.figshare.29950100.v1 و 10.6084/m9.figshare.29949176.v1 — بازتولید −۰٫۰۴۹۶٪ تا رقم چهارم (فصل ۲۰).
 - **L. Lanzieri و همکاران**, "A Review of Techniques for Ageing Detection and Monitoring on Embedded Systems", *ACM Computing Surveys*, 2024. DOI: 10.1145/3695247.
-- **R. Hesselbarth, F. Wilde, C. Gu, N. Hanley**, "Large Scale RO PUF Analysis over Slice Type, Evaluation Time and Temperature on 28nm Xilinx FPGAs", *HOST*, 2018. DOI: 10.1109/HST.2018.8383894؛ داده: github.com/Fraunhofer-AISEC/fpga-ro-data (commit f7ce26a) و بایگانی کامل S3 — پراکندگی ۲۱۷ تراشه‌ی XC7A35T و کف تکرارپذیری بین دو کارزار (فصل‌های ۲۰ و ۲۱).
+- **R. Hesselbarth, F. Wilde, C. Gu, N. Hanley**, "Large Scale RO PUF Analysis over Slice Type, Evaluation Time and Temperature on 28nm Xilinx FPGAs", *HOST*, 2018. DOI: 10.1109/HST.2018.8383900؛ داده: github.com/Fraunhofer-AISEC/fpga-ro-data (commit f7ce26a) و بایگانی کامل S3 — پراکندگی ۲۱۷ تراشه‌ی XC7A35T و کف تکرارپذیری بین دو کارزار (فصل‌های ۲۰ و ۲۱).
 - **Herkle, Mandry, Becker, Ortmanns**, "In-depth Analysis and Enhancements of RO-PUFs with a Partial Reconfiguration Framework on Xilinx Zynq-7000 SoC FPGAs", *HOST*, 2019؛ داده: OPARU، DOI: 10.18725/OPARU-14107 (CC BY 4.0)؛ کد: github.com/IFM-Ulm/ro-pr-fw (commit b091f03) — ۱۹ برد Zybo × ۳۸۰۰ نوسان‌ساز و الگوی ثابت ستون‌ها (فصل‌های ۲۰ و ۲۲).
 - **A. Maiti و همکاران**, HOST 2010؛ داده: github.com/patrickschaumont/ropuf_host2010 — پراکندگی ۹۰ نانومتری برای مقایسه (فصل ۲۰).
 
