@@ -44,7 +44,7 @@ manual) and the project's own procs are listed but not checked.
 | mixed, mitigation, seed and length tiers (activity-12) | testbench generics with `xelab -generic_top ACTIVE_PERCENT= KEEPALIVE_N= SEED= MIX_NS=`; simulated time with xsim `run` | UG900 |
 | power and junction temperature (tier power, S7/S8) | `read_saif -strip_path <tb>/dut`, `set_operating_conditions -ambient_temp`, `report_power -file`, `report_switching_activity -static_probability -signal_rate -file`; vectorless run without read_saif | UG907 Power Analysis and Optimization (vectorless analysis, junction temperature); UG835 |
 | clock tree and hold (tier clock, S10) | `HD.CLK_SRC` on the clock port (clock delay/skew estimate from a BUFGCTRL/BUFGCE site; the clock net stays 'unset', i.e. not routed, out of context), `config_timing_corners -delay_type min_max`, `get_timing_paths -setup/-hold`, `report_timing -path_type full_clock_expanded` | UG905 Hierarchical Design (HD.CLK_SRC); UG906; UG835 |
-| part patterns (S9) | `get_parts <pattern>` lists every installed speed grade / VCCINT option (-2LV 0.72 V, -2L 0.85 V per DS923) | UG835; DS923 |
+| part patterns (S9) | `get_parts <pattern>` lists every installed speed grade / VCCINT option (Zynq UltraScale+: -2LE and -1LI devices run at VCCINT 0.85 V or 0.72 V, DS925 v1.30 p. 1; Vivado lists them as -2L/-1L and -2LV/-1LV) | UG835; DS925 (DS923 states the same for Virtex UltraScale+) |
 | activity read-back | Vivado has no `STATIC_PROBABILITY` net property to read back (found in the run-6 smoke test). `analyze_activity.py` parses the SAIF text that xsim writes (T0/T1/TC counts per net and DURATION) | UG900 |
 
 ## 2. Numbers of the ageing model (published sources, not Vivado)

@@ -1,0 +1,13 @@
+# HAL re-stamps the cover page of a thesis on every download, so the byte hash of the PDF changes while
+# the thesis itself does not. Accepted: any listed byte hash, or the SHA-256 of the text of pages 2..end
+# (pdftotext -f 2). Checked 2026-10-27: the copies downloaded on 2026-09 and 2026-10 have the same page
+# count, the same ModDate and identical text from page 2 on.
+# kind  sha256  file
+bytes  ef091cc98c42232a1ef1a5d05b84244cd7f939727ffb1468b2f8f535cdc8a471  coutet2020_thesis.pdf
+bytes  bec29170324843fc7b57672cd0db6af5e239a553e501203b075de9ff7649494e  naouss2016_thesis.pdf
+bytes  6760f54ce83603e8fbcf45cad2903ce28dbb2c56e79815d4a15cddc89fcbd4c7  naouss2016_thesis.pdf
+bytes  1be9668f2f7484df618ddeb1c20437dac3ce7bdad49189964c4c4e8c42a836fc  sobas2023_thesis.pdf
+bytes  f289ae79d9fff45a912693e4df6de76f34c4b9df6debc1730ed14581cd59aced  sobas2023_thesis.pdf
+text  6d7eb5e7dd237cf26a44e034c61af53448cc3b178b00ac9e586dfa1eb66e1dec  coutet2020_thesis.pdf
+text  131469657ad5af81bd04536ab4fdf23761bb5130af55b3a5cb528fccf1c77e8e  naouss2016_thesis.pdf
+text  e54404fc1afd906d1cecf4f958a34edb72d2977ee991dd50e8ee1d1177787bb6  sobas2023_thesis.pdf

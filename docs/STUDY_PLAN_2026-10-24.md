@@ -122,7 +122,7 @@ margin drops from 4.81 % to 3.33 % if carry elements did not age at all.
 ## S9 Voltage dependence of Vivado's delay model
 * Question: the Ulm factor 1.95 (C8) is the slow-corner headroom; its split into process, voltage
   and temperature is not published. Vivado has delay models at two VCCINT for UltraScale+
-  L devices: -2LE at 0.85 V and -2LV at 0.72 V (DS923/DS925 speed-grade footnote).
+  L devices: -2LE and -1LI run at VCCINT 0.85 V or 0.72 V (DS925 v1.30 p. 1 for Zynq UltraScale+; DS923 v1.20 p. 1 for Virtex UltraScale+).
 * Method: same design and constraints on xczu3eg -2LE and -2LV (and -1L 7-series if installed),
   per-arc and per-net delays, path delays.
 * Output: Vivado's own delay change per volt; one documented component of the corner headroom.

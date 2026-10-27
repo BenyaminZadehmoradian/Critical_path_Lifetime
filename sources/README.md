@@ -1,7 +1,7 @@
 # Primary sources
 
 The PDFs are not committed (copyright). Run `scripts/fetch_sources.sh` to download
-them into this folder, then check the hashes with `sha256sum -c sources/SHA256SUMS`.
+them into this folder, then check them with `bash sources/verify_theses.sh` (HAL re-stamps the cover page, see THESIS_HASHES).
 
 | File | Source | URL |
 |---|---|---|
