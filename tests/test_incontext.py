@@ -50,7 +50,7 @@ def test_incontext_driver_and_analysis(tmp_path):
     assert r.returncode == 0, r.stderr[-2000:]
     rows = (out / "timing_summary.csv").read_text().strip().splitlines()
     assert len(rows) == 1 + 4                                    # aes, sha256 x bufg, bufgce
-    assert (out / "reports" / "clk_hold_aes.bufgce.txt").exists()
+    assert (out / "reports" / "clk_hold_aes.bufgce.xc7a35tcpg236-1.txt").exists()
     assert (out / "run_info.txt").read_text().rstrip().endswith("done")
     import s21_incontext_clock as S
     res = S.analyse(out)
@@ -58,3 +58,15 @@ def test_incontext_driver_and_analysis(tmp_path):
     hold = [x for x in res if x[5] == "hold"][0]
     assert hold[7] == pytest.approx(0.058)                       # fresh worst hold slack of the sample
     assert hold[8] > hold[7]                                     # hold: data ageing adds slack (skew change small)
+
+
+def test_legacy_report_names_checked_by_device(tmp_path):
+    """incontext-1 runs: reports without the part in the name are used only for the part in their header."""
+    import s21_incontext_clock as S
+    rep = tmp_path / "reports"
+    rep.mkdir()
+    (rep / "clk_hold_aes.bufg.txt").write_text("| Design            : ic_aes\n| Device            : xczu3eg-sbva484\n")
+    a = {"design": "aes", "variant": "bufg", "part": "xc7a35tcpg236-1"}
+    z = {"design": "aes", "variant": "bufg", "part": "xczu3eg-sbva484-1-i"}
+    assert S.report_for(tmp_path, "hold", a) is None
+    assert S.report_for(tmp_path, "hold", z) == rep / "clk_hold_aes.bufg.txt"

@@ -13,7 +13,9 @@
 #   tier quick: aes, both variants, first part; full: aes and sha256, both variants, every part.
 # Outputs (out_dir):
 #   timing_summary.csv                      design,variant,part,period_ns,wns_ns,whs_ns,clock_buffers
-#   reports/clk_setup_<label>.txt, reports/clk_hold_<label>.txt
+#   reports/clk_setup_<label>.txt, reports/clk_hold_<label>.txt   label = <design>.<variant>.<part>
+#                                           (incontext-1 used <design>.<variant>: the reports of the second
+#                                           part overwrote those of the first)
 #                                           K worst setup / hold paths, -path_type full_clock_expanded
 #   reports/clock_util_<label>.txt          report_clock_utilization
 #   run_info.txt, events.jsonl
@@ -31,9 +33,9 @@ log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: incontext-1"
+log "script_version: incontext-2"
 log "designs: [expr {$tier eq {full} ? {aes sha256} : {aes}}]"
-ev driver_start script [file tail [info script]] script_version incontext-1 tier $tier parts $parts
+ev driver_start script [file tail [info script]] script_version incontext-2 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -48,11 +50,20 @@ if {$tier ne "full"} { set parts [lrange $parts 0 0] }
 proc vfiles {dir} { return [lsort [glob -nocomplain -directory $dir *.v]] }
 
 proc place_clock_pin {} {
+    global part
+    # 7-series: IS_CLK_CAPABLE + IS_GENERAL_PURPOSE matches the MRCC/SRCC pins. On UltraScale+ (incontext-1
+    # run 20261027T113555Z, zu3eg) that filter matched nothing, so further filters are tried in order and the
+    # one used is logged; the chosen pin's properties are written to reports/clock_pin_<part>.txt.
     set pin ""
-    catch {set pin [lindex [lsort -dictionary [get_package_pins -quiet -filter {IS_CLK_CAPABLE == 1 && IS_GENERAL_PURPOSE == 1}]] 0]}
-    if {$pin ne ""} {
-        set_property PACKAGE_PIN $pin [get_ports clk]
-        log "  clock port on clock-capable pin $pin"
+    set used ""
+    foreach flt {{IS_CLK_CAPABLE == 1 && IS_GENERAL_PURPOSE == 1} {IS_GLOBAL_CLK == 1 && IS_GENERAL_PURPOSE == 1}
+                 {IS_CLK_CAPABLE == 1 && BANK_TYPE !~ *PS*} {IS_GLOBAL_CLK == 1} {IS_CLK_CAPABLE == 1}} {
+        catch {set pin [lindex [lsort -dictionary [get_package_pins -quiet -filter $flt]] 0]}
+        if {$pin ne ""} { set used $flt; break }
+    }
+    if {$pin ne "" && ![catch {set_property PACKAGE_PIN $pin [get_ports clk]}]} {
+        log "  clock port on clock-capable pin $pin (filter: $used)"
+        catch {write_text "clock_pin_${part}.txt" [report_property -return_string [get_package_pins $pin]]}
     } else {
         log "  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE"
         catch {set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets -quiet -of_objects [get_pins -quiet -hier -filter {REF_PIN_NAME == O && PARENT_CELL =~ *clk_IBUF*}]]}
@@ -76,7 +87,7 @@ foreach part $parts {
     if {![part_ok $part]} { log "ERROR part $part not available"; continue }
     foreach name $DESIGNS {
         foreach {variant gated} {bufg 0 bufgce 1} {
-            set label "${name}.${variant}"
+            set label "${name}.${variant}.${part}"
             log "design $label part $part"
             ev unit_start unit $label design $name part $part variant $variant
             set t0 [clock seconds]

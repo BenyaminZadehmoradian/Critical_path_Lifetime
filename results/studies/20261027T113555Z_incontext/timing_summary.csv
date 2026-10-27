@@ -1,0 +1,9 @@
+design,variant,part,period_ns,wns_ns,whs_ns,clock_buffers
+aes,bufg,xc7a35tcpg236-1,9.886,0.045,0.058,BUFG:1
+aes,bufgce,xc7a35tcpg236-1,9.832,0.144,0.048,BUFGCTRL:1
+sha256,bufg,xc7a35tcpg236-1,11.999,-0.385,0.035,BUFG:1
+sha256,bufgce,xc7a35tcpg236-1,13.059,0.423,0.048,BUFGCTRL:1
+aes,bufg,xczu3eg-sbva484-1-i,6.518,1.461,0.025,BUFGCTRL:1
+aes,bufgce,xczu3eg-sbva484-1-i,6.085,1.301,0.041,BUFGCTRL:1
+sha256,bufg,xczu3eg-sbva484-1-i,6.182,0.653,0.033,BUFGCTRL:1
+sha256,bufgce,xczu3eg-sbva484-1-i,6.687,0.904,0.031,BUFGCTRL:1

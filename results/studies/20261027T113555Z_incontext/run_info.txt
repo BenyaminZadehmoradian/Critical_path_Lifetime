@@ -1,0 +1,62 @@
+vivado_version: 2025.2.1
+tier: full
+parts: xc7a35tcpg236-1 xczu3eg-sbva484-1-i
+script_version: incontext-1
+designs: aes sha256
+design aes.bufg part xc7a35tcpg236-1
+  clock port on clock-capable pin A16
+  pass 1: period 10.0 ns, WNS 0.114 ns
+  clock port on clock-capable pin A16
+  pass 2: period 9.886 ns, WNS 0.045 ns
+  setup: 100 paths reported
+  hold: 100 paths reported
+design aes.bufgce part xc7a35tcpg236-1
+  clock port on clock-capable pin A16
+  pass 1: period 10.0 ns, WNS 0.168 ns
+  clock port on clock-capable pin A16
+  pass 2: period 9.832 ns, WNS 0.144 ns
+  setup: 100 paths reported
+  hold: 100 paths reported
+design sha256.bufg part xc7a35tcpg236-1
+  clock port on clock-capable pin A16
+  pass 1: period 10.0 ns, WNS -1.999 ns
+  clock port on clock-capable pin A16
+  pass 2: period 11.999 ns, WNS -0.385 ns
+  setup: 100 paths reported
+  hold: 100 paths reported
+design sha256.bufgce part xc7a35tcpg236-1
+  clock port on clock-capable pin A16
+  pass 1: period 10.0 ns, WNS -3.059 ns
+  clock port on clock-capable pin A16
+  pass 2: period 13.059 ns, WNS 0.423 ns
+  setup: 100 paths reported
+  hold: 100 paths reported
+design aes.bufg part xczu3eg-sbva484-1-i
+  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+  pass 1: period 10.0 ns, WNS 3.482 ns
+  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+  pass 2: period 6.518 ns, WNS 1.461 ns
+  setup: 100 paths reported
+  hold: 100 paths reported
+design aes.bufgce part xczu3eg-sbva484-1-i
+  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+  pass 1: period 10.0 ns, WNS 3.915 ns
+  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+  pass 2: period 6.085 ns, WNS 1.301 ns
+  setup: 100 paths reported
+  hold: 100 paths reported
+design sha256.bufg part xczu3eg-sbva484-1-i
+  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+  pass 1: period 10.0 ns, WNS 3.818 ns
+  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+  pass 2: period 6.182 ns, WNS 0.653 ns
+  setup: 100 paths reported
+  hold: 100 paths reported
+design sha256.bufgce part xczu3eg-sbva484-1-i
+  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+  pass 1: period 10.0 ns, WNS 3.313 ns
+  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+  pass 2: period 6.687 ns, WNS 0.904 ns
+  setup: 100 paths reported
+  hold: 100 paths reported
+done

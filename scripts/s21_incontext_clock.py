@@ -3,7 +3,9 @@
     python3 scripts/s21_incontext_clock.py <run directory of start_run.py incontext>
 
 Input: the outputs of vivado/local_run/run_incontext.tcl (timing_summary.csv, reports/clk_setup_<label>.txt,
-reports/clk_hold_<label>.txt; labels <design>.bufg and <design>.bufgce). Each full_clock_expanded report is
+reports/clk_hold_<label>.txt; label <design>.<variant>.<part>, variant bufg or bufgce). Runs of driver
+version incontext-1 named the reports <design>.<variant> only, so the second part overwrote the first; for
+those, a report is used only if its 'Device' header line matches the part of the summary row. Each full_clock_expanded report is
 split into source clock path (A), data path (B) and destination clock path (C) (analyze_clock.segments);
 elements present in both clock paths (the common clock path) are removed from both, as Vivado's clock
 pessimism removal does. Ageing per element with model v2 (S15): data elements at the largest duty and
@@ -34,6 +36,23 @@ def ageing(els, fam, cfg, sp, rt):
     return M.ageing_v2(els, sp, rt, {}, fam, dfun, ffun, g, f_ro, r)[0] if els else 0.0
 
 
+DEVICE = re.compile(r"^\|?\s*Device\s*:\s*(\S+)", re.M)
+
+
+def report_for(run: Path, kind: str, s: dict):
+    """Report file of one summary row, or None (missing, or a legacy name holding another part's report)."""
+    new = run / "reports" / f"clk_{kind}_{s['design']}.{s['variant']}.{s['part']}.txt"
+    if new.exists():
+        return new
+    old = run / "reports" / f"clk_{kind}_{s['design']}.{s['variant']}.txt"
+    if not old.exists():
+        return None
+    m = DEVICE.search(old.read_text(errors="replace")[:4000])
+    dev = m.group(1).lower() if m else ""
+    part = s["part"].lower()
+    return old if dev and (part.startswith(dev) or dev.split("-")[0] in part) else None
+
+
 def analyse(run: Path):
     x28, y28 = M.duty28(M.P["f28"]["duty_table"]["condition"])
     x16, y16, _ = M.duty16()
@@ -48,12 +67,11 @@ def analyse(run: Path):
     }
     rows = []
     for s in csv.DictReader(open(run / "timing_summary.csv")):
-        label = f"{s['design']}.{s['variant']}"
         fam = AG.family(s["part"])
         fclk_mt = 2.0 * 1000.0 / float(s["period_ns"])        # clock toggle rate in Mt/s
         for kind in ("setup", "hold"):
-            f = run / "reports" / f"clk_{kind}_{label}.txt"
-            if not f.exists():
+            f = report_for(run, kind, s)
+            if f is None:
                 continue
             res = []
             for idx, txt in R.split_reports(f.read_text()):
@@ -113,6 +131,13 @@ def main(argv=None) -> int:
     hold = [r for r in rows if r[5] == "hold"]
     neg = [r for r in hold if r[8] < 0 or r[10] < 0]
     routed = [r for r in rows if r[14] > 0]
+    summ = list(csv.DictReader(open(run / "timing_summary.csv")))
+    done = {(r[0], r[1], r[2]) for r in rows}
+    missing = [f"{x['design']}.{x['variant']} ({x['part']})" for x in summ if (x["design"], x["variant"], x["part"]) not in done]
+    setup = [r for r in rows if r[5] == "setup"]
+    ratio = max((abs(r[9]) / (r[7] - r[8]) for r in setup if r[7] > r[8]), default=float("nan"))
+    log = (run / "run_log.tsv").read_text(errors="replace") if (run / "run_log.tsv").exists() else ""
+    nodedic = log.count("no clock-capable pin found")
     rep = f"""
 ## Method
 See the module docstring. Run directory: `{run.name}`. Clock elements at duty 0.5 and stress frequency
@@ -125,13 +150,17 @@ See the module docstring. Run directory: `{run.name}`. Clock elements at duty 0.
 1. Clock buffers appear in the reported clock paths of {len(routed)} of {len(rows)} report sets (the clock tree is
    routed in context, unlike S10).
 2. Hold: {len(neg)} of {len(hold)} hold report sets have a negative aged hold slack (v2 or v1).
-3. The skew change (dC - dA) on the aged worst paths is listed per set; its size relative to the data-path
-   ageing decides whether clock-tree ageing matters for the margin.
+3. Setup: the largest skew change |dC - dA| (v2) is {ratio:.1%} of the loss of worst setup slack (fresh worst minus aged worst).
+   The clock elements shared by launch and capture paths (column common) are removed by clock pessimism
+   removal, so only the last 0 to 2 clock elements per side age differentially.
+4. Summary rows without a usable report: {", ".join(missing) if missing else "none"}.
 
 ## Limitations
 - Data paths at the activity-independent bound (no SAIF of the in-context netlist).
 - Hold paths are reported at the fast corner; the slow-corner coefficients are applied to them unchanged.
 - One clock domain; I/O paths are not constrained (register-to-register paths only).
+- {nodedic} implementation passes of this run found no clock-capable pin with the filter of the driver and
+  used CLOCK_DEDICATED_ROUTE FALSE (log). Driver incontext-2 tries further pin filters and logs the one used.
 """
     st.finish(rep, command=f"s21_incontext_clock.py {run.name}")
     print(rep)

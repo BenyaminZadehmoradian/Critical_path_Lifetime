@@ -1,0 +1,62 @@
+2026-10-27T11:36:08.307Z	0.000	vivado_version: 2025.2.1
+2026-10-27T11:36:08.320Z	0.014	tier: full
+2026-10-27T11:36:08.320Z	0.014	parts: xc7a35tcpg236-1 xczu3eg-sbva484-1-i
+2026-10-27T11:36:08.320Z	0.014	script_version: incontext-1
+2026-10-27T11:36:08.321Z	0.015	designs: aes sha256
+2026-10-27T11:36:14.140Z	5.834	design aes.bufg part xc7a35tcpg236-1
+2026-10-27T11:38:07.909Z	119.603	  clock port on clock-capable pin A16
+2026-10-27T11:42:30.143Z	381.837	  pass 1: period 10.0 ns, WNS 0.114 ns
+2026-10-27T11:44:23.086Z	494.780	  clock port on clock-capable pin A16
+2026-10-27T11:49:42.944Z	814.638	  pass 2: period 9.886 ns, WNS 0.045 ns
+2026-10-27T11:50:16.703Z	848.397	  setup: 100 paths reported
+2026-10-27T11:50:49.732Z	881.426	  hold: 100 paths reported
+2026-10-27T11:50:51.515Z	883.209	design aes.bufgce part xc7a35tcpg236-1
+2026-10-27T11:52:31.785Z	983.479	  clock port on clock-capable pin A16
+2026-10-27T11:56:16.240Z	1207.934	  pass 1: period 10.0 ns, WNS 0.168 ns
+2026-10-27T11:57:54.641Z	1306.335	  clock port on clock-capable pin A16
+2026-10-27T12:01:47.144Z	1538.838	  pass 2: period 9.832 ns, WNS 0.144 ns
+2026-10-27T12:02:19.920Z	1571.614	  setup: 100 paths reported
+2026-10-27T12:02:48.348Z	1600.042	  hold: 100 paths reported
+2026-10-27T12:02:49.810Z	1601.504	design sha256.bufg part xc7a35tcpg236-1
+2026-10-27T12:03:44.441Z	1656.135	  clock port on clock-capable pin A16
+2026-10-27T12:06:52.674Z	1844.368	  pass 1: period 10.0 ns, WNS -1.999 ns
+2026-10-27T12:07:43.940Z	1895.634	  clock port on clock-capable pin A16
+2026-10-27T12:12:11.641Z	2163.335	  pass 2: period 11.999 ns, WNS -0.385 ns
+2026-10-27T12:12:41.548Z	2193.242	  setup: 100 paths reported
+2026-10-27T12:13:13.847Z	2225.541	  hold: 100 paths reported
+2026-10-27T12:13:15.147Z	2226.841	design sha256.bufgce part xc7a35tcpg236-1
+2026-10-27T12:14:09.672Z	2281.366	  clock port on clock-capable pin A16
+2026-10-27T12:20:21.413Z	2653.107	  pass 1: period 10.0 ns, WNS -3.059 ns
+2026-10-27T12:21:16.615Z	2708.309	  clock port on clock-capable pin A16
+2026-10-27T12:24:14.343Z	2886.037	  pass 2: period 13.059 ns, WNS 0.423 ns
+2026-10-27T12:24:45.389Z	2917.083	  setup: 100 paths reported
+2026-10-27T12:25:16.348Z	2948.042	  hold: 100 paths reported
+2026-10-27T12:25:17.871Z	2949.565	design aes.bufg part xczu3eg-sbva484-1-i
+2026-10-27T12:27:22.568Z	3074.262	  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+2026-10-27T12:31:22.360Z	3314.054	  pass 1: period 10.0 ns, WNS 3.482 ns
+2026-10-27T12:33:14.802Z	3426.496	  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+2026-10-27T12:37:59.238Z	3710.932	  pass 2: period 6.518 ns, WNS 1.461 ns
+2026-10-27T12:38:51.211Z	3762.905	  setup: 100 paths reported
+2026-10-27T12:39:45.806Z	3817.500	  hold: 100 paths reported
+2026-10-27T12:39:51.633Z	3823.327	design aes.bufgce part xczu3eg-sbva484-1-i
+2026-10-27T12:41:57.789Z	3949.482	  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+2026-10-27T12:46:15.281Z	4206.975	  pass 1: period 10.0 ns, WNS 3.915 ns
+2026-10-27T12:48:22.942Z	4334.636	  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+2026-10-27T12:54:09.382Z	4681.076	  pass 2: period 6.085 ns, WNS 1.301 ns
+2026-10-27T12:55:01.439Z	4733.133	  setup: 100 paths reported
+2026-10-27T12:55:55.383Z	4787.077	  hold: 100 paths reported
+2026-10-27T12:56:00.834Z	4792.528	design sha256.bufg part xczu3eg-sbva484-1-i
+2026-10-27T12:57:23.654Z	4875.348	  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+2026-10-27T13:02:54.686Z	5206.376	  pass 1: period 10.0 ns, WNS 3.818 ns
+2026-10-27T13:04:21.236Z	5292.929	  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+2026-10-27T13:08:09.913Z	5521.607	  pass 2: period 6.182 ns, WNS 0.653 ns
+2026-10-27T13:09:04.276Z	5575.970	  setup: 100 paths reported
+2026-10-27T13:09:57.161Z	5628.855	  hold: 100 paths reported
+2026-10-27T13:10:01.711Z	5633.405	design sha256.bufgce part xczu3eg-sbva484-1-i
+2026-10-27T13:11:17.404Z	5709.098	  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+2026-10-27T13:15:20.972Z	5952.666	  pass 1: period 10.0 ns, WNS 3.313 ns
+2026-10-27T13:16:42.920Z	6034.614	  WARNING no clock-capable pin found; CLOCK_DEDICATED_ROUTE FALSE
+2026-10-27T13:20:12.899Z	6244.593	  pass 2: period 6.687 ns, WNS 0.904 ns
+2026-10-27T13:21:06.805Z	6298.499	  setup: 100 paths reported
+2026-10-27T13:22:05.323Z	6357.017	  hold: 100 paths reported
+2026-10-27T13:22:10.003Z	6361.697	done

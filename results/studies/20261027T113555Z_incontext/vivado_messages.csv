@@ -1,0 +1,73 @@
+severity,id,count,first_line,first_text
+CRITICAL WARNING,Netlist 29-345,8,8201,"The value of SIM_DEVICE on instance 'clk_IBUF_BUFG_inst' of type 'BUFGCTRL' is '7SERIES'; it is being changed to match the current FPGA architecture, 'ULTRASCALE_PLUS'. For functional simulation to match hardware behavior, the value of SIM_DEVICE should be changed in the source netlist. Failure to s"
+WARNING,Vivado 12-1072,800,2215,"'-of_objects' option can't be used with options '-path_type', '-input_pins', and 'nets', These options will be ignored."
+WARNING,Synth 8-7129,16,439,Port clk_en in module ic_aes is either unconnected or has no load
+WARNING,Netlist 29-345,4,2588,"The value of SIM_DEVICE on instance 'g_gated.u_bufgce' of type 'BUFGCE' is 'ULTRASCALE'; it is being changed to match the current FPGA architecture, '7SERIES'. For functional simulation to match hardware behavior, the value of SIM_DEVICE should be changed in the source netlist. "
+WARNING,Route 35-328,3,5102,Router estimated timing not met.
+WARNING,Route 35-447,1,4021,Congestion is preventing the router from routing all nets. The router will prioritize the successful completion of routing all nets over timing optimizations.
+INFO,Synth 8-6155,112,425,done synthesizing module 'aes_encipher_block' (0#1) [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_encipher_block.v:43]
+INFO,Synth 8-6157,112,419,synthesizing module 'ic_aes' [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs_incontext/ic_aes.v:6]
+INFO,Opt 31-389,80,773,Phase Retarget created 0 cells and removed 0 cells
+INFO,Physopt 32-775,80,945,"End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell"
+INFO,Common 17-349,64,412,Got license for feature 'Synthesis' and/or device 'xc7a35t'
+INFO,Common 17-83,64,702,Releasing license: Synthesis
+INFO,Route 35-416,62,1150,Intermediate Timing Summary | WNS=0.806  | TNS=0.000  | WHS=-0.143 | THS=-8.889 |
+INFO,DRC 23-27,48,715,Running DRC with 8 threads
+INFO,Opt 31-138,48,696,Pushed 0 inverter(s) to 0 load pin(s).
+INFO,Physopt 32-670,48,8482,No setup violation found.  Equivalent Driver Rewiring was not performed.
+INFO,Timing 38-35,48,722,Done setting XDC timing constraints.
+INFO,Synth 8-3354,40,466,encoded FSM with state register 'enc_ctrl_reg_reg' using encoding 'sequential' in module 'aes_encipher_block'
+INFO,Synth 8-802,40,454,inferred FSM for state register 'enc_ctrl_reg_reg' in module 'aes_encipher_block'
+INFO,Common 17-2834,32,706,synth_design peak Physical Memory [PSS] (MB): overall = 1748.122; main = 1676.792; forked = 198.627
+INFO,Vivado_Tcl 4-198,32,872,DRC finished with 0 Errors
+INFO,Vivado_Tcl 4-199,32,873,Please refer to the DRC report (report_drc) for more information.
+INFO,Synth 8-226,24,424,default block is never used [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/aes/aes_encipher_block.v:423]
+INFO,Constraints 18-11670,16,784,"Building netlist checker database with flags, 0x8"
+INFO,Opt 31-1064,16,800,SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+INFO,Opt 31-1834,16,766,Total Chains To Be Transformed Were: 0 AND Number of Transformed insts Created are: 0
+INFO,Opt 31-1851,16,765,Number of loadless carry chains removed were: 0
+INFO,Opt 31-49,16,768,Retargeted 0 cell(s).
+INFO,Opt 31-662,16,797,Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
+INFO,Physopt 32-1035,16,940,"Found 20 LUTNM shape to break, 78 LUT instances to create LUTNM shape"
+INFO,Physopt 32-1044,16,941,"Break lutnm for timing: one critical 20, two critical 0, total 20, new lutff created 0"
+INFO,Physopt 32-1138,16,942,"End 1 Pass. Optimized 55 nets or LUTs. Breaked 20 LUTs, combined 35 existing LUTs and moved 0 existing LUT"
+INFO,Physopt 32-232,16,944,Optimized 0 net. Created 0 new instance.
+INFO,Physopt 32-619,16,1052,Estimated Timing Summary | WNS=-0.818 | TNS=-28.796 |
+INFO,Physopt 32-65,16,943,No nets found for high-fanout optimization.
+INFO,Physopt 32-721,16,1051,Multithreading enabled for phys_opt_design using a maximum of 8 CPUs
+INFO,Physopt 32-846,16,955,No candidate cells for URAM register optimization found in the design
+INFO,Physopt 32-949,16,959,No candidate nets found for dynamic/static region interface net replication
+INFO,Place 30-611,16,879,Multithreading enabled for place_design using a maximum of 8 CPUs
+INFO,Place 30-612,16,1084,Post-Placement Estimated Congestion 
+INFO,Place 30-746,16,1066,Post Placement Timing Summary WNS=0.504. For the most accurate timing information please run report_timing.
+INFO,Place 46-56,16,1057,"BUFG insertion identified 1 candidate nets. Inserted BUFG: 0, Replicated BUFG Driver: 0, Skipped due to Placement/Routing Conflicts: 1, Skipped due to Timing Degradation: 0, Skipped due to netlist editing failed: 0."
+INFO,Project 1-111,16,698,Unisim Transformation Summary:
+INFO,Project 1-461,16,716,DRC finished with 0 Errors
+INFO,Project 1-462,16,717,Please refer to the DRC report (report_drc) for more information.
+INFO,Project 1-570,16,695,Preparing netlist for logic optimization
+INFO,Project 1-571,16,693,Translating synthesized netlist
+INFO,Pwropt 34-132,16,853,Skipping clock gating for clocks with a period < 2.00 ns.
+INFO,Route 35-16,16,1296,Router Completed Successfully
+INFO,Route 35-254,16,1124,Multithreading enabled for route_design using a maximum of 8 CPUs
+INFO,Route 35-57,16,1284,Estimated Timing Summary | WNS=0.109  | TNS=0.000  | WHS=0.034  | THS=0.000  |
+INFO,Synth 8-7079,16,413,Multithreading enabled for synth_design using a maximum of 7 processes.
+INFO,Netlist 29-17,14,2589,Analyzing 1 Unisim elements for replacement
+INFO,Netlist 29-28,14,2590,Unisim Transformation completed in 0 CPU seconds
+INFO,Route 35-327,13,1286,"The final timing numbers are based on the router estimated timing analysis. For a complete and accurate timing signoff, please run report_timing_summary."
+INFO,Common 17-14,8,2315,Message 'Vivado 12-1072' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+INFO,Opt 31-1077,8,8300,Phase BUFG optimization inserted 0 global clock buffer(s) for CLOCK_LOW_FANOUT.
+INFO,Physopt 32-1123,8,948,No candidate cells found for Shift Register to Pipeline optimization
+INFO,Physopt 32-1401,8,950,No candidate cells found for Shift Register optimization.
+INFO,Physopt 32-456,8,946,No candidate cells for DSP register optimization found in the design.
+INFO,Physopt 32-526,8,953,No candidate cells for BRAM register optimization found in the design
+INFO,Physopt 32-677,8,951,No candidate cells for Shift Register optimization found in the design
+INFO,Place 30-3162,8,8430,Check ILP status : ILP-based clock placer completed successfully.
+INFO,Place 46-33,8,1056,"Processed net u_dut/core/keymem/reset_n, BUFG insertion was skipped due to placement/routing conflicts."
+INFO,Synth 8-155,8,4254,case statement is not full and has no default [/home/benyamin/Critical_path_Lifetime/vivado/local_run/designs/sha256/sha256_core.v:493]
+INFO,Synth 8-6742,8,7969,Reading net delay rules and data
+INFO,Vivado 12-4777,8,8220,"Setting CLOCK_DEDICATED_ROUTE constraint on the PARENT net instead of the specified net segment (net name: clk_IBUF). Placer only honors CLOCK_DEDICATED_ROUTE when set on the PARENT net, e.g. net segment directly connected to the driver. To eliminate this message, please update your constraint to sp"
+INFO,Device 21-403,2,450,Loading part xc7a35tcpg236-1
+INFO,Common 17-206,1,15434,Exiting Vivado at Tue Oct 27 14:22:10 2026...
+INFO,Route 35-580,1,4945,Design has 9 pins with tight setup and hold constraints.
+INFO,Synth 8-7075,1,415,Helper process launched with PID 737466
+INFO,Synth 8-7078,1,414,Launching helper process for spawning children vivado processes

@@ -1,0 +1,9 @@
+design,variant,part,period_ns,clock_buffers,check,paths,fresh_worst_ns,aged_worst_v2_ns,skew_change_v2_ns,aged_worst_v1_static_ns,skew_change_v1_static_ns,common_clock_elements_median,aged_clock_elements_median,clock_buffer_cells_median
+aes,bufg,xczu3eg-sbva484-1-i,6.518,BUFGCTRL:1,setup,100,1.461,1.3181,-0.00057,1.3776,-0.00118,5,2,4
+aes,bufg,xczu3eg-sbva484-1-i,6.518,BUFGCTRL:1,hold,100,0.025,0.0318,0.0,0.0288,0.0,6,0,4
+aes,bufgce,xczu3eg-sbva484-1-i,6.085,BUFGCTRL:1,setup,100,1.301,1.1729,-0.00133,1.2246,-0.00275,5,2,4
+aes,bufgce,xczu3eg-sbva484-1-i,6.085,BUFGCTRL:1,hold,100,0.041,0.0454,0.0,0.0435,0.0,5,2,4
+sha256,bufg,xczu3eg-sbva484-1-i,6.182,BUFGCTRL:1,setup,100,0.653,0.4829,-0.00101,0.5546,-0.0021,5,2,4
+sha256,bufg,xczu3eg-sbva484-1-i,6.182,BUFGCTRL:1,hold,100,0.033,0.0373,0.0,0.0354,0.0,6,0,4
+sha256,bufgce,xczu3eg-sbva484-1-i,6.687,BUFGCTRL:1,setup,100,0.904,0.7315,-0.00125,0.8036,-0.00259,5,2,4
+sha256,bufgce,xczu3eg-sbva484-1-i,6.687,BUFGCTRL:1,hold,100,0.031,0.0369,0.0,0.0347,0.0,6,0,4
