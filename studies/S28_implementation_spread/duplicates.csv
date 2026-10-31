@@ -1,0 +1,10 @@
+part,design,impl,identical_to
+xczu3eg-sbva484-1-i,aes,Explore,Default
+xczu3eg-sbva484-1-i,blake2s,Explore,Default
+xczu3eg-sbva484-1-i,chacha,Explore,Default
+xczu3eg-sbva484-1-i,picorv32,Explore,Default
+xczu3eg-sbva484-1-i,sha256,Explore,Default
+xczu3eg-sbva484-1-i,sha512,Explore,Default
+xc7a35tcpg236-1,blake2s,tight,Default
+xc7a35tcpg236-1,chacha,tight,Default
+xc7a35tcpg236-1,sha256,tight,Default

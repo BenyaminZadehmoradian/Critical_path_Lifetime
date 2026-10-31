@@ -4,10 +4,10 @@
 |---|---|
 | Study | S27 |
 | Status | complete |
-| Started (UTC) | 2026-10-27T21:28:08+00:00 |
-| Finished (UTC) | 2026-10-27T21:29:04+00:00 |
+| Started (UTC) | 2026-10-31T06:45:17+00:00 |
+| Finished (UTC) | 2026-10-31T06:46:33+00:00 |
 | Implemented by | claude-opus-5-5 (configured session model; Claude Code, Anthropic) |
-| Code commit | `30aad427b4` (uncommitted changes in src/scripts/params) |
+| Code commit | `2a3f5d53fc` (uncommitted changes in src/scripts/params) |
 | Command | `s27_budget_v2.py <runs> 16384` |
 | Python / numpy | 3.13.16 / 2.5.3 |
 
@@ -28,6 +28,7 @@ Inputs (inputs.csv):
 | 7s | loguniform_near_nominal | r | uniform 0.47-0.67 | params/path_mapping_factors.yaml (S18) |
 | 7s | loguniform_near_nominal | duty_table | choice 1.10 V / 1.50 V (p 0.5) | Coutet Fig. 105 via S13/S15 |
 | 7s | loguniform_near_nominal | freq | choice off / on (p 0.5) | Coutet Fig. 103 via S13/S15 |
+| 7s | loguniform_near_nominal | impl | empirical, 32 implementations, 0.731-1.056 (random workload only; idle: 1) | S28 impl_factors.csv (activity case), Vivado spread runs 2026-10-28 |
 | usp | loguniform_S14 | s | log-uniform 0.882-1.494 | S14 drift.csv: ESREF 2025 long / thesis to short / thesis (no second laboratory, S24) |
 | usp | loguniform_S14 | V | uniform 0.850-0.876 V | AMD DS925 v1.30 Table 2 |
 | usp | loguniform_S14 | years | uniform 10-20 y | AMD WP517 10 y; this work 20 y (S17) |
@@ -35,6 +36,7 @@ Inputs (inputs.csv):
 | usp | loguniform_S14 | r | uniform 0.47-0.67 | params/path_mapping_factors.yaml |
 | usp | loguniform_S14 | kappa | uniform 2.41-3.92 | S14 kappa.csv (lowest measured) to S24 kappa_growth.csv (DC0, 20 y) |
 | usp | loguniform_S14 | duty_model | choice RO-level (S15) / per-resource (S24) (p 0.5) | MR 2023 Eqs. 3, 7-10; thesis Tables 4.1-4.2, Eq. 4.12 (S24) |
+| usp | loguniform_S14 | impl | empirical, 30 implementations, 0.546-1.286 (random workload only; idle: 1) | S28 impl_factors.csv (activity case), Vivado spread runs 2026-10-28 |
 
 The 28 nm amplitude factor s is sampled from each S23 distribution in turn (rows of band_summary.csv).
 
@@ -45,71 +47,87 @@ largest P95 over the designs, and the same times the population factor for 90 % 
 
 | family | amplitude | workload | n | P5 (P) | P50 (P) | P95 (P) | P5 (crit) | P50 (crit) | P95 (crit) | max P95 (crit) | max P95 x pop (crit) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 7s | loguniform_near_nominal | random | 6 | 1.89 | 3.46 | 6.39 | 1.84 | 3.41 | 6.33 | 6.8 | 8.9 |
-| 7s | loguniform_near_nominal | idle | 6 | 1.89 | 3.62 | 7.38 | 1.91 | 3.71 | 7.28 | 7.43 | 9.74 |
-| 7s | lognormal_near_nominal | random | 6 | 1.24 | 2.83 | 6.49 | 1.22 | 2.81 | 6.42 | 6.87 | 9.0 |
-| 7s | lognormal_near_nominal | idle | 6 | 1.28 | 2.97 | 7.04 | 1.29 | 3.02 | 7.07 | 7.32 | 9.58 |
-| 7s | empirical_lab_weighted | random | 6 | 1.72 | 4.12 | 8.09 | 1.68 | 4.04 | 8.02 | 8.64 | 11.32 |
-| 7s | empirical_lab_weighted | idle | 6 | 1.72 | 4.17 | 9.42 | 1.73 | 4.26 | 9.3 | 9.37 | 12.28 |
-| 7s | empirical_lab_weighted_plus_ebrahimi_lower_bound | random | 6 | 1.76 | 4.49 | 7.91 | 1.72 | 4.41 | 7.85 | 8.41 | 11.02 |
-| 7s | empirical_lab_weighted_plus_ebrahimi_lower_bound | idle | 6 | 1.76 | 4.61 | 9.18 | 1.78 | 4.71 | 9.06 | 9.25 | 12.12 |
-| 7s | loguniform_S16_old | random | 6 | 1.92 | 3.93 | 8.07 | 1.88 | 3.88 | 8.01 | 8.59 | 11.25 |
-| 7s | loguniform_S16_old | idle | 6 | 1.94 | 4.13 | 9.29 | 1.96 | 4.21 | 9.17 | 9.31 | 12.19 |
-| usp | loguniform_S14 | random | 6 | 0.8 | 1.21 | 1.71 | 0.98 | 1.46 | 2.03 | 2.46 | 3.2 |
-| usp | loguniform_S14 | idle | 6 | 2.39 | 3.42 | 4.66 | 2.7 | 3.86 | 5.26 | 5.31 | 6.9 |
+| 7s | loguniform_near_nominal | random | 6 | 1.86 | 3.44 | 6.36 | 1.82 | 3.4 | 6.33 | 6.75 | 8.84 |
+| 7s | loguniform_near_nominal | idle | 6 | 1.9 | 3.63 | 7.41 | 1.93 | 3.69 | 7.31 | 7.45 | 9.76 |
+| 7s | lognormal_near_nominal | random | 6 | 1.22 | 2.82 | 6.49 | 1.2 | 2.79 | 6.43 | 6.84 | 8.96 |
+| 7s | lognormal_near_nominal | idle | 6 | 1.28 | 3.0 | 7.15 | 1.29 | 3.04 | 7.16 | 7.39 | 9.68 |
+| 7s | empirical_lab_weighted | random | 6 | 1.7 | 4.06 | 8.08 | 1.66 | 3.98 | 8.02 | 8.6 | 11.27 |
+| 7s | empirical_lab_weighted | idle | 6 | 1.73 | 4.24 | 9.45 | 1.73 | 4.29 | 9.32 | 9.44 | 12.36 |
+| 7s | empirical_lab_weighted_plus_ebrahimi_lower_bound | random | 6 | 1.74 | 4.44 | 7.91 | 1.69 | 4.35 | 7.87 | 8.45 | 11.07 |
+| 7s | empirical_lab_weighted_plus_ebrahimi_lower_bound | idle | 6 | 1.76 | 4.62 | 9.23 | 1.78 | 4.7 | 9.11 | 9.21 | 12.06 |
+| 7s | loguniform_S16_old | random | 6 | 1.89 | 3.9 | 8.07 | 1.84 | 3.83 | 8.03 | 8.59 | 11.25 |
+| 7s | loguniform_S16_old | idle | 6 | 1.93 | 4.11 | 9.3 | 1.96 | 4.18 | 9.19 | 9.34 | 12.23 |
+| usp | loguniform_S14 | random | 6 | 0.71 | 1.19 | 1.73 | 0.87 | 1.44 | 2.05 | 2.5 | 3.25 |
+| usp | loguniform_S14 | idle | 6 | 2.38 | 3.42 | 4.63 | 2.69 | 3.86 | 5.23 | 5.32 | 6.92 |
 
 Total Sobol indices, random workload (median over designs; largest upper 95 % bound; median first order):
 
 | family | amplitude | input | n | median ST | max ST hi95 | median S1 |
 |---|---|---|---|---|---|---|
-| 7s | loguniform_near_nominal | s | 6 | 0.945 | 0.974 | 0.939 |
+| 7s | loguniform_near_nominal | s | 6 | 0.931 | 0.958 | 0.926 |
 | 7s | loguniform_near_nominal | V | 6 | 0.003 | 0.003 | 0.002 |
-| 7s | loguniform_near_nominal | years | 6 | 0.021 | 0.023 | 0.019 |
+| 7s | loguniform_near_nominal | years | 6 | 0.021 | 0.022 | 0.019 |
 | 7s | loguniform_near_nominal | f_RO | 6 | 0.001 | 0.001 | 0.001 |
 | 7s | loguniform_near_nominal | r | 6 | 0.002 | 0.007 | 0.001 |
-| 7s | loguniform_near_nominal | duty_table | 6 | 0.032 | 0.117 | 0.028 |
+| 7s | loguniform_near_nominal | duty_table | 6 | 0.032 | 0.115 | 0.026 |
 | 7s | loguniform_near_nominal | freq | 6 | 0.003 | 0.003 | 0.002 |
-| 7s | lognormal_near_nominal | s | 6 | 0.98 | 1.004 | 0.958 |
+| 7s | loguniform_near_nominal | impl | 6 | 0.02 | 0.024 | 0.018 |
+| 7s | lognormal_near_nominal | s | 6 | 0.962 | 1.002 | 0.96 |
 | 7s | lognormal_near_nominal | V | 6 | 0.002 | 0.002 | 0.001 |
-| 7s | lognormal_near_nominal | years | 6 | 0.013 | 0.014 | 0.01 |
-| 7s | lognormal_near_nominal | f_RO | 6 | 0.001 | 0.001 | 0.001 |
+| 7s | lognormal_near_nominal | years | 6 | 0.013 | 0.013 | 0.01 |
+| 7s | lognormal_near_nominal | f_RO | 6 | 0.001 | 0.001 | 0.0 |
 | 7s | lognormal_near_nominal | r | 6 | 0.001 | 0.004 | 0.001 |
-| 7s | lognormal_near_nominal | duty_table | 6 | 0.019 | 0.072 | 0.015 |
+| 7s | lognormal_near_nominal | duty_table | 6 | 0.019 | 0.073 | 0.016 |
 | 7s | lognormal_near_nominal | freq | 6 | 0.002 | 0.002 | 0.001 |
-| 7s | empirical_lab_weighted | s | 6 | 0.979 | 1.001 | 0.97 |
+| 7s | lognormal_near_nominal | impl | 6 | 0.012 | 0.015 | 0.01 |
+| 7s | empirical_lab_weighted | s | 6 | 0.964 | 0.991 | 0.956 |
 | 7s | empirical_lab_weighted | V | 6 | 0.002 | 0.002 | 0.001 |
-| 7s | empirical_lab_weighted | years | 6 | 0.013 | 0.014 | 0.01 |
+| 7s | empirical_lab_weighted | years | 6 | 0.013 | 0.014 | 0.011 |
 | 7s | empirical_lab_weighted | f_RO | 6 | 0.001 | 0.001 | 0.001 |
 | 7s | empirical_lab_weighted | r | 6 | 0.001 | 0.004 | 0.001 |
-| 7s | empirical_lab_weighted | duty_table | 6 | 0.02 | 0.074 | 0.017 |
-| 7s | empirical_lab_weighted | freq | 6 | 0.002 | 0.002 | 0.001 |
-| 7s | empirical_lab_weighted_plus_ebrahimi_lower_bound | s | 6 | 0.964 | 0.989 | 0.958 |
+| 7s | empirical_lab_weighted | duty_table | 6 | 0.019 | 0.074 | 0.015 |
+| 7s | empirical_lab_weighted | freq | 6 | 0.002 | 0.002 | 0.002 |
+| 7s | empirical_lab_weighted | impl | 6 | 0.013 | 0.014 | 0.011 |
+| 7s | empirical_lab_weighted_plus_ebrahimi_lower_bound | s | 6 | 0.946 | 0.983 | 0.929 |
 | 7s | empirical_lab_weighted_plus_ebrahimi_lower_bound | V | 6 | 0.002 | 0.002 | 0.002 |
 | 7s | empirical_lab_weighted_plus_ebrahimi_lower_bound | years | 6 | 0.016 | 0.017 | 0.013 |
 | 7s | empirical_lab_weighted_plus_ebrahimi_lower_bound | f_RO | 6 | 0.001 | 0.001 | 0.001 |
 | 7s | empirical_lab_weighted_plus_ebrahimi_lower_bound | r | 6 | 0.001 | 0.005 | 0.001 |
-| 7s | empirical_lab_weighted_plus_ebrahimi_lower_bound | duty_table | 6 | 0.024 | 0.089 | 0.018 |
+| 7s | empirical_lab_weighted_plus_ebrahimi_lower_bound | duty_table | 6 | 0.024 | 0.088 | 0.017 |
 | 7s | empirical_lab_weighted_plus_ebrahimi_lower_bound | freq | 6 | 0.002 | 0.002 | 0.001 |
-| 7s | loguniform_S16_old | s | 6 | 0.963 | 1.004 | 0.96 |
+| 7s | empirical_lab_weighted_plus_ebrahimi_lower_bound | impl | 6 | 0.015 | 0.016 | 0.013 |
+| 7s | loguniform_S16_old | s | 6 | 0.949 | 0.976 | 0.937 |
 | 7s | loguniform_S16_old | V | 6 | 0.002 | 0.002 | 0.002 |
 | 7s | loguniform_S16_old | years | 6 | 0.016 | 0.017 | 0.013 |
 | 7s | loguniform_S16_old | f_RO | 6 | 0.001 | 0.001 | 0.001 |
 | 7s | loguniform_S16_old | r | 6 | 0.001 | 0.005 | 0.001 |
-| 7s | loguniform_S16_old | duty_table | 6 | 0.024 | 0.088 | 0.019 |
+| 7s | loguniform_S16_old | duty_table | 6 | 0.024 | 0.089 | 0.021 |
 | 7s | loguniform_S16_old | freq | 6 | 0.002 | 0.002 | 0.002 |
-| usp | loguniform_S14 | s | 6 | 0.531 | 0.625 | 0.516 |
-| usp | loguniform_S14 | V | 6 | 0.012 | 0.014 | 0.012 |
-| usp | loguniform_S14 | years | 6 | 0.058 | 0.069 | 0.057 |
+| 7s | loguniform_S16_old | impl | 6 | 0.015 | 0.018 | 0.013 |
+| usp | loguniform_S14 | s | 6 | 0.394 | 0.432 | 0.379 |
+| usp | loguniform_S14 | V | 6 | 0.009 | 0.01 | 0.01 |
+| usp | loguniform_S14 | years | 6 | 0.043 | 0.048 | 0.04 |
 | usp | loguniform_S14 | f_RO | 6 | 0.0 | 0.0 | 0.0 |
-| usp | loguniform_S14 | r | 6 | 0.0 | 0.003 | 0.0 |
-| usp | loguniform_S14 | kappa | 6 | 0.178 | 0.229 | 0.086 |
-| usp | loguniform_S14 | duty_model | 6 | 0.316 | 0.457 | 0.224 |
+| usp | loguniform_S14 | r | 6 | 0.0 | 0.002 | 0.0 |
+| usp | loguniform_S14 | kappa | 6 | 0.132 | 0.163 | 0.064 |
+| usp | loguniform_S14 | duty_model | 6 | 0.234 | 0.361 | 0.159 |
+| usp | loguniform_S14 | impl | 6 | 0.282 | 0.319 | 0.278 |
 
 ## Findings
-(written from the tables above in the paper revision; the numbers are in bands.csv, band_summary.csv, sobol.csv)
+Revision 2026-10-31 (implementation factor of S28 added as an input; random workload only):
+- 28 nm: the amplitude s keeps a total index of 0.93-0.96 (median over designs) under every distribution; the
+  implementation factor carries 0.01-0.02, as much as the horizon. The band hardly changes (median P95 of the
+  critical-delay margin 6.33-8.03 %, before 6.33-8.02 %; largest P95 x population 8.84-11.27 %).
+- 16 nm, random workload: the implementation factor is the second-largest input (total index 0.28) after the
+  amplitude (0.39), ahead of the duty model (0.23), kappa (0.13) and the horizon (0.04). The band widens
+  downwards: P5 / P50 / P95 0.87 / 1.44 / 2.05 % of the critical delay (before 0.98 / 1.46 / 2.03 %); largest
+  P95 2.50 %, x population 3.25 %.
+- Idle workloads (no implementation factor) are unchanged within the Monte Carlo resampling.
 
 ## Limitations
-- The implementation-to-implementation spread is not an input (no distribution yet; Vivado runs of the spread tier pending).
+- The implementation factor of S28 was measured with the random workload; for idle designs it is set to 1, and it is
+  sampled independently of the other inputs (the 16 nm factor depends on the quasi-static share of the worst path,
+  which the duty model and kappa also act on).
 - Temperature fixed at 100 degC; the population factor is applied to the P95, not sampled.
 - Structural variants of S25 (worst LUT pin, r by stress state) are not sampled; S25 gives their size.
 
@@ -167,12 +185,13 @@ Inputs (SHA-256):
 - `/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T105903Z_activity_act6_zu3eg/reports/des_sha512.idle_Slow.txt` 6c976d900c6467fa
 - `/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261025T105903Z_activity_act6_zu3eg/reports/des_sha512.random_Slow.txt` f5638dcc2e0303b6
 - `params/element_model_v2.yaml` 3d9db0653a9ff53e
-- `scripts/s15_element_model_v2.py` 019bda55dc76a8aa
+- `scripts/s15_element_model_v2.py` 4dc776e91e5f2b69
 - `scripts/s18_uncertainty_budget.py` f2cc97cd38a00cd4
 - `scripts/s24_usp_sensitivity.py` 8174ddeaadc3a2ea
-- `scripts/s27_budget_v2.py` f59fd08d5dbf99da
+- `scripts/s27_budget_v2.py` 7c46ddffa3979847
 - `studies/S22_per_design_margins/per_design.csv` 3d7655726b0d1434
 - `studies/S23_amplitude_28nm_v2/distributions.csv` fe105a4275bf1bfc
 - `studies/S24_usp_sensitivity/kappa_growth.csv` be30e341daa69eac
+- `studies/S28_implementation_spread/impl_factors.csv` ee7bfb052a8d76db
 
 Outputs: listed with SHA-256 in `study.json`.

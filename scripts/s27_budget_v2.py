@@ -14,6 +14,10 @@ Differences to S18:
     (kappa_growth.csv), applied to the RO-level duty model (anchored scaling as S15/S24);
   * N = 16384 base samples, centred estimators (Saltelli 2010 first order, Jansen 1999 total) with bootstrap
     95 % intervals (200 resamples of the base rows);
+  * implementation factor (added 2026-10-31 after study S28): the margin of one implementation divided by the
+    median over the implementations of the same design, sampled from the empirical distribution of S28
+    impl_factors.csv (activity case, per part; 32 implementations at 28 nm, 30 at 16 nm). S28 measured it with
+    the random workload only, so it multiplies the random-workload margins; for the idle workload it is 1;
   * population factor (90 % of devices) reported separately: 28 nm 1.31 (Coutet Table 29, n sigma), 16 nm 1.30
     (S24, Sobas thesis Table 4.5).
 Element model: S15 model v2 (scripts/s15_element_model_v2.py), per-path sums as in S18 (28 nm incl. LUT pin split)
@@ -45,6 +49,17 @@ RUNS = {"7s": ["20261022T120331Z_activity_wl_a35t", "20261025T095925Z_activity_a
 WORKLOADS = ("random", "idle")
 S23 = ROOT / "studies" / "S23_amplitude_28nm_v2" / "distributions.csv"
 S24K = ROOT / "studies" / "S24_usp_sensitivity" / "kappa_growth.csv"
+S28F = ROOT / "studies" / "S28_implementation_spread" / "impl_factors.csv"
+PART = {"7s": "xc7a35tcpg236-1", "usp": "xczu3eg-sbva484-1-i"}
+
+
+def impl_sampler(fam):
+    """Inverse empirical CDF of S28 margin / design median (activity case) for the part of the family."""
+    xs = np.sort([float(r["margin_over_design_median"]) for r in csv.DictReader(open(S28F))
+                  if r["part"] == PART[fam] and r["case"] == "activity"])
+    return (lambda u: xs[np.minimum((u * len(xs)).astype(int), len(xs) - 1)]), len(xs), float(xs[0]), float(xs[-1])
+
+
 POP = {"7s": (1.31, "Coutet 2020 Table 29: sigma 0.8021, n 0.262 -> exp(1.2816 n sigma)"),
        "usp": (1.30, "S24 population_factor.csv: Sobas thesis Table 4.5 sigma 0.82, n 0.251")}
 
@@ -121,6 +136,12 @@ def collect_16(base):
     return out
 
 
+def _impl(fam):
+    f, n, lo, hi = impl_sampler(fam)
+    return (f, f"empirical, {n} implementations, {lo:.3f}-{hi:.3f} (random workload only; idle: 1)",
+            "S28 impl_factors.csv (activity case), Vivado spread runs 2026-10-28")
+
+
 def inputs(fam, amp=None):
     """name -> (sampler of u in [0,1), description, source)."""
     if fam == "7s":
@@ -133,6 +154,7 @@ def inputs(fam, amp=None):
             "r": (lin(0.4737, 0.6667), "uniform 0.47-0.67", "params/path_mapping_factors.yaml (S18)"),
             "duty_table": (lambda u: (u >= 0.5).astype(float), "choice 1.10 V / 1.50 V (p 0.5)", "Coutet Fig. 105 via S13/S15"),
             "freq": (lambda u: (u >= 0.5).astype(float), "choice off / on (p 0.5)", "Coutet Fig. 103 via S13/S15"),
+            "impl": _impl("7s"),
         }
     k20 = kappa_20y_dc0()
     return {
@@ -144,6 +166,7 @@ def inputs(fam, amp=None):
         "r": (lin(0.4737, 0.6667), "uniform 0.47-0.67", "params/path_mapping_factors.yaml"),
         "kappa": (lin(2.41, k20), f"uniform 2.41-{k20:.2f}", "S14 kappa.csv (lowest measured) to S24 kappa_growth.csv (DC0, 20 y)"),
         "duty_model": (lambda u: (u >= 0.5).astype(float), "choice RO-level (S15) / per-resource (S24) (p 0.5)", "MR 2023 Eqs. 3, 7-10; thesis Tables 4.1-4.2, Eq. 4.12 (S24)"),
+        "impl": _impl("usp"),
     }
 
 
@@ -165,6 +188,8 @@ def margins(dc, c):
         ageB = (c["s"] * g)[:, None] * (dc["SB"][:, 0] + dc["SB"][:, 1])[None, :]
         age = np.where((c["duty_model"] > 0.5)[:, None], ageB, ageA)
     d = wns - (dc["slack"][None, :] - age).min(axis=1)
+    if "impl" in c and dc["design"].endswith("random"):
+        d = d * c["impl"]
     return d / dc["period"], d / (dc["period"] - wns)
 
 
@@ -218,7 +243,7 @@ def main(argv=None) -> int:
                "models as a choice, what are the band and the variance shares of the end-of-life margin, and how much do they "
                "depend on the amplitude distribution?")
     st.use(Path(__file__), HERE / "s15_element_model_v2.py", HERE / "s18_uncertainty_budget.py", HERE / "s24_usp_sensitivity.py",
-           ROOT / "params" / "element_model_v2.yaml", S23, S24K, ROOT / "studies" / "S22_per_design_margins" / "per_design.csv")
+           ROOT / "params" / "element_model_v2.yaml", S23, S24K, S28F, ROOT / "studies" / "S22_per_design_margins" / "per_design.csv")
     st.cite("Saltelli et al., Comput. Phys. Commun. 181 (2010) 259-270; Jansen, Comput. Phys. Commun. 117 (1999) 35-43")
     st.cite("Coutet 2020 thesis Table 29 p. 172 (sigma 0.8021); Sobas 2023 thesis Table 4.5 p. 162 via S24")
     for fam in RUNS:
@@ -314,10 +339,20 @@ Total Sobol indices, random workload (median over designs; largest upper 95 % bo
 {md(["family", "amplitude", "input", "n", "median ST", "max ST hi95", "median S1"], ssum)}
 
 ## Findings
-(written from the tables above in the paper revision; the numbers are in bands.csv, band_summary.csv, sobol.csv)
+Revision 2026-10-31 (implementation factor of S28 added as an input; random workload only):
+- 28 nm: the amplitude s keeps a total index of 0.93-0.96 (median over designs) under every distribution; the
+  implementation factor carries 0.01-0.02, as much as the horizon. The band hardly changes (median P95 of the
+  critical-delay margin 6.33-8.03 %, before 6.33-8.02 %; largest P95 x population 8.84-11.27 %).
+- 16 nm, random workload: the implementation factor is the second-largest input (total index 0.28) after the
+  amplitude (0.39), ahead of the duty model (0.23), kappa (0.13) and the horizon (0.04). The band widens
+  downwards: P5 / P50 / P95 0.87 / 1.44 / 2.05 % of the critical delay (before 0.98 / 1.46 / 2.03 %); largest
+  P95 2.50 %, x population 3.25 %.
+- Idle workloads (no implementation factor) are unchanged within the Monte Carlo resampling.
 
 ## Limitations
-- The implementation-to-implementation spread is not an input (no distribution yet; Vivado runs of the spread tier pending).
+- The implementation factor of S28 was measured with the random workload; for idle designs it is set to 1, and it is
+  sampled independently of the other inputs (the 16 nm factor depends on the quasi-static share of the worst path,
+  which the duty model and kappa also act on).
 - Temperature fixed at 100 degC; the population factor is applied to the P95, not sampled.
 - Structural variants of S25 (worst LUT pin, r by stress state) are not sampled; S25 gives their size.
 """

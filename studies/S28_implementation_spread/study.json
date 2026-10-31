@@ -1,0 +1,50 @@
+{
+  "id": "S28",
+  "title": "Spread of the end-of-life margin between implementations",
+  "question": "When the same design is placed and routed six times (five placer directives and a tight period), how much does the end-of-life margin of the element model v2 change, and is the reference implementation of the activity studies typical?",
+  "status": "complete",
+  "started_utc": "2026-10-31T06:40:47+00:00",
+  "finished_utc": "2026-10-31T06:42:40+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "2a3f5d53fcb5b4812d173e4a4c8cde5e5b3fec20",
+    "dirty": true
+  },
+  "command": "python3 scripts/s28_implementation_spread.py <a35t spread run> <zu3eg spread run>",
+  "software": {
+    "python": "3.13.16",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v185-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "Vivado runs 20261028T073551Z_activity_spread_a35t and 20261028T203546Z_activity_spread_zu3eg (run_activity.tcl activity-13, tier spread, Vivado 2025.2.1)",
+    "Study S15 (element model v2), S22 (normalisation to the critical delay)",
+    "docs/review_2026-10-28/SYNTHESIS.md item R-3"
+  ],
+  "inputs": {
+    "scripts/s28_implementation_spread.py": "0c2c60556ee74b8a43db6db1aaee19920e11adec1308fd710f6c9248b5254ae6",
+    "scripts/s15_element_model_v2.py": "4dc776e91e5f2b69b7475b67552790c10f34dc0436b8b5ae43385d81ef1e2681",
+    "params/element_model_v2.yaml": "3d9db0653a9ff53e1734a0bc90b456aba05f183919a3baff29c25fa334f9d4c7",
+    "studies/S22_per_design_margins/per_design.csv": "3d7655726b0d1434146ad8b1d65335695bdc722cfe146f4ff7bb0cd4c41bae8f",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261028T073551Z_activity_spread_a35t/net_activity.csv": "27e3cdf8e4a1cb5ffb3db7ee67298ae13e3dc6914571d3cfaf0865a21b9c2bf5",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261028T073551Z_activity_spread_a35t/design_paths.csv": "5152ed23a7c39673b95162c92ee9fd2fe15e443ba1206c7efdaef2951849a59a",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261028T073551Z_activity_spread_a35t/arcs.csv": "6c490021bc0b683d1c84d04fddeab3333522d1e75ad3dece2ab82e229eb7328c",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261028T073551Z_activity_spread_a35t/periods.csv": "2a8422c0757def57162de7ff9893e253deb42e6b4c5838d1e8e96492f1733359",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261028T203546Z_activity_spread_zu3eg/net_activity.csv": "520cd2883df6e65d3bffd9b76d1d28f98a2c9caf60c88f08d9dae90bda246c1b",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261028T203546Z_activity_spread_zu3eg/design_paths.csv": "d82207b280fab70958c3ca0ab36cd9cb91114a5a8ef2fefe715d3a59edc0e373",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261028T203546Z_activity_spread_zu3eg/arcs.csv": "de23b71ca7a712e61c5ef3b6d586f2508475c98616577268b0279e1cd169218a",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261028T203546Z_activity_spread_zu3eg/periods.csv": "052e13b635e3d149a7a94697f04fefd02182ea8cf7359c29d2796a58aa6dcb56"
+  },
+  "outputs": {
+    "studies/S28_implementation_spread/implementations.csv": "116e17cfff9bbf45741eb6ca7a6529a8bb46c09afb4656de2575ee3d7df0ef65",
+    "studies/S28_implementation_spread/duplicates.csv": "4e84be2e9982e317f59375c4ab0de76659498cc99cbf52c95b1dca46afa52585",
+    "studies/S28_implementation_spread/spread.csv": "433c6f11a3b50cdaf3e77a3dc8d68837561d2ac37c7a6c1e02fe77e0819e1376",
+    "studies/S28_implementation_spread/impl_factors.csv": "ee7bfb052a8d76dbf759389f040d6affc88f47d66e09c634efc428d9b39b7c1c",
+    "studies/S28_implementation_spread/per_directive.csv": "6c7a7cb7094b102538df45809b608dc47a1f0ded00967c7314d81b577f3efe16",
+    "studies/S28_implementation_spread/factor_distribution.csv": "84c65469118e15705139d26f7eb61c6fb166f9c7a0d0e34448a57d51b652f37c",
+    "studies/S28_implementation_spread/reference_vs_spread.csv": "1fd5491a0ddc185c0edeec597ed68ff8e6c53a7b62bf72dd66929f5b1ad1728b",
+    "studies/S28_implementation_spread/summary.csv": "ccd8fa7600f4e7a8ddf456b1683e4e70fe577e7c324e3fdf2e4d02a39d927e3c",
+    "studies/S28_implementation_spread/correlation.csv": "212dc54799ed45091a32d8a842db75b5b0af8b0fb2cdfe24a0c7e9df11c42cb7",
+    "studies/S28_implementation_spread/REPORT.md": "d3eb1af8ed973a89fb0eae8fb3383d3b9b0e9f50f0af057f80a568e87f10b1b6"
+  }
+}

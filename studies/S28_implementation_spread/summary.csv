@@ -1,0 +1,5 @@
+part,case,designs,median_of_design_medians_pct_crit,median_max_over_min,largest_max_over_min,median_cv,largest_cv
+xc7a35tcpg236-1,bound,6,4.825,1.046,1.302,0.018,0.0859
+xc7a35tcpg236-1,activity,6,3.819,1.045,1.444,0.0171,0.1105
+xczu3eg-sbva484-1-i,bound,6,3.006,1.054,1.14,0.0212,0.0545
+xczu3eg-sbva484-1-i,activity,6,1.219,1.086,2.166,0.0318,0.2307

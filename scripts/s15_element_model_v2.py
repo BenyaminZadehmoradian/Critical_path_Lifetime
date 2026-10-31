@@ -249,19 +249,8 @@ def select_runs(base: Path, registry: Path, plan: Path) -> dict:
     return out
 
 
-def main(argv=None) -> int:
-    argv = argv or sys.argv
-    base = Path(argv[1])
-    st = Study("S15", "element_model_v2", "Element ageing model v2 on all activity studies",
-               "With the duty acting on the edge factor (continuous, measured), the stress-frequency factor, the "
-               "corrected 16 nm constants and a SAIF-match guard, how large is the activity-aware end-of-life "
-               "margin of every design and workload, and how does it compare with model v1?")
-    st.use(ROOT / "params" / "element_model_v2.yaml", S13W, S14D, Path(__file__), LR / "analyze_aged.py",
-           LR / "analyze_activity.py", LR / "analyze_resources.py")
-    st.cite("Coutet 2020 thesis Figs. 103 and 105 via study S13 (weights.csv)")
-    st.cite("Sobas & Marc, Microelectron. Reliab. 150 (2023) 115065: Eqs. (3), (7)-(10), Table 2 (RO B, A***), B0/B1/beta0/beta1 p. 6")
-    st.cite("Study S14 (16 nm g at 0.876 V, f_RO 0.625, r 0.53, measured kappa)")
-
+def build_cfg():
+    """Model-v2 cases per family and the duty tables (also used by S28)."""
     x28, y28 = duty28(P["f28"]["duty_table"]["condition"])
     x28b, y28b = duty28(P["f28"]["duty_table_alt"]["condition"])
     x16, y16, fr16 = duty16()
@@ -285,6 +274,23 @@ def main(argv=None) -> int:
             "v2_activity_nofreq": (d16, one),
             "v2_activity_alt": (d16m, one)}},
     }
+    return cfg, (x28, y28, x28b, y28b, x16, y16, fr16, y16m)
+
+
+def main(argv=None) -> int:
+    argv = argv or sys.argv
+    base = Path(argv[1])
+    st = Study("S15", "element_model_v2", "Element ageing model v2 on all activity studies",
+               "With the duty acting on the edge factor (continuous, measured), the stress-frequency factor, the "
+               "corrected 16 nm constants and a SAIF-match guard, how large is the activity-aware end-of-life "
+               "margin of every design and workload, and how does it compare with model v1?")
+    st.use(ROOT / "params" / "element_model_v2.yaml", S13W, S14D, Path(__file__), LR / "analyze_aged.py",
+           LR / "analyze_activity.py", LR / "analyze_resources.py")
+    st.cite("Coutet 2020 thesis Figs. 103 and 105 via study S13 (weights.csv)")
+    st.cite("Sobas & Marc, Microelectron. Reliab. 150 (2023) 115065: Eqs. (3), (7)-(10), Table 2 (RO B, A***), B0/B1/beta0/beta1 p. 6")
+    st.cite("Study S14 (16 nm g at 0.876 V, f_RO 0.625, r 0.53, measured kappa)")
+
+    cfg, (x28, y28, x28b, y28b, x16, y16, fr16, y16m) = build_cfg()
     # duty tables as CSV
     drows = [["28nm_1.10V_115C", a, round(b, 4)] for a, b in zip(x28, y28)] + \
             [["28nm_1.50V_115C", a, round(b, 4)] for a, b in zip(x28b, y28b)] + \

@@ -1,0 +1,13 @@
+part,design,s22_reference_activity_pct_crit,spread_min,spread_median,spread_max,reference_inside,reference_over_median
+xc7a35tcpg236-1,aes,3.616,3.614,3.949,3.995,yes,0.916
+xc7a35tcpg236-1,blake2s,3.651,3.668,3.69,3.819,no,0.989
+xc7a35tcpg236-1,chacha,4.262,4.273,4.309,4.414,no,0.989
+xc7a35tcpg236-1,picorv32,4.184,3.042,4.159,4.393,yes,1.006
+xc7a35tcpg236-1,sha256,3.413,3.385,3.45,3.545,yes,0.989
+xc7a35tcpg236-1,sha512,3.487,3.443,3.559,3.589,yes,0.98
+xczu3eg-sbva484-1-i,aes,1.395,0.806,1.476,1.533,yes,0.945
+xczu3eg-sbva484-1-i,blake2s,1.047,1.034,1.058,1.06,yes,0.99
+xczu3eg-sbva484-1-i,chacha,1.346,1.305,1.379,1.424,yes,0.976
+xczu3eg-sbva484-1-i,picorv32,1.116,1.117,1.882,2.42,no,0.593
+xczu3eg-sbva484-1-i,sha256,0.857,0.858,0.887,0.918,no,0.966
+xczu3eg-sbva484-1-i,sha512,0.918,0.864,0.916,0.934,yes,1.002

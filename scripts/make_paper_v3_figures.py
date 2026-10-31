@@ -147,8 +147,8 @@ def fig_budget():
     ax.grid(axis="y", visible=False)
     ax.set_title("random workload, median over designs", fontsize=8.5)
     ax = axs[1]
-    order = ["s", "kappa", "duty_model", "years", "duty_table", "V", "r", "f_RO", "freq"]
-    pretty = {"s": "amplitude s", "kappa": "kappa (16 nm)", "duty_model": "duty model (16 nm)", "years": "horizon 10-20 y",
+    order = ["s", "impl", "kappa", "duty_model", "years", "duty_table", "V", "r", "f_RO", "freq"]
+    pretty = {"s": "amplitude s", "impl": "implementation", "kappa": "kappa (16 nm)", "duty_model": "duty model (16 nm)", "years": "horizon 10-20 y",
               "duty_table": "duty table (28 nm)", "V": "VCCINT", "r": "routing ratio r", "f_RO": "f_RO", "freq": "freq. factor (28 nm)"}
     y = np.arange(len(order))
     for fam, case, col, off in (("7s", "empirical_lab_weighted", S.BLUE, -0.18), ("usp", "loguniform_S14", S.AQUA, 0.18)):

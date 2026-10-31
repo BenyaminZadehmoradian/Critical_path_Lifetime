@@ -1,0 +1,5 @@
+part,design,implementations,static_share_min,static_share_max,spearman_rho_activity_margin_vs_static_share
+xc7a35tcpg236-1,aes,5,0.128,0.223,0.6
+xc7a35tcpg236-1,picorv32,6,0.0,0.776,0.943
+xczu3eg-sbva484-1-i,aes,5,0.0,0.184,0.9
+xczu3eg-sbva484-1-i,picorv32,5,0.061,0.866,0.9

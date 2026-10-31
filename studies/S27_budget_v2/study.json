@@ -3,31 +3,32 @@
   "title": "Uncertainty budget v2 (one implementation per design, critical-delay normalisation, rebuilt amplitude, 16 nm kappa growth)",
   "question": "With one implementation per design, the margin also normalised to the fresh critical delay, the 28 nm amplitude distributions rebuilt in S23, the 16 nm edge factor extended to its 20-year value and the two published 16 nm duty models as a choice, what are the band and the variance shares of the end-of-life margin, and how much do they depend on the amplitude distribution?",
   "status": "complete",
-  "started_utc": "2026-10-27T21:28:08+00:00",
-  "finished_utc": "2026-10-27T21:29:04+00:00",
+  "started_utc": "2026-10-31T06:45:17+00:00",
+  "finished_utc": "2026-10-31T06:46:33+00:00",
   "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
   "code": {
-    "commit": "30aad427b40fbe20d8b41cb3c342c7a3e3a3bce4",
+    "commit": "2a3f5d53fcb5b4812d173e4a4c8cde5e5b3fec20",
     "dirty": true
   },
   "command": "s27_budget_v2.py <runs> 16384",
   "software": {
     "python": "3.13.16",
     "numpy": "2.5.3",
-    "platform": "Linux-6.18.44-fc-v165-x86_64-with-glibc2.39"
+    "platform": "Linux-6.18.44-fc-v185-x86_64-with-glibc2.39"
   },
   "sources": [
     "Saltelli et al., Comput. Phys. Commun. 181 (2010) 259-270; Jansen, Comput. Phys. Commun. 117 (1999) 35-43",
     "Coutet 2020 thesis Table 29 p. 172 (sigma 0.8021); Sobas 2023 thesis Table 4.5 p. 162 via S24"
   ],
   "inputs": {
-    "scripts/s27_budget_v2.py": "f59fd08d5dbf99da44d06d1bdda7c8b2d61ea2d75f874b7e001dbb937908fbca",
-    "scripts/s15_element_model_v2.py": "019bda55dc76a8aa8a354d917b46927ab276ce9112805c653211a5dfe3a57a60",
+    "scripts/s27_budget_v2.py": "7c46ddffa39798476deb625bbd0d3dab3f6f9b0b322e7c1e3fcd9eefb19f85da",
+    "scripts/s15_element_model_v2.py": "4dc776e91e5f2b69b7475b67552790c10f34dc0436b8b5ae43385d81ef1e2681",
     "scripts/s18_uncertainty_budget.py": "f2cc97cd38a00cd49f71660eba3d911a7fbc127031f40a00222f036fe38d9948",
     "scripts/s24_usp_sensitivity.py": "8174ddeaadc3a2eaf50ee131fc987a511f1fc2999502def2090d62ff22a68a6b",
     "params/element_model_v2.yaml": "3d9db0653a9ff53e1734a0bc90b456aba05f183919a3baff29c25fa334f9d4c7",
     "studies/S23_amplitude_28nm_v2/distributions.csv": "fe105a4275bf1bfc7b1bb74e553d3000ad6742377a25edec64b28500a8de8809",
     "studies/S24_usp_sensitivity/kappa_growth.csv": "be30e341daa69eaceeb9978341d3b762766717bc318d5833c5609971d36b63fa",
+    "studies/S28_implementation_spread/impl_factors.csv": "ee7bfb052a8d76dbf759389f040d6affc88f47d66e09c634efc428d9b39b7c1c",
     "studies/S22_per_design_margins/per_design.csv": "3d7655726b0d1434146ad8b1d65335695bdc722cfe146f4ff7bb0cd4c41bae8f",
     "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261022T120331Z_activity_wl_a35t/net_activity.csv": "76e6f157ba48a0557f432243c33b9954b758353e2d5b82587150502065069ccc",
     "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261022T120331Z_activity_wl_a35t/design_paths.csv": "6074c7cce05dcf15edf186d0f3cb4008fb02aca3710a693c21182bbfc5ecbb23",
@@ -76,11 +77,11 @@
   },
   "outputs": {
     "studies/S27_budget_v2/central_values.csv": "344d9e8ce61268e8c182957449a931eede5538be827ba79674e5fb7a2374bfb1",
-    "studies/S27_budget_v2/inputs.csv": "cc62f1ada0820fe9ec191e8254f9b45f4e8c610e356376b48f956f5ea94532d7",
-    "studies/S27_budget_v2/bands.csv": "d1327c6057e8e05508f681e8370d7c564551942a549d44bf5245252f7a5690a5",
-    "studies/S27_budget_v2/sobol.csv": "13bd83f5a57c34054f2691a309ce9dbe98771a9628cfe9aadd69a28348b4de86",
-    "studies/S27_budget_v2/band_summary.csv": "4ae15ff2fa5df093af1782faa4c1a6c335952497be8e12d277d44289fecbd3f7",
-    "studies/S27_budget_v2/sobol_summary.csv": "776d99621b28dd075163d988450a7ffc657cfb9a8eb242bf47c023f643bda694",
-    "studies/S27_budget_v2/REPORT.md": "b0324d83ca93e6ddae5aae3c92ec8037a73b0fd62d397807cc5418550d5bd574"
+    "studies/S27_budget_v2/inputs.csv": "a3abdc3fe67a49656fe82b8c47627dcf54f6b6fe23bdf096767cf0b02fbf27ed",
+    "studies/S27_budget_v2/bands.csv": "e7b3524eefb84ca5cf29307871d11f96ee960ca4beb7a004eba089a6a6f610aa",
+    "studies/S27_budget_v2/sobol.csv": "e8cb3ecd0ba4e173b5470aa31c2948a31a27a1311c811af8e45c5a78dfc82a10",
+    "studies/S27_budget_v2/band_summary.csv": "84c8ec1119b0906c637e41ede5651313ca2879333a04e4bf165b5c9459876fd6",
+    "studies/S27_budget_v2/sobol_summary.csv": "c5cab8fdedcd900314eb78de5e9366bbf09f5f50c9911e2bfb478f9d08748904",
+    "studies/S27_budget_v2/REPORT.md": "7123ac12f429426270fa61fef2e7178c9b84fbfc268036be9517aa4bcd9f2c8f"
   }
 }

@@ -47,7 +47,7 @@ WNS at 8.1-24.8 % of the period on zu3eg (28 nm: -3.6 to +12.4 %). Against the f
 results become 28 nm bound 4.79 %, activity 3.62 %; 16 nm bound 2.78 %, activity 1.12 % (R8). Fix: normalise to
 P - WNS (analysis), or iterate the period (Vivado).
 
-**R-3 Implementation-to-implementation spread at 16 nm is large and not in the budget [verified].** The re-implementation
+**R-3 Implementation-to-implementation spread at 16 nm is large and not in the budget [verified; resolved 2026-10-31 by S28 and S27 rev.].** The re-implementation
 of the clock study gives activity margins of 0.61 % instead of 1.07 % (AES zu3eg) and 1.33 % instead of 0.84 % (picorv32
 zu3eg). The claim that every Vivado-side choice carries less than 2 % of the variance is therefore not shown (R10).
 
