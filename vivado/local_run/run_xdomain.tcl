@@ -37,8 +37,8 @@ log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: xdomain-1"
-ev driver_start script [file tail [info script]] script_version xdomain-1 tier $tier parts $parts
+log "script_version: xdomain-2"
+ev driver_start script [file tail [info script]] script_version xdomain-2 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -52,7 +52,10 @@ if {$tier ne "full"} { set parts [lrange $parts 0 0] }
 # register groups: free-running domain (BUFG) and gated domain (BUFGCE)
 # registers: PRIMITIVE_GROUP REGISTER (UG912 v2026.1, Table 1 Cell Primitives)
 set GROUPS {fa_fa {fa fa} fa_gb {fa gb} gb_gb {gb gb} gb_fa {gb fa}}
-proc regs {prefix} { return [get_cells -quiet -hier -filter "PRIMITIVE_GROUP == REGISTER && NAME =~ *${prefix}*_reg*"] }
+# Run 20261029T062904Z_xdomain (xdomain-1): the PRIMITIVE_GROUP filter matched none of the 224 FDRE on
+# xc7a35t ("no registers"), so the registers are selected by REF_NAME (FD*, the flip-flop primitives) and
+# the cell name; the count of each group is logged.
+proc regs {prefix} { return [get_cells -quiet -hier -filter "REF_NAME =~ FD* && NAME =~ *${prefix}*_reg*"] }
 
 set sfh [open [file join $out_dir timing_summary.csv] w]
 puts $sfh "part,period_ns,wns_ns,whs_ns,clock_buffers,clock_pin"

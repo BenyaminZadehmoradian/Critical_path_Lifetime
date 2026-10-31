@@ -25,7 +25,7 @@ proc get_property {name obj} {
 }
 proc report_property {args} { return "PIN_FUNC IO_L12P_T1_MRCC_16" }
 proc get_cells {args} {
-    if {[string match "*REGISTER*" $args]} { return [list u/fa1_reg u/gb0_reg] }
+    if {[string match "*REF_NAME =~ FD\**" $args]} { return [list u/fa1_reg u/gb0_reg] }
     return {}
 }
 '''
@@ -59,3 +59,11 @@ def test_incontext_exports_path_props(tmp_path):
     props = list(csv.DictReader(open(out / "path_props.csv")))
     assert len(props) == 4 * 2 * 2                           # 4 labels x setup/hold x 2 mocked paths
     assert {r["check"] for r in props} == {"setup", "hold"} and props[0]["clock_pessimism"] == "-0.042"
+
+
+def test_xdomain_fixes_of_run_20261029():
+    """xdomain-1 failed: no registers on xc7a35t (PRIMITIVE_GROUP filter) and DRC PLIO-9 on xczu3eg (N-side GC pin)."""
+    drv = (LOCAL / "run_xdomain.tcl").read_text()
+    assert 'REF_NAME =~ FD* && NAME =~ *${prefix}*_reg*' in drv and "PRIMITIVE_GROUP == REGISTER" not in drv
+    lib = (LOCAL / "lib_incontext.tcl").read_text()
+    assert "IS_MASTER == 1 && PIN_FUNC =~ *_GC_*" in lib and "IS_MASTER == 1 && PIN_FUNC =~ *HDGC*" in lib

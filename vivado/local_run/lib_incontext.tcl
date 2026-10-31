@@ -7,13 +7,16 @@
 # and the route was non-dedicated; the global-clock pins of UltraScale+ carry GC or HDGC in their pin
 # function name, so those filters are tried next (not yet confirmed on a run: the log names the filter
 # used, and reports/clock_pin_<part>.txt lists every property of the chosen pin for checking).
+# Run 20261029T062904Z_xdomain (xdomain-1) chose A3 = IO_L12N_T1U_N11_GC_66, the N side of the pair, and
+# place_design stopped with DRC PLIO-9 ("clock source has been LOCed to a N-Type CCIO"): the GC filters
+# now require IS_MASTER == 1 (the P side; A3 reports IS_MASTER 0 and DIFF_PAIR_PIN A4).
 proc place_clock_pin {{port clk}} {
     global part
     set pin ""
     set used ""
     foreach flt {{IS_CLK_CAPABLE == 1 && IS_GENERAL_PURPOSE == 1}
-                 {IS_BONDED == 1 && PIN_FUNC =~ *_GC_*}
-                 {IS_BONDED == 1 && PIN_FUNC =~ *HDGC*}
+                 {IS_BONDED == 1 && IS_MASTER == 1 && PIN_FUNC =~ *_GC_*}
+                 {IS_BONDED == 1 && IS_MASTER == 1 && PIN_FUNC =~ *HDGC*}
                  {IS_GLOBAL_CLK == 1 && IS_GENERAL_PURPOSE == 1}
                  {IS_CLK_CAPABLE == 1 && BANK_TYPE !~ *PS*}
                  {IS_GLOBAL_CLK == 1}
