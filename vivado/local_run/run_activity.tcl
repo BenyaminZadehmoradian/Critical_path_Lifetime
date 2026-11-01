@@ -31,6 +31,16 @@
 #     four passes; label 'tight'); every implementation simulated with the random workload for 50 us
 #     (study S6: converged). Labels <design>.<impl>.random.<part> (part in the label: no collision
 #     between the runs of the two parts, cf. the S21 report-name bug). periods.csv records every pass.
+#   tier spreadwl (activity-14, review 2026-10-31 V2) -> the implementations of tier spread, rebuilt with
+#     the same flow (Vivado is deterministic for the same inputs, version and machine; the random workload
+#     is simulated again to show that the S28 implementation is reproduced) and simulated with the idle
+#     workload as well; 50 us each. Labels <design>.<impl>.<random|idle>.<part>.
+#   tier tightb (activity-14, review 2026-10-31 V3) -> one Default implementation per design whose period
+#     is searched for the shortest period that meets timing: P <- P - WNS while WNS >= 0 (stop when
+#     WNS < 2 % of P), and after the first failing period a bisection between the shortest met and the
+#     longest failed period until the bracket is < 1 % of P; at most TIGHTB_MAX passes. If the last pass is
+#     not the shortest met period, that period is implemented once more (deterministic) and used.
+#     Simulated with the random and idle workloads (50 us). Labels <design>.tightb.<workload>.<part>.
 # Part: xc7a35tcpg236-1 (the paper's device). Simulation: write_verilog -mode funcsim of
 # the routed design, xvlog/xelab/xsim with the design's testbench (vivado/local_run/tb/),
 # SAIF of every net under tb/dut, read_saif on the routed design.
@@ -65,8 +75,8 @@ log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: activity-13"
-ev driver_start script [file tail [info script]] script_version activity-13 tier $tier parts $parts
+log "script_version: activity-14"
+ev driver_start script [file tail [info script]] script_version activity-14 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -171,7 +181,10 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
     # The snapshot xsim ran must be this one: top scope = this testbench with this clock and
     # workload generic (xsim prints overridden generics in the scope name; WORKLOAD=0 is the default).
     set lfh [open [file join $simdir step3_xsim.log] r]; set xlog [read $lfh]; close $lfh
-    set want [list "${tbmod}(CLK_HALF_PERIOD="]
+    # xsim prints only generics that differ from the default: at P = 10 ns (half period 5.0, the testbench
+    # default) the scope is '/tb_aes' without CLK_HALF_PERIOD (run 20261028T073551Z, aes.tight on xc7a35t)
+    set half_default [expr {abs($half - 5.0) < 1e-9}]
+    set want [expr {$half_default ? [list "${tbmod}"] : [list "${tbmod}(CLK_HALF_PERIOD="]}]
     if {$WORKLOAD ne "" && $tbmod ne "tb_picorv32_activity" && [dict get $::WL_CODE $WORKLOAD] != 0} {
         lappend want "WORKLOAD=[dict get $::WL_CODE $WORKLOAD]"
     }
@@ -186,7 +199,12 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
         }
     }
     # xsim prints the generic without trailing zeros (1.550 -> 1.55): compare as numbers
-    if {![regexp {CLK_HALF_PERIOD=([0-9.]+)} $top_line -> got] || abs($got - $half) > 1e-9} {
+    if {$half_default} {
+        if {[regexp {CLK_HALF_PERIOD=([0-9.]+)} $top_line -> got] && abs($got - $half) > 1e-9} {
+            log "  ERROR simulated snapshot is not this one: top scope '$top_line', expected CLK_HALF_PERIOD=$half"
+            return ""
+        }
+    } elseif {![regexp {CLK_HALF_PERIOD=([0-9.]+)} $top_line -> got] || abs($got - $half) > 1e-9} {
         log "  ERROR simulated snapshot is not this one: top scope '$top_line', expected CLK_HALF_PERIOD=$half"
         return ""
     }
@@ -354,6 +372,8 @@ set TIER_VARIANTS {
     power    {{random random func {} 200}}
     clock    {{random random func {} 200}}
     spread   {{random random func {} 50}}
+    spreadwl {{random random func {} 50} {idle idle func {} 50}}
+    tightb   {{random random func {} 50} {idle idle func {} 50}}
 }
 if {![dict exists $TIER_VARIANTS $tier]} { log "ERROR unknown tier $tier"; set tier quick }
 set VARIANTS [dict get $TIER_VARIANTS $tier]
@@ -362,7 +382,9 @@ set dnames [dict get {quick {aes} full {aes picorv32 sha256} workload {aes picor
                       timing {aes picorv32 sha256} mix {aes sha256} mitigate {aes sha256}
                       seeds {aes sha256} simlen {aes picorv32 sha256} kpaths {aes picorv32 sha256}
                       power {aes picorv32 sha256} clock {aes picorv32 sha256}
-                      spread {aes picorv32 sha256 sha512 chacha blake2s}} $tier]
+                      spread {aes picorv32 sha256 sha512 chacha blake2s}
+                      spreadwl {aes picorv32 sha256 sha512 chacha blake2s}
+                      tightb {aes picorv32 sha256 sha512 chacha blake2s}} $tier]
 if {$DESIGN_SEL ne {}} { set dnames $DESIGN_SEL }
 set designs {}
 foreach d $ALL_DESIGNS { if {[lindex $d 0] in $dnames} { lappend designs $d } }
@@ -376,7 +398,10 @@ if {$tier eq "kpaths"} { set K_REPORT 1000 }
 # tight = the period iterated until |WNS| < TIGHT_FRAC * period, at most TIGHT_MAX passes.
 set TIGHT_FRAC 0.02
 set TIGHT_MAX 4
-set IMPLS [expr {$tier eq "spread" ? {{Default Default 2pass} {Explore Explore 2pass} {ExtraTimingOpt ExtraTimingOpt 2pass}
+# tightb: bisection search (review 2026-10-31 audit finding 3: 'tight' ended at |WNS| 2.8-9.4 % of P on zu3eg)
+set TIGHTB_MAX 10
+set TIGHTB_BRACKET 0.01
+set IMPLS [expr {$tier eq "tightb" ? {{tightb Default tightb}} : $tier in {spread spreadwl} ? {{Default Default 2pass} {Explore Explore 2pass} {ExtraTimingOpt ExtraTimingOpt 2pass}
                                       {ExtraNetDelay_high ExtraNetDelay_high 2pass} {WLDrivenBlockPlacement WLDrivenBlockPlacement 2pass}
                                       {tight Default tight}} : {{"" "" 2pass}}}]
 log "designs: [join [lmap d $designs {lindex $d 0}] { }]"
@@ -418,7 +443,10 @@ foreach d $designs {
         lassign $impl itag pdir imode
         set period $P0
         set wns 0
-        set npass [expr {$imode eq "tight" ? $TIGHT_MAX : 2}]
+        set npass [expr {$imode eq "tight" ? $TIGHT_MAX : $imode eq "tightb" ? $TIGHTB_MAX + 1 : 2}]
+        set best_ok ""
+        set worst_fail ""
+        set final 0
         for {set pass 1} {$pass <= $npass} {incr pass} {
             fresh
             foreach f [vfiles [file join $D $name]] { read_verilog $f }
@@ -446,6 +474,26 @@ foreach d $designs {
             if {$imode eq "tight"} {
                 if {$wns eq "" || abs($wns) < $TIGHT_FRAC * $period} { break }
                 if {$pass < $npass} { set period [format %.3f [expr {$period - $wns}]] }
+            } elseif {$imode eq "tightb"} {
+                if {$final || $wns eq ""} { break }
+                if {$wns >= 0} {
+                    if {$best_ok eq "" || $period < $best_ok} { set best_ok $period }
+                } elseif {$worst_fail eq "" || $period > $worst_fail} { set worst_fail $period }
+                set done [expr {$wns >= 0 && $wns < $TIGHT_FRAC * $period}]
+                if {$best_ok ne "" && $worst_fail ne "" && ($best_ok - $worst_fail) < $TIGHTB_BRACKET * $best_ok} { set done 1 }
+                if {$pass >= $TIGHTB_MAX} { set done 1 }
+                if {$done} {
+                    if {$best_ok eq "" || ($wns >= 0 && $period == $best_ok)} { break }
+                    # the shortest met period was an earlier pass: implement it again and use it
+                    set period $best_ok
+                    set final 1
+                    log "  tightb: shortest met period $best_ok ns (longest failed [expr {$worst_fail eq {} ? {none} : $worst_fail}] ns), implemented again"
+                } elseif {$worst_fail eq "" || $best_ok eq ""} {
+                    # P - WNS, at most halving the period in one step
+                    set period [format %.3f [expr {max($period - $wns, $period / 2.0)}]]
+                } else {
+                    set period [format %.3f [expr {($best_ok + $worst_fail) / 2.0}]]
+                }
             } elseif {$pass == 1} { set period [format %.3f [expr {$period - $wns}]] }
         }
         select_corner Slow
@@ -454,7 +502,7 @@ foreach d $designs {
           lassign $v wl WORKLOAD SIMMODE EXTRA_GENERICS SIM_US
           set label [expr {$itag eq "" ? $name : "$name.$itag"}]
           if {$wl ne ""} { append label ".$wl" }
-          if {$tier eq "spread"} { append label ".$part" }
+          if {$tier in {spread spreadwl tightb}} { append label ".$part" }
           # tier timing: no negative slack in the simulation (period - WNS); other tiers as before
           set simp [expr {$tier eq "timing" && $wns < 0 ? [format %.3f [expr {$period - $wns}]] : $period}]
           if {$tier eq "timing"} { log "  simulation clock period $simp ns" }

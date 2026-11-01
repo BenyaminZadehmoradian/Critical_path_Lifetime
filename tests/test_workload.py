@@ -51,9 +51,10 @@ proc exec {args} {
         foreach {m k v} [regexp -all -inline {(CLK_HALF_PERIOD|WORKLOAD|FIRMWARE|ACTIVE_PERCENT|KEEPALIVE_N|SEED)=([^ \}]+)} $cmd] {
             if {$k eq "CLK_HALF_PERIOD"} { set v [expr {double($v)}]; regsub {0+$} $v "" v; regsub {\.$} $v "" v }
             if {$k eq "FIRMWARE"} { set v "\"$v\"" }
-            if {!($k eq "WORKLOAD" && $v eq "0")} { lappend g "$k=$v" }
+            # xsim prints only generics that differ from the testbench default (CLK_HALF_PERIOD 5.0, WORKLOAD 0)
+            if {!($k eq "WORKLOAD" && $v eq "0") && !($k eq "CLK_HALF_PERIOD" && $v eq "5")} { lappend g "$k=$v" }
         }
-        set ::TOP "/\\$::TBMOD\([join $g ,]\)  /glbl"
+        set ::TOP [expr {$g eq {} ? "/$::TBMOD /glbl" : "/\\$::TBMOD\([join $g ,]\)  /glbl"}]
     }
     if {[lindex $cmd 0] eq "xsim"} {
         mock_run_xsim x x $::TBMOD {} [file dirname [lindex $cmd end]] 0
@@ -104,7 +105,7 @@ def test_workload_tier_events(wl_study):
     ends = [e for e in ev if e["type"] == "unit_end"]
     assert len(ends) == 12 and all(e["status"] == "ok" for e in ends)
     assert {e["unit"] for e in ends if "workload" in e} == {f"{d}.{w}" for d in DESIGNS for w in WLS}
-    assert next(e for e in ev if e["type"] == "driver_start")["script_version"] == "activity-13"
+    assert next(e for e in ev if e["type"] == "driver_start")["script_version"] == "activity-14"
 
 
 def test_workload_analyses(wl_study):
