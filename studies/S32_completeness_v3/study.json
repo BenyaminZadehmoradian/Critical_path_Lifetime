@@ -1,0 +1,36 @@
+{
+  "id": "S32",
+  "title": "Path completeness of the S29 implementations",
+  "question": "Can an endpoint outside the 100 reported paths host the aged worst path of any implementation of S29 (spread, tight and shortest-period implementations; random and idle workload; bound)?",
+  "status": "complete",
+  "started_utc": "2026-11-18T18:32:03+00:00",
+  "finished_utc": "2026-11-18T18:32:05+00:00",
+  "implemented_by": "claude-fable-5-2 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "9f0a123002e9459cc57e642969f9b7a355ba1ee3",
+    "dirty": true
+  },
+  "command": "python3 scripts/s32_completeness_v3.py <spreadwl a35t> <spreadwl zu3eg> <tightb a35t> <tightb zu3eg>",
+  "software": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v595-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "Lorenz et al., ICCAD 2010; studies S19, S26 (method), S29 (margins)"
+  ],
+  "inputs": {
+    "scripts/s32_completeness_v3.py": "3660a65e1971d721bd59617ceeb805bfb52fe72a6cec9db8d876aab0ad63ca8b",
+    "scripts/s26_checks_v2.py": "82d3840c8efcf25bd884a6ed1bcf59ff3493117a8f637214d28c88c4ce6789b4",
+    "studies/S29_idle_spread_tightb/implementations.csv": "a6fe85a41bad710586c01da515dcb26f5579499f9f67cabbd8bc3a116ba0d899",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T093407Z_activity_spreadwl_a35t/design_paths.csv": "2a32804f2440d6cc5e3ecba8c7c3982bf3270437fbca64a72881e1c3665ae7fd",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261103T165536Z_activity_spreadwl_zu3eg/design_paths.csv": "90f0e8d4816db1f67994cd0a9f53dd7293e5c25f85dfd5c36b42c95a1ecdb9fc",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T115256Z_activity_tightb_a35t/design_paths.csv": "d77f8aa0ec44a6b318b0617c2be85191ef08988aaec4ff45b0e661c939d9ff18",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T133544Z_activity_tightb_zu3eg/design_paths.csv": "c06ddda2e0df0326243d39d5b51d22d4c7f5b396194cf5031c3b049b489dfbf2"
+  },
+  "outputs": {
+    "studies/S32_completeness_v3/completeness.csv": "dbb917bc717c8b164e3cbdd04be609a59f8c4448a6cb4dbd90391d50ced84cb3",
+    "studies/S32_completeness_v3/summary.csv": "57e24f8d71b65d4d0a692e24049f23153a492c69b470d665bc8578df9f9e3383",
+    "studies/S32_completeness_v3/REPORT.md": "a2f7bcb8f281a589132dc19d6d9bc6b6d96aabb78a829b0f2a818fdc1cd32f62"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "S31",
+  "title": "Uncertainty budget v3 (implementation as a sampled choice, kappa tied to the horizon)",
+  "question": "With every design represented by its own measured implementations for the random and the idle workload, the 16 nm edge factor tied to the sampled horizon and the quasi-static threshold as a choice, what are the band and the variance shares of the end-of-life margin, and what changes against S27?",
+  "status": "complete",
+  "started_utc": "2026-11-18T18:32:06+00:00",
+  "finished_utc": "2026-11-18T18:34:40+00:00",
+  "implemented_by": "claude-fable-5-2 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "9f0a123002e9459cc57e642969f9b7a355ba1ee3",
+    "dirty": true
+  },
+  "command": "python3 scripts/s31_budget_v3.py <spreadwl a35t> <spreadwl zu3eg> <tightb a35t> <tightb zu3eg> 16384",
+  "software": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v595-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "Vivado runs 20261102T093407Z_activity_spreadwl_a35t, 20261103T165536Z_activity_spreadwl_zu3eg, 20261104T115256Z_activity_tightb_a35t, 20261104T133544Z_activity_tightb_zu3eg (activity-14)",
+    "Saltelli et al., Comput. Phys. Commun. 181 (2010) 259-270; Jansen, Comput. Phys. Commun. 117 (1999) 35-43",
+    "docs/review_2026-10-31/REVIEW.md audit findings B1, B2, B6, B7; studies S23, S24, S27, S29"
+  ],
+  "inputs": {
+    "scripts/s31_budget_v3.py": "32d30a191f535f80c13cdd713aed1adae499cc74fc403334382f31ea594c9041",
+    "scripts/s27_budget_v2.py": "7c46ddffa39798476deb625bbd0d3dab3f6f9b0b322e7c1e3fcd9eefb19f85da",
+    "scripts/s24_usp_sensitivity.py": "8174ddeaadc3a2eaf50ee131fc987a511f1fc2999502def2090d62ff22a68a6b",
+    "scripts/s18_uncertainty_budget.py": "f2cc97cd38a00cd49f71660eba3d911a7fbc127031f40a00222f036fe38d9948",
+    "scripts/s15_element_model_v2.py": "4dc776e91e5f2b69b7475b67552790c10f34dc0436b8b5ae43385d81ef1e2681",
+    "params/element_model_v2.yaml": "3d9db0653a9ff53e1734a0bc90b456aba05f183919a3baff29c25fa334f9d4c7",
+    "studies/S23_amplitude_28nm_v2/distributions.csv": "fe105a4275bf1bfc7b1bb74e553d3000ad6742377a25edec64b28500a8de8809",
+    "studies/S24_usp_sensitivity/kappa_growth.csv": "be30e341daa69eaceeb9978341d3b762766717bc318d5833c5609971d36b63fa",
+    "studies/S27_budget_v2/band_summary.csv": "84c8ec1119b0906c637e41ede5651313ca2879333a04e4bf165b5c9459876fd6",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T093407Z_activity_spreadwl_a35t/net_activity.csv": "5e8543253e23f1d45c9e1f2e50547642620883156cee41e7e3e0b19ff5cdd38d",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T093407Z_activity_spreadwl_a35t/design_paths.csv": "2a32804f2440d6cc5e3ecba8c7c3982bf3270437fbca64a72881e1c3665ae7fd",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T093407Z_activity_spreadwl_a35t/arcs.csv": "b5bf4499f9146c9af96b41bce68b2f1661965f5f576102c6cdf808a5cec31bdb",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261103T165536Z_activity_spreadwl_zu3eg/net_activity.csv": "cd6f4525ac99a764282b37a777dcf2917b87747c2d059a925fcb67a9945b5b6d",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261103T165536Z_activity_spreadwl_zu3eg/design_paths.csv": "90f0e8d4816db1f67994cd0a9f53dd7293e5c25f85dfd5c36b42c95a1ecdb9fc",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261103T165536Z_activity_spreadwl_zu3eg/arcs.csv": "5b63a68c4785d851a06e9a85e2875f6e656e14ef324018a0a2699d493cb5e0ff",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T115256Z_activity_tightb_a35t/net_activity.csv": "2b30a711f9853240c5ac047221bbf91b54e491bdfb9092e92c7fdbe235bc699e",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T115256Z_activity_tightb_a35t/design_paths.csv": "d77f8aa0ec44a6b318b0617c2be85191ef08988aaec4ff45b0e661c939d9ff18",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T115256Z_activity_tightb_a35t/arcs.csv": "ea3586c086bea602b63b34b9647bc8541414ed882e78a460b1316ae3154a85d3",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T133544Z_activity_tightb_zu3eg/net_activity.csv": "8580967c71c3a6794642bdbd0f3018f27778deb29fa3d6148159872c588faf57",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T133544Z_activity_tightb_zu3eg/design_paths.csv": "c06ddda2e0df0326243d39d5b51d22d4c7f5b396194cf5031c3b049b489dfbf2",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T133544Z_activity_tightb_zu3eg/arcs.csv": "7ea5ae0912c9eaa12a70d7e9fa7eac51c0988aaa8c80e2aaa0246722ffa7ce74",
+    "studies/S23_amplitude_28nm_v2/evidence.csv": "680b80ca20098395bb2afd1ead27b191c5fb76d41bc78034d5159d5c9d9b75bb"
+  },
+  "outputs": {
+    "studies/S31_budget_v3/kappa_horizon.csv": "ea0c16b7366e72611e142ff857b9316fb04dd055c323b240e2e9b287a2d18238",
+    "studies/S31_budget_v3/implementation_sets.csv": "f0f92f4650f3aa4053d0d6a7eebcda6dc0fd82197033ff8d6dd439c9bb239bf1",
+    "studies/S31_budget_v3/central_values.csv": "776cd84e06256b46fc491b0f4f028856eb6ca7cb1d9a104e72cd984a69091c08",
+    "studies/S31_budget_v3/inputs.csv": "4cb595c7787de4b523525bf0006aab0e14ea97363802295dad1c759e7c88e27e",
+    "studies/S31_budget_v3/bands.csv": "c63f941d44248a2bca98f3b46e5f4bad14f8b36177348e509f7f54c677c0da73",
+    "studies/S31_budget_v3/sobol.csv": "7dfa30b7f97eeabc2bb60829679e8a650bd5eea34865a09a3b6e1be4609a0b6b",
+    "studies/S31_budget_v3/band_summary.csv": "a24afc156332ca6b7a1a94a501ba09887bf9eb7c74b9df9a1bdd808aeedfaa5d",
+    "studies/S31_budget_v3/sobol_summary.csv": "bac8b1de7dd4e3e4f7c28d021748d68646d3bc081e81478af2a7103e4cebbece",
+    "studies/S31_budget_v3/sobol_impl_per_design.csv": "a9111f80f4161a65fb1409b49f5f5534de5378398bc121e5d08cfb6fc9d7f610",
+    "studies/S31_budget_v3/REPORT.md": "b9edc7d527d78be16d8caca97d0868f571311780d59760990afff93b03e2ee63"
+  }
+}

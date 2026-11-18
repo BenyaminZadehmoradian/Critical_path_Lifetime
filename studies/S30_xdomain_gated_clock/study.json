@@ -1,0 +1,53 @@
+{
+  "id": "S30",
+  "title": "Free-running and long-disabled gated clock domains with crossing paths",
+  "question": "When a gated clock tree is held disabled (static stress) next to a free-running tree from the same input, how much setup and hold slack do the paths that cross between the two domains lose, and can the asymmetric clock ageing create a hold violation?",
+  "status": "complete",
+  "started_utc": "2026-11-18T18:28:58+00:00",
+  "finished_utc": "2026-11-18T18:28:58+00:00",
+  "implemented_by": "claude-fable-5-2 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "9f0a123002e9459cc57e642969f9b7a355ba1ee3",
+    "dirty": true
+  },
+  "command": "python3 scripts/s30_xdomain.py <xdomain run>",
+  "software": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v595-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "Vivado run 20261102T091759Z_xdomain (run_xdomain.tcl xdomain-2, Vivado 2025.2.1); designs_incontext/ic_xdomain.v",
+    "Arasu et al., ISQED 2014; Ramadan et al., IEEE Access 2024; review 2026-10-28 item R-11"
+  ],
+  "inputs": {
+    "scripts/s30_xdomain.py": "fc89ba0b5eba98f55097e5bfc258828b8efa2b418b6de7c4e43184ad6f0adf7b",
+    "scripts/s15_element_model_v2.py": "4dc776e91e5f2b69b7475b67552790c10f34dc0436b8b5ae43385d81ef1e2681",
+    "scripts/s26_checks_v2.py": "82d3840c8efcf25bd884a6ed1bcf59ff3493117a8f637214d28c88c4ce6789b4",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/timing_summary.csv": "978d9e5e9e4ee7dd58d17f31e89fff4b2b70c66052f57b389135148007c33267",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/path_props.csv": "04112d3d057e17d8d06b42f1450edde99c3cf6985f443bf6bab3b08283755cbc",
+    "studies/S24_usp_sensitivity/kappa_growth.csv": "be30e341daa69eaceeb9978341d3b762766717bc318d5833c5609971d36b63fa",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_setup_fa_fa.xc7a35tcpg236-1.txt": "a38de847b8fa7ebda2b9ce6f915229171a026bc9ff950795ce44e5cf54fa2f19",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_setup_fa_gb.xc7a35tcpg236-1.txt": "b52b5d7c15343f961712de90c63aca56813939bec67896577aff254d3f6b2444",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_setup_gb_gb.xc7a35tcpg236-1.txt": "4e279495bf4056d3e141b783e2679d48633d51720ae9429a0a42cc4bde0553fa",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_setup_gb_fa.xc7a35tcpg236-1.txt": "1564303d3ce1574468e4d5f294cbba4c4ec18b781f465bcac77012f154fde1ce",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_hold_fa_fa.xc7a35tcpg236-1.txt": "fabf249ecae388c9508d1e9251d2ab7162baf8313232cf63e2e79dcb9f4ff257",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_hold_fa_gb.xc7a35tcpg236-1.txt": "1813c495e9009efef27b09ab93c048173214be4c49688cd30b318b5cbdb9623d",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_hold_gb_gb.xc7a35tcpg236-1.txt": "96ebf3451d55253243a7888511a11f02f5faecc9784b99fb7cd774aeea3a06b1",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_hold_gb_fa.xc7a35tcpg236-1.txt": "73fb19970d516a6e388cd9b86887fe7a6fab0084cb9fd3d01f5bb05d79343ec0",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_setup_fa_fa.xczu3eg-sbva484-1-i.txt": "12b35e18557cfaaa904174686dc721006d76d39f6036494a62866ad82779c323",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_setup_fa_gb.xczu3eg-sbva484-1-i.txt": "35c3ce2d1b02d0630a579abb587f1e30d97ca0e162b3b5d123544e60868b88ed",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_setup_gb_gb.xczu3eg-sbva484-1-i.txt": "b3b2e98934861711549c96ce0158e87af1a1bb87c8fe2564e0d147657be7bfcb",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_setup_gb_fa.xczu3eg-sbva484-1-i.txt": "67f12f7a137025520017f449b6b48c936abcd3b1992b178c6f07b2df9dde2349",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_hold_fa_fa.xczu3eg-sbva484-1-i.txt": "a8c9247b77916c48c61eefe2f6b3f95eb884caae81fea0f94f62d91ec196ebac",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_hold_fa_gb.xczu3eg-sbva484-1-i.txt": "7f3d992b1ac768695dfa7edc75795619554dd2dca7c3a4b92d4656e8d3919374",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_hold_gb_gb.xczu3eg-sbva484-1-i.txt": "0b9b239af38945296095e90ae8f1ffd7b26f84d5800fc545ce0d84dbe7afd27b",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T091759Z_xdomain/reports/xd_hold_gb_fa.xczu3eg-sbva484-1-i.txt": "12d350912c5daf589aed6b2f07c762a1256a4a0f2668cba4683574adcbb70e7e"
+  },
+  "outputs": {
+    "studies/S30_xdomain_gated_clock/aged_slack.csv": "345449633cc093f35fe0e8922a80033a473cd1d965db45d106cf27d833dc2122",
+    "studies/S30_xdomain_gated_clock/paths.csv": "24efcdebfa9cb68dbfe53bb1e82148a129eebad478c1cc32a2172f8e8a678d09",
+    "studies/S30_xdomain_gated_clock/clock_pessimism.csv": "5e1e12a5fefbd3c52d5f24a3c219eff334eb9d7cc55fcd6a9779c5811ee13e0e",
+    "studies/S30_xdomain_gated_clock/REPORT.md": "ad73a3ba07468ec18728764f8bd006d44c5beb74b9c14c63d1ebeca7a1cce1f0"
+  }
+}

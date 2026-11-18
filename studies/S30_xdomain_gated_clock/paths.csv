@@ -1,0 +1,17 @@
+part,group,check,paths,fresh_worst_slack_ns,launch_clock_noncommon_ns,capture_clock_noncommon_ns,gated_clock_delay_ns,data_delay_ns,D_toggling,D_static,kappa_20y,D_best_edge,period_ns,clock_buffers,clock_pin
+xc7a35tcpg236-1,fa_fa,setup,100,0.462,0,0,0,4.404,0.9169,1.5914,,0.2963,5.076,BUFG:1 BUFGCTRL:1,A16
+xc7a35tcpg236-1,fa_gb,setup,32,0.967,3.921,3.681,1.526,3.866,0.9169,1.5914,,0.2963,5.076,BUFG:1 BUFGCTRL:1,A16
+xc7a35tcpg236-1,gb_gb,setup,64,0.998,0,0,0,3.966,0.9169,1.5914,,0.2963,5.076,BUFG:1 BUFGCTRL:1,A16
+xc7a35tcpg236-1,gb_fa,setup,64,0.651,3.927,3.677,1.654,4.081,0.9169,1.5914,,0.2963,5.076,BUFG:1 BUFGCTRL:1,A16
+xc7a35tcpg236-1,fa_fa,hold,100,0.05,0,0,0,0.432,0.9169,1.5914,,0.2963,5.076,BUFG:1 BUFGCTRL:1,A16
+xc7a35tcpg236-1,fa_gb,hold,32,0.113,1.385,1.719,0.854,0.539,0.9169,1.5914,,0.2963,5.076,BUFG:1 BUFGCTRL:1,A16
+xc7a35tcpg236-1,gb_gb,hold,64,0.087,0,0,0,0.458,0.9169,1.5914,,0.2963,5.076,BUFG:1 BUFGCTRL:1,A16
+xc7a35tcpg236-1,gb_fa,hold,64,0.154,1.384,1.719,0.582,0.581,0.9169,1.5914,,0.2963,5.076,BUFG:1 BUFGCTRL:1,A16
+xczu3eg-sbva484-1-i,fa_fa,setup,100,1.152,0,0,0,2.121,0.7621,2.6584,3.925,-1.2461,3.381,BUFGCTRL:2,A4
+xczu3eg-sbva484-1-i,fa_gb,setup,32,1.284,1.318,1.17,0.838,1.942,0.7621,2.6584,3.925,-1.2461,3.381,BUFGCTRL:2,A4
+xczu3eg-sbva484-1-i,gb_gb,setup,64,1.338,0,0,0,1.926,0.7621,2.6584,3.925,-1.2461,3.381,BUFGCTRL:2,A4
+xczu3eg-sbva484-1-i,gb_fa,setup,64,1.349,1.342,1.141,0.967,1.824,0.7621,2.6584,3.925,-1.2461,3.381,BUFGCTRL:2,A4
+xczu3eg-sbva484-1-i,fa_fa,hold,100,0.05,0,0,0,0.143,0.7621,2.6584,3.925,-1.2461,3.381,BUFGCTRL:2,A4
+xczu3eg-sbva484-1-i,fa_gb,hold,32,0.034,0.662,0.781,0.567,0.198,0.7621,2.6584,3.925,-1.2461,3.381,BUFGCTRL:2,A4
+xczu3eg-sbva484-1-i,gb_gb,hold,64,0.052,0,0,0,0.105,0.7621,2.6584,3.925,-1.2461,3.381,BUFGCTRL:2,A4
+xczu3eg-sbva484-1-i,gb_fa,hold,64,0.091,0.662,0.775,0.491,0.251,0.7621,2.6584,3.925,-1.2461,3.381,BUFGCTRL:2,A4

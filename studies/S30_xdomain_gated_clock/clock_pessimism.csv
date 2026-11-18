@@ -1,0 +1,17 @@
+part,group,check,paths,vivado_cpr_max_ns,largest_difference_to_removed_elements_ns,ageing_error_bound_ps
+xc7a35tcpg236-1,fa_fa,hold,100,0.522,0.266,16.23
+xc7a35tcpg236-1,fa_gb,hold,32,0.189,0.0,0.0
+xc7a35tcpg236-1,gb_fa,hold,64,0.189,0.0,0.0
+xc7a35tcpg236-1,gb_gb,hold,64,0.523,0.269,16.42
+xc7a35tcpg236-1,fa_fa,setup,100,0.375,0.115,7.02
+xc7a35tcpg236-1,fa_gb,setup,32,0.133,0.0,0.0
+xc7a35tcpg236-1,gb_fa,setup,64,0.133,0.0,0.0
+xc7a35tcpg236-1,gb_gb,setup,64,0.351,0.113,6.9
+xczu3eg-sbva484-1-i,fa_fa,hold,100,0.293,0.057,2.47
+xczu3eg-sbva484-1-i,fa_gb,hold,32,0.186,0.001,0.04
+xczu3eg-sbva484-1-i,gb_fa,hold,64,0.186,0.001,0.04
+xczu3eg-sbva484-1-i,gb_gb,hold,64,0.294,0.054,2.34
+xczu3eg-sbva484-1-i,fa_fa,setup,100,0.432,0.115,4.97
+xczu3eg-sbva484-1-i,fa_gb,setup,32,0.269,0.002,0.09
+xczu3eg-sbva484-1-i,gb_fa,setup,64,0.269,0.002,0.09
+xczu3eg-sbva484-1-i,gb_gb,setup,64,0.436,0.12,5.19

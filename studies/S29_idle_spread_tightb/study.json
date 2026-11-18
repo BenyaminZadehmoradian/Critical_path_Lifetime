@@ -1,0 +1,56 @@
+{
+  "id": "S29",
+  "title": "Implementation spread with the idle workload, reproduction of S28, and shortest-period implementations",
+  "question": "Do the S28 implementations reproduce when rebuilt; how much does the margin of an idle design change between implementations (S27 assumed a factor 1); and does the margin relative to the critical delay change when the period is pushed to the shortest one that meets timing?",
+  "status": "complete",
+  "started_utc": "2026-11-18T18:28:58+00:00",
+  "finished_utc": "2026-11-18T18:32:03+00:00",
+  "implemented_by": "claude-fable-5-2 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "9f0a123002e9459cc57e642969f9b7a355ba1ee3",
+    "dirty": true
+  },
+  "command": "python3 scripts/s29_idle_spread_tightb.py <spreadwl a35t> <spreadwl zu3eg> <tightb a35t> <tightb zu3eg>",
+  "software": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v595-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "Vivado runs 20261102T093407Z_activity_spreadwl_a35t, 20261103T165536Z_activity_spreadwl_zu3eg, 20261104T115256Z_activity_tightb_a35t, 20261104T133544Z_activity_tightb_zu3eg (run_activity.tcl activity-14)",
+    "Studies S15, S22, S28; docs/review_2026-10-31/REVIEW.md items B3, B7 and V2, V3"
+  ],
+  "inputs": {
+    "scripts/s29_idle_spread_tightb.py": "a3e4f2be75679ca68a7282134772496a69b91a09118ad8449de3d1ef7739dd6f",
+    "scripts/s15_element_model_v2.py": "4dc776e91e5f2b69b7475b67552790c10f34dc0436b8b5ae43385d81ef1e2681",
+    "scripts/s28_implementation_spread.py": "0c2c60556ee74b8a43db6db1aaee19920e11adec1308fd710f6c9248b5254ae6",
+    "params/element_model_v2.yaml": "3d9db0653a9ff53e1734a0bc90b456aba05f183919a3baff29c25fa334f9d4c7",
+    "studies/S28_implementation_spread/implementations.csv": "116e17cfff9bbf45741eb6ca7a6529a8bb46c09afb4656de2575ee3d7df0ef65",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T093407Z_activity_spreadwl_a35t/net_activity.csv": "5e8543253e23f1d45c9e1f2e50547642620883156cee41e7e3e0b19ff5cdd38d",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T093407Z_activity_spreadwl_a35t/design_paths.csv": "2a32804f2440d6cc5e3ecba8c7c3982bf3270437fbca64a72881e1c3665ae7fd",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T093407Z_activity_spreadwl_a35t/arcs.csv": "b5bf4499f9146c9af96b41bce68b2f1661965f5f576102c6cdf808a5cec31bdb",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261102T093407Z_activity_spreadwl_a35t/periods.csv": "2a8422c0757def57162de7ff9893e253deb42e6b4c5838d1e8e96492f1733359",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261103T165536Z_activity_spreadwl_zu3eg/net_activity.csv": "cd6f4525ac99a764282b37a777dcf2917b87747c2d059a925fcb67a9945b5b6d",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261103T165536Z_activity_spreadwl_zu3eg/design_paths.csv": "90f0e8d4816db1f67994cd0a9f53dd7293e5c25f85dfd5c36b42c95a1ecdb9fc",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261103T165536Z_activity_spreadwl_zu3eg/arcs.csv": "5b63a68c4785d851a06e9a85e2875f6e656e14ef324018a0a2699d493cb5e0ff",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261103T165536Z_activity_spreadwl_zu3eg/periods.csv": "052e13b635e3d149a7a94697f04fefd02182ea8cf7359c29d2796a58aa6dcb56",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T115256Z_activity_tightb_a35t/net_activity.csv": "2b30a711f9853240c5ac047221bbf91b54e491bdfb9092e92c7fdbe235bc699e",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T115256Z_activity_tightb_a35t/design_paths.csv": "d77f8aa0ec44a6b318b0617c2be85191ef08988aaec4ff45b0e661c939d9ff18",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T115256Z_activity_tightb_a35t/arcs.csv": "ea3586c086bea602b63b34b9647bc8541414ed882e78a460b1316ae3154a85d3",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T115256Z_activity_tightb_a35t/periods.csv": "42c218b5c80d33ef32b80c74a22c64389c4a63edd90d5b7038b860659010e1ac",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T133544Z_activity_tightb_zu3eg/net_activity.csv": "8580967c71c3a6794642bdbd0f3018f27778deb29fa3d6148159872c588faf57",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T133544Z_activity_tightb_zu3eg/design_paths.csv": "c06ddda2e0df0326243d39d5b51d22d4c7f5b396194cf5031c3b049b489dfbf2",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T133544Z_activity_tightb_zu3eg/arcs.csv": "7ea5ae0912c9eaa12a70d7e9fa7eac51c0988aaa8c80e2aaa0246722ffa7ce74",
+    "/mnt/user-data/uploads/Critical_path_Lifetime/vivado/local_run/runs/20261104T133544Z_activity_tightb_zu3eg/periods.csv": "f47098e36090f5269e4f8010f606b09c7a823b09bac788d1122e7ed90519da16"
+  },
+  "outputs": {
+    "studies/S29_idle_spread_tightb/implementations.csv": "a6fe85a41bad710586c01da515dcb26f5579499f9f67cabbd8bc3a116ba0d899",
+    "studies/S29_idle_spread_tightb/reproduction.csv": "742b2f81f435edab1dce6bccd3b43bdb994691fc45724d7b0e07077a31c54eb4",
+    "studies/S29_idle_spread_tightb/spread.csv": "7983b2fd39f2cd1e33c26868800179528050c463cde13ac7d2d75b2b40b7d358",
+    "studies/S29_idle_spread_tightb/impl_factors.csv": "5c951c3d5672f12b0141c170d1e7f3a62710118048d9442fa71c414f537b8a29",
+    "studies/S29_idle_spread_tightb/summary.csv": "bf1778feb6770d8d37132b6c945cf9c517dd71cad085a2552f8abe6b0d628ebe",
+    "studies/S29_idle_spread_tightb/tightb.csv": "e6584e59d0ef8aaee191f6c0e2b63ec5aef6b4990de4a27518741b34e7b2f9f9",
+    "studies/S29_idle_spread_tightb/tightb_summary.csv": "6ee6fa805ad2d3efceb73f63eadbc4c7c4eadff2f958ed2502223df7e71f76bb",
+    "studies/S29_idle_spread_tightb/REPORT.md": "5d6f2a51307014a31126b91179869d85e551c83aeeec4c8a8445eee7539d5c7c"
+  }
+}

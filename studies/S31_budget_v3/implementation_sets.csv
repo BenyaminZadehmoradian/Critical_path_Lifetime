@@ -1,0 +1,25 @@
+family,design,workload,implementations,names
+7s,aes,idle,6,Default Explore ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight
+7s,aes,random,6,Default Explore ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight
+7s,blake2s,idle,6,Default Explore ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tightb
+7s,blake2s,random,6,Default Explore ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tightb
+7s,chacha,idle,6,Default Explore ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tightb
+7s,chacha,random,6,Default Explore ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tightb
+7s,picorv32,idle,7,Default Explore ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+7s,picorv32,random,7,Default Explore ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+7s,sha256,idle,6,Default Explore ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tightb
+7s,sha256,random,6,Default Explore ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tightb
+7s,sha512,idle,7,Default Explore ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+7s,sha512,random,7,Default Explore ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+usp,aes,idle,6,Default ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+usp,aes,random,6,Default ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+usp,blake2s,idle,6,Default ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+usp,blake2s,random,6,Default ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+usp,chacha,idle,6,Default ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+usp,chacha,random,6,Default ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+usp,picorv32,idle,6,Default ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+usp,picorv32,random,6,Default ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+usp,sha256,idle,6,Default ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+usp,sha256,random,6,Default ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+usp,sha512,idle,6,Default ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb
+usp,sha512,random,6,Default ExtraTimingOpt ExtraNetDelay_high WLDrivenBlockPlacement tight tightb

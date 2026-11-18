@@ -11,6 +11,7 @@ come from one run. tests/test_studies.py re-hashes the outputs listed in every s
 
 from __future__ import annotations
 
+import os
 import csv
 import hashlib
 import json
@@ -24,7 +25,9 @@ ROOT = Path(__file__).resolve().parents[2]
 STUDIES = ROOT / "studies"
 # Configured model of the session that implements the studies. The serving model of a turn can
 # differ from the configured one; the record states the configured identifier only.
-MODEL = "claude-opus-5-5 (configured session model; Claude Code, Anthropic)"
+# Studies up to S28 were implemented under claude-opus-5-5; the session model was changed to claude-fable-5-2 on
+# 2026-11-16 (studies S29 onwards). CPL_MODEL overrides it when an older study is re-run for comparison.
+MODEL = os.environ.get("CPL_MODEL", "claude-fable-5-2") + " (configured session model; Claude Code, Anthropic)"
 
 
 def sha256(path: Path) -> str:

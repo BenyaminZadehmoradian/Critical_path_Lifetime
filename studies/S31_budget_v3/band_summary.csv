@@ -1,0 +1,15 @@
+family,amplitude_case,workload,designs,median_p5_crit,median_p50_crit,median_p95_crit,max_p95_crit,max_p95_x_pop90_crit,design_of_max,s27_median_p5,s27_median_p50,s27_median_p95,s27_max_p95,s27_max_p95_x_pop
+7s,loguniform_near_nominal,random,6,1.86,3.44,6.4,6.84,8.96,chacha,1.82,3.4,6.33,6.75,8.84
+7s,loguniform_near_nominal,idle,6,1.88,3.64,7.3,7.41,9.71,chacha,1.93,3.69,7.31,7.45,9.76
+7s,lognormal_near_nominal,random,6,1.22,2.82,6.57,6.95,9.11,chacha,1.2,2.79,6.43,6.84,8.96
+7s,lognormal_near_nominal,idle,6,1.27,2.99,7.14,7.4,9.7,chacha,1.29,3.04,7.16,7.39,9.68
+7s,empirical_lab_weighted,random,6,1.7,4.07,8.15,8.7,11.39,chacha,1.66,3.98,8.02,8.6,11.27
+7s,empirical_lab_weighted,idle,6,1.72,4.2,9.36,9.51,12.46,chacha,1.73,4.29,9.32,9.44,12.36
+7s,empirical_lab_weighted_plus_ebrahimi_lower_bound,random,6,1.74,4.47,8.0,8.51,11.15,chacha,1.69,4.35,7.87,8.45,11.07
+7s,empirical_lab_weighted_plus_ebrahimi_lower_bound,idle,6,1.76,4.68,9.14,9.22,12.07,chacha,1.78,4.7,9.11,9.21,12.06
+7s,loguniform_S16_old,random,6,1.89,3.88,8.14,8.62,11.29,chacha,1.84,3.83,8.03,8.59,11.25
+7s,loguniform_S16_old,idle,6,1.93,4.13,9.24,9.31,12.2,chacha,1.96,4.18,9.19,9.34,12.23
+7s,lognormal_near_nominal_without_coutet_1V,random,6,1.19,3.55,10.74,11.62,15.22,chacha,,,,,
+7s,lognormal_near_nominal_without_coutet_1V,idle,6,1.23,3.78,11.72,12.2,15.98,sha256,,,,,
+usp,loguniform_S14,random,6,1.03,1.67,2.24,3.94,5.12,picorv32,0.87,1.44,2.05,2.5,3.25
+usp,loguniform_S14,idle,6,3.06,4.05,5.32,5.36,6.97,chacha,2.69,3.86,5.23,5.32,6.92

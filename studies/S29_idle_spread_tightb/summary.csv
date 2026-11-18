@@ -1,0 +1,5 @@
+part,workload,designs,implementations,median_of_design_medians_pct_crit,median_of_default_pct_crit,median_max_over_min,largest_max_over_min,factor_min,factor_p5,factor_p95,factor_max
+xc7a35tcpg236-1,random,6,33,3.823,3.652,1.045,1.444,0.731,0.967,1.028,1.056
+xc7a35tcpg236-1,idle,6,33,4.604,4.604,1.05,1.252,0.822,0.974,1.023,1.04
+xczu3eg-sbva484-1-i,random,6,30,1.219,1.089,1.086,2.166,0.546,0.594,1.129,1.286
+xczu3eg-sbva484-1-i,idle,6,30,2.99,2.987,1.067,1.717,0.647,0.958,1.101,1.111

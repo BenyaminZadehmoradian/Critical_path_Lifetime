@@ -1,0 +1,5 @@
+part,case,implementation_workloads,complete,open,largest_candidates_beyond_100,largest_possible_margin_increase_pp,open_cases
+xc7a35tcpg236-1,bound,84,84,0,0,0.0,
+xc7a35tcpg236-1,activity,84,82,2,23,0.2295,aes.Default.random aes.ExtraTimingOpt.random
+xczu3eg-sbva484-1-i,bound,84,84,0,0,0.0,
+xczu3eg-sbva484-1-i,activity,84,84,0,0,0.0,
