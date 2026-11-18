@@ -31,10 +31,10 @@ proc get_cells {args} {
 '''
 
 
-def _run(out, driver, parts):
+def _run(out, driver, parts, tier="full"):
     rep = SAMPLE.read_text().split("#### path 1")[0].split("#### path 0\n", 1)[1]
     script = (MOCK + PROPS + "set ::REPORT {" + rep.replace("{", "(").replace("}", ")") + "}\n"
-              f"set argv [list full {{{out}}} {parts}]\nset argc 3\nsource {{{LOCAL / driver}}}\n")
+              f"set argv [list {tier} {{{out}}} {parts}]\nset argc 3\nsource {{{LOCAL / driver}}}\n")
     r = subprocess.run(["tclsh"], input=script, text=True, capture_output=True, timeout=120, cwd=ROOT)
     assert r.returncode == 0, r.stderr[-2000:]
     assert (out / "run_info.txt").read_text().rstrip().endswith("done")

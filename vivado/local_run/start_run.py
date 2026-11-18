@@ -48,7 +48,7 @@ DRIVER = {"local": "vivado/local_run/run_vivado.tcl", "sweep": "vivado/local_run
 
 def _tier(v: str) -> str:
     import re
-    if not re.fullmatch(r"(quick|full|grid|guard|spread|spreadwl|tightb|workload|timing|mix|mitigate|seeds|simlen|kpaths|power|clock)(:[a-z0-9_]+(,[a-z0-9_]+)*)?", v):
+    if not re.fullmatch(r"(quick|full|grid|guard|spread|spreadwl|tightb|deep|deepq|tightx|clktree|dhry|workload|timing|mix|mitigate|seeds|simlen|kpaths|power|clock)(:[a-z0-9_]+(,[a-z0-9_]+)*)?", v):
         raise argparse.ArgumentTypeError(f"bad tier {v!r}")
     return v
 

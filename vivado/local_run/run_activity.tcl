@@ -41,6 +41,21 @@
 #     longest failed period until the bracket is < 1 % of P; at most TIGHTB_MAX passes. If the last pass is
 #     not the shortest met period, that period is implemented once more (deterministic) and used.
 #     Simulated with the random and idle workloads (50 us). Labels <design>.tightb.<workload>.<part>.
+#   tiers of activity-15 (review 2026-11-18, docs/review_2026-11-18/SIMULATION_PLAN.md):
+#   deep (V4-V7, V13) -> eight designs (the six plus serv and xgmii_tx), the five spread implementations,
+#     'tight' and 'tightb', random and idle workload (50 us), and the deep export of lib_deep.tcl once per
+#     implementation: every endpoint reported for the rising- and the falling-edge end, 10 paths per endpoint,
+#     LUT INIT and input nets, parent and segments of every path net. deepq: aes, Default and tightb only
+#     (smoke test of the export commands).
+#   tightx (V10, V11) -> the 'tightb' implementation of the eight designs with the random and idle workload
+#     (functional), the random workload as timing simulation (SDF), and report_power with each functional
+#     SAIF at three ambient temperatures (power.csv).
+#   clktree (V8) -> the eight designs with the clock through an instantiated global buffer (wrappers
+#     designs_clk/ck_<design>.v, still out of context, so that no package pins are needed and the testbench
+#     is unchanged apart from the module name), period searched as 'tightb'; random and idle workload; setup
+#     and hold reports with expanded clock paths and clk_props.csv (CLOCK_PESSIMISM). Label <design>.ck.<wl>.<part>.
+#   dhry (V12) -> picorv32, the seven implementations, running Dhrystone (tb/dhrystone, firmware_dhry.hex,
+#     128 KiB memory) for 2000 us. Label picorv32.<impl>.dhry.<part>.
 # Part: xc7a35tcpg236-1 (the paper's device). Simulation: write_verilog -mode funcsim of
 # the routed design, xvlog/xelab/xsim with the design's testbench (vivado/local_run/tb/),
 # SAIF of every net under tb/dut, read_saif on the routed design.
@@ -75,11 +90,15 @@ log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: activity-14"
-ev driver_start script [file tail [info script]] script_version activity-14 tier $tier parts $parts
+log "script_version: activity-15"
+ev driver_start script [file tail [info script]] script_version activity-15 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
+source [file join $here lib_deep.tcl]
+source [file join $here lib_incontext.tcl]
+# testbenches of processor cores: they take a FIRMWARE generic instead of WORKLOAD
+set CPU_TBS {tb_picorv32_activity tb_serv_activity}
 
 set K_REPORT 100
 set P0 10.0
@@ -116,13 +135,15 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
     set half [format %.3f [expr {$period_ns / 2.0}]]
     # only the picorv32 testbench has a FIRMWARE generic (xelab rejects unknown generics)
     # WORKLOAD "" (tiers quick/full) leaves the commands exactly as in activity-8
-    set fwmap {"" firmware.hex random firmware.hex constant firmware_const.hex idle firmware_idle.hex}
+    set fwmap {"" firmware.hex random firmware.hex constant firmware_const.hex idle firmware_idle.hex dhry firmware_dhry.hex}
     set fwfile [expr {[dict exists $fwmap $WORKLOAD] ? [dict get $fwmap $WORKLOAD] : "firmware.hex"}]
-    set fw [expr {$tbmod eq "tb_picorv32_activity" ? [list -generic_top "FIRMWARE=[file normalize [file join $here tb $fwfile]]"] : {}}]
-    if {$tbmod ne "tb_picorv32_activity" && $WORKLOAD ne ""} {
+    set fw [expr {$tbmod in $::CPU_TBS ? [list -generic_top "FIRMWARE=[file normalize [file join $here tb $fwfile]]"] : {}}]
+    # Dhrystone needs 128 KiB of memory (MEM_AW = 15 address bits of 32-bit words); the other firmwares keep 16 KiB
+    if {$tbmod in $::CPU_TBS && $WORKLOAD eq "dhry"} { lappend fw -generic_top "MEM_AW=15" }
+    if {$tbmod ni $::CPU_TBS && $WORKLOAD ne ""} {
         lappend fw -generic_top "WORKLOAD=[dict get $::WL_CODE $WORKLOAD]"
     }
-    if {$tbmod ne "tb_picorv32_activity"} { foreach g $EXTRA_GENERICS { lappend fw -generic_top $g } }
+    if {$tbmod ni $::CPU_TBS} { foreach g $EXTRA_GENERICS { lappend fw -generic_top $g } }
     set saif [file join $simdir activity.saif]
     set batch [file join $simdir sim.tcl]
     set fh [open $batch w]
@@ -185,11 +206,11 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
     # default) the scope is '/tb_aes' without CLK_HALF_PERIOD (run 20261028T073551Z, aes.tight on xc7a35t)
     set half_default [expr {abs($half - 5.0) < 1e-9}]
     set want [expr {$half_default ? [list "${tbmod}"] : [list "${tbmod}(CLK_HALF_PERIOD="]}]
-    if {$WORKLOAD ne "" && $tbmod ne "tb_picorv32_activity" && [dict get $::WL_CODE $WORKLOAD] != 0} {
+    if {$WORKLOAD ne "" && $tbmod ni $::CPU_TBS && [dict get $::WL_CODE $WORKLOAD] != 0} {
         lappend want "WORKLOAD=[dict get $::WL_CODE $WORKLOAD]"
     }
-    if {$tbmod ne "tb_picorv32_activity"} { foreach g $EXTRA_GENERICS { lappend want $g } }
-    if {$tbmod eq "tb_picorv32_activity"} { lappend want "$fwfile\"" }
+    if {$tbmod ni $::CPU_TBS} { foreach g $EXTRA_GENERICS { lappend want $g } }
+    if {$tbmod in $::CPU_TBS} { lappend want "$fwfile\"" }
     set top_line ""
     regexp {SCOPES_TOP: (/[^\n]*)} $xlog -> top_line
     foreach w $want {
@@ -279,6 +300,7 @@ proc power_analysis {label tbmod saif paths} {
             regsub {\(INSTANCE\s+([A-Za-z0-9_]+)\\\([^\n]*} $t "(INSTANCE  \\1" t
             set clean [file join [file dirname $saif] activity_plain.saif]
             set fh [open $clean w]; puts -nonewline $fh $t; close $fh
+            catch {reset_switching_activity -all}
             if {[catch {set r [read_saif -strip_path "$tbmod/dut" $clean]} err]} {
                 log "  read_saif failed: $err"
                 break
@@ -326,6 +348,9 @@ proc clock_reports {label part period} {
         set i 0
         foreach p $ps {
             if {$kind eq "hold"} { puts $hf "$label,$part,$period,$i,[get_property SLACK $p],[get_property CORNER $p]" }
+            if {$i < $K_REPORT && [file exists [file join $out_dir clk_props.csv]]} {
+                set cpf [open [file join $out_dir clk_props.csv] a]; puts $cpf "$label,$kind,$i,[path_props_row $p]"; close $cpf
+            }
             if {$i < $K_REPORT} {
                 append rpt "#### path $i\n" [report_timing -of_objects $p -path_type full_clock_expanded -return_string] "\n"
             }
@@ -345,6 +370,8 @@ proc vfiles {dir} { return [lsort [glob -nocomplain -directory $dir *.v]] }
 set ALL_DESIGNS [list \
     [list aes      aes      tb_aes                [list [file join $TB tb_bus_activity.v]]] \
     [list picorv32 picorv32 tb_picorv32_activity [list [file join $TB tb_picorv32_activity.v]]] \
+    [list serv     serv_synth_wrapper tb_serv_activity [list [file join $TB tb_serv_activity.v]]] \
+    [list xgmii_tx axis_xgmii_tx_64 tb_xgmii_tx [list [file join $TB tb_axis_activity.v]]] \
     [list sha256   sha256   tb_sha256             [list [file join $TB tb_bus_activity.v]]] \
     [list sha512   sha512   tb_sha512             [list [file join $TB tb_bus_activity.v]]] \
     [list chacha   chacha   tb_chacha             [list [file join $TB tb_bus_activity.v]]] \
@@ -374,6 +401,11 @@ set TIER_VARIANTS {
     spread   {{random random func {} 50}}
     spreadwl {{random random func {} 50} {idle idle func {} 50}}
     tightb   {{random random func {} 50} {idle idle func {} 50}}
+    deep     {{random random func {} 50} {idle idle func {} 50}}
+    deepq    {{random random func {} 50} {idle idle func {} 50}}
+    tightx   {{random random func {} 50} {idle idle func {} 50} {timing random timing {} 50}}
+    clktree  {{random random func {} 50} {idle idle func {} 50}}
+    dhry     {{dhry dhry func {} 2000}}
 }
 if {![dict exists $TIER_VARIANTS $tier]} { log "ERROR unknown tier $tier"; set tier quick }
 set VARIANTS [dict get $TIER_VARIANTS $tier]
@@ -384,7 +416,11 @@ set dnames [dict get {quick {aes} full {aes picorv32 sha256} workload {aes picor
                       power {aes picorv32 sha256} clock {aes picorv32 sha256}
                       spread {aes picorv32 sha256 sha512 chacha blake2s}
                       spreadwl {aes picorv32 sha256 sha512 chacha blake2s}
-                      tightb {aes picorv32 sha256 sha512 chacha blake2s}} $tier]
+                      tightb {aes picorv32 sha256 sha512 chacha blake2s}
+                      deep {aes picorv32 sha256 sha512 chacha blake2s serv xgmii_tx} deepq {aes}
+                      tightx {aes picorv32 sha256 sha512 chacha blake2s serv xgmii_tx}
+                      clktree {aes picorv32 sha256 sha512 chacha blake2s serv xgmii_tx}
+                      dhry {picorv32}} $tier]
 if {$DESIGN_SEL ne {}} { set dnames $DESIGN_SEL }
 set designs {}
 foreach d $ALL_DESIGNS { if {[lindex $d 0] in $dnames} { lappend designs $d } }
@@ -401,9 +437,17 @@ set TIGHT_MAX 4
 # tightb: bisection search (review 2026-10-31 audit finding 3: 'tight' ended at |WNS| 2.8-9.4 % of P on zu3eg)
 set TIGHTB_MAX 10
 set TIGHTB_BRACKET 0.01
-set IMPLS [expr {$tier eq "tightb" ? {{tightb Default tightb}} : $tier in {spread spreadwl} ? {{Default Default 2pass} {Explore Explore 2pass} {ExtraTimingOpt ExtraTimingOpt 2pass}
-                                      {ExtraNetDelay_high ExtraNetDelay_high 2pass} {WLDrivenBlockPlacement WLDrivenBlockPlacement 2pass}
-                                      {tight Default tight}} : {{"" "" 2pass}}}]
+set SPREAD_IMPLS {{Default Default 2pass} {Explore Explore 2pass} {ExtraTimingOpt ExtraTimingOpt 2pass}
+                  {ExtraNetDelay_high ExtraNetDelay_high 2pass} {WLDrivenBlockPlacement WLDrivenBlockPlacement 2pass}
+                  {tight Default tight}}
+set IMPLS [dict get [dict create tightb {{tightb Default tightb}} tightx {{tightb Default tightb}} \
+                         clktree {{ck Default tightb}} deepq {{Default Default 2pass} {tightb Default tightb}} \
+                         spread $SPREAD_IMPLS spreadwl $SPREAD_IMPLS \
+                         deep [concat $SPREAD_IMPLS {{tightb Default tightb}}] dhry [concat $SPREAD_IMPLS {{tightb Default tightb}}]] \
+           [expr {$tier in {tightb tightx clktree deepq spread spreadwl deep dhry} ? $tier : "tightb"}]]
+if {$tier ni {tightb tightx clktree deepq spread spreadwl deep dhry}} { set IMPLS {{"" "" 2pass}} }
+# tiers whose labels carry the part
+set PART_TIERS {spread spreadwl tightb deep deepq tightx clktree dhry}
 log "designs: [join [lmap d $designs {lindex $d 0}] { }]"
 set WORKLOADS [lmap v $VARIANTS {lindex $v 0}]
 # tiers quick/full: one unit per design and plain labels, as in activity-8
@@ -421,8 +465,13 @@ set d_fh [open [file join $out_dir design_paths.csv] w]
 puts $d_fh "design,part,corner,period_ns,wns_ns,path_index,$EXPORT_TIMING_HEADER"
 set a_fh [open [file join $out_dir net_activity.csv] w]
 puts $a_fh "design,path_index,net,fanout,type,static_probability,toggle_rate,signal_rate,sim_period_ns,saif"
-if {$tier eq "power"} { set fh [open [file join $out_dir power.csv] w]; puts $fh "design,mode,ambient_C,total_W,dynamic_W,static_W,tj_C"; close $fh }
-if {$tier eq "clock"} { set fh [open [file join $out_dir hold_paths.csv] w]; puts $fh "design,part,period_ns,path_index,slack_ns,corner"; close $fh }
+if {$tier in {power tightx}} { set fh [open [file join $out_dir power.csv] w]; puts $fh "design,mode,ambient_C,total_W,dynamic_W,static_W,tj_C"; close $fh }
+if {$tier in {clock clktree}} {
+    set fh [open [file join $out_dir hold_paths.csv] w]; puts $fh "design,part,period_ns,path_index,slack_ns,corner"; close $fh
+    set fh [open [file join $out_dir clk_props.csv] w]; puts $fh "design,check,path_index,[path_props_header]"; close $fh
+}
+if {$tier in {deep deepq}} { deep_open }
+if {$tier eq "dhry" && ![file exists [file join $TB firmware_dhry.hex]]} { log "ERROR missing tb/firmware_dhry.hex (tb/dhrystone/build.sh)" }
 set pf_fh [open [file join $out_dir periods.csv] w]
 puts $pf_fh "design,impl,place_directive,part,pass,period_ns,wns_ns,wns_over_period"
 set c_fh [open [file join $out_dir arcs.csv] w]
@@ -450,7 +499,13 @@ foreach d $designs {
         for {set pass 1} {$pass <= $npass} {incr pass} {
             fresh
             foreach f [vfiles [file join $D $name]] { read_verilog $f }
-            synth_design -top $top -part $part -mode out_of_context
+            set synth_top $top
+            if {$tier eq "clktree"} {
+                # clock through an instantiated global buffer (designs_clk/ck_<top>.v, same ports as <top>)
+                read_verilog [file join $here designs_clk ck_${top}.v]
+                set synth_top ck_$top
+            }
+            synth_design -top $synth_top -part $part -mode out_of_context
             create_clock -name clk -period $period [get_ports clk]
             if {$tier eq "clock"} {
                 set bsite [clock_source_site]
@@ -498,11 +553,17 @@ foreach d $designs {
         }
         select_corner Slow
         set paths [get_timing_paths -setup -max_paths 2000 -nworst 1]
+        if {$tier in {deep deepq}} {
+            if {[catch {deep_export "$name.$itag.$part"} derr]} { log "  ERROR deep export ($name.$itag.$part): $derr" }
+            select_corner Slow
+        }
+        if {$tier eq "clktree"} { log "  clock buffers: [clock_buffers]" }
+        set first_variant 1
         foreach v $VARIANTS {
           lassign $v wl WORKLOAD SIMMODE EXTRA_GENERICS SIM_US
           set label [expr {$itag eq "" ? $name : "$name.$itag"}]
           if {$wl ne ""} { append label ".$wl" }
-          if {$tier in {spread spreadwl tightb}} { append label ".$part" }
+          if {$tier in $PART_TIERS} { append label ".$part" }
           # tier timing: no negative slack in the simulation (period - WNS); other tiers as before
           set simp [expr {$tier eq "timing" && $wns < 0 ? [format %.3f [expr {$period - $wns}]] : $period}]
           if {$tier eq "timing"} { log "  simulation clock period $simp ns" }
@@ -511,7 +572,20 @@ foreach d $designs {
           if {[catch {
             set simdir [file join $out_dir sim_$label]
             file mkdir $simdir
-            set saif [run_xsim $label $top $tbmod $tbfiles $simdir $simp]
+            set sim_tbfiles $tbfiles
+            if {$tier eq "clktree"} {
+                # the testbench instantiates '<top> dut'; the netlist's top module is ck_<top>
+                set sim_tbfiles {}
+                foreach tf $tbfiles {
+                    set tfh [open $tf r]; set ttext [read $tfh]; close $tfh
+                    set nsub [regsub -all "\\m${top}(\\s+)dut\\M" $ttext "ck_${top}\\1dut" ttext]
+                    set cf [file join $simdir "ck_[file tail $tf]"]
+                    set tfh [open $cf w]; puts -nonewline $tfh $ttext; close $tfh
+                    lappend sim_tbfiles $cf
+                    if {$nsub != 1} { log "  WARNING clktree: $nsub instantiations of '$top dut' replaced in [file tail $tf]" }
+                }
+            }
+            set saif [run_xsim $label $top $tbmod $sim_tbfiles $simdir $simp]
             set have_saif 0
             # a SAIF without any NET section (nothing logged, or DURATION 0) is a failed simulation
             if {$saif ne ""} {
@@ -586,8 +660,9 @@ foreach d $designs {
             }
             flush $d_fh; flush $a_fh; flush $c_fh
             write_text "des_${label}_Slow.txt" $rpt
-            if {$tier eq "power"} { power_analysis $label $tbmod [expr {$have_saif ? $saif : ""}] $paths }
-            if {$tier eq "clock"} { clock_reports $label $part $period }
+            if {$tier eq "power" || ($tier eq "tightx" && $SIMMODE eq "func")} { power_analysis $label $tbmod [expr {$have_saif ? $saif : ""}] $paths }
+            if {$tier eq "clock" || ($tier eq "clktree" && $first_variant)} { clock_reports $label $part $period }
+            set first_variant 0
             log "  exported [llength $paths] paths, reports for [expr {min($i, $K_REPORT)}], saif=$have_saif"
             if {$wl ne ""} { ev unit_end unit $label design $name part $part workload $wl status ok saif $have_saif runtime_s [expr {[clock seconds] - $t1}] }
           } werr]} {

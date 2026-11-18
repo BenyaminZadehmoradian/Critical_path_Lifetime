@@ -7,7 +7,9 @@
 
 module tb_picorv32_activity #(
     parameter CLK_HALF_PERIOD = 5.0,
-    parameter FIRMWARE = "firmware.hex"
+    parameter FIRMWARE = "firmware.hex",
+    // address bits of the word memory: 12 = 16 KiB (run 6 .. activity-14); 15 = 128 KiB (Dhrystone, activity-15)
+    parameter MEM_AW = 12
 );
     reg clk = 1'b1;
     reg resetn = 1'b0;
@@ -31,10 +33,10 @@ module tb_picorv32_activity #(
         resetn <= 1'b1;
     end
 
-    reg [31:0] memory [0:4095];     // 16 KiB
+    reg [31:0] memory [0:(1 << MEM_AW) - 1];
     integer k;
     initial begin
-        for (k = 0; k < 4096; k = k + 1) memory[k] = 32'h0000_0013;   // nop
+        for (k = 0; k < (1 << MEM_AW); k = k + 1) memory[k] = 32'h0000_0013;   // nop
         $readmemh(FIRMWARE, memory);
     end
 
@@ -42,14 +44,20 @@ module tb_picorv32_activity #(
         mem_ready <= 1'b0;
         if (mem_valid && !mem_ready) begin
             mem_ready <= 1'b1;
-            mem_rdata <= memory[mem_addr[13:2]];
-            if (mem_wstrb[0]) memory[mem_addr[13:2]][ 7: 0] <= mem_wdata[ 7: 0];
-            if (mem_wstrb[1]) memory[mem_addr[13:2]][15: 8] <= mem_wdata[15: 8];
-            if (mem_wstrb[2]) memory[mem_addr[13:2]][23:16] <= mem_wdata[23:16];
-            if (mem_wstrb[3]) memory[mem_addr[13:2]][31:24] <= mem_wdata[31:24];
+            mem_rdata <= memory[mem_addr[MEM_AW + 1:2]];
+            // MEM_AW = 12: the address wraps as before (bits above 13 ignored). Larger memories (Dhrystone):
+            // writes above the memory are the console of the program (0x1000_0000) and are dropped.
+            if (MEM_AW == 12 || mem_addr[31:MEM_AW + 2] == 0) begin
+                if (mem_wstrb[0]) memory[mem_addr[MEM_AW + 1:2]][ 7: 0] <= mem_wdata[ 7: 0];
+                if (mem_wstrb[1]) memory[mem_addr[MEM_AW + 1:2]][15: 8] <= mem_wdata[15: 8];
+                if (mem_wstrb[2]) memory[mem_addr[MEM_AW + 1:2]][23:16] <= mem_wdata[23:16];
+                if (mem_wstrb[3]) memory[mem_addr[MEM_AW + 1:2]][31:24] <= mem_wdata[31:24];
+            end
+            if (|mem_wstrb) n_stores = n_stores + 1;
         end
     end
 
+    integer n_stores = 0;
     always @(posedge clk) if (resetn && trap) begin
         $display("TRAP at %t", $time);
         $finish;

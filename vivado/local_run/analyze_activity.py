@@ -136,7 +136,8 @@ def parse_saif(path: Path, strip: str = "") -> tuple[dict[str, tuple[float, floa
 
 def _tb_module(design: str) -> str:
     design = design.split(".")[0]                 # "<design>.<workload>" (tier workload, activity-9)
-    return {"picorv32": "tb_picorv32_activity", "aes": "tb_aes", "sha256": "tb_sha256"}.get(design, "tb_" + design)
+    return {"picorv32": "tb_picorv32_activity", "aes": "tb_aes", "sha256": "tb_sha256",
+            "serv": "tb_serv_activity", "xgmii_tx": "tb_xgmii_tx"}.get(design, "tb_" + design)
 
 
 def apply_saif(study: Path, paths: list[dict]) -> dict[str, dict]:
