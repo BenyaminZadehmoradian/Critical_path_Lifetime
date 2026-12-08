@@ -5,6 +5,9 @@
 #   bash vivado/local_run/run_2026-11-18.sh zu3eg     all long runs on xczu3eg-sbva484-1-i
 #   bash vivado/local_run/run_2026-11-18.sh xdomain   gated-clock design, six implementations, both parts
 #   bash vivado/local_run/run_2026-11-18.sh parts     V14: shortest-period implementations on further parts
+#   bash vivado/local_run/run_2026-11-18.sh fix_a35t  2026-12-08: picorv32 again (testbench fix) on xc7a35t
+#   bash vivado/local_run/run_2026-11-18.sh fix_zu3eg 2026-12-08: picorv32 again + blake2s (run stopped) on xczu3eg,
+#                                                     then tightx, clktree, dhry of xczu3eg (never started)
 # 'a35t' and 'zu3eg' can run at the same time in two terminals; so can 'xdomain' and 'parts' afterwards.
 # Each stage continues with the next run if one fails; run_info.txt of every run ends with 'done'.
 cd "$(dirname "$0")/../.." || exit 1
@@ -46,6 +49,21 @@ parts)
     done
     # the two new designs on the two main parts are part of tier deep (stage a35t / zu3eg)
     ;;
+fix_a35t)
+    # 2026-12-08: every picorv32 simulation of activity-15 failed in xvlog (n_stores used before its
+    # declaration, VRFC 10-3380). Implementations are deterministic, so only picorv32 is run again.
+    run activity --tier deep:picorv32    --parts $A35 --label deep_picorv32_a35t    --purpose "Review 2026-11-18 V4-V7, V13: picorv32 again after the testbench fix, a35t"
+    run activity --tier tightx:picorv32  --parts $A35 --label tightx_picorv32_a35t  --purpose "Review 2026-11-18 V10, V11: picorv32 again after the testbench fix, a35t"
+    run activity --tier clktree:picorv32 --parts $A35 --label clktree_picorv32_a35t --purpose "Review 2026-11-18 V8: picorv32 again after the testbench fix, a35t"
+    run activity --tier dhry             --parts $A35 --label dhry_a35t_fix         --purpose "Review 2026-11-18 V12: Dhrystone again after the testbench fix, a35t"
+    ;;
+fix_zu3eg)
+    # picorv32 as above; blake2s because 20261122T100058Z_activity_deep_zu3eg stopped on 2026-11-24 inside blake2s
+    run activity --tier deep:picorv32,blake2s --parts $ZU3 --label deep_picorv32_blake2s_zu3eg --purpose "Review 2026-11-18 V4-V7, V13: picorv32 after the testbench fix and blake2s after the stopped run, zu3eg"
+    run activity --tier tightx  --parts $ZU3 --label tightx_zu3eg  --purpose "Review 2026-11-18 V10, V11: shortest-period implementations, timing simulation and power, 8 designs, zu3eg"
+    run activity --tier clktree --parts $ZU3 --label clktree_zu3eg --purpose "Review 2026-11-18 V8: routed clock tree from an instantiated global buffer, setup and hold, 8 designs, random + idle, zu3eg"
+    run activity --tier dhry    --parts $ZU3 --label dhry_zu3eg    --purpose "Review 2026-11-18 V12: picorv32 running Dhrystone on its 7 implementations, zu3eg"
+    ;;
 *)
-    sed -n 2,9p "$0"; exit 1 ;;
+    sed -n 2,12p "$0"; exit 1 ;;
 esac

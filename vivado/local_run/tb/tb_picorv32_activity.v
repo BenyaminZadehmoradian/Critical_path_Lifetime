@@ -40,6 +40,8 @@ module tb_picorv32_activity #(
         $readmemh(FIRMWARE, memory);
     end
 
+    integer n_stores = 0;   // declared before its first use (xvlog VRFC 10-3380)
+
     always @(posedge clk) begin
         mem_ready <= 1'b0;
         if (mem_valid && !mem_ready) begin
@@ -57,7 +59,6 @@ module tb_picorv32_activity #(
         end
     end
 
-    integer n_stores = 0;
     always @(posedge clk) if (resetn && trap) begin
         $display("TRAP at %t", $time);
         $finish;
