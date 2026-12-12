@@ -8,7 +8,8 @@
 `timescale 1ns / 1ps
 
 module tb_xgmii_tx #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD = 0, parameter integer ACTIVE_PERCENT = 100,
-                     parameter integer KEEPALIVE_N = 0, parameter integer SEED = 0, parameter integer MIX_NS = 20000);
+                     parameter integer KEEPALIVE_N = 0, parameter integer SEED = 0, parameter integer MIX_NS = 20000,
+                     parameter IN_DLY = 0.0);   // IN_DLY: see tb_bus_activity.v
     reg clk = 1'b0;
     reg rst = 1'b1;
     reg  [63:0] tdata = 64'h0;
@@ -20,9 +21,21 @@ module tb_xgmii_tx #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD
     wire [7:0]  xgmii_txc;
     wire [1:0]  start_packet;
     wire        error_underflow;
-    always #(CLK_HALF_PERIOD) clk = ~clk;
+    // last_rise is set in the statement that raises clk, before any process waiting on the edge runs
+    realtime last_rise = -1.0e9;
+    always #(CLK_HALF_PERIOD) begin clk = ~clk; if (clk) last_rise = $realtime; end
 
     reg [63:0] lfsr = 64'hACE1_2468_1357_9BDF;
+    // drv: the next stimulus instant. IN_DLY = 0: the next falling edge. IN_DLY > 0: IN_DLY after the rising edge of
+    // the same cycle (the cycle the falling edge would have been in), so the DUT sees the change at the same rising edge.
+    task drv;
+        begin
+            if (IN_DLY > 0.0) begin
+                if ($realtime - last_rise < IN_DLY) #(IN_DLY - ($realtime - last_rise));
+                else begin @(posedge clk); #(IN_DLY); end
+            end else @(negedge clk);
+        end
+    endtask
     task step_lfsr; begin lfsr = {lfsr[62:0], lfsr[63] ^ lfsr[62] ^ lfsr[60] ^ lfsr[59]}; end endtask
 
     integer frames = 0;
@@ -31,7 +44,7 @@ module tb_xgmii_tx #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD
         begin
             sent = 0;
             while (sent < len) begin
-                @(negedge clk);
+                drv;
                 if (fixed) tdata = 64'h0123_4567_89AB_CDEF; else begin step_lfsr; tdata = lfsr; end
                 tvalid = 1'b1;
                 if (len - sent <= 8) begin
@@ -46,7 +59,7 @@ module tb_xgmii_tx #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD
                 while (!tready) @(posedge clk);
                 sent = sent + 8;
             end
-            @(negedge clk);
+            drv;
             tvalid = 1'b0; tlast = 1'b0; tkeep = 8'h0;
             frames = frames + 1;
         end
@@ -56,7 +69,7 @@ module tb_xgmii_tx #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD
         // GSR of the post-implementation netlist lasts 100 ns (glbl.v): release reset after it
         #200;
         repeat (10) @(posedge clk);
-        rst = 1'b0;
+        if (IN_DLY > 0.0) rst <= #(IN_DLY) 1'b0; else rst = 1'b0;
         if (SEED != 0) lfsr = lfsr ^ SEED;
         repeat (4) @(posedge clk);
         if (WORKLOAD == 2) forever @(posedge clk);

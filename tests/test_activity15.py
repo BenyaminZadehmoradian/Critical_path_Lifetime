@@ -48,7 +48,7 @@ def deepq(tmp_path_factory):
 def test_deepq_exports(deepq):
     info = (deepq / "run_info.txt").read_text()
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-1500:]
-    assert "script_version: activity-15" in info
+    assert "script_version: activity-16" in info
     labels = {r["design"] for r in csv.DictReader(open(deepq / "design_paths.csv"))}
     assert labels == {f"aes.{i}.{w}.{PART}" for i in ("Default", "tightb") for w in ("random", "idle")}
     paths = list(csv.DictReader(open(deepq / "deep_paths.csv")))

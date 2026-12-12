@@ -7,6 +7,10 @@
 
 module tb_serv_activity #(
     parameter CLK_HALF_PERIOD = 5.0,
+    // IN_DLY (ns, timing simulation only, 2026-12-12): the DUT inputs follow the testbench registers IN_DLY later
+    // (0 = all earlier runs). Changed on the rising edge, rf_rdata reached
+    // rdata0 inside its hold window (9,152 messages, serv tightb a35t).
+    parameter IN_DLY = 0.0,
     parameter FIRMWARE = "firmware.hex",
     parameter MEM_AW = 12
 );
@@ -23,6 +27,19 @@ module tb_serv_activity #(
     reg  [1:0]  rf_rdata;
 
     always #(CLK_HALF_PERIOD) clk = ~clk;
+
+    wire  rst_d;
+    assign #(IN_DLY) rst_d = rst;
+    wire [31:0] ibus_rdt_d;
+    assign #(IN_DLY) ibus_rdt_d = ibus_rdt;
+    wire  ibus_ack_d;
+    assign #(IN_DLY) ibus_ack_d = ibus_ack;
+    wire [31:0] dbus_rdt_d;
+    assign #(IN_DLY) dbus_rdt_d = dbus_rdt;
+    wire  dbus_ack_d;
+    assign #(IN_DLY) dbus_ack_d = dbus_ack;
+    wire [1:0] rf_rdata_d;
+    assign #(IN_DLY) rf_rdata_d = rf_rdata;
 
     initial begin
         // GSR of the post-implementation netlist lasts 100 ns (glbl.v): release reset after it
@@ -65,23 +82,23 @@ module tb_serv_activity #(
 
     serv_synth_wrapper dut (
         .clk         (clk),
-        .i_rst       (rst),
+        .i_rst       (rst_d),
         .i_timer_irq (1'b0),
         .o_ibus_adr  (ibus_adr),
         .o_ibus_cyc  (ibus_cyc),
-        .i_ibus_rdt  (ibus_rdt),
-        .i_ibus_ack  (ibus_ack),
+        .i_ibus_rdt  (ibus_rdt_d),
+        .i_ibus_ack  (ibus_ack_d),
         .o_dbus_adr  (dbus_adr),
         .o_dbus_dat  (dbus_dat),
         .o_dbus_sel  (dbus_sel),
         .o_dbus_we   (dbus_we),
         .o_dbus_cyc  (dbus_cyc),
-        .i_dbus_rdt  (dbus_rdt),
-        .i_dbus_ack  (dbus_ack),
+        .i_dbus_rdt  (dbus_rdt_d),
+        .i_dbus_ack  (dbus_ack_d),
         .o_waddr     (rf_waddr),
         .o_wdata     (rf_wdata),
         .o_wen       (rf_wen),
         .o_raddr     (rf_raddr),
-        .i_rdata     (rf_rdata)
+        .i_rdata     (rf_rdata_d)
     );
 endmodule

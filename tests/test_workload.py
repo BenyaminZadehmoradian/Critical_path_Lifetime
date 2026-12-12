@@ -105,7 +105,7 @@ def test_workload_tier_events(wl_study):
     ends = [e for e in ev if e["type"] == "unit_end"]
     assert len(ends) == 12 and all(e["status"] == "ok" for e in ends)
     assert {e["unit"] for e in ends if "workload" in e} == {f"{d}.{w}" for d in DESIGNS for w in WLS}
-    assert next(e for e in ev if e["type"] == "driver_start")["script_version"] == "activity-15"
+    assert next(e for e in ev if e["type"] == "driver_start")["script_version"] == "activity-16"
 
 
 def test_workload_analyses(wl_study):

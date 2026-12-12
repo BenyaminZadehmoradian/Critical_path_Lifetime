@@ -25,25 +25,49 @@
 // from the cores' own top-level files).
 `timescale 1ns / 1ps
 
-module bus_master #(parameter CLK_HALF_PERIOD = 5.0) (
+// IN_DLY (ns, timing simulation only, 2026-12-12): 0 = the stimulus of all earlier runs (bus signals change on the
+// falling clock edge). > 0: they change IN_DLY after the rising edge (the read is taken at that instant of the
+// following cycle, before cs is released) and reset is released IN_DLY after a rising edge. Same cycle-level behaviour; used by tier tightx (timing variant) because
+// the out-of-context implementations leave the top-level input paths unconstrained, and a change on the falling
+// edge reached the input registers inside their setup window at the shortest periods (xczu3eg, 3334 messages for
+// aes in 20261209T070612Z_activity_tightx_zu3eg).
+module bus_master #(parameter CLK_HALF_PERIOD = 5.0, parameter IN_DLY = 0.0) (
     output reg clk, output reg reset_n, output reg cs, output reg we,
     output reg [7:0] address, output reg [31:0] write_data, input [31:0] read_data
 );
     initial begin clk = 1'b0; reset_n = 1'b0; cs = 1'b0; we = 1'b0; address = 8'h0; write_data = 32'h0; end
-    always #(CLK_HALF_PERIOD) clk = ~clk;
+    // last_rise is set in the statement that raises clk, before any process waiting on the edge runs
+    realtime last_rise = -1.0e9;
+    always #(CLK_HALF_PERIOD) begin clk = ~clk; if (clk) last_rise = $realtime; end
     reg [31:0] lfsr = 32'hACE1_2468;
     task step_lfsr; begin lfsr = {lfsr[30:0], lfsr[31] ^ lfsr[21] ^ lfsr[1] ^ lfsr[0]}; end endtask
+    // drv: the next stimulus instant. IN_DLY = 0: the next falling edge. IN_DLY > 0: IN_DLY after the rising edge of
+    // the same cycle (the cycle the falling edge would have been in), so the DUT sees the change at the same rising edge.
+    task drv;
+        begin
+            if (IN_DLY > 0.0) begin
+                if ($realtime - last_rise < IN_DLY) #(IN_DLY - ($realtime - last_rise));
+                else begin @(posedge clk); #(IN_DLY); end
+            end else @(negedge clk);
+        end
+    endtask
     task wr(input [7:0] a, input [31:0] d);
         begin
-            @(negedge clk); cs = 1'b1; we = 1'b1; address = a; write_data = d;
-            @(negedge clk); cs = 1'b0; we = 1'b0;
+            drv; cs = 1'b1; we = 1'b1; address = a; write_data = d;
+            drv; cs = 1'b0; we = 1'b0;
         end
     endtask
     task rd(input [7:0] a, output [31:0] d);
         begin
-            @(negedge clk); cs = 1'b1; we = 1'b0; address = a;
-            @(posedge clk); #(CLK_HALF_PERIOD / 2.0); d = read_data;
-            @(negedge clk); cs = 1'b0;
+            drv; cs = 1'b1; we = 1'b0; address = a;
+            @(posedge clk);
+            if (IN_DLY > 0.0) begin
+                // read_data is combinational from cs/address: read while cs is still high, then release cs
+                #(IN_DLY); d = read_data; cs = 1'b0;
+            end else begin
+                #(CLK_HALF_PERIOD / 2.0); d = read_data;
+                @(negedge clk); cs = 1'b0;
+            end
         end
     endtask
     task wait_ready(input [7:0] status_addr);
@@ -58,9 +82,10 @@ module bus_master #(parameter CLK_HALF_PERIOD = 5.0) (
 endmodule
 
 module tb_aes #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD = 0, parameter integer ACTIVE_PERCENT = 100,
-                 parameter integer KEEPALIVE_N = 0, parameter integer SEED = 0, parameter integer MIX_NS = 20000);
+                 parameter integer KEEPALIVE_N = 0, parameter integer SEED = 0, parameter integer MIX_NS = 20000,
+                 parameter IN_DLY = 0.0);
     wire clk, reset_n, cs, we; wire [7:0] address; wire [31:0] write_data, read_data;
-    bus_master #(.CLK_HALF_PERIOD(CLK_HALF_PERIOD)) m (clk, reset_n, cs, we, address, write_data, read_data);
+    bus_master #(.CLK_HALF_PERIOD(CLK_HALF_PERIOD), .IN_DLY(IN_DLY)) m (clk, reset_n, cs, we, address, write_data, read_data);
     aes dut (.clk(clk), .reset_n(reset_n), .cs(cs), .we(we), .address(address),
              .write_data(write_data), .read_data(read_data));
     reg [31:0] r [0:3];
@@ -71,7 +96,7 @@ module tb_aes #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD = 0,
         // (run-6 full run: picorv32 reset during GSR -> TRAP at 107 ns, 0.1 us simulated)
         #200;
         repeat (10) @(posedge clk);
-        m.reset_n = 1'b1;
+        if (IN_DLY > 0.0) m.reset_n <= #(IN_DLY) 1'b1; else m.reset_n = 1'b1;
         if (SEED != 0) m.lfsr = m.lfsr ^ SEED;
         if (WORKLOAD == 2) forever @(posedge clk);                     // idle
         if (WORKLOAD == 3) for (k = 0; k >= 0; k = k + 1) begin        // idle_toggle
@@ -101,9 +126,10 @@ module tb_aes #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD = 0,
 endmodule
 
 module tb_sha256 #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD = 0, parameter integer ACTIVE_PERCENT = 100,
-                 parameter integer KEEPALIVE_N = 0, parameter integer SEED = 0, parameter integer MIX_NS = 20000);
+                 parameter integer KEEPALIVE_N = 0, parameter integer SEED = 0, parameter integer MIX_NS = 20000,
+                 parameter IN_DLY = 0.0);
     wire clk, reset_n, cs, we; wire [7:0] address; wire [31:0] write_data, read_data; wire error;
-    bus_master #(.CLK_HALF_PERIOD(CLK_HALF_PERIOD)) m (clk, reset_n, cs, we, address, write_data, read_data);
+    bus_master #(.CLK_HALF_PERIOD(CLK_HALF_PERIOD), .IN_DLY(IN_DLY)) m (clk, reset_n, cs, we, address, write_data, read_data);
     sha256 dut (.clk(clk), .reset_n(reset_n), .cs(cs), .we(we), .address(address),
                 .write_data(write_data), .read_data(read_data), .error(error));
     reg [31:0] d [0:7];
@@ -114,7 +140,7 @@ module tb_sha256 #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD =
         // (run-6 full run: picorv32 reset during GSR -> TRAP at 107 ns, 0.1 us simulated)
         #200;
         repeat (10) @(posedge clk);
-        m.reset_n = 1'b1;
+        if (IN_DLY > 0.0) m.reset_n <= #(IN_DLY) 1'b1; else m.reset_n = 1'b1;
         if (SEED != 0) m.lfsr = m.lfsr ^ SEED;
         if (WORKLOAD == 2) forever @(posedge clk);                     // idle
         if (WORKLOAD == 3) for (k = 0; k >= 0; k = k + 1) begin        // idle_toggle
@@ -139,9 +165,10 @@ endmodule
 // sha512 (secworks): block 0x10-0x2f (32 words), ctrl 0x08 = init/next | mode << 2 (mode 3 = SHA-512),
 // status 0x09 bit 0 ready, digest 0x40-0x4f (16 words)
 module tb_sha512 #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD = 0, parameter integer ACTIVE_PERCENT = 100,
-                 parameter integer KEEPALIVE_N = 0, parameter integer SEED = 0, parameter integer MIX_NS = 20000);
+                 parameter integer KEEPALIVE_N = 0, parameter integer SEED = 0, parameter integer MIX_NS = 20000,
+                 parameter IN_DLY = 0.0);
     wire clk, reset_n, cs, we; wire [7:0] address; wire [31:0] write_data, read_data; wire error;
-    bus_master #(.CLK_HALF_PERIOD(CLK_HALF_PERIOD)) m (clk, reset_n, cs, we, address, write_data, read_data);
+    bus_master #(.CLK_HALF_PERIOD(CLK_HALF_PERIOD), .IN_DLY(IN_DLY)) m (clk, reset_n, cs, we, address, write_data, read_data);
     sha512 dut (.clk(clk), .reset_n(reset_n), .cs(cs), .we(we), .address(address),
                 .write_data(write_data), .read_data(read_data), .error(error));
     reg [31:0] d [0:15];
@@ -152,7 +179,7 @@ module tb_sha512 #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD =
         // (run-6 full run: picorv32 reset during GSR -> TRAP at 107 ns, 0.1 us simulated)
         #200;
         repeat (10) @(posedge clk);
-        m.reset_n = 1'b1;
+        if (IN_DLY > 0.0) m.reset_n <= #(IN_DLY) 1'b1; else m.reset_n = 1'b1;
         if (SEED != 0) m.lfsr = m.lfsr ^ SEED;
         if (WORKLOAD == 2) forever @(posedge clk);                     // idle
         if (WORKLOAD == 3) for (k = 0; k >= 0; k = k + 1) begin        // idle_toggle
@@ -177,9 +204,10 @@ endmodule
 // chacha (secworks): keylen 0x0a (1 = 256 bit), rounds 0x0b, key 0x10-0x17, iv 0x20-0x21,
 // data_in 0x40-0x4f, ctrl 0x08 bit 0 init / bit 1 next, status 0x09 bit 0 ready, data_out 0x80-0x8f
 module tb_chacha #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD = 0, parameter integer ACTIVE_PERCENT = 100,
-                 parameter integer KEEPALIVE_N = 0, parameter integer SEED = 0, parameter integer MIX_NS = 20000);
+                 parameter integer KEEPALIVE_N = 0, parameter integer SEED = 0, parameter integer MIX_NS = 20000,
+                 parameter IN_DLY = 0.0);
     wire clk, reset_n, cs, we; wire [7:0] address; wire [31:0] write_data, read_data;
-    bus_master #(.CLK_HALF_PERIOD(CLK_HALF_PERIOD)) m (clk, reset_n, cs, we, address, write_data, read_data);
+    bus_master #(.CLK_HALF_PERIOD(CLK_HALF_PERIOD), .IN_DLY(IN_DLY)) m (clk, reset_n, cs, we, address, write_data, read_data);
     chacha dut (.clk(clk), .reset_n(reset_n), .cs(cs), .we(we), .addr(address),
                 .write_data(write_data), .read_data(read_data));
     reg [31:0] d [0:15];
@@ -190,7 +218,7 @@ module tb_chacha #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD =
         // (run-6 full run: picorv32 reset during GSR -> TRAP at 107 ns, 0.1 us simulated)
         #200;
         repeat (10) @(posedge clk);
-        m.reset_n = 1'b1;
+        if (IN_DLY > 0.0) m.reset_n <= #(IN_DLY) 1'b1; else m.reset_n = 1'b1;
         if (SEED != 0) m.lfsr = m.lfsr ^ SEED;
         if (WORKLOAD == 2) forever @(posedge clk);                     // idle
         if (WORKLOAD == 3) for (k = 0; k >= 0; k = k + 1) begin        // idle_toggle
@@ -228,9 +256,10 @@ endmodule
 // blocklen 0x0a, block 0x10-0x1f, digest 0x40-0x47. One operation = init, one full block (update),
 // one final block of 64 bytes (finish), digest read back.
 module tb_blake2s #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD = 0, parameter integer ACTIVE_PERCENT = 100,
-                 parameter integer KEEPALIVE_N = 0, parameter integer SEED = 0, parameter integer MIX_NS = 20000);
+                 parameter integer KEEPALIVE_N = 0, parameter integer SEED = 0, parameter integer MIX_NS = 20000,
+                 parameter IN_DLY = 0.0);
     wire clk, reset_n, cs, we; wire [7:0] address; wire [31:0] write_data, read_data;
-    bus_master #(.CLK_HALF_PERIOD(CLK_HALF_PERIOD)) m (clk, reset_n, cs, we, address, write_data, read_data);
+    bus_master #(.CLK_HALF_PERIOD(CLK_HALF_PERIOD), .IN_DLY(IN_DLY)) m (clk, reset_n, cs, we, address, write_data, read_data);
     blake2s dut (.clk(clk), .reset_n(reset_n), .cs(cs), .we(we), .address(address),
                  .write_data(write_data), .read_data(read_data));
     reg [31:0] d [0:7];
@@ -241,7 +270,7 @@ module tb_blake2s #(parameter CLK_HALF_PERIOD = 5.0, parameter integer WORKLOAD 
         // (run-6 full run: picorv32 reset during GSR -> TRAP at 107 ns, 0.1 us simulated)
         #200;
         repeat (10) @(posedge clk);
-        m.reset_n = 1'b1;
+        if (IN_DLY > 0.0) m.reset_n <= #(IN_DLY) 1'b1; else m.reset_n = 1'b1;
         if (SEED != 0) m.lfsr = m.lfsr ^ SEED;
         if (WORKLOAD == 2) forever @(posedge clk);                     // idle
         if (WORKLOAD == 3) for (k = 0; k >= 0; k = k + 1) begin        // idle_toggle

@@ -90,8 +90,8 @@ log_open $out_dir
 if {[catch {log "vivado_version: [version -short]"}]} { log "vivado_version: unknown" }
 log "tier: $tier"
 log "parts: $parts"
-log "script_version: activity-15"
-ev driver_start script [file tail [info script]] script_version activity-15 tier $tier parts $parts
+log "script_version: activity-16"
+ev driver_start script [file tail [info script]] script_version activity-16 tier $tier parts $parts
 
 set part [lindex $parts 0]
 source [file join $here lib.tcl]
@@ -118,6 +118,9 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
     set netlist [file join $simdir netlist.v]
     set sdf [file join $simdir netlist.sdf]
     if {$SIMMODE eq "timing"} {
+        # Stimulus 0.4 period after the rising edge (IN_DLY, tb/*.v, 2026-12-12): with the stimulus of the
+        # functional runs the unconstrained top-level input paths of the out-of-context implementations violated
+        # setup/hold of the input registers (activity-15 tightx; see docs/review_2026-11-18/TIMING_SIM_STIMULUS.md).
         # UG900 post-implementation timing simulation: netlist with $sdf_annotate + SDF of the
         # slow process corner (max delays, the sign-off corner of the aged timing)
         if {[catch {
@@ -171,7 +174,7 @@ proc run_xsim {design top tbmod tbfiles simdir period_ns} {
         # max delays of the SDF, transport interconnect delays, no pulse rejection (glitches kept)
         set elab [list xelab --timescale 1ns/1ps -debug typical --relax -maxdelay -transport_int_delays \
                       -pulse_r 0 -pulse_int_r 0 -pulse_e 0 -pulse_int_e 0 -L simprims_ver -L secureip \
-                      -generic_top "CLK_HALF_PERIOD=$half" {*}$fw \
+                      -generic_top "CLK_HALF_PERIOD=$half" -generic_top "IN_DLY=[expr {0.8 * $half}]" {*}$fw \
                       -s act_snap work.$tbmod work.glbl]
     } else {
         set elab [list xelab --timescale 1ns/1ps -debug typical -L unisims_ver -L unimacro_ver -L secureip \

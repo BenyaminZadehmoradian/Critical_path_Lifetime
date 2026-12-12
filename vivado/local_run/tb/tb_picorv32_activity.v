@@ -7,6 +7,10 @@
 
 module tb_picorv32_activity #(
     parameter CLK_HALF_PERIOD = 5.0,
+    // IN_DLY (ns, timing simulation only, 2026-12-12): the DUT inputs follow the testbench registers IN_DLY later
+    // (0 = all earlier runs). Changed on the rising edge, mem_rdata reached
+    // mem_rdata_q 0.23 ns after the clock of the register, inside its hold window (22,226 messages, picorv32 tightb a35t).
+    parameter IN_DLY = 0.0,
     parameter FIRMWARE = "firmware.hex",
     // address bits of the word memory: 12 = 16 KiB (run 6 .. activity-14); 15 = 128 KiB (Dhrystone, activity-15)
     parameter MEM_AW = 12
@@ -23,6 +27,13 @@ module tb_picorv32_activity #(
     reg  [31:0] mem_rdata;
 
     always #(CLK_HALF_PERIOD) clk = ~clk;
+
+    wire  resetn_d;
+    assign #(IN_DLY) resetn_d = resetn;
+    wire  mem_ready_d;
+    assign #(IN_DLY) mem_ready_d = mem_ready;
+    wire [31:0] mem_rdata_d;
+    assign #(IN_DLY) mem_rdata_d = mem_rdata;
 
     initial begin
         // post-implementation netlist: glbl.v holds GSR for ROC_WIDTH = 100 ns, during which
@@ -66,15 +77,15 @@ module tb_picorv32_activity #(
 
     picorv32 dut (
         .clk       (clk),
-        .resetn    (resetn),
+        .resetn    (resetn_d),
         .trap      (trap),
         .mem_valid (mem_valid),
         .mem_instr (mem_instr),
-        .mem_ready (mem_ready),
+        .mem_ready (mem_ready_d),
         .mem_addr  (mem_addr),
         .mem_wdata (mem_wdata),
         .mem_wstrb (mem_wstrb),
-        .mem_rdata (mem_rdata),
+        .mem_rdata (mem_rdata_d),
         .pcpi_wr   (1'b0),
         .pcpi_rd   (32'b0),
         .pcpi_wait (1'b0),

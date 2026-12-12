@@ -8,6 +8,7 @@
 #   bash vivado/local_run/run_2026-11-18.sh fix_a35t  2026-12-08: picorv32 again (testbench fix) on xc7a35t
 #   bash vivado/local_run/run_2026-11-18.sh fix_zu3eg 2026-12-08: picorv32 again + blake2s (run stopped) on xczu3eg,
 #                                                     then tightx, clktree, dhry of xczu3eg (never started)
+#   bash vivado/local_run/run_2026-11-18.sh timingfix 2026-12-12: timing simulations again with IN_DLY (C11, tightx)
 # 'a35t' and 'zu3eg' can run at the same time in two terminals; so can 'xdomain' and 'parts' afterwards.
 # Each stage continues with the next run if one fails; run_info.txt of every run ends with 'done'.
 cd "$(dirname "$0")/../.." || exit 1
@@ -64,6 +65,13 @@ fix_zu3eg)
     run activity --tier clktree --parts $ZU3 --label clktree_zu3eg --purpose "Review 2026-11-18 V8: routed clock tree from an instantiated global buffer, setup and hold, 8 designs, random + idle, zu3eg"
     run activity --tier dhry    --parts $ZU3 --label dhry_zu3eg    --purpose "Review 2026-11-18 V12: picorv32 running Dhrystone on its 7 implementations, zu3eg"
     ;;
+timingfix)
+    # docs/review_2026-11-18/TIMING_SIM_STIMULUS.md: every earlier timing simulation had the stimulus inside the
+    # setup/hold window of the input registers; activity-16 moves it 0.4 period after the rising edge.
+    run activity --tier timing --parts $A35 $ZU3 --label timing_infix --purpose "Timing simulation again with the stimulus 0.4 period after the rising edge (C11 redo), both parts"
+    run activity --tier tightx --parts $A35 --label tightx_infix_a35t  --purpose "Tier tightx again with the timing-simulation stimulus fix, a35t"
+    run activity --tier tightx --parts $ZU3 --label tightx_infix_zu3eg --purpose "Tier tightx again with the timing-simulation stimulus fix, zu3eg"
+    ;;
 *)
-    sed -n 2,12p "$0"; exit 1 ;;
+    sed -n 2,13p "$0"; exit 1 ;;
 esac
