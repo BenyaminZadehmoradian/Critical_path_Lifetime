@@ -1,6 +1,6 @@
 {
   "producer": "scripts/run_simulations.py",
-  "code_commit": "9357c6c3cbd478d14f8082925e08a8e23e3b17a8",
+  "code_commit": "59b64455b51afbb2339a1018f155706c40a4e057",
   "dirty": false,
   "inputs_sha256": {
     "params/amouri2015_assumptions.yaml": "8c37aab4ed10a48ef806460e72a04b66c28eea9e2fc4ef21339a9aaa85a83b58",
@@ -9,28 +9,28 @@
     "params/lanzieri2024_virtex6_field.yaml": "ecf2eb6a6047fc5c18110cbd0de9a52112abfafe869ee78b41a0f5e4baa6ae8c",
     "params/naouss2016_cyclone3_65nm.yaml": "b62648e761e8943b08eb015022a437e2abf40c8cf5b5bb90c027d048c0ff36bc",
     "params/path_mapping_factors.yaml": "e316e3651ccaa4136403e584599354f869853af75e79358068c8bea38da57e7f",
-    "params/sobas2023_zynqusp_16nm.yaml": "157cd0c6a3101399ca22fab484144c9f38f5e76929e9234ecffa36cf975344d4",
+    "params/sobas2023_zynqusp_16nm.yaml": "8b2ed16c67564e18ff4cc7adc16e29c8356ab55f0236280eb4a329daf0092cc5",
     "scripts/_plotstyle.py": "b66cea369312ca1a5146fcd626b5c6a638efb1bc76083b8944d8f276f5e6491e",
-    "scripts/run_simulations.py": "8bdbe1aa684534e47769790072ee2d807898441910281b35395621ef927d8249",
+    "scripts/run_simulations.py": "4fd239f069c9ef20d281fa180d0d44a091907636156a08a2e62e183a27195dbf",
     "src/fpga_aging/__init__.py": "5d4ea6014b288502aeb68bda35954b4cd334b5d0ad8d88d984d1a802786468a7",
     "src/fpga_aging/analysis.py": "44e2c91ba96dc6090d06c942b4290d2881bbb67e228ea60144d0a353784922b7",
     "src/fpga_aging/bounds.py": "3925ae8ed1acb200f3e10cfa14983b9584803116eb3892c20415418961a51ec1",
-    "src/fpga_aging/cli.py": "8357863a1397c8099a4badeb5a9752e03d59c48a89efc932e7d3c7ae361c9210",
+    "src/fpga_aging/cli.py": "7ecbb83874c7ffd99c23c2fdfb4c56eddbc861953af9eb8c9bf59467e83a5d70",
     "src/fpga_aging/constants.py": "38713bb40bf7f3b2bf4be1798e76e8cc63ecded018beed4d5c7695588594cb78",
     "src/fpga_aging/field.py": "9d0bb433dc51893652aa9afaf9e987c0bfa928836f669962b5ffb47ef68bc6eb",
     "src/fpga_aging/models.py": "5b2d99345b66ffdc063f9b7b891882c22ce2aa5b64e97e7022ae459ad4bc554f",
-    "src/fpga_aging/params.py": "fc493a66dd8426f74b75e3349163ecd9d56f0ad42eee579492f4f399923d8bdb",
+    "src/fpga_aging/params.py": "1b38ed2aa3068b7bec32fba36ae30597658e3080dac3f904131e434b75709d33",
     "src/fpga_aging/path.py": "a8c72a3ac531a94e004be33ff4e573099e2865ff1531b3ddcb3862e22c19de87",
     "src/fpga_aging/studyrec.py": "e3d5660b420045ea89df1513d977b4d83a2113083ba855fc52885dfdf9c6f087"
   },
   "outputs_sha256": {
-    "SUMMARY.md": "5a9da7bba6320c3587c356c11c884f56ffb1c22f0f01bf4bb3ab81819ab5c982",
+    "SUMMARY.md": "345d2dc6ddefb61a40557bc3043d0f88ad783a8a51fcfede69b9afdca2f52aa3",
     "amouri_vs_measured.csv": "a7bc8df2212fd486a58ac8102697d2bf049dd79d61097c0046a96af3fca71958",
     "artix7_lifetime_map.csv": "cdfd4b60365ad7e11d99b0e9e51c1216a1b11f1a2e68c0a380920334a9de4cfa",
     "artix7_lifetime_map.png": "fd446515d46076c0208973db288ee10d7cd8e8c8cd21f54cefed79d3f745c43c",
     "artix7_model_form_spread.csv": "b5a61ea08eef8b317c9443f412bff545a608613bb59afdbb72264e0de9397cc3",
     "artix7_model_form_spread.png": "9dc0a0b622b1a6140b18a57e6b9cdc2d9c2687d7858f2d0b7823903f24eb02cf",
-    "bounded_eol_margin.csv": "372fda002180252fbb29c8cee6e2a58af58be9cd7424b486f7b483274b3c5db4",
+    "bounded_eol_margin.csv": "2b2c2337d2ea22f2a6ea94e0dbcbe551e009e2f60f39c5c7bb0f1558e12561c3",
     "bounded_margin_artix7.png": "c076597d5cd379abac15ee3ba14ac3b1a7024863d46a1bd5171d5f6e98db62cc",
     "coutet_table30_check.csv": "5571b4680a4b0988167bc3c4f617e4bd3c3bc2be2ad74b851fa926eebea70ef1",
     "field_consistency_xfel.csv": "a30904395cc21017eb0d9a92207575754a959c46270508f4e717b5e4057c8049",
@@ -38,7 +38,7 @@
     "lifetime_vs_slack_devices.csv": "e7155dbad7c2b6568b3b8927ae4c1d8171d945825aec5d50c90b47252067c6af",
     "lifetime_vs_slack_devices.png": "ada55021be1220b07cda0ad0891f5336abd7e89720459032d8633c6d52b0ec28",
     "report_example.json": "2b720883dd1901b95c6d5266060bdf4ad8e6e6be3c71a88e4f6a19945b747ea9",
-    "required_eol_margin.csv": "9bf737cb8a224e4a4df948e8f65e888ea1735feaa025338a325529f734f20728"
+    "required_eol_margin.csv": "28e3a1dda34bc16959bd562e65ce17afe32bd75303a13a1787948040c513acdf"
   },
   "environment": {
     "python": "3.13.18",

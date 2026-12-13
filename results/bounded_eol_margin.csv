@@ -1,5 +1,5 @@
-device,Tj_C,V,years,K_min,K1_RO_mean,K_measured_fig105,K2_single_edge,K_max
+device,Tj_C,V,years,K_min,K1_RO_mean,K_measured,K2_single_edge,K_max
 Artix-7 28 nm,85,1.05,20,1.403,2.962,4.621,5.925,12.507
 Artix-7 28 nm,100,1.05,20,1.581,3.337,5.206,6.674,14.09
-Zynq UltraScale+ 16 nm,85,0.9,20,0.407,0.86,,1.719,3.629
-Zynq UltraScale+ 16 nm,100,0.9,20,0.585,1.234,,2.469,5.212
+Zynq UltraScale+ 16 nm,85,0.876,20,0.379,0.8,3.142,1.6,3.379
+Zynq UltraScale+ 16 nm,100,0.876,20,0.544,1.149,4.51,2.298,4.851

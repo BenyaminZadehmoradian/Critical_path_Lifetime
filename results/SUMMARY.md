@@ -38,28 +38,29 @@ The timing path (T_req = 10 ns, d0 = 9.70 ns) is the report's illustrative input
 ## Required end-of-life delay margin (static-stress BTI, DS181 Tj limits)
 | Device | Tj (°C) | V | 10 y | 20 y |
 |---|---|---|---|---|
-| Artix-7 28 nm | 55 | 1.00 | +1.76 % | +2.12 % |
-| Artix-7 28 nm | 55 | 1.05 | +1.88 % | +2.26 % |
-| Artix-7 28 nm | 85 | 1.00 | +2.31 % | +2.78 % |
-| Artix-7 28 nm | 85 | 1.05 | +2.46 % | +2.96 % |
-| Artix-7 28 nm | 100 | 1.00 | +2.60 % | +3.13 % |
-| Artix-7 28 nm | 100 | 1.05 | +2.77 % | +3.34 % |
-| Zynq UltraScale+ 16 nm | 55 | 0.85 | +0.27 % | +0.33 % |
-| Zynq UltraScale+ 16 nm | 55 | 0.90 | +0.32 % | +0.38 % |
-| Zynq UltraScale+ 16 nm | 85 | 0.85 | +0.62 % | +0.74 % |
-| Zynq UltraScale+ 16 nm | 85 | 0.90 | +0.72 % | +0.86 % |
-| Zynq UltraScale+ 16 nm | 100 | 0.85 | +0.89 % | +1.06 % |
-| Zynq UltraScale+ 16 nm | 100 | 0.90 | +1.03 % | +1.23 % |
+| Artix-7 28 nm | 55 | 1.000 | +1.76 % | +2.12 % |
+| Artix-7 28 nm | 55 | 1.050 | +1.88 % | +2.26 % |
+| Artix-7 28 nm | 85 | 1.000 | +2.31 % | +2.78 % |
+| Artix-7 28 nm | 85 | 1.050 | +2.46 % | +2.96 % |
+| Artix-7 28 nm | 100 | 1.000 | +2.60 % | +3.13 % |
+| Artix-7 28 nm | 100 | 1.050 | +2.77 % | +3.34 % |
+| Zynq UltraScale+ 16 nm | 55 | 0.850 | +0.27 % | +0.33 % |
+| Zynq UltraScale+ 16 nm | 55 | 0.876 | +0.30 % | +0.35 % |
+| Zynq UltraScale+ 16 nm | 85 | 0.850 | +0.62 % | +0.74 % |
+| Zynq UltraScale+ 16 nm | 85 | 0.876 | +0.67 % | +0.80 % |
+| Zynq UltraScale+ 16 nm | 100 | 0.850 | +0.89 % | +1.06 % |
+| Zynq UltraScale+ 16 nm | 100 | 0.876 | +0.96 % | +1.15 % |
 
 
 ## Bounded RO-to-path mapping (K = edge factor x resource-mix factor)
-K range: 0.474 – 4.222; K = 2 is the single-edge limit.
-| Device | Tj (°C) | V | 20 y, K_min | K = 1 (RO mean) | K = 1.56 (Fig. 105) | K = 2 (single edge) | K_max |
+K range: 0.474 – 4.222 (28 nm bounds, edge factor 1-2); K = 2 is the single-edge limit.
+Measured K: 1.56 at 28 nm (Coutet Fig. 105); 3.93 at 16 nm (edge factor at 20 years, S24/S31), above the 28 nm bounds.
+| Device | Tj (°C) | V | 20 y, K_min | K = 1 (RO mean) | K measured | K = 2 (single edge) | K_max (28 nm) |
 |---|---|---|---|---|---|---|---|
-| Artix-7 28 nm | 85 | 1.05 | 1.40 % | 2.96 % | 4.62 % | 5.92 % | 12.51 % |
-| Artix-7 28 nm | 100 | 1.05 | 1.58 % | 3.34 % | 5.21 % | 6.67 % | 14.09 % |
-| Zynq UltraScale+ 16 nm | 85 | 0.90 | 0.41 % | 0.86 % | n/a (28 nm value) | 1.72 % | 3.63 % |
-| Zynq UltraScale+ 16 nm | 100 | 0.90 | 0.58 % | 1.23 % | n/a (28 nm value) | 2.47 % | 5.21 % |
+| Artix-7 28 nm | 85 | 1.050 | 1.40 % | 2.96 % | 4.62 % | 5.92 % | 12.51 % |
+| Artix-7 28 nm | 100 | 1.050 | 1.58 % | 3.34 % | 5.21 % | 6.67 % | 14.09 % |
+| Zynq UltraScale+ 16 nm | 85 | 0.876 | 0.38 % | 0.80 % | 3.14 % | 1.60 % | 3.38 % |
+| Zynq UltraScale+ 16 nm | 100 | 0.876 | 0.54 % | 1.15 % | 4.51 % | 2.30 % | 4.85 % |
 
 Report path (70 °C, 1.0 V, 3 % slack): K_min: 733 y, K1_RO_mean: 47.9 y, K_measured_1.56: 9.15 y, K2_single_edge: 3.6 y, K_max: 0.215 y
 

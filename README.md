@@ -91,12 +91,14 @@ oscillator measures the *mean* of rise and fall delay, while STA uses the slower
 the path delay increase is `K` times the RO-mean increase (`K = κ·ρ`, bounded from published
 per-edge and per-resource data, `params/path_mapping_factors.yaml`).
 
-| 20 years, static-stress BTI | K = 1 (RO mean) | **K = 1.56 (measured edges)** | K = 2 (single edge) | envelope |
+| 20 years, static-stress BTI | K = 1 (RO mean) | **K measured** | K = 2 (single edge) | envelope (28 nm K bounds) |
 |---|---|---|---|---|
-| Artix-7, 100 °C, 1.05 V | 3.3 % | **5.2 %** | 6.7 % | 1.6–14.1 % |
-| Zynq US+, 100 °C, 0.90 V | 1.2 % | — (28 nm value) | 2.5 % | 0.6–5.2 % |
+| Artix-7, 100 °C, 1.05 V | 3.3 % | **5.2 %** (K = 1.56) | 6.7 % | 1.6–14.1 % |
+| Zynq US+, 100 °C, 0.876 V | 1.2 % | **4.5 %** (K = 3.93, 20 y) | 2.3 % | 0.5–4.9 % |
 
-K = 1.56 is read from Coutet's per-edge data (Fig. 105, 1.10 V). Vivado static timing
+K = 1.56 is read from Coutet's per-edge data (Fig. 105, 1.10 V). At 16 nm the measured edge factor (2.41–3.25
+at 2,000–4,000 h, 3.07–3.93 extrapolated to 20 years; S24, S31) exceeds the 28 nm bounds, so K = 2 is not
+conservative there and the 16 nm tools default to 3.93. 0.876 V is the DS925 maximum of the -1I part. Vivado static timing
 (2025.2.1, xc7a35t; `vivado/local_run/`) gives a net share of 0.64–0.76 for a densely placed
 ring-oscillator chain and 0.54–0.83 for the critical paths of picorv32 / AES / SHA-256, so the
 composition factor is ρ = 0.85–1.19 (0.97 at the centre) and the 28 nm margin with the measured
