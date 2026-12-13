@@ -1,6 +1,6 @@
 {
   "producer": "scripts/run_simulations.py",
-  "code_commit": "59b64455b51afbb2339a1018f155706c40a4e057",
+  "code_commit": "caa638946777d631b495796c497e35bfcaae4efe",
   "dirty": false,
   "inputs_sha256": {
     "params/amouri2015_assumptions.yaml": "8c37aab4ed10a48ef806460e72a04b66c28eea9e2fc4ef21339a9aaa85a83b58",
