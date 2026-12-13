@@ -6,8 +6,8 @@
 2. fig_duty.png      duty factor D(SP): 28 nm (S15), 16 nm RO-level model (S15) and per-resource fits (S24)
 3. fig_margins.png   per design: naive (g), v2 activity (random), v2 activity (idle), v2 bound; % of P - WNS
                      (S25 variants.csv)
-4. fig_budget.png    P5-P95 of the margin per amplitude distribution (S27 band_summary.csv) and total Sobol
-                     indices with bootstrap 95 % intervals (S27 sobol.csv)
+4. fig_budget.png    P5-P95 of the margin per amplitude distribution (S31 band_summary.csv) and total Sobol
+                     indices with bootstrap 95 % intervals (S31 sobol.csv; S31 supersedes S27, 2026-12-13)
 """
 from __future__ import annotations
 
@@ -122,11 +122,12 @@ def fig_margins():
 
 
 def fig_budget():
-    bs = rows(ST / "S27_budget_v2" / "band_summary.csv")
-    sob = rows(ST / "S27_budget_v2" / "sobol.csv")
+    bs = rows(ST / "S31_budget_v3" / "band_summary.csv")
+    sob = rows(ST / "S31_budget_v3" / "sobol.csv")
     names = {"loguniform_near_nominal": "log-unif., near nominal", "lognormal_near_nominal": "lognormal, near nominal",
              "empirical_lab_weighted": "empirical, per lab", "empirical_lab_weighted_plus_ebrahimi_lower_bound": "empirical + Ebrahimi",
-             "loguniform_S16_old": "log-unif. 0.54-2.62", "loguniform_S14": "16 nm, log-unif. 0.88-1.49"}
+             "loguniform_S16_old": "log-unif. 0.54-2.62", "loguniform_S14": "16 nm, log-unif. 0.88-1.49",
+             "lognormal_near_nominal_without_coutet_1V": "lognormal, without Coutet 1.0 V"}
     fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.9), gridspec_kw={"width_ratios": [1.25, 1]})
     ax = axs[0]
     lab = []
@@ -147,14 +148,14 @@ def fig_budget():
     ax.grid(axis="y", visible=False)
     ax.set_title("random workload, median over designs", fontsize=8.5)
     ax = axs[1]
-    order = ["s", "impl", "kappa", "duty_model", "years", "duty_table", "V", "r", "f_RO", "freq"]
-    pretty = {"s": "amplitude s", "impl": "implementation", "kappa": "kappa (16 nm)", "duty_model": "duty model (16 nm)", "years": "horizon 10-20 y",
+    order = ["s", "impl", "kappa_u", "duty_model", "threshold", "years", "duty_table", "V", "r", "f_RO", "freq"]
+    pretty = {"s": "amplitude s", "impl": "implementation", "kappa_u": "kappa (16 nm)", "threshold": "q.-static threshold", "duty_model": "duty model (16 nm)", "years": "horizon 10-20 y",
               "duty_table": "duty table (28 nm)", "V": "VCCINT", "r": "routing ratio r", "f_RO": "f_RO", "freq": "freq. factor (28 nm)"}
     y = np.arange(len(order))
     for fam, case, col, off in (("7s", "empirical_lab_weighted", S.BLUE, -0.18), ("usp", "loguniform_S14", S.AQUA, 0.18)):
         med, lo, hi = [], [], []
         for n in order:
-            rs = [r for r in sob if r["family"] == fam and r["amplitude_case"] == case and r["input"] == n and r["design"].endswith("random")]
+            rs = [r for r in sob if r["family"] == fam and r["amplitude_case"] == case and r["input"] == n and r["workload"] == "random"]
             if rs:
                 med.append(stt.median(float(r["ST"]) for r in rs))
                 lo.append(min(float(r["ST_lo95"]) for r in rs))
