@@ -1,7 +1,7 @@
 {
   "producer": "scripts/run_simulations.py",
-  "code_commit": "4212d62858f9b41adf1e748259f9351caefdc112",
-  "dirty": true,
+  "code_commit": "1a8f0661d2475279c6516059aa7c4bd4ed32fcd1",
+  "dirty": false,
   "inputs_sha256": {
     "params/amouri2015_assumptions.yaml": "8c37aab4ed10a48ef806460e72a04b66c28eea9e2fc4ef21339a9aaa85a83b58",
     "params/coutet2020_artix7_28nm.yaml": "2694720e58ad4fe31371d64592fd797e5f3582e17250a4f068ed20c65b4ae6db",
@@ -11,7 +11,7 @@
     "params/path_mapping_factors.yaml": "e316e3651ccaa4136403e584599354f869853af75e79358068c8bea38da57e7f",
     "params/sobas2023_zynqusp_16nm.yaml": "157cd0c6a3101399ca22fab484144c9f38f5e76929e9234ecffa36cf975344d4",
     "scripts/_plotstyle.py": "b66cea369312ca1a5146fcd626b5c6a638efb1bc76083b8944d8f276f5e6491e",
-    "scripts/run_simulations.py": "a56fd5ca170c23ebbd06c624c11b2defd67fecd2bd267d16dab3cdcb1f210326",
+    "scripts/run_simulations.py": "a0cb64cf6857a977df89d782065d3b3e80fc125657f4dabe13ef4a4c087d80d7",
     "src/fpga_aging/__init__.py": "5d4ea6014b288502aeb68bda35954b4cd334b5d0ad8d88d984d1a802786468a7",
     "src/fpga_aging/analysis.py": "e85383d48964e68afeaf49a9c9f720fdd346b44808bcee9c0559602fb6d84e8e",
     "src/fpga_aging/bounds.py": "71c6564c0386c9ac56a00d4fa704deaff6d40fc30d58960e7a2c764d0867ad47",
@@ -35,14 +35,16 @@
     "coutet_table30_check.csv": "5571b4680a4b0988167bc3c4f617e4bd3c3bc2be2ad74b851fa926eebea70ef1",
     "field_consistency_xfel.csv": "a30904395cc21017eb0d9a92207575754a959c46270508f4e717b5e4057c8049",
     "field_consistency_xfel.png": "f881d39f89fed7d59906afea6360e93cfb9d10d264b1bae8f586e05aac444308",
-    "fraunhofer_xc7a35t_spread.csv": "cf646ba6e342e26e6db2da66f2ee837eb00b63e3311de9a589879ea3e75fb331",
     "lifetime_vs_slack_devices.csv": "e7155dbad7c2b6568b3b8927ae4c1d8171d945825aec5d50c90b47252067c6af",
     "lifetime_vs_slack_devices.png": "ada55021be1220b07cda0ad0891f5336abd7e89720459032d8633c6d52b0ec28",
-    "oparu_xc7z010_site_pattern.csv": "90fc9b985c09d5062d40d6f2aef6b3725df59ba06d9b80114977d73d07a4a130",
     "report_example.json": "2b720883dd1901b95c6d5266060bdf4ad8e6e6be3c71a88e4f6a19945b747ea9",
-    "required_eol_margin.csv": "9bf737cb8a224e4a4df948e8f65e888ea1735feaa025338a325529f734f20728",
-    "vivado_routing_shares.csv": "1d37f36081e1d5f70bed4ed169c538300354b39fa2f07329a67c48ffb962c0bd",
-    "vivado_routing_shares.png": "a6b3e8d90f53b118149e929881682ad4e0421628a78d51f90d2cd69a9d41d5d4"
+    "required_eol_margin.csv": "9bf737cb8a224e4a4df948e8f65e888ea1735feaa025338a325529f734f20728"
+  },
+  "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2"
   },
   "note": "Deterministic: no random numbers; re-running on the same inputs reproduces the same CSV/JSON/MD outputs (PNG bytes may differ with the matplotlib version)."
 }
