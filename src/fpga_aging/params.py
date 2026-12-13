@@ -48,6 +48,18 @@ def _range(d: dict | None, key: str):
     return (float(lo), float(hi))
 
 
+def default_delay_factor(key: str) -> float:
+    """Default K of the command-line tools (review 2026-12-13 M4).
+
+    28 nm: 2, the single-edge limit, above the 1.56 read from Coutet's per-edge data. 16 nm: the largest edge
+    factor at the 20-year horizon (3.93, params s14_mapping.kappa_at_horizon); the 2,000-4,000 h measurement
+    is 2.41-3.25 and grows with time, so 2 would not be conservative."""
+    if key == "zynq_usp":
+        k = load_yaml(DEVICE_FILES[key])["s14_mapping"]["kappa_at_horizon"]["y20"]
+        return float(max(k.values()))
+    return 2.0
+
+
 @dataclass(frozen=True)
 class Device:
     key: str

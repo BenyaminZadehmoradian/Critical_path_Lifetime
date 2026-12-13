@@ -6,22 +6,33 @@ is traced to a page, table and equation of a published source.
 
 ![Method flow](docs/figures/methodology_flow.png)
 
+**Current state of every claim: [`docs/STATUS.md`](docs/STATUS.md).** The repository holds two models:
+
+* **model v1** (the command-line tools below, `results/`): RO-mean drift times an edge factor K on the whole path;
+* **model v2** (the paper, studies S15 onwards): the duty-dependent drift of each timing element of the routed design
+  from Vivado's static timing and simulated activity (`scripts/s15_element_model_v2.py`, `params/element_model_v2.yaml`).
+
 ## Repository layout
 
 ```
-paper/        LaTeX technical report (main.tex, references.bib, figures/, BUILD.txt)
+paper/        LaTeX manuscript in IEEEtran (main.tex, references.bib, figures/, BUILD.txt), model v2
 params/       Model parameters as YAML, each value with source page/table/equation
   coutet2020_artix7_28nm.yaml     Artix-7 28 nm: BTI (DC0/DC1, 2 voltage forms), HCI, statistics
   sobas2023_zynqusp_16nm.yaml     Zynq UltraScale+ 16 nm: BTI (DC0/DC1)
   naouss2016_cyclone3_65nm.yaml   Cyclone III 65 nm: per-LUT NBTI (research only)
-src/fpga_aging/   Python implementation of the published equations
-scripts/      estimate_lifetime.py (one path), lifetime_from_vivado.py (many paths),
-              run_simulations.py, make_paper_figures.py, make_flow_diagram.py, fetch_sources.sh
+src/fpga_aging/   Python implementation of the published equations; cli.py (the two tools below)
+scripts/      estimate_lifetime.py (one path), lifetime_from_vivado.py (many paths), run_simulations.py,
+              s13_*.py ... s32_*.py (one script per study), make_paper_v3_figures.py (paper figures),
+              make_book_figures.py, fetch_sources.sh
 vivado/       export_timing_paths.tcl — exports the worst setup paths to CSV
               local_run/ — Vivado studies, one isolated folder + MANIFEST.json each (RUNS.md)
-tests/        91 checks: reproduce numbers printed in the sources and in the report
+tests/        pytest suite: numbers printed in the sources, the tools, the Vivado drivers (mocked Vivado
+              under tclsh; Verilog testbenches under Icarus). Without tclsh/iverilog those tests are skipped
+              (pytest -rs lists them)
 results/      Simulation outputs (CSV, JSON, PNG), SUMMARY.md, PROVENANCE.json (code + hashes)
-docs/         VERIFICATION.md (source audit), PUBLISHABILITY.md (related work, novelty, verdict),
+studies/      one folder per study (REPORT.md, CSV, study.json with input/output hashes); INDEX.csv
+book/         tutorial in Persian (26 chapters, Markdown)
+docs/         STATUS.md (current claims), VERIFICATION.md (source audit), review_*/ (reviews, in date order),
               figures/methodology_flow.{svg,png}
 sources/      Download manifest and SHA-256 of the primary-source PDFs
 ```
@@ -29,12 +40,17 @@ sources/      Download manifest and SHA-256 of the primary-source PDFs
 ## Quick start
 
 ```bash
-pip install numpy scipy matplotlib pyyaml pytest cairosvg
-make test                      # verify the models against the sources
-make sim                       # run all simulations -> results/
-python scripts/estimate_lifetime.py --device artix7 --treq 10 --d0 9.70 --tj 70 --vccint 1.0
-make paper                     # needs latexmk + biber
+pip install -e .[dev]          # or: make install
+make test                      # needs tclsh and iverilog for the Vivado-driver and testbench tests
+make sim                       # model v1 simulations -> results/ (byte-identical CSV/MD/JSON)
+fpga-aging-path --device artix7 --treq 10 --d0 9.70 --tj 70 --vccint 1.0
+#   (same as python scripts/estimate_lifetime.py ...)
+make paper                     # needs latexmk, biber, biblatex-ieee
 ```
+
+A path with zero or negative slack is reported as already failing; every answer lists the warnings
+of the parameter ranges, including how far the lifetime lies beyond the longest stress time of the
+data (11,650 h at 28 nm, 8,000 h at 16 nm): the lifetimes are extrapolations, not measurements.
 
 ## Using your own Vivado design (Artix-7)
 
@@ -45,10 +61,10 @@ export_timing_paths paths.csv 100
 ```
 Then:
 ```bash
-python scripts/lifetime_from_vivado.py paths.csv --device artix7 --tj 70 --vccint 1.0 -o results/my_design.csv
+fpga-aging-vivado paths.csv --device artix7 --tj 70 --vccint 1.0 --delay-factor 1.56 -o results/my_design.csv
 ```
 Each path is aged with `d0 = DATAPATH_DELAY` and failure budget `DATAPATH_DELAY + SLACK`;
-both the RO-mean (K = 1) and worst-edge (K = 2) lifetimes are reported, sorted by the latter;
+the RO-mean (K = 1) and the `--delay-factor` (default K = 2, worst edge) lifetimes are reported, sorted by the latter;
 clock-network ageing is not modelled. Paths containing CARRY, DSP, BRAM or clock cells are
 flagged. The Tcl uses property names from AMD UG912; it was executed here only against
 mocked Vivado commands, so check one row against `report_timing` on first use.
@@ -63,6 +79,11 @@ mocked Vivado commands, so check one row against `report_timing` on first use.
 | toggle rate (optional, HCI) | SAIF from a functional simulation |
 
 ## Headline result
+
+**Paper (model v2, S22-S32):** end-of-life margin of six designs, 20 years at 100 °C and the data-sheet supply, in % of
+the fresh critical delay: 4.8 % at 28 nm and 3.0-3.9 % at 16 nm without activity information; 3.8 % and 1.2 % for
+running workloads (medians over designs and implementations). 28 nm 95th percentile 6.4-8.2 %, up to 11.4 % for
+90 % of devices (S31). The table below is **model v1** (the command-line tools).
 
 Vendors state that end-of-life degradation is already inside their timing models, so the
 robust output is the **required end-of-life delay margin** rather than a date. A ring

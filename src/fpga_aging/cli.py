@@ -7,8 +7,8 @@ import argparse
 import csv
 import math
 
-from . import TimingPath, celsius_to_kelvin, load_device, solve_lifetime
-from .params import DEVICE_FILES
+from . import HOURS_PER_YEAR, TimingPath, celsius_to_kelvin, load_device, solve_lifetime
+from .params import DEVICE_FILES, default_delay_factor
 
 ESTIMATE_DOC = """Estimate the time to zero slack for one timing path.
 
@@ -33,12 +33,18 @@ Mapping from Vivado quantities to the model (an explicit assumption):
 
 Two lifetimes are reported per path (see params/path_mapping_factors.yaml):
     years_ro_mean     K = 1  RO-mean mapping (Coutet's assumption: identical edges)
-    years_worst_edge  K = --delay-factor (default 2, single-edge limit: STA uses the slower of rise/fall)
+    years_worst_edge  K = --delay-factor (default 2 at 28 nm, single-edge limit; 3.93 at 16 nm, edge factor at 20 y)
 Paths are sorted by years_worst_edge. route_share_vivado is informational only: on
 7 series Vivado books part of the LUT delay as net delay (UG906 v2022.2 p.236).
 """
 
 
+
+
+def _sig2(x: float) -> str:
+    if x == 0 or not math.isfinite(x):
+        return f"{x:g}"
+    return f"{float(f'{x:.2g}'):g}"
 
 
 def estimate_main(argv=None):
@@ -50,12 +56,15 @@ def estimate_main(argv=None):
     ap.add_argument("--vccint", type=float, help="core voltage, V (default: device Vnom)")
     ap.add_argument("--form", choices=["exp", "pow"], default="exp",
                     help="voltage acceleration form (pow exists for Artix-7 only)")
-    ap.add_argument("--delay-factor", type=float, default=2.0,
-                    help="K: path delay increase / RO-mean increase. 2 = single-edge limit (default), "
-                         "1 = Coutet's identical-edge assumption; see params/path_mapping_factors.yaml")
+    ap.add_argument("--delay-factor", type=float, default=None,
+                    help="K: path delay increase / RO-mean increase. Default per device: 2 (28 nm, single-edge "
+                         "limit; measured 1.56) and 3.93 (16 nm, edge factor at 20 years); 1 = Coutet's "
+                         "identical-edge assumption; see params/path_mapping_factors.yaml")
     ap.add_argument("--toggle-hz", type=float, default=0.0,
                     help="effective toggle rate for HCI (Artix-7 only); 0 disables HCI")
     a = ap.parse_args(argv)
+    if a.delay_factor is None:
+        a.delay_factor = default_delay_factor(a.device)
 
     dev = load_device(a.device)
     V = a.vccint if a.vccint is not None else dev.vnom_V
@@ -77,8 +86,16 @@ def estimate_main(argv=None):
           (f", toggle = {a.toggle_hz:g} Hz" if a.toggle_hz else ""))
     print(f"Delay factor K    : {a.delay_factor:g}")
     print(f"Initial slack     : {path.slack_ns * 1000:.1f} ps  ->  failure at {r.criterion_percent:.3f} % RO drift")
-    print(f"Time to zero slack: {r.t_fail_years:.4g} years  ({r.t_fail_h:.4g} h)")
+    # two significant digits (review 2026-12-13 M2): a 10 % error in the drift criterion moves the lifetime by
+    # about 1/n = 3.8 times that, and the amplitude between data sets spans a factor 0.54-2.4
+    print(f"Time to zero slack: {_sig2(r.t_fail_years)} years  ({_sig2(r.t_fail_h)} h)"
+          + ("" if r.t_fail_h == 0 else "  [extrapolation; see warnings]" if any("extrapolated" in w for w in r.warnings) else ""))
     print(f"Governing model   : {r.governing}")
+    if not a.toggle_hz and path.slack_ns > 0:
+        # each stress state separately (review 2026-12-13 M3): DC0 and DC1 differ by up to 40x at 1.0 V
+        for m in models:
+            t = m.time_to_drift_h(r.criterion_percent, celsius_to_kelvin(a.tj), V)
+            print(f"  {m.name:<28}: {_sig2(t / HOURS_PER_YEAR)} years")
     if r.warnings:
         print("Warnings:")
         for w in r.warnings:
@@ -116,8 +133,10 @@ def _flag_set(value) -> bool:
         return True
 
 
-def analyse(rows, device, tj_c, vccint, form="exp", delay_factor=2.0):
-    """years_ro_mean is K = 1; years_worst_edge is K = delay_factor (default 2, the single-edge limit)."""
+def analyse(rows, device, tj_c, vccint, form="exp", delay_factor=None):
+    """years_ro_mean is K = 1; years_worst_edge is K = delay_factor (default per device, default_delay_factor)."""
+    if delay_factor is None:
+        delay_factor = default_delay_factor(device)
     if rows:
         missing = [c for c in REQUIRED_COLUMNS if c not in rows[0]]
         if missing:
@@ -152,7 +171,8 @@ def analyse(rows, device, tj_c, vccint, form="exp", delay_factor=2.0):
             rec["route_share_vivado"] = ""
         flagged = [c[2:].upper() for c in FLAG_COLUMNS if c in r and _flag_set(r[c])]
         if flagged:
-            notes.append("contains " + "/".join(flagged) + ": ageing not resolved by the RO-based model")
+            notes.append("contains " + "/".join(flagged) + ": ageing not resolved by the RO-based model"
+                         + (" (OTHER: e.g. MUXF7/8, distributed RAM, SRL)" if "OTHER" in flagged else ""))
         rec["notes"] = "; ".join(sorted(set(notes)))
         out.append(rec)
     out.sort(key=lambda x: x["years_worst_edge"])
@@ -166,11 +186,13 @@ def vivado_main(argv=None):
     ap.add_argument("--tj", type=float, required=True, help="junction temperature, °C")
     ap.add_argument("--vccint", type=float, help="V (default: device Vnom)")
     ap.add_argument("--form", choices=["exp", "pow"], default="exp")
-    ap.add_argument("--delay-factor", type=float, default=2.0,
-                    help="K of the second lifetime column (default 2, single-edge limit; the measured "
-                         "28 nm value is 1.56, params/path_mapping_factors.yaml)")
+    ap.add_argument("--delay-factor", type=float, default=None,
+                    help="K of the second lifetime column (default per device: 2 at 28 nm, single-edge limit, "
+                         "measured 1.56; 3.93 at 16 nm, edge factor at 20 years)")
     ap.add_argument("-o", "--out", help="output CSV")
     a = ap.parse_args(argv)
+    if a.delay_factor is None:
+        a.delay_factor = default_delay_factor(a.device)
     if not (math.isfinite(a.delay_factor) and a.delay_factor > 0):
         ap.error("--delay-factor must be positive")
 

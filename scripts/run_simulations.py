@@ -32,12 +32,15 @@ from fpga_aging import (  # noqa: E402
     solve_lifetime,
     xfel_checks,
 )
-from fpga_aging.params import load_yaml  # noqa: E402
+from fpga_aging.params import default_delay_factor, load_yaml  # noqa: E402
 
 plt = S.plt
 OUT = ROOT / "results"
 ART = load_device("artix7")
 ZUS = load_device("zynq_usp")
+# data-sheet maximum VCCINT of the -1I part used in every Vivado study (DS925 Table 2; 0.90 V is the -3E grade).
+# Review 2026-12-13 M5: 0.90 V was used here, 0.876 V in the studies.
+ZUS_VMAX = float(ZUS.raw["s14_mapping"]["vccint_max_V"])
 REPORT_PATH = TimingPath(T_req_ns=10.0, d0_ns=9.70)  # illustrative, from the report
 
 
@@ -191,7 +194,7 @@ def required_margin():
     """Static-stress BTI delay increase at DS181 Tj limits; the number a vendor guardband
     must at least cover. Artix-7 Tj=55 °C is the lower edge of the fit; 1.05 V = DS181 max."""
     rows = []
-    for label, dev, Vs in (("Artix-7 28 nm", ART, (1.0, 1.05)), ("Zynq UltraScale+ 16 nm", ZUS, (0.85, 0.90))):
+    for label, dev, Vs in (("Artix-7 28 nm", ART, (1.0, 1.05)), ("Zynq UltraScale+ 16 nm", ZUS, (0.85, ZUS_VMAX))):
         for tc in (55, 85, 100):
             for V in Vs:
                 for yrs in (10, 20):
@@ -243,15 +246,16 @@ def summary(rep, cmp_rows, spread, stat, margin, bounded, field, amouri):
         "## Required end-of-life delay margin (static-stress BTI, DS181 Tj limits)",
         "| Device | Tj (°C) | V | 10 y | 20 y |",
         "|---|---|---|---|---|",
-        *[f"| {d} | {tc} | {V:.2f} | +{m10:.2f} % | +{m20:.2f} % |"
+        *[f"| {d} | {tc} | {V:.3f} | +{m10:.2f} % | +{m20:.2f} % |"
           for (d, tc, V, _, m10), (_, _, _, _, m20) in zip(margin[0::2], margin[1::2])],
         "",
         "",
         "## Bounded RO-to-path mapping (K = edge factor x resource-mix factor)",
-        f"K range: {bounded[2].k_min:.3f} – {bounded[2].k_max:.3f}; K = 2 is the single-edge limit.",
-        "| Device | Tj (°C) | V | 20 y, K_min | K = 1 (RO mean) | K = 1.56 (Fig. 105) | K = 2 (single edge) | K_max |",
+        f"K range: {bounded[2].k_min:.3f} – {bounded[2].k_max:.3f} (28 nm bounds, edge factor 1-2); K = 2 is the single-edge limit.",
+        "Measured K: 1.56 at 28 nm (Coutet Fig. 105); 3.93 at 16 nm (edge factor at 20 years, S24/S31), above the 28 nm bounds.",
+        "| Device | Tj (°C) | V | 20 y, K_min | K = 1 (RO mean) | K measured | K = 2 (single edge) | K_max (28 nm) |",
         "|---|---|---|---|---|---|---|---|",
-        *[f"| {d} | {tc} | {V:.2f} | {a:.2f} % | {b1:.2f} % | {(f'{bm:.2f} %' if bm != '' else 'n/a (28 nm value)')} | {b2:.2f} % | {c:.2f} % |"
+        *[f"| {d} | {tc} | {V:.3f} | {a:.2f} % | {b1:.2f} % | {bm:.2f} % | {b2:.2f} % | {c:.2f} % |"
           for d, tc, V, _, a, b1, bm, b2, c in bounded[0]],
         "",
         "Report path (70 °C, 1.0 V, 3 % slack): " + ", ".join(f"{k}: {v:.3g} y" for k, v in bounded[1].items()),
@@ -279,15 +283,16 @@ def bounded_margin():
     b = factor_bounds()
     km, _ = measured_kappa_near_nominal()
     rows = []
-    for label, dev, V in (("Artix-7 28 nm", ART, 1.05), ("Zynq UltraScale+ 16 nm", ZUS, 0.90)):
+    for label, dev, V in (("Artix-7 28 nm", ART, 1.05), ("Zynq UltraScale+ 16 nm", ZUS, ZUS_VMAX)):
         for tc in (85, 100):
             m = required_delay_margin_percent(dev.bti_models("exp"), 20, celsius_to_kelvin(tc), V)
-            # kappa read from Coutet Fig. 105 is a 28 nm value: not applied to the 16 nm device
-            km_val = round(km * m, 3) if dev is ART else ""
+            # measured edge factor of each node: 28 nm Coutet Fig. 105 (1.56); 16 nm the largest edge factor at the
+            # 20-year horizon (3.93, S24/S31; review 2026-12-13 M4: the 28 nm bounds K <= 2 do not hold at 16 nm)
+            km_val = round((km if dev is ART else default_delay_factor("zynq_usp")) * m, 3)
             rows.append([label, tc, V, 20, round(b.k_min * m, 3), round(m, 3), km_val,
                          round(2 * m, 3), round(b.k_max * m, 3)])
     write_csv("bounded_eol_margin.csv",
-              ["device", "Tj_C", "V", "years", "K_min", "K1_RO_mean", "K_measured_fig105", "K2_single_edge",
+              ["device", "Tj_C", "V", "years", "K_min", "K1_RO_mean", "K_measured", "K2_single_edge",
                "K_max"], rows)
 
     T = celsius_to_kelvin(70)

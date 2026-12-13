@@ -107,3 +107,6 @@ s14_mapping:                    # study S14 (studies/S14_usp_parameters), 2026-1
   f_RO: {L1_B: 0.61, L2_XB: 0.64, used: 0.625}  # 1 - LUT share printed in thesis Fig. 3.27 (p. 119)
   r_degraded_edge: 0.53         # 0.009 / 0.017, thesis Fig. 3.32 (p. 123), 100 degC / Vnom
   kappa: {min: 2.41, median: 2.90, max: 3.25, window_h: [2000, 4000]}   # MR 2023 Fig. 6, kappa.csv
+  # edge factor at the horizon (S24 extrapolation with the published time exponents; studies/S31_budget_v3/
+  # kappa_horizon.csv). Default K of the 16 nm command-line tools (review 2026-12-13 M4): K = 2 is not conservative here.
+  kappa_at_horizon: {y10: {DC1: 2.983, DC0: 3.731}, y20: {DC1: 3.070, DC0: 3.926}}

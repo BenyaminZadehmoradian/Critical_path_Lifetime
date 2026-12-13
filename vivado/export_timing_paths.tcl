@@ -16,9 +16,13 @@
 # UG906 v2022.2 p.236: on 7 series the variable part of LUT delay is reported as NET
 # delay, so route_ns overstates the true routing share.
 #
-# NOT TESTED HERE: this script has not been run against Vivado in this project
-# (no Vivado licence on the build server). Check the first rows of the CSV against
-# report_timing for one path before trusting the output.
+# Tested against Vivado 2025.2.1 (xc7a35t and xczu3eg): every Vivado study of vivado/local_run/ sources this
+# file and writes its rows with timing_path_row (run_impl.tcl, run_activity.tcl, ...; studies RUN3-RUN6, S13-S32).
+# The unit tests run it against mocked Vivado commands (tests/fixtures/vivado_mock.tcl).
+#
+# Scope (review 2026-12-13 V3): setup paths only, one path per endpoint (-nworst 1), as lifetime_from_vivado.py
+# ages data paths against the setup requirement. Hold, several paths per endpoint and the element-level split of
+# model v2 come from the study drivers (vivado/local_run/lib_deep.tcl, run_activity.tcl), not from this script.
 
 proc _csv_escape {s} {
     if {[string first "," $s] >= 0 || [string first "\"" $s] >= 0} {
@@ -30,12 +34,16 @@ proc _csv_escape {s} {
 set EXPORT_TIMING_HEADER "startpoint,endpoint,group,corner,requirement_ns,datapath_delay_ns,slack_ns,skew_ns,uncertainty_ns,logic_levels,n_lut,n_carry,n_dsp,n_bram,n_clock,n_other,logic_ns,route_ns"
 
 # Class of a 7-series / UltraScale primitive from its library cell name.
+# OTHER collects every primitive whose ageing the RO-based model does not resolve; lifetime_from_vivado.py flags
+# such paths. On real paths these are mostly the wide multiplexers MUXF7/MUXF8/MUXF9 and the LUT-based memories
+# (distributed RAM RAMD32/RAMD64E/RAMS32/RAMS64E, shift registers SRL16E/SRLC32E) (review 2026-12-13 V2).
+# URAM288 is block memory and is counted with BRAM. The column set stays fixed because every study driver writes it.
 proc cell_class {ref} {
     switch -regexp -- $ref {
         {^LUT[1-6]}                 { return LUT }
         {^(CARRY4|CARRY8)$}         { return CARRY }
         {^DSP48}                    { return DSP }
-        {^(RAMB|FIFO)}              { return BRAM }
+        {^(RAMB|FIFO|URAM)}         { return BRAM }
         {^(BUFG|BUFH|BUFR|BUFIO|BUFCE|MMCM|PLL)} { return CLOCK }
         {^(FD|LD)}                  { return REG }
         default                     { return OTHER }
