@@ -138,7 +138,6 @@ def test_slack_at_honours_delay_factor():
 
 # ---- Sobas & Marc 2026: extrapolation risk of the 16 nm parameters ----------------------
 def test_sobas2026_long_window_vs_thesis_fit():
-    import math
     from fpga_aging.constants import KB_EV_PER_K as KB
 
     y = load_yaml("sobas2023_zynqusp_16nm.yaml")

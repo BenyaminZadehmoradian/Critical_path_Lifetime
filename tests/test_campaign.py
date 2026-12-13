@@ -151,7 +151,7 @@ def test_impl_design_subset(tmp_path):
     assert [c["design"] for c in conds][::3] == ["xgmii_tx", "serv"]
     import start_run as S
     assert S._tier("full:serv,biriscv") == "full:serv,biriscv"
-    with pytest.raises(Exception):
+    with pytest.raises(__import__("argparse").ArgumentTypeError):
         S._tier("full:../x")
 
 

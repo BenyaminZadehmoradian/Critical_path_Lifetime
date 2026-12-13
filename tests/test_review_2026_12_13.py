@@ -1,6 +1,5 @@
 """Regression tests for the code findings of the review of 2026-12-13 (C1-C5, C10, M1)."""
 import csv
-import math
 import subprocess
 import sys
 from pathlib import Path
