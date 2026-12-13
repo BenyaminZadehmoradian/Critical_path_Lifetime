@@ -24,6 +24,13 @@ class TimingPath:
     T_req_ns: float
     d0_ns: float
 
+    def __post_init__(self):
+        # review 2026-12-13 C3: d0 = 0 divided by zero, NaN propagated into a "lifetime"
+        for name in ("T_req_ns", "d0_ns"):
+            v = getattr(self, name)
+            if not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0):
+                raise ValueError(f"{name} must be a finite positive number of ns, got {v!r}")
+
     @property
     def slack_ns(self) -> float:
         return self.T_req_ns - self.d0_ns
@@ -99,8 +106,17 @@ def solve_lifetime(
 
     delay_factor K maps RO-mean delay increase to path delay increase (see bounds.py);
     K = 1 is Coutet's own assumption (identical edges, path composition = RO)."""
+    # review 2026-12-13 C3: reject inputs the equations are not defined for
+    for name, v, ok in (("T_K", T_K, T_K > 0), ("V", V, V > 0), ("f_Hz", f_Hz, f_Hz >= 0),
+                        ("delay_factor", delay_factor, delay_factor > 0), ("t_max_h", t_max_h, t_max_h > 0)):
+        if not (math.isfinite(v) and ok):
+            raise ValueError(f"{name} out of range: {v!r}")
     crit = path.failure_drift_percent_for(delay_factor)
     warnings: list[str] = []
+    # review 2026-12-13 C1/C2: with zero or negative slack the criterion is a positive drift; the closed form
+    # took |criterion| and returned a positive lifetime (-500 ps gave 21.75 years). The path fails at t = 0.
+    if path.slack_ns <= 0:
+        return LifetimeResult(0.0, "already failing", crit, ["negative or zero slack at beginning of life"])
     for m in models:
         warnings += m.check(T_K, V)
     if hci is not None and f_Hz:
@@ -109,6 +125,7 @@ def solve_lifetime(
     if hci is None or not f_Hz:
         times = {m.name: m.time_to_drift_h(crit, T_K, V) for m in models}
         gov = min(times, key=times.get)
+        warnings += _time_warnings(models, times[gov])
         return LifetimeResult(times[gov], gov, crit, sorted(set(warnings)))
 
     def g(log_t):
@@ -121,7 +138,15 @@ def solve_lifetime(
     t = 10.0**log_t
     per = {m.name: float(m.drift_percent(t, T_K, V)) for m in models}
     gov = min(per, key=per.get) + " + HCI"
+    warnings += _time_warnings(models, t)
     return LifetimeResult(t, gov, crit, sorted(set(warnings)))
+
+
+def _time_warnings(models, t_h: float) -> list[str]:
+    out: list[str] = []
+    for m in models:
+        out += m.validity.check_time(t_h, m.name)
+    return out
 
 
 def crossover_voltage(m1: BTIDrift, m2: BTIDrift, T_K: float, V_lo: float, V_hi: float, t_h: float = 1e5):

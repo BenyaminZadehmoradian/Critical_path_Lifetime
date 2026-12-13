@@ -25,7 +25,7 @@ def test_report_path_reproduced_through_csv():
     # d0 = 9.70, slack = 0.30 -> budget 10.0 ns: the report's example, 47.94 y
     assert res["b_reg/D"]["years_ro_mean"] == pytest.approx(47.94, abs=0.01)
     assert res["b_reg/D"]["years_worst_edge"] == pytest.approx(3.60, abs=0.01)
-    assert res["b_reg/D"]["notes"] == ""
+    assert "outside" not in res["b_reg/D"]["notes"] and "extrapolated in time" in res["b_reg/D"]["notes"]
 
 
 def test_budget_uses_datapath_plus_slack():

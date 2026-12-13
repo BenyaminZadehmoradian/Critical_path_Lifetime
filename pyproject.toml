@@ -4,17 +4,39 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fpga-aging"
-version = "0.1.0"
+version = "0.2.0"
 description = "Source-traceable critical-path ageing (BTI/HCI) lifetime models for FPGAs"
+readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["numpy", "scipy", "matplotlib", "pyyaml"]
+# lower bounds = the oldest versions the test suite has been run with (study.json records numpy 2.5.3, Python 3.13.16+)
+dependencies = ["numpy>=2.0", "scipy>=1.11", "matplotlib>=3.8", "pyyaml>=6.0"]
 
 [project.optional-dependencies]
-dev = ["pytest", "cairosvg"]
+dev = ["pytest>=8", "cairosvg", "ruff", "mypy"]
+
+[project.scripts]
+fpga-aging-path = "fpga_aging.cli:estimate_entry"
+fpga-aging-vivado = "fpga_aging.cli:vivado_entry"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
+# review 2026-12-13 I1: the parameter files travel with an installed package (<prefix>/share/fpga-aging/params);
+# inside the repository params/ is used directly (src/fpga_aging/params.py).
+[tool.setuptools.data-files]
+"share/fpga-aging/params" = ["params/*.yaml"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E9", "F", "B"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true

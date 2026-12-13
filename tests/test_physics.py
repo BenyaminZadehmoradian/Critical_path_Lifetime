@@ -78,7 +78,9 @@ def test_validity_warning_outside_range():
     r = solve_lifetime(PATH, EXP, celsius_to_kelvin(25), 0.9)
     assert any("outside" in w for w in r.warnings)
     r_in = solve_lifetime(PATH, EXP, celsius_to_kelvin(70), 1.0)
-    assert r_in.warnings == []
+    assert not any("outside" in w for w in r_in.warnings)
+    # 47.9 years is far beyond the 11,650 h campaign: the time extrapolation is reported (review 2026-12-13 M1)
+    assert any("extrapolated in time" in w for w in r_in.warnings)
 
 
 def test_infinite_lifetime_when_criterion_not_reached():

@@ -12,28 +12,39 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .constants import KB_EV_PER_K
+from .constants import KB_EV_PER_K, ZERO_CELSIUS_K
 
 
 @dataclass(frozen=True)
 class ValidityRange:
     Tj_C: tuple[float, float] | None = None
     V_V: tuple[float, float] | None = None
+    t_max_h: float | None = None   # longest stress time behind the fit (review 2026-12-13 M1)
+
+    # one tolerance for every bound (review 2026-12-13 C10): inputs typed to the printed precision
+    TOL = 1e-9
 
     def check(self, T_K: float, V: float, label: str) -> list[str]:
         warnings = []
-        t_c = T_K - 273.15
-        if self.Tj_C is not None and not (self.Tj_C[0] <= t_c <= self.Tj_C[1]):
+        t_c = T_K - ZERO_CELSIUS_K
+        if self.Tj_C is not None and not (self.Tj_C[0] - self.TOL <= t_c <= self.Tj_C[1] + self.TOL):
             warnings.append(
                 f"{label}: Tj = {t_c:.1f} °C is outside the fitted range "
                 f"{self.Tj_C[0]:g}–{self.Tj_C[1]:g} °C"
             )
-        if self.V_V is not None and not (self.V_V[0] - 1e-12 <= V <= self.V_V[1] + 1e-12):
+        if self.V_V is not None and not (self.V_V[0] - self.TOL <= V <= self.V_V[1] + self.TOL):
             warnings.append(
                 f"{label}: V = {V:.3f} V is outside the fitted range "
                 f"{self.V_V[0]:g}–{self.V_V[1]:g} V"
             )
         return warnings
+
+    def check_time(self, t_h: float, label: str) -> list[str]:
+        """Warn when the answer lies beyond the longest stress time of the data behind the fit."""
+        if self.t_max_h is None or not math.isfinite(t_h) or t_h <= self.t_max_h:
+            return []
+        return [f"{label}: t = {t_h:.3g} h is {t_h / self.t_max_h:.3g} x the longest stress time of the fit "
+                f"({self.t_max_h:g} h); the power law is extrapolated in time"]
 
 
 @dataclass(frozen=True)

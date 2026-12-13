@@ -55,6 +55,7 @@ bti_drift:
   validity:
     Tj_C: [25.0, 115.0]        # p.156
     V_V: [0.85, 1.105]         # Vnom .. 1.3*Vnom, p.156
+    t_max_h: 8000              # results analysed for 8,000 h, pp.89-90 (test_campaign above)
     structure: "RO L1 B and RO L2 XB, same logic architecture as Coutet (p.156), static stress"
   notes:
     dynamic_vs_static: >

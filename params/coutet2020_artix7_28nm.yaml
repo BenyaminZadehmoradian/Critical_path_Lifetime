@@ -84,6 +84,7 @@ bti_drift:
     Tj_C: [55.0, 115.0]   # p.164: model judged correct "de Tj = 55°C à 115°C" (stated for DC1;
                           # DC0 fit uses the same Tj > 0 °C data selection, p.164-165)
     V_V: [1.0, 1.5]       # p.163
+    t_max_h: 11650        # longest stress of the campaign, Tables 20-22 (hours_per_device above)
     note: >
       DC0 drifts at low voltage are close to the 0.42 % measurement noise (p.165),
       so the DC0 fit is weakly constrained near nominal voltage.

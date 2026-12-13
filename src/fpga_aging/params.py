@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -9,7 +11,24 @@ import yaml
 
 from .models import BTIDrift, HCIDrift, LognormalBTI, NaoussLUT, ValidityRange
 
-PARAMS_DIR = Path(__file__).resolve().parents[2] / "params"
+def _params_dir() -> Path:
+    """params/ of the repository (source of truth, hashed in the study records).
+
+    Order: $FPGA_AGING_PARAMS; the repository checkout; the copy installed by `pip install .`
+    (pyproject [tool.setuptools.data-files], <prefix>/share/fpga-aging/params). Review 2026-12-13 I1: the
+    installed package used to look for site-packages/../params and failed with FileNotFoundError."""
+    env = os.environ.get("FPGA_AGING_PARAMS")
+    cands = [Path(env)] if env else []
+    cands += [Path(__file__).resolve().parents[2] / "params",
+              Path(sys.prefix) / "share" / "fpga-aging" / "params"]
+    for c in cands:
+        if (c / "coutet2020_artix7_28nm.yaml").is_file():
+            return c
+    raise FileNotFoundError("parameter files not found; looked in " + ", ".join(str(c) for c in cands)
+                            + " (set FPGA_AGING_PARAMS to the repository's params/ folder)")
+
+
+PARAMS_DIR = _params_dir()
 
 DEVICE_FILES = {
     "artix7": "coutet2020_artix7_28nm.yaml",
@@ -45,7 +64,8 @@ class Device:
 def load_device(key: str) -> Device:
     raw = load_yaml(DEVICE_FILES[key])
     vr = raw["bti_drift"].get("validity", {})
-    validity = ValidityRange(Tj_C=_range(vr, "Tj_C"), V_V=_range(vr, "V_V"))
+    validity = ValidityRange(Tj_C=_range(vr, "Tj_C"), V_V=_range(vr, "V_V"),
+                             t_max_h=float(vr["t_max_h"]) if vr.get("t_max_h") is not None else None)
     bti = {}
     for name, p in raw["bti_drift"]["models"].items():
         bti[name] = BTIDrift(
