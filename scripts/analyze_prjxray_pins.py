@@ -20,7 +20,7 @@ RUN5_XC7A_SLOW = {"A1": 0.528, "A2": 0.533, "A3": 0.303, "A4": 0.282, "A5": 0.06
 
 
 def pin_table(db, fam, tile):
-    d = json.load(open(db / fam / f"tile_type_{tile}.json"))
+    d = json.load(open(db / fam / f"tile_type_{tile}.json", encoding="utf-8"))
     rows = []
     for s in d["sites"]:
         sp = s["site_pins"]
@@ -31,7 +31,7 @@ def pin_table(db, fam, tile):
 
 
 def lut6_arc(db, fam):
-    t = open(db / fam / "timings" / "slicel.sdf").read()
+    t = open(db / fam / "timings" / "slicel.sdf", encoding="utf-8").read()
     m = re.search(r'CELLTYPE "LUT6"\)\s*\(INSTANCE [^)]*\)\s*\(DELAY\s*\(ABSOLUTE\s*\(IOPATH A1 O6 \(([^)]*)\)\s*\(([^)]*)\)', t)
     return m.group(1), m.group(2)
 

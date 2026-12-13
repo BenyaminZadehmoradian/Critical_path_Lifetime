@@ -37,7 +37,7 @@ def main(argv) -> int:
     study = Path(argv[1])
     folder = Path(argv[2]) if len(argv) > 2 else O.DEFAULT
     viv = {}
-    for r in csv.DictReader(open(study / "ulmro_sites.csv")):
+    for r in csv.DictReader(open(study / "ulmro_sites.csv", encoding="utf-8")):
         t = {c: U.site_period(r, c) for c in ("slow_max", "slow_min", "fast_max", "fast_min")}
         if None not in t.values():
             viv[(int(r["x"]), int(r["y"]))] = t
@@ -58,7 +58,7 @@ def main(argv) -> int:
                          alpha_q75=round(float(q3), 3), measured_period_median_ns=round(float(np.median(tm)), 4)))
     a = np.concatenate(all_alpha)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT, "w", newline="") as fh:
+    with open(OUT, "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)

@@ -57,12 +57,12 @@ ULM = ["20261020T010918Z_ulmro_ulm_z7010", "20261019T223048Z_ulmro_ulm_z7020", "
 
 
 def registry() -> dict[str, str]:
-    with open(REG, newline="") as fh:
+    with open(REG, encoding="utf-8", newline="") as fh:
         return {r["run_id"]: r["use"] for r in csv.DictReader(fh)}
 
 
 def table(run_id: str, name: str) -> list[dict]:
-    with open(STUDIES / run_id / name, newline="") as fh:
+    with open(STUDIES / run_id / name, encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh))
 
 
@@ -83,7 +83,7 @@ def sign_test_p(k: int, n: int) -> float:
 def write(name: str, rows: list[dict]) -> Path:
     OUT.mkdir(parents=True, exist_ok=True)
     p = OUT / f"{name}.csv"
-    with open(p, "w", newline="") as fh:
+    with open(p, "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
@@ -354,7 +354,7 @@ def c8(reg):
     p = OUT / "C8_ulm_barycentric.csv"
     if not p.exists():
         return "## C8 Ulm boards between Vivado's corners\n\nRun scripts/ulm_barycentric.py first."
-    rows = list(csv.DictReader(open(p)))
+    rows = list(csv.DictReader(open(p, encoding="utf-8")))
     med = [float(r["alpha_median"]) for r in rows]
     return ("## C8 Ulm boards between Vivado's corners (Sobas 2023, Eqs. 3.1-3.3)\n\n"
             f"alpha = (T_meas - T_Slow,medium) / (T_Fast,medium - T_Slow,medium) per site and board; "

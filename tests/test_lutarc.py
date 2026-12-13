@@ -130,7 +130,7 @@ def study(tmp_path_factory):
 def test_driver(study):
     info = (study / "run_info.txt").read_text()
     assert info.rstrip().endswith("done") and "ERROR" not in info and "WARNING" not in info
-    rows = list(csv.DictReader(open(study / "lutarc.csv")))
+    rows = list(csv.DictReader(open(study / "lutarc.csv", encoding="utf-8")))
     # per part: 5 kinds x 2 site types x 2 letters; inputs 6+6+5+5+5 plus 2 sibling arcs for L5S and S5
     assert len(rows) == 2 * 4 * (6 + 6 + 5 + 5 + 2 + 5 + 2)
     v = (study / "lutarc_xc7a35tcpg236-1.v").read_text()
@@ -175,7 +175,7 @@ def test_grid_tier(tmp_path):
     script = MOCK + f'set argv [list grid {{{tmp_path}}} xc7a35tcpg236-1]\n' f'source {{{LOCAL / "run_lutarc.tcl"}}}\n'
     r = subprocess.run(["tclsh"], input=script, text=True, capture_output=True, timeout=300)
     assert r.returncode == 0, r.stderr[-3000:]
-    rows = list(csv.DictReader(open(tmp_path / "lutarc.csv")))
+    rows = list(csv.DictReader(open(tmp_path / "lutarc.csv", encoding="utf-8")))
     kinds = {x["kind"] for x in rows}
     assert kinds == {"L6", "L6N"} and len(rows) == 80 * 6
     assert all(x["lock"] == "" for x in rows if x["kind"] == "L6N")
@@ -195,7 +195,7 @@ def test_part_glob(tmp_path):
     assert r.returncode == 0, r.stderr[-3000:]
     info = (tmp_path / "run_info.txt").read_text()
     assert "parts (expanded): xczu3eg-sbva484-1-i xczu3eg-sbva484-2LV-e" in info
-    rows = list(csv.DictReader(open(tmp_path / "lutarc.csv")))
+    rows = list(csv.DictReader(open(tmp_path / "lutarc.csv", encoding="utf-8")))
     assert {x["part"] for x in rows} == {"xczu3eg-sbva484-1-i", "xczu3eg-sbva484-2LV-e"}
     L.analyse(tmp_path)
 

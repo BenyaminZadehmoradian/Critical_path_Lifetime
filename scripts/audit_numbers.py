@@ -54,7 +54,7 @@ def main():
         print("A8 %s of devices: amplitude factor %.2f" % (lab, math.exp(z * sigma * dc0["n"])))
     for n in (1 / 6, 0.21, 0.30):
         print("A4 n=%.3f: 20-y margin factor vs n=%.3f anchored at 11650 h: %.2f" % (n, dc0["n"], (H20 / 11650) ** (n - dc0["n"])))
-    rows = [r for r in csv.DictReader(open(ROOT / "vivado/local_run/results_run4/design_sweep.csv")) if r["corner"] == "Slow"]
+    rows = [r for r in csv.DictReader(open(ROOT / "vivado/local_run/results_run4/design_sweep.csv", encoding="utf-8")) if r["corner"] == "Slow"]
     g = defaultdict(list)
     for r in rows:
         g[(r["design"], r["condition"], r["part"])].append(r)

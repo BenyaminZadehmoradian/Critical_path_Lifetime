@@ -80,7 +80,7 @@ def main() -> int:
         rows.append([ds, part, q, Tc, V, t, meas, round(d0, 4), round(d1, 4), round(dp, 4), round(d0, 4), round(meas / d0, 3),
                      round(meas / max(d0, d1), 3), "yes" if in_range(Tc, V) else "no", quote, assume])
     # Coutet's own static references (Fig. 99, S13): larger of DC0/DC1 at 12,000 h
-    for r in csv.DictReader(open(ROOT / "studies" / "S13_coutet_dynamic_stress" / "fig99_duty.csv")):
+    for r in csv.DictReader(open(ROOT / "studies" / "S13_coutet_dynamic_stress" / "fig99_duty.csv", encoding="utf-8")):
         if r["t_h"] != "12000" or r["duty"] not in ("0.00", "1.00") or not r["drift_pct"]:
             continue
         Tc, V, t, meas = float(r["Tj_C"]), float(r["VCCINT_V"]), 12000.0, abs(float(r["drift_pct"]))

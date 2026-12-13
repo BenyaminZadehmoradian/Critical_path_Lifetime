@@ -143,7 +143,7 @@ def run_study(label, kind, parts, purpose, tier, log, analyses=None, tag="campai
     logf = HERE / "runs" / f"campaign_{label}_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.out"
     log(f"start {label}: {' '.join(parts)}")
     t0 = time.time()
-    with open(logf, "w") as fh:
+    with open(logf, "w", encoding="utf-8") as fh:
         rc = subprocess.run(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT).returncode
     text = logf.read_text(errors="replace")
     m = re.search(r"^run id: (\S+)", text, re.M)
@@ -186,7 +186,7 @@ def main(argv=None) -> int:
     def log(msg):
         line = f"{datetime.now().strftime('%H:%M:%S')} {msg}"
         print(line, flush=True)
-        with open(camp_log, "a") as fh:
+        with open(camp_log, "a", encoding="utf-8") as fh:
             fh.write(line + "\n")
 
     if a.plan == "2026-10-24":
@@ -270,7 +270,7 @@ def run_plan(a) -> int:
     def log(msg):
         line = f"{datetime.now().strftime('%H:%M:%S')} {msg}"
         print(line, flush=True)
-        with open(camp_log, "a") as fh:
+        with open(camp_log, "a", encoding="utf-8") as fh:
             fh.write(line + "\n")
 
     plan = [s for s in PLAN_2026_10_24 if not a.only or s[0] in a.only]

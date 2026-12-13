@@ -16,7 +16,7 @@ FIX = Path(__file__).parent / "fixtures" / "paths_example.csv"
 
 
 def rows():
-    with open(FIX, newline="") as fh:
+    with open(FIX, encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh))
 
 

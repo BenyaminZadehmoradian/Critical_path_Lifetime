@@ -60,7 +60,7 @@ B_D, B_I = P16["duty_model"]["degradation"]["b"], P16["duty_model"]["improvement
 # ------------------------------------------------------------------ item 1: kappa growth
 def kappa_growth():
     rd = defaultdict(dict)
-    for r in csv.DictReader(open(S14K)):
+    for r in csv.DictReader(open(S14K, encoding="utf-8")):
         rd[r["panel"]][float(r["t_h"])] = float(r["drift_ps"])
     pairs = {"DC0": ("DC0 fall", "DC0 rise"), "DC1": ("DC1 rise", "DC1 fall")}   # (degrading, improving edge)
     rows, k20 = [], {}
@@ -257,7 +257,7 @@ def main(argv=None) -> int:
     st.write_csv("margins.csv", ["run", "design", "variant", "threshold", "period_ns", "wns_ns", "bound_pct", "activity_pct",
                                  "removed_pct", "bound_vs_crit_pct", "activity_vs_crit_pct"], mrows)
     # check against S15 (model, 0.05)
-    s15 = {(r["run"], r["design"]): r for r in csv.DictReader(open(ROOT / "studies" / "S15_element_model_v2" / "margins.csv"))}
+    s15 = {(r["run"], r["design"]): r for r in csv.DictReader(open(ROOT / "studies" / "S15_element_model_v2" / "margins.csv", encoding="utf-8"))}
     st.use(ROOT / "studies" / "S15_element_model_v2" / "margins.csv")
     for r in mrows:
         if r[2] == "model" and r[3] == 0.05:

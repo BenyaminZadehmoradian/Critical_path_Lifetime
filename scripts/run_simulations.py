@@ -387,20 +387,32 @@ def write_provenance():
 
     inputs = sorted([*ROOT.glob("params/*.yaml"), *ROOT.glob("src/fpga_aging/*.py"),
                      ROOT / "scripts" / "run_simulations.py", ROOT / "scripts" / "_plotstyle.py"])
-    outputs = sorted(p for p in OUT.glob("*") if p.is_file() and p.name != "PROVENANCE.json")
+    # only the files this run wrote (review 2026-12-13 R3: other scripts also write into results/)
+    outputs = sorted(p for p in OUT.glob("*") if p.is_file() and p.name != "PROVENANCE.json"
+                     and p.stat().st_mtime >= _START)
+    import platform
+    import matplotlib
+    import numpy
+    import scipy
     prov = {
         "producer": "scripts/run_simulations.py",
         "code_commit": git("rev-parse", "HEAD"),
         "dirty": bool(git("status", "--porcelain", "--", "params", "src", "scripts")),
         "inputs_sha256": {str(p.relative_to(ROOT)): sha(p) for p in inputs},
         "outputs_sha256": {p.name: sha(p) for p in outputs},
+        "environment": {"python": platform.python_version(), "numpy": numpy.__version__,
+                        "scipy": scipy.__version__, "matplotlib": matplotlib.__version__},
         "note": "Deterministic: no random numbers; re-running on the same inputs reproduces "
                 "the same CSV/JSON/MD outputs (PNG bytes may differ with the matplotlib version).",
     }
     (OUT / "PROVENANCE.json").write_text(json.dumps(prov, indent=2) + "\n", encoding="utf-8")
 
 
+_START = 0.0
+
 if __name__ == "__main__":
+    import time
+    _START = time.time() - 1.0
     S.apply()
     OUT.mkdir(exist_ok=True)
     rep = report_example()

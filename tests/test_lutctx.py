@@ -117,7 +117,7 @@ def study(tmp_path_factory):
 def test_driver(study):
     info = (study / "run_info.txt").read_text()
     assert info.rstrip().endswith("done") and "ERROR" not in info
-    rows = list(csv.DictReader(open(study / "lutctx.csv")))
+    rows = list(csv.DictReader(open(study / "lutctx.csv", encoding="utf-8")))
     # 3 designs x 40 paths x (1 LUT arc on odd paths, 2 on even paths)
     assert len(rows) == 3 * (20 + 40)
     r = next(r for r in rows if r["cell"] == "lutA1")

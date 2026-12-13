@@ -142,11 +142,11 @@ def load(study: Path):
             sp[(r["design"], int(r["path_index"]))][A._norm(r["net"])] = v
     belpin = {}
     if (study / "arcs.csv").exists():
-        for r in csv.DictReader(open(study / "arcs.csv")):
+        for r in csv.DictReader(open(study / "arcs.csv", encoding="utf-8")):
             b = r["bel_pin"].rsplit("/", 1)[-1]
             belpin[(r["design"], int(r["path_index"]), r["in_pin"])] = b
     slack, part, period = {}, {}, {}
-    for r in csv.DictReader(open(study / "design_paths.csv")):
+    for r in csv.DictReader(open(study / "design_paths.csv", encoding="utf-8")):
         if r["corner"] != "Slow":
             continue
         slack[(r["design"], int(r["path_index"]))] = float(r["slack_ns"])
@@ -264,9 +264,9 @@ def main(argv=None) -> int:
     text, table, weights = analyse(sd)
     target = PV.analysis_target(sd, "SUMMARY_aged.md")
     target.write_text(PV.stamp(sd) + "\n" + text, encoding="utf-8")
-    with open(target.with_name("aged_table.csv"), "w", newline="") as fh:
+    with open(target.with_name("aged_table.csv"), "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh).writerows(table)
-    with open(target.with_name("aged_weights.csv"), "w", newline="") as fh:
+    with open(target.with_name("aged_weights.csv"), "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh).writerows(weights)
     print("wrote", target)
     print(text)

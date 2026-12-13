@@ -38,7 +38,7 @@ RANDOM_ALIASES = {"", "random", "func", "len200", "seed0"}
 
 
 def load():
-    rows = list(csv.DictReader(open(S15)))
+    rows = list(csv.DictReader(open(S15, encoding="utf-8")))
     for r in rows:
         base, _, wl = r["design"].partition(".")
         r["base"], r["wl"] = base, wl

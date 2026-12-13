@@ -154,7 +154,7 @@ def main(argv=None) -> int:
     out = PV.analysis_target(study, "SUMMARY_clock.md")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(md)
-    with open(out.with_name("clock_table.csv"), "w", newline="") as fh:
+    with open(out.with_name("clock_table.csv"), "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh).writerows(table)
     print(md)
     print(f"written: {out}")

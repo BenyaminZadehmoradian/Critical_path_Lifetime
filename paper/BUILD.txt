@@ -1,7 +1,7 @@
 Build instructions
 ==================
 
-The document uses biblatex with the biber backend (see main.tex, line 18).
+The document uses biblatex with the biber backend (see main.tex, line 15).
 
 Preferred (from this folder):
   latexmk -pdf main.tex
@@ -18,9 +18,10 @@ Or from the repository root:
 Required files:
   main.tex
   references.bib
-  figures/duty_factor.png, margins_v1_v2.png, interdataset.png, budget.png
-                                     (scripts/make_paper_v2_figures.py, from studies/*/ CSVs)
-  figures/rho_pin_corrected.png      (scripts/make_revision_figures.py)
+  figures/fig_evidence.png, fig_duty.png, fig_margins.png, fig_budget.png
+                                     (scripts/make_paper_v3_figures.py, from studies/*/ CSVs;
+                                      `make figures` runs it)
+The other PNGs in figures/ are used by the book (book/*.md), not by the paper.
 
 The figures are generated from the study records; do not edit them by hand.
 The previous version of the paper (before the rewrite of 2026-10-27) is in the git history

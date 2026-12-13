@@ -238,7 +238,7 @@ def coutet_drift():
 
 
 def margin_bars():
-    rows = list(csv.DictReader(open(ROOT / "results" / "required_eol_margin.csv")))
+    rows = list(csv.DictReader(open(ROOT / "results" / "required_eol_margin.csv", encoding="utf-8")))
     groups = {}
     for r in rows:
         k = (r["device"].split()[0], r["Tj_C"], r["V"])
@@ -318,7 +318,7 @@ def pin_delays():
 
 def aged_activity():
     p = ROOT / "results" / "studies" / "20261017T125327Z_activity" / "aged_table.csv"
-    rows = list(csv.DictReader(open(p)))
+    rows = list(csv.DictReader(open(p, encoding="utf-8")))
     fig, ax = plt.subplots(figsize=(7, 3.4))
     x = np.arange(len(rows))
     s = [100 * float(r["margin_static"]) for r in rows]
@@ -333,7 +333,7 @@ def aged_activity():
 
 
 def oparu_columns():
-    rows = list(csv.DictReader(open(ROOT / "results" / "oparu_xc7z010_site_pattern.csv")))
+    rows = list(csv.DictReader(open(ROOT / "results" / "oparu_xc7z010_site_pattern.csv", encoding="utf-8")))
     cols = sorted({int(r["slice_x"]) for r in rows})
     m = [np.mean([float(r["f_rel_systematic"]) for r in rows if int(r["slice_x"]) == c]) for c in cols]
     fig, ax = plt.subplots(figsize=(7.5, 3.2))
@@ -379,7 +379,7 @@ CROSS = ROOT / "results" / "cross" / "2026-10"
 
 def campaign_settings():
     """C1: median change of the aged margin per condition (11 designs), both nodes."""
-    rows = list(csv.DictReader(open(CROSS / "C1_impl_settings.csv")))
+    rows = list(csv.DictReader(open(CROSS / "C1_impl_settings.csv", encoding="utf-8")))
     conds = [r["condition"] for r in rows if r["node"].startswith("28") and r["condition"] != "(base level)"]
     fig, axes = plt.subplots(1, 2, figsize=(10, 5.2), sharey=True)
     for ax, node, col in zip(axes, ("28nm xc7a35t", "16nm xczu3eg"), (ORANGE, BLUE)):
@@ -401,7 +401,7 @@ def campaign_settings():
 
 def campaign_guard():
     """C2: aged period of base / flat / aware per design, relative to base."""
-    rows = list(csv.DictReader(open(CROSS / "C2_guard_band.csv")))
+    rows = list(csv.DictReader(open(CROSS / "C2_guard_band.csv", encoding="utf-8")))
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
     for ax, node in zip(axes, ("28nm xc7a35t", "16nm xczu3eg")):
         rs = [r for r in rows if r["node"] == node]
@@ -421,7 +421,7 @@ def campaign_guard():
 
 def campaign_families():
     """C3: pin-corrected rho range per part."""
-    rows = list(csv.DictReader(open(CROSS / "C3_families.csv")))
+    rows = list(csv.DictReader(open(CROSS / "C3_families.csv", encoding="utf-8")))
     rows.sort(key=lambda r: (r["part"].startswith(("xcau", "xcku", "xczu")), r["part"]))
     fig, ax = plt.subplots(figsize=(8, 5))
     y = np.arange(len(rows))
@@ -437,7 +437,7 @@ def campaign_families():
 
 def campaign_spread():
     """C7: paired change of the aged period (strategy vs base, same placer directive), per design."""
-    rows = list(csv.DictReader(open(CROSS / "C7_guard_spread_per_design.csv")))
+    rows = list(csv.DictReader(open(CROSS / "C7_guard_spread_per_design.csv", encoding="utf-8")))
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
     for ax, part, title in zip(axes, ("xc7a35tcpg236-1", "xczu3eg-sbva484-1-i"), ("28 nm xc7a35t", "16 nm xczu3eg")):
         designs = [r["design"] for r in rows if r["part"] == part and r["strategy"] == "guard_flat"]

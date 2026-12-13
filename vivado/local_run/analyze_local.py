@@ -105,7 +105,7 @@ def ro_shares(out_dir: Path) -> dict[str, dict]:
 
 def ro_regression(path: Path) -> dict[str, float]:
     pts: dict[str, list] = {}
-    with open(path, newline="") as fh:
+    with open(path, encoding="utf-8", newline="") as fh:
         for row in csv.DictReader(fh):
             lg, rt = _f(row["logic_ns"]), _f(row["route_ns"])
             if lg is not None and rt is not None:
@@ -122,7 +122,7 @@ def ro_regression(path: Path) -> dict[str, float]:
 
 def design_shares(path: Path) -> dict[str, dict]:
     rows: dict[str, list] = {}
-    with open(path, newline="") as fh:
+    with open(path, encoding="utf-8", newline="") as fh:
         for row in csv.DictReader(fh):
             lg, rt, sl = _f(row["logic_ns"]), _f(row["route_ns"]), _f(row["slack_ns"])
             if lg is None or rt is None or lg + rt <= 0 or sl is None:
@@ -249,7 +249,7 @@ def design_shares_shifted(path: Path, design: str, delta: float) -> float:
     """Median net share of the 50 most critical LUT-only-or-carry paths of one design after
     moving delta ns per LUT from net to logic (total delay unchanged)."""
     rows = []
-    with open(path, newline="") as fh:
+    with open(path, encoding="utf-8", newline="") as fh:
         for row in csv.DictReader(fh):
             if row["design"] != design:
                 continue

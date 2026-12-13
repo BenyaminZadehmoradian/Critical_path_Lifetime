@@ -320,7 +320,7 @@ def test_power_tier(tmp_path):
     _run(out, "power", REAL_XSIM + POWER_MOCK)
     info = (out / "run_info.txt").read_text()
     assert "ERROR" not in info and info.count("saif ok") == 3, info[-1500:]
-    rows = list(csv.DictReader(open(out / "power.csv")))
+    rows = list(csv.DictReader(open(out / "power.csv", encoding="utf-8")))
     assert len(rows) == 3 * 2 * 3 and {r["mode"] for r in rows} == {"vectorless", "saif"}
     assert all(r["tj_C"] == "25.5" and r["total_W"] == "0.104" for r in rows)
     plain = (out / "sim_aes.random" / "activity_plain.saif").read_text()

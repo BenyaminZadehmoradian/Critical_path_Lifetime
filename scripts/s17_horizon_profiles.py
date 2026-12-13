@@ -74,7 +74,7 @@ def main() -> int:
         "28 nm xc7a35t, 1.05 V": [(k, a7.bti[k], 1.05) for k in ("DC0_exp", "DC1_exp")],
         "16 nm xczu3eg, 0.876 V": [(k, us.bti[k], 0.876) for k in ("DC0_exp", "DC1_exp")],
     }
-    agg = {(r["family"], r["case"]): r for r in csv.DictReader(open(ROOT / "studies" / "S15_element_model_v2" / "aggregate.csv"))}
+    agg = {(r["family"], r["case"]): r for r in csv.DictReader(open(ROOT / "studies" / "S15_element_model_v2" / "aggregate.csv", encoding="utf-8"))}
     fkey = {"28 nm xc7a35t, 1.05 V": "7s", "16 nm xczu3eg, 0.876 V": "usp"}
     rows, ref = [], {}
     for fname, models in fam.items():

@@ -43,20 +43,20 @@ def _run(out, driver, parts, tier="full"):
 
 def test_xdomain_driver(tmp_path):
     out = _run(tmp_path / "xd", "run_xdomain.tcl", "xc7a35tcpg236-1 xczu3eg-sbva484-1-i")
-    summ = list(csv.DictReader(open(out / "timing_summary.csv")))
+    summ = list(csv.DictReader(open(out / "timing_summary.csv", encoding="utf-8")))
     assert [r["part"] for r in summ] == ["xc7a35tcpg236-1", "xczu3eg-sbva484-1-i"]
     for part in ("xc7a35tcpg236-1", "xczu3eg-sbva484-1-i"):
         for g in ("fa_fa", "fa_gb", "gb_gb", "gb_fa"):
             for k in ("setup", "hold"):
                 assert (out / "reports" / f"xd_{k}_{g}.{part}.txt").exists()
-    props = list(csv.DictReader(open(out / "path_props.csv")))
+    props = list(csv.DictReader(open(out / "path_props.csv", encoding="utf-8")))
     assert len(props) == 2 * 4 * 2 * 2 and all(r["clock_pessimism"] == "-0.042" for r in props)
     assert "clock-capable pin" in (out / "run_info.txt").read_text()
 
 
 def test_incontext_exports_path_props(tmp_path):
     out = _run(tmp_path / "ic", "run_incontext.tcl", "xc7a35tcpg236-1")
-    props = list(csv.DictReader(open(out / "path_props.csv")))
+    props = list(csv.DictReader(open(out / "path_props.csv", encoding="utf-8")))
     assert len(props) == 4 * 2 * 2                           # 4 labels x setup/hold x 2 mocked paths
     assert {r["check"] for r in props} == {"setup", "hold"} and props[0]["clock_pessimism"] == "-0.042"
 

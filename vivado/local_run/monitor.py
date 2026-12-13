@@ -98,7 +98,7 @@ def last_resource_row(run_dir: Path) -> dict:
     if not p.exists():
         return {}
     last = {}
-    with open(p, newline="") as fh:
+    with open(p, encoding="utf-8", newline="") as fh:
         for row in csv.DictReader(fh):
             last = row
     return last
@@ -223,7 +223,7 @@ def collect(show_all: bool, stall_min: float, recent_h: float = 48) -> list[dict
 
 def write_status(rows: list[dict]) -> None:
     RUNS.mkdir(exist_ok=True)
-    with open(RUNS / "STATUS.csv", "w", newline="") as fh:
+    with open(RUNS / "STATUS.csv", "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["snapshot_utc"] + FIELDS)
         w.writeheader()
         snap = L.utc_now()
@@ -231,7 +231,7 @@ def write_status(rows: list[dict]) -> None:
             w.writerow({"snapshot_utc": snap, **r})
     hist = RUNS / "status_history.csv"
     new = not hist.exists()
-    with open(hist, "a", newline="") as fh:
+    with open(hist, "a", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["snapshot_utc"] + FIELDS)
         if new:
             w.writeheader()

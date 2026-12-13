@@ -37,11 +37,11 @@ def main(argv=None) -> int:
     st.use(Path(__file__), HERE / "s26_checks_v2.py", S29)
     st.cite("Lorenz et al., ICCAD 2010; studies S19, S26 (method), S29 (margins)")
     cfg = S26.cfg_v2()
-    m29 = {(r["part"], r["design"], r["impl"], r["workload"]): r for r in csv.DictReader(open(S29))}
+    m29 = {(r["part"], r["design"], r["impl"], r["workload"]): r for r in csv.DictReader(open(S29, encoding="utf-8"))}
     paths = defaultdict(list)
     for run in runs:
         st.use(run / "design_paths.csv")
-        for r in csv.DictReader(open(run / "design_paths.csv")):
+        for r in csv.DictReader(open(run / "design_paths.csv", encoding="utf-8")):
             if r["corner"] == "Slow":
                 paths[r["design"]].append(r)
     rows = []

@@ -49,7 +49,7 @@ HY = 8766.0
 def kappa_fits():
     """Power laws of the worst and the other edge (S24 fixed-exponent fits) through the 20,000 h and 20 y rows."""
     out = {}
-    rows = list(csv.DictReader(open(B27.S24K)))
+    rows = list(csv.DictReader(open(B27.S24K, encoding="utf-8")))
     for s in ("DC0", "DC1"):
         p = {float(r["t_h"]): (float(r["worst_edge_ps_fit"]), float(r["other_edge_ps_fit"])) for r in rows if r["stress"] == s}
         t1, t2 = 20000.0, 175320.0
@@ -231,7 +231,7 @@ def main(argv=None) -> int:
     # audit finding B4: the three Coutet 1.0 V points (Fig. 118) cannot be separated from digitisation error (the
     # 90 degC fitting-series panels digitise to 0.31-0.61 of the model as well). Sensitivity: the near-nominal
     # lognormal without them, from the remaining near-nominal in-range rows of S23 evidence.csv.
-    ev = {r["id"]: float(r["ratio"]) for r in csv.DictReader(open(B27.S23.parent / "evidence.csv"))}
+    ev = {r["id"]: float(r["ratio"]) for r in csv.DictReader(open(B27.S23.parent / "evidence.csv", encoding="utf-8"))}
     keep = ["coutet_fig99_90C_1.1V", "li_100C", "gehrer_85C"]
     ln = np.log([ev[k] for k in keep])
     dists["lognormal_near_nominal_without_coutet_1V"] = (
@@ -279,7 +279,7 @@ def main(argv=None) -> int:
                                "p95_pct_crit", "p95_x_pop90_pct_crit"], band)
     st.write_csv("sobol.csv", ["family", "amplitude_case", "design", "workload", "input", "S1", "ST", "ST_lo95", "ST_hi95"], sob)
 
-    old = {(r["family"], r["amplitude_case"], r["workload"]): r for r in csv.DictReader(open(ROOT / "studies" / "S27_budget_v2" / "band_summary.csv"))}
+    old = {(r["family"], r["amplitude_case"], r["workload"]): r for r in csv.DictReader(open(ROOT / "studies" / "S27_budget_v2" / "band_summary.csv", encoding="utf-8"))}
     summ = []
     for fam, dname, _ in cases:
         for w in WL:

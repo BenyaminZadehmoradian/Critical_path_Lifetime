@@ -60,7 +60,7 @@ def parse_saif(path: Path, strip: str = "") -> tuple[dict[str, tuple[float, floa
     """Minimal SAIF 2.0 reader. Returns ({hierarchical net name: (T0, T1, TC)}, duration in s).
     Hierarchy is joined with '/'; the leading instances in `strip` (e.g. "tb_aes/dut") are
     removed so that names compare with Vivado's net names of the design."""
-    text = path.read_text(errors="replace")
+    text = path.read_text(encoding="utf-8", errors="replace")
     # identifiers may contain escaped characters (\[ \] \/ ...), so an identifier is a run of
     # escaped or ordinary characters; parentheses are separate tokens.
     toks = re.findall(r"\(|\)|(?:\\.|[^\s()\\])+", text)
@@ -172,7 +172,7 @@ def apply_saif(study: Path, paths: list[dict]) -> dict[str, dict]:
 
 
 def load_activity(study: Path):
-    rows = list(csv.DictReader(open(study / "net_activity.csv")))
+    rows = list(csv.DictReader(open(study / "net_activity.csv", encoding="utf-8")))
     paths = [r for r in rows if r["path_index"] != "ALL"]
     hist = [r for r in rows if r["path_index"] == "ALL"]
     return paths, hist
@@ -237,7 +237,7 @@ def arc_classes(study: Path) -> dict[str, dict]:
     """Join the arc delays parsed from the reports with the BEL/sibling info of arcs.csv."""
     arcs = defaultdict(dict)
     if (study / "arcs.csv").exists():
-        for r in csv.DictReader(open(study / "arcs.csv")):
+        for r in csv.DictReader(open(study / "arcs.csv", encoding="utf-8")):
             arcs[(r["design"], int(r["path_index"]))][r["cell"]] = r
     out = {}
     for rpt in sorted((study / "reports").glob("des_*_Slow.txt")):
@@ -286,7 +286,7 @@ def arc_pins(study: Path) -> tuple[dict[str, dict], list[list]]:
     pin-delay extraction on xczu3eg). Returns per design {(bel, pin): [delays]} and CSV rows."""
     belpin, belof = {}, {}
     if (study / "arcs.csv").exists():
-        for r in csv.DictReader(open(study / "arcs.csv")):
+        for r in csv.DictReader(open(study / "arcs.csv", encoding="utf-8")):
             belpin[(r["design"], int(r["path_index"]), r["in_pin"])] = r["bel_pin"].rsplit("/", 1)[-1]
             belof[(r["design"], int(r["path_index"]), r["cell"])] = r["bel"]
     out, rows = {}, [["design", "lut_bel", "physical_pin", "arcs", "delay_min_ns", "delay_median_ns", "delay_max_ns",
@@ -404,13 +404,13 @@ def main(argv=None) -> int:
     out_csv = P.analysis_target(study, "activity_table.csv")
     out_md.parent.mkdir(parents=True, exist_ok=True)
     out_md.write_text(md)
-    with open(out_csv, "w", newline="") as fh:
+    with open(out_csv, "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh).writerows(table)
     print(md)
     print(f"written: {out_md}\n         {out_csv}")
     if len(usp_rows) > 1:
         out_usp = P.analysis_target(study, "lut_arcs_by_pin.csv")
-        with open(out_usp, "w", newline="") as fh:
+        with open(out_usp, "w", encoding="utf-8", newline="") as fh:
             csv.writer(fh).writerows(usp_rows)
         print(f"         {out_usp}")
     return 0

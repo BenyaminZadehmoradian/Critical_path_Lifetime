@@ -16,6 +16,14 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.egg-info/
+build/
+.coverage
+.coverage.*
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
 
 # Copyrighted source PDFs (download with scripts/fetch_sources.sh)
 sources/*.pdf

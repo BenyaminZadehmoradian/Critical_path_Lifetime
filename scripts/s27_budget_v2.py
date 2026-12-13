@@ -55,7 +55,7 @@ PART = {"7s": "xc7a35tcpg236-1", "usp": "xczu3eg-sbva484-1-i"}
 
 def impl_sampler(fam):
     """Inverse empirical CDF of S28 margin / design median (activity case) for the part of the family."""
-    xs = np.sort([float(r["margin_over_design_median"]) for r in csv.DictReader(open(S28F))
+    xs = np.sort([float(r["margin_over_design_median"]) for r in csv.DictReader(open(S28F, encoding="utf-8"))
                   if r["part"] == PART[fam] and r["case"] == "activity"])
     return (lambda u: xs[np.minimum((u * len(xs)).astype(int), len(xs) - 1)]), len(xs), float(xs[0]), float(xs[-1])
 
@@ -65,7 +65,7 @@ POP = {"7s": (1.31, "Coutet 2020 Table 29: sigma 0.8021, n 0.262 -> exp(1.2816 n
 
 
 def kappa_20y_dc0():
-    for r in csv.DictReader(open(S24K)):
+    for r in csv.DictReader(open(S24K, encoding="utf-8")):
         if r["stress"] == "DC0" and abs(float(r["t_h"]) - 175320.0) < 1:
             return float(r["kappa_fixed_b"])
     raise RuntimeError("kappa_growth.csv: no DC0 row at 175320 h")
@@ -73,7 +73,7 @@ def kappa_20y_dc0():
 
 def amp_dists():
     out = {}
-    for r in csv.DictReader(open(S23)):
+    for r in csv.DictReader(open(S23, encoding="utf-8")):
         out[r["name"]] = (r["type"], json.loads(r["parameters"]), r["source_rows"])
     return out
 

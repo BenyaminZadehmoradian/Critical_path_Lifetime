@@ -71,7 +71,7 @@ def ro_table(sweep: Path) -> dict[tuple, dict]:
 def design_table(sweep: Path) -> dict[tuple, dict]:
     rows: dict[tuple, list] = defaultdict(list)
     meta: dict[tuple, dict] = {}
-    with open(sweep / "design_sweep.csv", newline="") as fh:
+    with open(sweep / "design_sweep.csv", encoding="utf-8", newline="") as fh:
         for row in csv.DictReader(fh):
             lg, rt, sl = _f(row["logic_ns"]), _f(row["route_ns"]), _f(row["slack_ns"])
             if lg is None or rt is None or sl is None or lg + rt <= 0:
@@ -320,7 +320,7 @@ if __name__ == "__main__":
     target = PV.analysis_target(sd, "SUMMARY_sweep.md")
     target.write_text(text, encoding="utf-8")
     print("wrote", target)
-    with open(target.with_name("sweep_table.csv"), "w", newline="") as fh:
+    with open(target.with_name("sweep_table.csv"), "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["ro_subset", "design_subset", "rho_min", "rho_max", "f_ro_min", "f_ro_max", "f_path_min", "f_path_max"])
         w.writerows(rows)

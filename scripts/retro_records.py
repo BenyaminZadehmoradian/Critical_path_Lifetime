@@ -85,7 +85,7 @@ def registry() -> dict:
     reg = {}
     for p in (LR / "study_registry.csv",):
         if p.exists():
-            for r in csv.DictReader(open(p)):
+            for r in csv.DictReader(open(p, encoding="utf-8")):
                 reg[r["run_id"]] = r
     return reg
 

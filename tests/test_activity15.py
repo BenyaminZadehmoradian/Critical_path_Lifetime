@@ -49,9 +49,9 @@ def test_deepq_exports(deepq):
     info = (deepq / "run_info.txt").read_text()
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-1500:]
     assert "script_version: activity-16" in info
-    labels = {r["design"] for r in csv.DictReader(open(deepq / "design_paths.csv"))}
+    labels = {r["design"] for r in csv.DictReader(open(deepq / "design_paths.csv", encoding="utf-8"))}
     assert labels == {f"aes.{i}.{w}.{PART}" for i in ("Default", "tightb") for w in ("random", "idle")}
-    paths = list(csv.DictReader(open(deepq / "deep_paths.csv")))
+    paths = list(csv.DictReader(open(deepq / "deep_paths.csv", encoding="utf-8")))
     impls = {r["impl"] for r in paths}
     assert impls == {f"aes.Default.{PART}", f"aes.tightb.{PART}"}
     assert {r["set"] for r in paths} == {"rise", "fall", "nworst"}
@@ -59,7 +59,7 @@ def test_deepq_exports(deepq):
         for s in ("rise", "fall", "nworst"):
             f = deepq / "reports" / f"deep_{s}_{i}.txt"
             assert f.exists() and "#### path 0" in f.read_text()
-    nets = list(csv.DictReader(open(deepq / "deep_nets.csv")))
+    nets = list(csv.DictReader(open(deepq / "deep_nets.csv", encoding="utf-8")))
     assert nets and all(r["segments"] for r in nets)
     assert (deepq / "deep_luts.csv").read_text().startswith("impl,cell,ref,init,site,bel,inputs,output_net")
     assert "deep (aes.Default" in info and "all_registers -data_pins" in info
@@ -91,11 +91,11 @@ def test_tightx(tmp_path):
     out = _run(tmp_path / "tx", "tightx:aes", REAL_XSIM + PWR_MOCK)
     info = (out / "run_info.txt").read_text()
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-1500:]
-    labels = {r["design"] for r in csv.DictReader(open(out / "design_paths.csv"))}
+    labels = {r["design"] for r in csv.DictReader(open(out / "design_paths.csv", encoding="utf-8"))}
     assert labels == {f"aes.tightb.{w}.{PART}" for w in ("random", "idle", "timing")}
     cmds = (out / "cmds.txt").read_text()
     assert "-maxdelay" in cmds and "simprims_ver" in cmds          # the timing simulation
-    pw = list(csv.DictReader(open(out / "power.csv")))
+    pw = list(csv.DictReader(open(out / "power.csv", encoding="utf-8")))
     # power for the two functional simulations only, vectorless and SAIF, three ambients
     assert {r["design"] for r in pw} == {f"aes.tightb.{w}.{PART}" for w in ("random", "idle")}
     assert {r["mode"] for r in pw} == {"vectorless", "saif"} and len(pw) == 2 * 2 * 3 and all(r["tj_C"] == "25.5" for r in pw)
@@ -106,7 +106,7 @@ def test_clktree(tmp_path):
     out = _run(tmp_path / "ck", "clktree:aes,serv", REAL_XSIM)
     info = (out / "run_info.txt").read_text()
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-1500:]
-    labels = {r["design"] for r in csv.DictReader(open(out / "design_paths.csv"))}
+    labels = {r["design"] for r in csv.DictReader(open(out / "design_paths.csv", encoding="utf-8"))}
     assert labels == {f"{d}.ck.{w}.{PART}" for d in ("aes", "serv") for w in ("random", "idle")}
     cmds = (out / "cmds.txt").read_text()
     assert "ck_tb_bus_activity.v" in cmds and "ck_tb_serv_activity.v" in cmds
@@ -119,7 +119,7 @@ def test_clktree(tmp_path):
         assert (out / "reports" / f"clk_setup_{d}.ck.random.{PART}.txt").exists()
         assert (out / "reports" / f"clk_hold_{d}.ck.random.{PART}.txt").exists()
         assert not (out / "reports" / f"clk_hold_{d}.ck.idle.{PART}.txt").exists()
-    props = list(csv.DictReader(open(out / "clk_props.csv")))
+    props = list(csv.DictReader(open(out / "clk_props.csv", encoding="utf-8")))
     assert {r["check"] for r in props} == {"setup", "hold"}
 
 
@@ -128,7 +128,7 @@ def test_dhry(tmp_path):
     out = _run(tmp_path / "dh", "dhry", REAL_XSIM)
     info = (out / "run_info.txt").read_text()
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-1500:]
-    labels = {r["design"] for r in csv.DictReader(open(out / "design_paths.csv"))}
+    labels = {r["design"] for r in csv.DictReader(open(out / "design_paths.csv", encoding="utf-8"))}
     assert labels == {f"picorv32.{i}.dhry.{PART}" for i in SPREAD + ("tightb",)}
     cmds = (out / "cmds.txt").read_text()
     assert "firmware_dhry.hex" in cmds and "MEM_AW=15" in cmds
@@ -140,7 +140,7 @@ def test_deep_design_list(tmp_path):
     out = _run(tmp_path / "dd", "tightb:serv,xgmii_tx", REAL_XSIM)
     info = (out / "run_info.txt").read_text()
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-1500:]
-    labels = {r["design"] for r in csv.DictReader(open(out / "design_paths.csv"))}
+    labels = {r["design"] for r in csv.DictReader(open(out / "design_paths.csv", encoding="utf-8"))}
     assert labels == {f"{d}.tightb.{w}.{PART}" for d in ("serv", "xgmii_tx") for w in ("random", "idle")}
     cmds = (out / "cmds.txt").read_text()
     assert "work.tb_xgmii_tx" in cmds and "WORKLOAD=2" in cmds and "work.tb_serv_activity" in cmds
@@ -150,7 +150,7 @@ def test_deep_design_list(tmp_path):
 def test_xdomain_spread(tmp_path):
     from test_xdomain import _run as xrun
     out = xrun(tmp_path / "xs", "run_xdomain.tcl", f"{PART} xczu3eg-sbva484-1-i", tier="spread")
-    summ = list(csv.DictReader(open(out / "timing_summary.csv")))
+    summ = list(csv.DictReader(open(out / "timing_summary.csv", encoding="utf-8")))
     assert len(summ) == 12 and {r["impl"] for r in summ} == set(SPREAD[:-1]) | {"tightb"}
     for r in summ:
         for g in ("fa_fa", "fa_gb", "gb_gb", "gb_fa"):

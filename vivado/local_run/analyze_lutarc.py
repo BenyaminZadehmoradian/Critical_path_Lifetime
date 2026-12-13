@@ -39,7 +39,7 @@ def arc_ns(r: dict) -> float | None:
 
 
 def load(study: Path) -> list[dict]:
-    rows = list(csv.DictReader(open(study / "lutarc.csv", newline="")))
+    rows = list(csv.DictReader(open(study / "lutarc.csv", encoding="utf-8", newline="")))
     for r in rows:
         r["arc"] = arc_ns(r)
         r["rep"] = _f(r["report_delay_ns"])
@@ -138,7 +138,7 @@ def main(argv=None) -> int:
     out_csv = P.analysis_target(study, "lutarc_table.csv")
     out_md.parent.mkdir(parents=True, exist_ok=True)
     out_md.write_text(md)
-    with open(out_csv, "w", newline="") as fh:
+    with open(out_csv, "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh).writerows(table)
     print(md)
     print(f"written: {out_md}\n         {out_csv}")

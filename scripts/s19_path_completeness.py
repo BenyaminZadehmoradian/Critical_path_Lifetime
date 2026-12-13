@@ -38,7 +38,7 @@ def main(argv=None) -> int:
                "Is the aged worst path provably inside the set of paths whose ageing was computed, and if not, how many "
                "endpoints and which kind of paths remain unchecked?")
     sel = M.select_runs(base, Path(argv[2]), Path(argv[3]))
-    s15 = list(csv.DictReader(open(ROOT / "studies" / "S15_element_model_v2" / "margins.csv")))
+    s15 = list(csv.DictReader(open(ROOT / "studies" / "S15_element_model_v2" / "margins.csv", encoding="utf-8")))
     st.use(Path(argv[2]), Path(argv[3]), Path(__file__), ROOT / "studies" / "S15_element_model_v2" / "margins.csv",
            ROOT / "params" / "element_model_v2.yaml", ROOT / "vivado" / "local_run" / "run_activity.tcl")
     st.use(ROOT / "sources" / "lorenz2010_iccad_gate-macro-cell-aging.pdf",
@@ -53,7 +53,7 @@ def main(argv=None) -> int:
     for run in sorted(sel):
         st.use(run / "design_paths.csv")
         by = defaultdict(list)
-        for r in csv.DictReader(open(run / "design_paths.csv")):
+        for r in csv.DictReader(open(run / "design_paths.csv", encoding="utf-8")):
             if r["corner"] == "Slow":
                 by[r["design"]].append(r)
         K = max(int(m["paths"]) for m in s15 if m["run"] == run.name) if any(m["run"] == run.name for m in s15) else 0

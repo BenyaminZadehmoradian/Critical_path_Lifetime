@@ -116,7 +116,7 @@ if __name__ == "__main__":
     from pathlib import Path
     outdir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
     for name, prog in VARIANTS.items():
-        with open(outdir / name, "w") as fh:
+        with open(outdir / name, "w", encoding="utf-8") as fh:
             for w in prog:
                 fh.write(f"{w:08x}\n")
         print(f"{len(prog)} words -> {outdir / name}")

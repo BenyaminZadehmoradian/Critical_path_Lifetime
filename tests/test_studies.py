@@ -28,5 +28,5 @@ def test_outputs_unchanged(rec):
 
 
 def test_index_lists_every_record():
-    ids = {row["id"] for row in csv.DictReader(open(ROOT / "studies" / "INDEX.csv"))}
+    ids = {row["id"] for row in csv.DictReader(open(ROOT / "studies" / "INDEX.csv", encoding="utf-8"))}
     assert ids == {json.loads(r.read_text())["id"] for r in RECS}

@@ -61,10 +61,10 @@ def test_sites_come_from_the_device_and_avoid_masked_block(out_dir):
 @needs_tcl
 def test_classification_by_ref_name(out_dir):
     import csv
-    with open(out_dir / "ro_chain_paths.csv") as fh:
+    with open(out_dir / "ro_chain_paths.csv", encoding="utf-8") as fh:
         r = next(csv.DictReader(fh))
     assert int(r["n_lut"]) == int(r["n_stages"]) + 1 and int(r["n_other"]) == 0
-    with open(out_dir / "design_paths.csv") as fh:
+    with open(out_dir / "design_paths.csv", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     assert sum(int(x["n_carry"]) for x in rows) == 3
 

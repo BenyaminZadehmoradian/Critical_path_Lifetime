@@ -88,7 +88,7 @@ def main(argv=None) -> int:
                    round(r["C_v2_bound"], 3), round(r["C_v2_activity"], 3), round(r["static_share"], 3)] for r in recs])
 
     # ---- part 1: reproduction of S28 (random workload)
-    s28 = {(r["part"], r["design"], r["impl"]): r for r in csv.DictReader(open(S28I))}
+    s28 = {(r["part"], r["design"], r["impl"]): r for r in csv.DictReader(open(S28I, encoding="utf-8"))}
     rep = []
     for r in recs:
         if r["wl"] != "random" or r["impl"] == "tightb":

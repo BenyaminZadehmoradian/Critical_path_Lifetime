@@ -123,3 +123,18 @@ def test_i1_installed_package_finds_params(tmp_path):
     r = subprocess.run([str(vdir / "bin" / "fpga-aging-path"), "--device", "artix7", "--treq", "10", "--d0", "9.7",
                         "--tj", "70"], capture_output=True, text=True, cwd=tmp_path)
     assert r.returncode == 0 and "Time to zero slack" in r.stdout, r.stderr
+
+
+def test_r3_results_provenance_matches_current_inputs():
+    """results/PROVENANCE.json must describe the committed results (review 2026-12-13 R3: it was stale)."""
+    import hashlib
+    import json
+    prov = json.loads((ROOT / "results" / "PROVENANCE.json").read_text(encoding="utf-8"))
+    for key in ("inputs_sha256", "outputs_sha256"):
+        for rel, h in prov.get(key, {}).items():
+            f = ROOT / rel if key == "inputs_sha256" else ROOT / "results" / rel
+            if key == "outputs_sha256" and f.suffix == ".png":
+                continue   # PNG bytes depend on the matplotlib/FreeType build (R8); the CSV/MD/JSON must match
+            assert f.exists(), rel
+            assert hashlib.sha256(f.read_bytes()).hexdigest() == h, rel
+    assert not prov["dirty"], "results/ were produced from uncommitted code"

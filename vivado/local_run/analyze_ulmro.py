@@ -63,7 +63,7 @@ def site_period(r: dict, corner: str):
 
 
 def analyse(study: Path, pattern: Path | None):
-    rows = list(csv.DictReader(open(study / "ulmro_sites.csv")))
+    rows = list(csv.DictReader(open(study / "ulmro_sites.csv", encoding="utf-8")))
     L = [f"# Ulm ring oscillator: Vivado delay per slice ({study.name})", ""]
     info = (study / "run_info.txt").read_text() if (study / "run_info.txt").exists() else ""
     errs = [l.strip() for l in info.splitlines() if "ERROR" in l]
@@ -112,7 +112,7 @@ def analyse(study: Path, pattern: Path | None):
                 L.append(f"- {pin}: {st.median(v):.0f} ps (interconnect only {st.median(vi):.0f} ps)" if vi else f"- {pin}: {st.median(v):.0f} ps")
         L.append("")
         if part.startswith("xc7z010") and pattern and pattern.exists():
-            meas = {(int(r["slice_x"]), int(r["slice_y"])): r for r in csv.DictReader(open(pattern))}
+            meas = {(int(r["slice_x"]), int(r["slice_y"])): r for r in csv.DictReader(open(pattern, encoding="utf-8"))}
             pairs = [(r, meas[(int(r["x"]), int(r["y"]))]) for r in direct if (int(r["x"]), int(r["y"])) in meas]
             L += [f"### Comparison with the 19 measured Zybo boards ({len(pairs)} common sites)", ""]
             if pairs and "f_mean_MHz" in pairs[0][1]:
@@ -143,7 +143,7 @@ def main(argv=None) -> int:
     text, table = analyse(sd, pat)
     target = PV.analysis_target(sd, "SUMMARY_ulmro.md")
     target.write_text(PV.stamp(sd) + "\n" + text, encoding="utf-8")
-    with open(target.with_name("ulmro_table.csv"), "w", newline="") as fh:
+    with open(target.with_name("ulmro_table.csv"), "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh).writerows(table)
     print("wrote", target)
     print(text)

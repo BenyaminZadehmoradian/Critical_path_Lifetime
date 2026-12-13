@@ -61,7 +61,7 @@ def analyse(run: Path, s19_rows: list[dict], nw: int = NW_DEFAULT):
     with SAIF-independent bound but LUT-pin split and rounded to 1 ps) is kept only to match the implementation."""
     amax, cfg = amax_and_cfg()
     by = defaultdict(list)
-    for r in csv.DictReader(open(run / "nworst_paths.csv")):
+    for r in csv.DictReader(open(run / "nworst_paths.csv", encoding="utf-8")):
         by[(r["design"], r["part"])].append(r)
     out, detail = [], []
     for (d, part), rs in sorted(by.items()):
@@ -120,7 +120,7 @@ def main(argv=None) -> int:
         st.use(run / "MANIFEST.json")
     st.use(ROOT / "sources" / "lorenz2010_iccad_gate-macro-cell-aging.pdf",
            source="Lorenz, Barke, Schlichtmann, ICCAD 2010, 77-84, Sec. C 'Path-based reduction step'")
-    rows, detail = analyse(run, list(csv.DictReader(open(s19))))
+    rows, detail = analyse(run, list(csv.DictReader(open(s19, encoding="utf-8"))))
     hdr = ["design", "part", "model", "period_ns", "wns_ns", "same_implementation_as_S19", "endpoints", "paths",
            "aged_worst_nworst1_ns", "aged_worst_all_ns", "shift_ps", "shift_pct_of_period",
            "further_paths_worse_than_nworst1", "closest_further_path_ps", "endpoints_not_exhausted"]

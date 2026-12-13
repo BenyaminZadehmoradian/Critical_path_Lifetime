@@ -56,7 +56,7 @@ def swact_sources(path: Path) -> dict[str, int]:
     """How Vivado obtained each value: S simulated (SAIF), P propagated, D default (UG907)."""
     n = {}
     if path.exists():
-        for line in path.read_text(errors="replace").splitlines():
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
             m = SWACT_LINE.match(line)
             if m:
                 n[m.group(3)] = n.get(m.group(3), 0) + 1
@@ -69,7 +69,7 @@ def parse_swact(path: Path) -> dict[str, float]:
     if not path.exists():
         return out
     col = None
-    for line in path.read_text(errors="replace").splitlines():
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         # Vivado 2025.2 form: "<net>:  static probability = 0.85 (S)  signal rate = 22.9 (S)"
         m = SWACT_LINE.match(line)
         if m:
@@ -92,7 +92,7 @@ def parse_swact(path: Path) -> dict[str, float]:
 
 def analyse(study: Path):
     lines = [f"# Power, junction temperature and vectorless activity ({study.name})", ""]
-    prow = list(csv.DictReader(open(study / "power.csv"))) if (study / "power.csv").exists() else []
+    prow = list(csv.DictReader(open(study / "power.csv", encoding="utf-8"))) if (study / "power.csv").exists() else []
     _, _, _, part, _ = G.load(study)
     ptable = [["design", "part", "mode", "ambient_C", "total_W", "dynamic_W", "static_W", "tj_C", "tj_minus_ambient_C",
                "g_ratio_tj_to_100C"]]
@@ -166,7 +166,7 @@ def main(argv=None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(md)
     for name, t in (("power_table.csv", pt), ("vectorless_table.csv", vt)):
-        with open(out.with_name(name), "w", newline="") as fh:
+        with open(out.with_name(name), "w", encoding="utf-8", newline="") as fh:
             csv.writer(fh).writerows(t)
     print(md)
     print(f"written: {out}")

@@ -61,7 +61,7 @@ def main():
     fig.savefig(out, dpi=200)
     fig.savefig(ROOT / "results" / "vivado_routing_shares.png", dpi=200)
 
-    with open(ROOT / "results" / "vivado_routing_shares.csv", "w", newline="") as fh:
+    with open(ROOT / "results" / "vivado_routing_shares.csv", "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["kind", "name", "lut_ns", "net_mean_ns", "share_median", "share_p10", "share_p90", "n_nets_or_paths"])
         for m, _ in MODES:

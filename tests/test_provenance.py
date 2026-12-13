@@ -35,10 +35,18 @@ def test_study_outputs_match_manifest(study):
     assert P.verify(study) == []
 
 
+def _has_commit(commit: str) -> bool:
+    r = subprocess.run(["git", "cat-file", "-e", f"{commit}^{{commit}}"], cwd=ROOT, capture_output=True)
+    return r.returncode == 0
+
+
 @pytest.mark.parametrize("study", STUDIES, ids=lambda p: p.name)
 def test_study_inputs_match_recorded_commit(study):
     m = P.read_manifest(study)
     commit = m["code"]["commit"]
+    # review 2026-12-13 R6: a ZIP download or a shallow clone has no history; the check needs it
+    if not _has_commit(commit):
+        pytest.skip(f"git history with commit {commit[:10]} not available (ZIP download or shallow clone)")
     assert len(commit) == 40
     assert m["inputs_sha256"], "no input hashes recorded"
     for rel, h in m["inputs_sha256"].items():

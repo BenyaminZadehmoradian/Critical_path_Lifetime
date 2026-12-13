@@ -48,7 +48,7 @@ def test_impl_driver(impl_study):
     assert "ERROR part xc7a200tsbg484-1 not available" in info
     bad = [l for l in info.splitlines() if "ERROR" in l and "xc7a200t" not in l]
     assert not bad, bad[:5]
-    conds = list(csv.DictReader(open(impl_study / "conditions.csv")))
+    conds = list(csv.DictReader(open(impl_study / "conditions.csv", encoding="utf-8")))
     names = {c["condition"] for c in conds}
     # 26 conditions, part_2 and part_3 need parts that are missing / not given
     assert {"base", "guard_flat", "guard_aware", "part_1", "grade_hot", "dens_85", "syn_retime"} <= names
@@ -78,7 +78,7 @@ def test_impl_analysis(impl_study):
 def test_ulm_driver_and_analysis(ulm_study, tmp_path):
     info = (ulm_study / "run_info.txt").read_text()
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-2000:]
-    rows = list(csv.DictReader(open(ulm_study / "ulmro_sites.csv")))
+    rows = list(csv.DictReader(open(ulm_study / "ulmro_sites.csv", encoding="utf-8")))
     assert len(rows) == 48
     r0 = rows[0]
     assert r0["n0_belpin"] == "A1" and r0["n3_belpin"] == "A5" and r0["n2_belpin"] == "A6" and r0["n1_belpin"] == "A4"
@@ -91,7 +91,7 @@ def test_ulm_driver_and_analysis(ulm_study, tmp_path):
     assert p == pytest.approx(net + 4 * (0.124 + 0.130), rel=1e-3)
     # pattern file: measured = half the Vivado frequency, odd columns 5 % faster
     pat = tmp_path / "pat.csv"
-    with open(pat, "w", newline="") as fh:
+    with open(pat, "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["slice_x", "slice_y", "f_rel_systematic", "f_mean_MHz"])
         for r in rows:
@@ -137,7 +137,7 @@ def test_impl_guard_tier(tmp_path):
     info = (tmp_path / "run_info.txt").read_text()
     assert info.rstrip().endswith("done") and "not found" not in info
     assert info.count("reuse of the routed base netlist: 1") == 11
-    conds = list(csv.DictReader(open(tmp_path / "conditions.csv")))
+    conds = list(csv.DictReader(open(tmp_path / "conditions.csv", encoding="utf-8")))
     assert {c["condition"] for c in conds} == {"base", "guard_flat", "guard_aware"}
     assert len(conds) == 33
     assert not (tmp_path / "dcp").exists()
@@ -147,7 +147,7 @@ def test_impl_guard_tier(tmp_path):
 def test_impl_design_subset(tmp_path):
     """tier full:<designs> runs only those designs, in the given order (resume after a crash)."""
     run_tcl("run_impl.tcl", ["guard:xgmii_tx,serv", str(tmp_path), "xc7a35tcpg236-1"])
-    conds = list(csv.DictReader(open(tmp_path / "conditions.csv")))
+    conds = list(csv.DictReader(open(tmp_path / "conditions.csv", encoding="utf-8")))
     assert [c["design"] for c in conds][::3] == ["xgmii_tx", "serv"]
     import start_run as S
     assert S._tier("full:serv,biriscv") == "full:serv,biriscv"
@@ -163,7 +163,7 @@ def test_impl_spread_tier(tmp_path):
     info = (tmp_path / "run_info.txt").read_text()
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-2000:]
     assert info.count("reuse of the routed base netlist: 1") == 5
-    conds = list(csv.DictReader(open(tmp_path / "conditions.csv")))
+    conds = list(csv.DictReader(open(tmp_path / "conditions.csv", encoding="utf-8")))
     names = [c["condition"] for c in conds]
     assert len(names) == 15 and names[:3] == ["base", "guard_flat", "guard_aware"]
     assert {"base.pl_explore", "guard_flat.pl_wldriven", "guard_aware.pl_netdelay"} <= set(names)

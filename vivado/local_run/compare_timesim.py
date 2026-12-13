@@ -35,7 +35,7 @@ RESULT_RE = re.compile(r"^((?:aes|sha256) op \d+ (?:result|digest) [0-9a-fx]+)",
 
 
 def results(log: Path) -> list[str]:
-    return RESULT_RE.findall(log.read_text(errors="replace")) if log.exists() else []
+    return RESULT_RE.findall(log.read_text(encoding="utf-8", errors="replace")) if log.exists() else []
 
 
 def compare(study: Path, design: str) -> dict:
@@ -49,7 +49,7 @@ def compare(study: Path, design: str) -> dict:
     tc_t = sum(t[k][2] for k in common)
     path_nets = set()
     if (study / "net_activity.csv").exists():
-        for r in csv.DictReader(open(study / "net_activity.csv")):
+        for r in csv.DictReader(open(study / "net_activity.csv", encoding="utf-8")):
             if r["design"] == f"{design}.func" and r["path_index"] != "ALL" and r["type"] != "clock":
                 path_nets.add(A._norm(r["net"]))
     pn = [k for k in common if k in path_nets]
@@ -104,7 +104,7 @@ def main(argv=None) -> int:
     out_csv = P.analysis_target(study, "timesim_check.csv")
     out_md.parent.mkdir(parents=True, exist_ok=True)
     out_md.write_text(md)
-    with open(out_csv, "w", newline="") as fh:
+    with open(out_csv, "w", encoding="utf-8", newline="") as fh:
         if rows:
             w = csv.DictWriter(fh, fieldnames=list(rows[0]))
             w.writeheader()

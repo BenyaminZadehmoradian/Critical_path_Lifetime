@@ -43,7 +43,7 @@ def load(study: Path) -> list[dict]:
     worst paths and would otherwise be counted once per path."""
     rows = []
     seen = set()
-    for r in csv.DictReader(open(study / "lutctx.csv", newline="")):
+    for r in csv.DictReader(open(study / "lutctx.csv", encoding="utf-8", newline="")):
         key = (r["part"], r["design"], r["cell"], r["in_pin"])
         if key in seen:
             continue
@@ -147,7 +147,7 @@ def main(argv=None) -> int:
     out_csv = P.analysis_target(study, "lutctx_selectors.csv")
     out_md.parent.mkdir(parents=True, exist_ok=True)
     out_md.write_text(md)
-    with open(out_csv, "w", newline="") as fh:
+    with open(out_csv, "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh).writerows(table)
     print(md)
     print(f"written: {out_md}\n         {out_csv}")

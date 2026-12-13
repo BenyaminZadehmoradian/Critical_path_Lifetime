@@ -69,7 +69,7 @@ def _skip_paren(s: str, i: int) -> int:
 def lut_pins(netlist: Path, top: str) -> dict[str, dict[str, str]]:
     """{hierarchical LUT cell name: {pin: hierarchical net name}} of a write_verilog -mode funcsim netlist.
     Constant inputs (1'b0 ...) are dropped."""
-    txt = netlist.read_text(errors="replace")
+    txt = netlist.read_text(encoding="utf-8", errors="replace")
     txt = re.sub(r"\(\*.*?\*\)", "", txt, flags=re.S)
     txt = re.sub(r"//[^\n]*", "", txt)
     mods = {m.group(1): m.group(2) for m in re.finditer(r"\bmodule\s+(\S+?)\s*(?:\(|;)(.*?)\bendmodule", txt, re.S)}
@@ -176,7 +176,7 @@ def main(argv=None) -> int:
     one = lambda f, v: 1.0
     cfg = {"7s": dict(g=P["f28"]["g_delay"], f_ro=P["f28"]["f_RO"], r=P["f28"]["r"], d=d28, dmax=d28max, f=M.ffac28, fmax=fmax28),
            "usp": dict(g=P["f16"]["g_delay"], f_ro=P["f16"]["f_RO"], r=P["f16"]["r"], d=d16, dmax=d16max, f=one, fmax=1.0)}
-    s15 = {(r["run"], r["design"]): r for r in csv.DictReader(open(ROOT / "studies" / "S15_element_model_v2" / "margins.csv"))}
+    s15 = {(r["run"], r["design"]): r for r in csv.DictReader(open(ROOT / "studies" / "S15_element_model_v2" / "margins.csv", encoding="utf-8"))}
 
     rows, cover, checks = [], [], []
     for rid in RUNS:

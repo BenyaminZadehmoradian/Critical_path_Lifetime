@@ -81,7 +81,7 @@ def main(argv):
     for k, v in s.items():
         print(f"| {k} | {v:.4g} |" if isinstance(v, float) else f"| {k} | {v} |")
     if out is not None:
-        with open(out, "w", newline="") as fh:
+        with open(out, "w", encoding="utf-8", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["slice_x", "slice_y", "f_rel_systematic", "f_mean_MHz"])
             for x, y, v, fm in zip(X, Y, sys_, stats.f_mean):

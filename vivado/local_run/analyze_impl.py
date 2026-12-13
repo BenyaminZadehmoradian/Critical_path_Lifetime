@@ -49,9 +49,9 @@ def rho(fpath, fro, r):
 
 
 def load(study: Path):
-    conds = list(csv.DictReader(open(study / "conditions.csv")))
+    conds = list(csv.DictReader(open(study / "conditions.csv", encoding="utf-8")))
     paths = defaultdict(list)
-    for r in csv.DictReader(open(study / "design_paths.csv")):
+    for r in csv.DictReader(open(study / "design_paths.csv", encoding="utf-8")):
         if r["corner"] == "Slow":
             paths[r["design"]].append(r)
     return conds, paths
@@ -170,7 +170,7 @@ def main(argv=None) -> int:
     text, rows = analyse(sd)
     target = PV.analysis_target(sd, "SUMMARY_impl.md")
     target.write_text(PV.stamp(sd) + "\n" + text, encoding="utf-8")
-    with open(target.with_name("impl_table.csv"), "w", newline="") as fh:
+    with open(target.with_name("impl_table.csv"), "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh).writerows(rows)
     print("wrote", target)
     print(text[:4000])

@@ -1,0 +1,23 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # tests/test_provenance.py reads files at recorded commits
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: sudo apt-get update && sudo apt-get install -y tcl iverilog
+      - run: pip install -e .[dev]
+      - run: pytest -q -rs
+      - name: results/ reproduce from the committed code
+        run: |
+          python scripts/run_simulations.py
+          git diff --exit-code -- 'results/*.csv' 'results/*.json' results/SUMMARY.md ':!results/PROVENANCE.json'

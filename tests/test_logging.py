@@ -111,7 +111,7 @@ def test_vivado_messages(tmp_path):
     assert w["count"] == 2 and w["first_line"] == 2
     tot = L.write_vivado_messages(tmp_path)
     assert tot == {"ERROR": 1, "CRITICAL WARNING": 1, "WARNING": 2, "INFO": 1}
-    assert len(list(csv.DictReader(open(tmp_path / L.MESSAGES)))) == 4
+    assert len(list(csv.DictReader(open(tmp_path / L.MESSAGES, encoding="utf-8")))) == 4
 
 
 @pytest.mark.skipif(not Path("/proc/meminfo").exists(), reason="Linux /proc needed")
@@ -125,7 +125,7 @@ def test_sampler(tmp_path):
     s.stop()
     s.join(5)
     p.kill()
-    rows = list(csv.DictReader(open(tmp_path / L.RESOURCES)))
+    rows = list(csv.DictReader(open(tmp_path / L.RESOURCES, encoding="utf-8")))
     assert len(rows) >= 3 and rows[0].keys() == set(L.Sampler.FIELDS)
     assert max(int(r["vivado_tree_rss_kB"]) for r in rows) > 15_000       # the 20 MB buffer
     assert int(rows[0]["mem_available_kB"]) > 0
@@ -228,9 +228,9 @@ def test_monitor_states(tmp_path, monkeypatch):
         assert rows["R5_impl_legacy"]["state"] == "DEAD"          # no pid, no live Vivado naming it
         assert rows["R6_impl_stalled"]["state"] == "STALLED"
         M.write_status(list(rows.values()))
-        st = list(csv.DictReader(open(runs / "STATUS.csv")))
+        st = list(csv.DictReader(open(runs / "STATUS.csv", encoding="utf-8")))
         assert len(st) == 6
-        hist = list(csv.DictReader(open(runs / "status_history.csv")))
+        hist = list(csv.DictReader(open(runs / "status_history.csv", encoding="utf-8")))
         assert {h["run_id"] for h in hist} == {"R1_impl_live", "R6_impl_stalled"}
         assert "RUNNING" in M.table(list(rows.values()))
         assert "aes/syn_area" in M.detail("R1_impl_live", 30.0)
@@ -261,19 +261,19 @@ def test_export(tmp_path, monkeypatch):
     monkeypatch.setattr(E, "REGISTRY", reg)
     monkeypatch.setattr(P, "ROOT", tmp_path)
     assert E.main(["--out", str(tmp_path / "db")]) == 0
-    st = {r["run_id"]: r for r in csv.DictReader(open(tmp_path / "db" / "studies.csv"))}
+    st = {r["run_id"]: r for r in csv.DictReader(open(tmp_path / "db" / "studies.csv", encoding="utf-8"))}
     x = st["20261020T000000Z_impl_x"]
     assert x["use"] == "unreviewed" and x["units_planned"] == "2" and x["units_skipped"] == "1"
     assert x["vivado_wall_h"] == "2.0" and x["peak_tree_rss_GB"] == "2.0" and x["run_info_warning_lines"] == "1"
     assert st["20261020T000001Z_impl_y"]["use"] == "no"
-    tabs = list(csv.DictReader(open(tmp_path / "db" / "tables_index.csv")))
+    tabs = list(csv.DictReader(open(tmp_path / "db" / "tables_index.csv", encoding="utf-8")))
     assert {(t["run_id"], t["table"], t["role"], t["rows"]) for t in tabs} == {
         ("20261020T000000Z_impl_x", "conditions", "raw", "2"),
         ("20261020T000000Z_impl_x", "impl_table", "analysis", "1")}
 
 
 def test_registry_is_well_formed():
-    rows = list(csv.DictReader(open(LOCAL / "study_registry.csv")))
+    rows = list(csv.DictReader(open(LOCAL / "study_registry.csv", encoding="utf-8")))
     assert rows and all(set(r) == {"run_id", "use", "scope", "reason", "reference"} for r in rows)
     assert all(r["use"] in ("yes", "no", "partial") and r["reason"] for r in rows)
     ids = [r["run_id"] for r in rows]
@@ -341,7 +341,7 @@ def test_export_archived_duplicate(tmp_path, monkeypatch):
     monkeypatch.setattr(E, "REGISTRY", here / "none.csv")
     monkeypatch.setattr(P, "ROOT", tmp_path)
     assert E.main(["--out", str(tmp_path / "db")]) == 0
-    st = list(csv.DictReader(open(tmp_path / "db" / "studies.csv")))
+    st = list(csv.DictReader(open(tmp_path / "db" / "studies.csv", encoding="utf-8")))
     assert len(st) == 1 and st[0]["location"].startswith("local/results_run6") and "identical copy" in st[0]["location"]
     m2 = dict(m, outputs={"a.csv": {"sha256": "y", "bytes": 1}})
     (here / "runs" / "R_act" / "MANIFEST.json").write_text(json.dumps(m2))

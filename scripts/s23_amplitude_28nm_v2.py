@@ -247,7 +247,7 @@ def main() -> int:
             ev.append([f"coutet_1V_DC1_{T}C", "Coutet", "DC1 RO, 1.0 V data / model line (Fig. 117)", float(T), 1.0,
                        "/".join(str(r[3]) for r in rr), "", "", round(stt.median([r[5] for r in rr]), 3), inr(float(T), 1.0), "yes",
                        "ratio (DC1, not governing at 1.0 V)", "DC1 is below DC0 at 1.0 V; not the stress of the margin", "thesis Fig. 117, PDF p. 184"])
-    for r in __import__("csv").DictReader(open(ROOT / "studies" / "S16_interdataset_28nm" / "ratios.csv")):
+    for r in __import__("csv").DictReader(open(ROOT / "studies" / "S16_interdataset_28nm" / "ratios.csv", encoding="utf-8")):
         if r["dataset"].startswith("Coutet") and r["quantity"].startswith("DC0") and float(r["V"]) <= 1.1:
             ev.append([f"coutet_fig99_{int(float(r['Tj_C']))}C_{r['V']}V", "Coutet", "DC0 RO 12,000 h (Fig. 99 via S13)", float(r["Tj_C"]),
                        float(r["V"]), r["t_h"], r["measured_pct"], r["model_compared_pct"], float(r["ratio_measured_over_model"]),
@@ -260,12 +260,12 @@ def main() -> int:
                    round(m, 4), round(abs(val) / m, 3), inr(Tc, 1.0), "unknown V", "ratio",
                    "voltage not stated (1.0 V assumed); plate temperature; outside 55-115 C; text value "
                    f"{'0.3' if Tc == 35 else '1.8'} % differs from the figure", "Slimani Fig. 9 (PDF p. 5)"])
-    li = [r for r in __import__("csv").DictReader(open(ROOT / "studies" / "S16_interdataset_28nm" / "ratios.csv")) if r["dataset"] == "Li 2022"]
+    li = [r for r in __import__("csv").DictReader(open(ROOT / "studies" / "S16_interdataset_28nm" / "ratios.csv", encoding="utf-8")) if r["dataset"] == "Li 2022"]
     for r in li:
         ev.append([f"li_{int(float(r['Tj_C']))}C", "Li", "largest stress, text (1000 h)", float(r["Tj_C"]), 1.1, 1000, r["measured_pct"],
                    r["model_compared_pct"], float(r["ratio_measured_over_model"]), r["in_model_range"], "yes", "ratio",
                    "part not named; 1.1 V is the absolute maximum (Li p. 5); 'working temperature' taken as Tj", "Li p. 8"])
-    ge = [r for r in __import__("csv").DictReader(open(ROOT / "studies" / "S16_interdataset_28nm" / "ratios.csv")) if r["dataset"] == "Gehrer 2015"]
+    ge = [r for r in __import__("csv").DictReader(open(ROOT / "studies" / "S16_interdataset_28nm" / "ratios.csv", encoding="utf-8")) if r["dataset"] == "Gehrer 2015"]
     day7 = 1.0 - (7.0 / 120.0) ** m0.n
     for r in ge:
         ev.append([f"gehrer_{int(float(r['Tj_C']))}C", "Gehrer", "median of all ROs and stress types, text (120 d)", float(r["Tj_C"]),
@@ -291,7 +291,7 @@ def main() -> int:
     # model: largest path drift of the element model (all logic, worst edge D(0)); g = DC0/DC1 envelope, exact mapping
     p = ROOT / "params" / "element_model_v2.yaml"
     import yaml
-    P2 = yaml.safe_load(open(p))
+    P2 = yaml.safe_load(open(p, encoding="utf-8"))
     f_ro, r_ = P2["f28"]["f_RO"], P2["f28"]["r"]
     st.use(p)
     dmax = 1.5338  # D(0), S15 duty_factor.csv 28nm_1.10V_115C

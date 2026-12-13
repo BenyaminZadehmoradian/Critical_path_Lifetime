@@ -87,7 +87,7 @@ class Study:
     # ---- outputs
     def write_csv(self, name: str, header: list, rows: list) -> Path:
         out = self.dir / name
-        with open(out, "w", newline="") as fh:
+        with open(out, "w", encoding="utf-8", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(header)
             w.writerows(rows)
@@ -136,7 +136,7 @@ def update_index():
         r = json.loads(j.read_text())
         rows.append([r["id"], r["title"], r["status"], r.get("finished_utc", ""), r.get("implemented_by", ""),
                      r.get("code", {}).get("commit", "")[:10], rel(j.parent / "REPORT.md")])
-    with open(STUDIES / "INDEX.csv", "w", newline="") as fh:
+    with open(STUDIES / "INDEX.csv", "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["id", "title", "status", "finished_utc", "implemented_by", "code_commit", "report"])
         w.writerows(rows)

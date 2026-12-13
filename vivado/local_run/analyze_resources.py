@@ -117,7 +117,7 @@ def split_reports(text: str) -> list[tuple[int, str]]:
 
 def load_pins(study: Path) -> dict[tuple[str, int, str], dict]:
     out = {}
-    with open(study / "pins.csv", newline="") as fh:
+    with open(study / "pins.csv", encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
             bel = r["bel_pin"].rsplit("/", 1)[-1] if r["bel_pin"] not in ("", "?") else "?"
             out[(r["tag"], int(r["path_index"]), r["pin"])] = dict(
@@ -507,7 +507,7 @@ if __name__ == "__main__":
     text, rows = analyse(sd)
     target = PV.analysis_target(sd, "SUMMARY_resources.md")
     target.write_text(PV.stamp(sd) + "\n" + text, encoding="utf-8")
-    with open(target.with_name("resources_table.csv"), "w", newline="") as fh:
+    with open(target.with_name("resources_table.csv"), "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(HEADER)
         w.writerows(rows)

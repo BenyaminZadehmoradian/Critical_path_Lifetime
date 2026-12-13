@@ -45,7 +45,7 @@ import analyze_resources as R  # noqa: E402
 from fpga_aging.constants import KB_EV_PER_K  # noqa: E402
 from fpga_aging.studyrec import Study  # noqa: E402
 
-P = yaml.safe_load(open(ROOT / "params" / "element_model_v2.yaml"))
+P = yaml.safe_load(open(ROOT / "params" / "element_model_v2.yaml", encoding="utf-8"))
 S13W = ROOT / "studies" / "S13_coutet_dynamic_stress" / "weights.csv"
 S14D = ROOT / "studies" / "S14_usp_parameters" / "drift.csv"
 GRID = np.linspace(0.0, 1.0, 21)
@@ -53,7 +53,7 @@ GRID = np.linspace(0.0, 1.0, 21)
 
 # ---------------------------------------------------------------- 28 nm duty and frequency factors (S13)
 def _s13():
-    return list(csv.DictReader(open(S13W)))
+    return list(csv.DictReader(open(S13W, encoding="utf-8")))
 
 
 def duty28(condition: str):
@@ -131,10 +131,10 @@ def load_run(run: Path):
             rate[key][A._norm(r["net"])] = A._f(r.get("signal_rate"))
     belpin = {}
     if (run / "arcs.csv").exists():
-        for r in csv.DictReader(open(run / "arcs.csv")):
+        for r in csv.DictReader(open(run / "arcs.csv", encoding="utf-8")):
             belpin[(r["design"], int(r["path_index"]), r["in_pin"])] = r["bel_pin"].rsplit("/", 1)[-1]
     slack, part, period = {}, {}, {}
-    for r in csv.DictReader(open(run / "design_paths.csv")):
+    for r in csv.DictReader(open(run / "design_paths.csv", encoding="utf-8")):
         if r["corner"] != "Slow":
             continue
         slack[(r["design"], int(r["path_index"]))] = float(r["slack_ns"])
@@ -231,11 +231,11 @@ def select_runs(base: Path, registry: Path, plan: Path) -> dict:
     """{run dir: None (all designs) or set of designs}: registry rows with use yes/partial and the activity
     runs of the plan with status complete. 'partial' rows list their usable designs in the scope column."""
     use = {}
-    for r in csv.DictReader(open(registry)):
+    for r in csv.DictReader(open(registry, encoding="utf-8")):
         if "activity" not in r["run_id"] or r["use"] not in ("yes", "partial"):
             continue
         use[r["run_id"]] = None if r["use"] == "yes" else set(r["scope"].replace("designs", "").split())
-    for line in open(plan):
+    for line in open(plan, encoding="utf-8"):
         c = [x.strip() for x in line.split("|")]
         if len(c) > 5 and c[2] == "activity" and c[4] == "complete":
             use.setdefault(c[3], None)

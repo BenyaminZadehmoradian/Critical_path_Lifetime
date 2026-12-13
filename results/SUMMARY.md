@@ -13,6 +13,8 @@ The timing path (T_req = 10 ns, d0 = 9.70 ns) is the report's illustrative input
   - HCI Eq.(115): Tj = 70.0 °C is outside the fitted range -30–60 °C
   - HCI Eq.(115): V = 1.000 V is outside the fitted range 1.1–1.5 V
   - HCI Eq.(115): the author states it gives the trend of the drifts, not a model usable as is (Coutet 2020, p.177)
+  - Xilinx Artix-7 DC0_exp: t = 4.17e+05 h is 35.8 x the longest stress time of the fit (11650 h); the power law is extrapolated in time
+  - Xilinx Artix-7 DC1_exp: t = 4.17e+05 h is 35.8 x the longest stress time of the fit (11650 h); the power law is extrapolated in time
 
 ## Two devices at their own Vnom, slack = 3.000 % of T_req
 | Device | 70 °C | 100 °C |

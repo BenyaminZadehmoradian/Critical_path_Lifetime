@@ -188,7 +188,7 @@ def _run_checker(launch: list[str], tin: Path, tout: Path, script: Path, cwd: Pa
     if not tout.exists():
         raise RuntimeError(f"{launch[0]} checker failed:\n" + (r.stdout + r.stderr)[-2000:])
     res = {}
-    for line in tout.read_text().splitlines():
+    for line in tout.read_text(encoding="utf-8").splitlines():
         c, cls, bad, txt = (line.split("\t") + ["", "", "", ""])[:4]
         res[c] = dict(cls=cls, bad=bad.split() if bad else [], text=txt)
     return res
@@ -325,7 +325,7 @@ def main(argv=None) -> int:
     ver = subprocess.run(["vivado", "-version"], capture_output=True, text=True).stdout.splitlines()[:1]
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    with open(out, "w", newline="") as fh:
+    with open(out, "w", encoding="utf-8", newline="") as fh:
         fh.write(f"# checked with: {ver[0] if ver else 'vivado'}\n")
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()

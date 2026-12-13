@@ -21,7 +21,7 @@ def test_c7_spread(tmp_path, monkeypatch):
         rows += [["aes", f"base{sfx}", "xc7a35t", "9.0", f"{9.0 - base}"],
                  ["aes", f"guard_flat{sfx}", "xc7a35t", "9.0", f"{9.0 - 0.99 * base}"],
                  ["aes", f"guard_aware{sfx}", "xc7a35t", "9.0", f"{9.0 - 1.03 * base}"]]
-    with open(d / "impl_table.csv", "w", newline="") as fh:
+    with open(d / "impl_table.csv", "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(hdr)
         w.writerows(rows)
@@ -31,7 +31,7 @@ def test_c7_spread(tmp_path, monkeypatch):
     assert "2 of 2" in md and "0 of 2" in md                 # flat better in both pairs, aware in none
     assert "-1.00 %" in md and "+3.00 %" in md
     assert "1.98 %" in md                                    # base spread (10.2-10.0)/10.1
-    out = list(csv.DictReader(open(tmp_path / "out" / "C7_guard_spread.csv")))
+    out = list(csv.DictReader(open(tmp_path / "out" / "C7_guard_spread.csv", encoding="utf-8")))
     assert {r["strategy"] for r in out} == {"base", "guard_flat", "guard_aware"}
     assert X.c7({}).endswith("No spread study registered as usable yet.")
 
@@ -43,7 +43,7 @@ def test_c9_workload():
     _s.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
     X = importlib.import_module("cross_study_2026_10")
     md = X.c9(X.registry())
-    rows = list(__import__("csv").DictReader(open(X.OUT / "C9_workload.csv")))
+    rows = list(__import__("csv").DictReader(open(X.OUT / "C9_workload.csv", encoding="utf-8")))
     assert len(rows) == 6 and all(r["random_equals_c4"] == "True" for r in rows)
     for r in rows:
         assert float(r["margin_random_pct"]) <= float(r["margin_idle_pct"]) <= float(r["margin_static_pct"])
@@ -66,6 +66,6 @@ def test_c11_timesim():
     _s.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
     X = importlib.import_module("cross_study_2026_10")
     md = X.c11(X.registry())
-    rows = list(__import__("csv").DictReader(open(X.OUT / "C11_timesim.csv")))
+    rows = list(__import__("csv").DictReader(open(X.OUT / "C11_timesim.csv", encoding="utf-8")))
     assert len(rows) == 6 and sum(r["usable"] == "1" for r in rows) == 5
     assert "| xc7a35tcpg236-1 | sha256 | NO |" in md

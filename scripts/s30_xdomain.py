@@ -70,12 +70,12 @@ def main(argv=None) -> int:
     st.cite("Arasu et al., ISQED 2014; Ramadan et al., IEEE Access 2024; review 2026-10-28 item R-11")
     cfg = S26.cfg_v2()
     dbest = S26.best_edge_factors()
-    k20 = max(float(r["kappa_fixed_b"]) for r in csv.DictReader(open(K20)) if abs(float(r["t_h"]) - 175320.0) < 1)
+    k20 = max(float(r["kappa_fixed_b"]) for r in csv.DictReader(open(K20, encoding="utf-8")) if abs(float(r["t_h"]) - 175320.0) < 1)
     rows, detail, cpr_rows = [], [], []
     props = defaultdict(dict)
-    for r in csv.DictReader(open(run / "path_props.csv")):
+    for r in csv.DictReader(open(run / "path_props.csv", encoding="utf-8")):
         props[(r["part"], r["check"], r["group"])][int(r["path_index"])] = r
-    for s in csv.DictReader(open(run / "timing_summary.csv")):
+    for s in csv.DictReader(open(run / "timing_summary.csv", encoding="utf-8")):
         part, fam = s["part"], AG.family(s["part"])
         c = cfg[fam]
         fclk = 2.0 * 1000.0 / float(s["period_ns"])

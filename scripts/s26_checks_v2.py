@@ -80,7 +80,7 @@ def cfg_v2():
 
 # ------------------------------------------------------------------ part 1
 def endpoints(run: Path, label: str):
-    rs = [r for r in csv.DictReader(open(run / "design_paths.csv")) if r["corner"] == "Slow" and r["design"] == label]
+    rs = [r for r in csv.DictReader(open(run / "design_paths.csv", encoding="utf-8")) if r["corner"] == "Slow" and r["design"] == label]
     rs.sort(key=lambda r: int(r["path_index"]))
     return rs
 
@@ -107,11 +107,11 @@ def aged_wns_with_saif(krun: Path, klabel: str, saif, fam, c, kmax=None):
     """Aged WNS (v2 activity) over the paths of krun/klabel with the nets' SP from `saif` (S15 rules)."""
     nets, dur = saif
     pathnets = defaultdict(list)
-    for r in csv.DictReader(open(krun / "net_activity.csv")):
+    for r in csv.DictReader(open(krun / "net_activity.csv", encoding="utf-8")):
         if r["design"] == klabel and r["path_index"] != "ALL":
             pathnets[int(r["path_index"])].append(A._norm(r["net"]))
     belpin = defaultdict(dict)
-    for r in csv.DictReader(open(krun / "arcs.csv")):
+    for r in csv.DictReader(open(krun / "arcs.csv", encoding="utf-8")):
         if r["design"] == klabel:
             belpin[int(r["path_index"])][r["in_pin"]] = r["bel_pin"].rsplit("/", 1)[-1]
     slack = {int(r["path_index"]): float(r["slack_ns"]) for r in endpoints(krun, klabel)}
@@ -140,7 +140,7 @@ def aged_wns_with_saif(krun: Path, klabel: str, saif, fam, c, kmax=None):
 
 
 def part1(base: Path, cfg, st):
-    s15 = list(csv.DictReader(open(S15M)))
+    s15 = list(csv.DictReader(open(S15M, encoding="utf-8")))
     kruns = {"7s": base / "20261025T174449Z_activity_kpaths_a35t", "usp": base / "20261025T184856Z_activity_kpaths_zu3eg"}
     kcache = {}
     rows = []
@@ -197,13 +197,13 @@ def best_edge_factors():
     """Smallest single-edge drift / RO-mean static drift: 28 nm Fig. 105 at 1.10 V (S13); 16 nm the improving
     edge of MR 2023 Fig. 6 (S14, measured rows only)."""
     e = defaultdict(dict)
-    for r in csv.DictReader(open(S13F)):
+    for r in csv.DictReader(open(S13F, encoding="utf-8")):
         if r["VCCINT_V"] == "1.10" and r["t_h"] == "12000" and r["drift_ps"]:
             e[float(r["duty"])][r["edge"]] = float(r["drift_ps"])
     mean0 = (e[0.0]["rise"] + e[0.0]["fall"]) / 2
     d28 = min(min(v.values()) for v in e.values() if len(v) == 2) / mean0
     d16 = None
-    for r in csv.DictReader(open(S14K)):
+    for r in csv.DictReader(open(S14K, encoding="utf-8")):
         if "not used" in r["stress"]:
             continue
         x = float(r["other_edge_ps"]) / float(r["mean_ps"])
@@ -216,7 +216,7 @@ def part23(cfg, st):
     hold_rows, pess_rows = [], []
     for run in INCTX:
         st.use(run / "timing_summary.csv")
-        for s in csv.DictReader(open(run / "timing_summary.csv")):
+        for s in csv.DictReader(open(run / "timing_summary.csv", encoding="utf-8")):
             fam = AG.family(s["part"])
             c = cfg[fam]
             f = S21.report_for(run, "hold", s)

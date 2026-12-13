@@ -11,7 +11,10 @@
   "bti_only": {
     "years": 47.9361719362535,
     "governing": "Xilinx Artix-7 DC0_exp",
-    "warnings": []
+    "warnings": [
+      "Xilinx Artix-7 DC0_exp: t = 4.2e+05 h is 36 x the longest stress time of the fit (11650 h); the power law is extrapolated in time",
+      "Xilinx Artix-7 DC1_exp: t = 4.2e+05 h is 36 x the longest stress time of the fit (11650 h); the power law is extrapolated in time"
+    ]
   },
   "bti_only_power_law_AFV": {
     "years": 55.89192068762514,
@@ -22,7 +25,9 @@
     "warnings": [
       "HCI Eq.(115): Tj = 70.0 °C is outside the fitted range -30–60 °C",
       "HCI Eq.(115): V = 1.000 V is outside the fitted range 1.1–1.5 V",
-      "HCI Eq.(115): the author states it gives the trend of the drifts, not a model usable as is (Coutet 2020, p.177)"
+      "HCI Eq.(115): the author states it gives the trend of the drifts, not a model usable as is (Coutet 2020, p.177)",
+      "Xilinx Artix-7 DC0_exp: t = 4.17e+05 h is 35.8 x the longest stress time of the fit (11650 h); the power law is extrapolated in time",
+      "Xilinx Artix-7 DC1_exp: t = 4.17e+05 h is 35.8 x the longest stress time of the fit (11650 h); the power law is extrapolated in time"
     ]
   },
   "dc0_dc1_crossover_V_at_70C": 1.2839166965906474

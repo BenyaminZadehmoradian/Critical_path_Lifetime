@@ -42,7 +42,7 @@ S22 = ROOT / "studies" / "S22_per_design_margins" / "per_design.csv"
 
 def periods(run: Path):
     out = defaultdict(list)
-    for r in csv.DictReader(open(run / "periods.csv")):
+    for r in csv.DictReader(open(run / "periods.csv", encoding="utf-8")):
         out[(r["part"], r["design"], r["impl"])].append(r)
     return out
 
@@ -176,7 +176,7 @@ def main(argv=None) -> int:
     st.write_csv("factor_distribution.csv", ["part", "case", "n", "min", "p5", "p50", "p95", "max"], pool)
 
     # medians over designs of the Default implementation, of the median implementation, and S22 reference
-    s22 = {(r["part"], r["design"]): r for r in csv.DictReader(open(S22)) if r["workload"] == "random"}
+    s22 = {(r["part"], r["design"]): r for r in csv.DictReader(open(S22, encoding="utf-8")) if r["workload"] == "random"}
     cmp_rows = []
     for (part, base), rs in sorted(by.items()):
         act = sorted(r["C_v2_activity"] for r in rs if r["C_v2_activity"] is not None)

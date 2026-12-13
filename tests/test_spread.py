@@ -26,12 +26,12 @@ def spread(tmp_path_factory):
 
 
 def test_labels_and_periods(spread):
-    labels = {r["design"] for r in csv.DictReader(open(spread / "design_paths.csv"))}
+    labels = {r["design"] for r in csv.DictReader(open(spread / "design_paths.csv", encoding="utf-8"))}
     assert labels == {f"{d}.{i}.random.{PART}" for d in ("aes", "picorv32") for i in DIRS}
     for lab in labels:
         assert (spread / "reports" / f"des_{lab}_Slow.txt").exists()
         assert (spread / f"sim_{lab}" / "activity.saif").exists()
-    per = list(csv.DictReader(open(spread / "periods.csv")))
+    per = list(csv.DictReader(open(spread / "periods.csv", encoding="utf-8")))
     for d in ("aes", "picorv32"):
         for i in DIRS[:-1]:
             assert len([r for r in per if r["design"] == d and r["impl"] == i]) == 2

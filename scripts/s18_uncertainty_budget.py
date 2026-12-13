@@ -187,7 +187,7 @@ def main(argv=None) -> int:
         st.use(run / "net_activity.csv", run / "design_paths.csv")
     dcs = collect(runs, sel)
     # check: at the S15 constants the closed form reproduces the S15 v2_activity margins
-    s15 = {(r["run"], r["design"]): float(r["margin_v2_activity"]) for r in csv.DictReader(open(ROOT / "studies" / "S15_element_model_v2" / "margins.csv"))}
+    s15 = {(r["run"], r["design"]): float(r["margin_v2_activity"]) for r in csv.DictReader(open(ROOT / "studies" / "S15_element_model_v2" / "margins.csv", encoding="utf-8"))}
     chk = []
     for dc in dcs:
         f = dc["fam"]

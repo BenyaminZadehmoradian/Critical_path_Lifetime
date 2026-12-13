@@ -30,7 +30,7 @@ YELLOW = "#eda100"
 
 
 def rows(p):
-    with open(p, newline="") as fh:
+    with open(p, encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh))
 
 

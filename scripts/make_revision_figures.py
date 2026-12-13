@@ -30,7 +30,7 @@ RES = ROOT / "results"
 
 
 def _rows(path):
-    with open(path, newline="") as fh:
+    with open(path, encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh))
 
 

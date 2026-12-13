@@ -79,7 +79,7 @@ def main(argv=None) -> int:
     hdr_re = re.compile(r"\((rising|falling) edge-triggered cell (\w+) clocked by (\S+)")
     for run in sorted(sel):
         dp = defaultdict(list)
-        for r in csv.DictReader(open(run / "design_paths.csv")):
+        for r in csv.DictReader(open(run / "design_paths.csv", encoding="utf-8")):
             if r["corner"] == "Slow":
                 dp[r["design"]].append(r)
         for f in sorted((run / "reports").glob("des_*_Slow.txt")):

@@ -70,7 +70,7 @@ def read_events(run_dir: Path) -> list[dict]:
 def meminfo() -> dict[str, int]:
     out = {}
     try:
-        for line in Path("/proc/meminfo").read_text().splitlines():
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
             k, v = line.split(":", 1)
             out[k] = int(v.split()[0])          # kB
     except (OSError, ValueError):
@@ -80,7 +80,7 @@ def meminfo() -> dict[str, int]:
 
 def loadavg() -> float | None:
     try:
-        return float(Path("/proc/loadavg").read_text().split()[0])
+        return float(Path("/proc/loadavg").read_text(encoding="utf-8").split()[0])
     except (OSError, ValueError, IndexError):
         return None
 
@@ -114,10 +114,10 @@ def tree_usage(pid: int) -> tuple[int, float, int]:
     rss, cpu, n = 0, 0.0, 0
     for p in process_tree(pid):
         try:
-            for line in Path(f"/proc/{p}/status").read_text().splitlines():
+            for line in Path(f"/proc/{p}/status").read_text(encoding="utf-8").splitlines():
                 if line.startswith("VmRSS:"):
                     rss += int(line.split()[1])
-            stat = Path(f"/proc/{p}/stat").read_text()
+            stat = Path(f"/proc/{p}/stat").read_text(encoding="utf-8")
             f = stat[stat.rindex(")") + 2:].split()
             cpu += (int(f[11]) + int(f[12])) / _CLK_TCK
             n += 1
@@ -152,7 +152,7 @@ class Sampler(threading.Thread):
         low = False
         path = self.run_dir / RESOURCES
         new = not path.exists()
-        with open(path, "a", newline="") as fh:
+        with open(path, "a", encoding="utf-8", newline="") as fh:
             w = csv.writer(fh)
             if new:
                 w.writerow(self.FIELDS)

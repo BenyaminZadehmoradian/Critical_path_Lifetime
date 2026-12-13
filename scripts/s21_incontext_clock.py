@@ -66,7 +66,7 @@ def analyse(run: Path):
                 "v1_static": (lambda v: AG.KAPPA, one, AG.G["usp"], AG.F_RO["usp"], AG.R_MID)},
     }
     rows = []
-    for s in csv.DictReader(open(run / "timing_summary.csv")):
+    for s in csv.DictReader(open(run / "timing_summary.csv", encoding="utf-8")):
         fam = AG.family(s["part"])
         fclk_mt = 2.0 * 1000.0 / float(s["period_ns"])        # clock toggle rate in Mt/s
         for kind in ("setup", "hold"):
@@ -133,7 +133,7 @@ def main(argv=None) -> int:
                 continue
             seen[k] = run.name
             rows.append(r + [run.name])
-        summ += [dict(x, run=run.name) for x in csv.DictReader(open(run / "timing_summary.csv"))]
+        summ += [dict(x, run=run.name) for x in csv.DictReader(open(run / "timing_summary.csv", encoding="utf-8"))]
     hdr = ["design", "variant", "part", "period_ns", "clock_buffers", "check", "paths", "fresh_worst_ns",
            "aged_worst_v2_ns", "skew_change_v2_ns", "aged_worst_v1_static_ns", "skew_change_v1_static_ns",
            "common_clock_elements_median", "aged_clock_elements_median", "clock_buffer_cells_median", "run"]
