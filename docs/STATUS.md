@@ -1,0 +1,52 @@
+# Status of the project (single source of truth for current claims)
+
+Updated 2026-12-13. Older documents in docs/ and docs/review_*/ are records of their date; where they differ
+from this page, this page holds.
+
+## Current numbers (model v2, paper)
+
+| Quantity | 28 nm (xc7a35t) | 16 nm (xczu3eg) | Source |
+|---|---|---|---|
+| Activity-independent margin (bound), 20 y, 100 °C, data-sheet supply | 4.8 % (4.4-5.0) | 3.0 % with kappa 2.66; 3.1-3.9 % with kappa at 10-20 y | S22, S24 |
+| Running workload, median over designs and implementations | 3.8 % | 1.2 % | S29 |
+| Idle | 4.6 % | 3.0 % | S29 |
+| 95th percentile, mean device, running | 6.4-8.2 % (5 amplitude distributions) | 2.2 % (design median), 3.9 % largest | S31 |
+| x population factor (90 % of devices), largest design | 9.0-11.4 % (idle 12.5 %) | 5.1 % (idle 7.0 %) | S31 |
+| Without Coutet's 1.0 V points | P95 10.7 % | - | S31 |
+| Largest total Sobol index | amplitude 0.94-0.97 | amplitude 0.59; implementation 0.50-0.57 in AES and picorv32 only | S31 |
+
+Margins are in % of the fresh critical delay P - WNS of one implementation, not of the shortest period the design
+meets (S29: at 16 nm that period is 6-35 % shorter than the two-pass one).
+
+## Superseded statements
+
+- S27 is superseded by S31 (16 nm band, implementation share "28 %").
+- Timing-simulation agreement (C11, "0.08 pp"): withdrawn; the runs had testbench stimulus inside the setup/hold
+  window (docs/review_2026-11-18/TIMING_SIM_STIMULUS.md). Re-run pending (`run_2026-11-18.sh timingfix`).
+- README before 2026-12-13 reported model v1 only.
+
+## Model v1 (command-line tools, results/)
+
+RO-mean drift x K on the whole data path. Default K: 2 at 28 nm (single-edge limit; measured 1.56), 3.93 at
+16 nm (edge factor at 20 years). Lifetimes are extrapolations beyond 11,650 h (28 nm) and 8,000 h (16 nm) of
+stress; the tools say so.
+
+Known limits:
+- Coutet measured XC7A15T; the Vivado runs use XC7A35T (same 7-series 28 nm family).
+- kappa is read from a figure (±1 ps on 2-10 ps).
+- Vivado books part of the LUT delay as net delay (UG906).
+- The clock tree is not aged in v1. Studies S20, S21, S26 and S30 cover it for v2.
+- HCI is an author-flagged trend model, off by default.
+
+## Open work
+
+| Item | State |
+|---|---|
+| Vivado runs V4-V14 (deep, clktree, tightx, dhry, xdomain spread, 8 further parts) | finished 2026-12-10; analysis to do |
+| Timing simulations with the stimulus fix (`timingfix`) | to run |
+| Re-run of the 15 studies recorded with uncommitted code (R1) | to do, on a clean tree, with run-relative input paths |
+| Model v2 into the library with its own CLI (C8, C15) | planned |
+| Literature analyses (recovery, Cohen comparison, population form, HCI) | waiting for PDFs: Igarashi 2021 and 2015, Parihar 2026, Kishita 2026, Mukhopadhyay 2023, Sun 2023 |
+| Licence, authors, AI-use statement, CITATION.cff (D6, P6, I8) | owner's decision |
+| Raw Vivado data archive, Git LFS (R2, R7) | owner's decision |
+| Paper PDF | not rebuilt until the owner asks |

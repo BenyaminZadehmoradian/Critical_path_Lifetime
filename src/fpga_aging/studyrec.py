@@ -55,7 +55,14 @@ def rel(p: Path) -> str:
     try:
         return str(p.relative_to(ROOT))
     except ValueError:
-        return str(p)
+        pass
+    # Vivado run data live outside the repository (vivado/local_run/runs/ on the machine that ran Vivado, or a copy
+    # staged elsewhere). Record them by the run-relative path, the same on every machine (review 2026-12-13 R2).
+    parts = p.parts
+    for i in range(len(parts) - 2, -1, -1):
+        if parts[i] == "runs" and i >= 1 and parts[i - 1] == "local_run":
+            return "vivado/local_run/runs/" + "/".join(parts[i + 1:])
+    return str(p)
 
 
 class Study:
