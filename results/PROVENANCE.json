@@ -1,6 +1,6 @@
 {
   "producer": "scripts/run_simulations.py",
-  "code_commit": "caa638946777d631b495796c497e35bfcaae4efe",
+  "code_commit": "c09d6ddaf7229cd204a24c9c772c5bd2b076a8b1",
   "dirty": false,
   "inputs_sha256": {
     "params/amouri2015_assumptions.yaml": "8c37aab4ed10a48ef806460e72a04b66c28eea9e2fc4ef21339a9aaa85a83b58",
@@ -21,7 +21,7 @@
     "src/fpga_aging/models.py": "5b2d99345b66ffdc063f9b7b891882c22ce2aa5b64e97e7022ae459ad4bc554f",
     "src/fpga_aging/params.py": "1b38ed2aa3068b7bec32fba36ae30597658e3080dac3f904131e434b75709d33",
     "src/fpga_aging/path.py": "a8c72a3ac531a94e004be33ff4e573099e2865ff1531b3ddcb3862e22c19de87",
-    "src/fpga_aging/studyrec.py": "e3d5660b420045ea89df1513d977b4d83a2113083ba855fc52885dfdf9c6f087"
+    "src/fpga_aging/studyrec.py": "54b9bdfc8a2ecf2453963048e4c418791fb21ebb842aa37a3aa50a39657e943a"
   },
   "outputs_sha256": {
     "SUMMARY.md": "345d2dc6ddefb61a40557bc3043d0f88ad783a8a51fcfede69b9afdca2f52aa3",
