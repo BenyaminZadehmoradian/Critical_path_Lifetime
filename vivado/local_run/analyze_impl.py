@@ -79,7 +79,7 @@ def analyse(study: Path):
     for (part, corner, style, pin, mode), d in ch.items():
         if corner == "Slow" and style == "dual" and mode == "column":
             fro[part] = (d["f"], d["f_corr"])
-    info = (study / "run_info.txt").read_text() if (study / "run_info.txt").exists() else ""
+    info = (study / "run_info.txt").read_text(encoding="utf-8") if (study / "run_info.txt").exists() else ""
     errs = [l.strip() for l in info.splitlines() if "ERROR" in l]
     L = [f"# Implementation settings: effect on f_path, rho and aged slack ({study.name})", ""]
     if errs:

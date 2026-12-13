@@ -240,7 +240,7 @@ def c5(reg):
                              f_slow_max_MHz=round(f(r["f_slow_max_MHz"]), 1), f_fast_max_MHz=round(f(r["f_fast_max_MHz"]), 1)))
     write("C5_ulm_vivado", rows)
     md = ["## C5 Ulm RO in Vivado vs the 19 measured Zybo boards (OPARU)\n"]
-    s = (STUDIES / ULM[0] / "SUMMARY_ulmro.md").read_text()
+    s = (STUDIES / ULM[0] / "SUMMARY_ulmro.md").read_text(encoding="utf-8")
     lines = [l for l in s.splitlines() if re.match(r"- (slow|fast)_(max|min):", l)]
     md += [f"From {ULM[0]} (SUMMARY_ulmro.md):", ""] + lines
     groups = {}
@@ -482,7 +482,7 @@ def main() -> int:
     for fn in (c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11):
         parts += [fn(reg), ""]
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "CROSS_2026-10.md").write_text("\n".join(parts) + "\n")
+    (OUT / "CROSS_2026-10.md").write_text("\n".join(parts) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
     return 0
 

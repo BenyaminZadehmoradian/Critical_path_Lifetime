@@ -88,7 +88,7 @@ def main(argv=None) -> int:
                 st.use(f)
                 cross = g in ("fa_gb", "gb_fa")
                 res = []
-                for idx, txt in R.split_reports(f.read_text()):
+                for idx, txt in R.split_reports(f.read_text(encoding="utf-8")):
                     m = C.SLACK.search(txt)
                     seg = C.segments(txt)
                     if not m or not seg:
@@ -193,7 +193,7 @@ the last column is the largest ageing error this difference can cause (static D,
 
 Total violations over all scenarios: {nviol}.
 """
-    st.finish((findings.read_text() + "\n" if findings.exists() else "") + body,
+    st.finish((findings.read_text(encoding="utf-8") + "\n" if findings.exists() else "") + body,
               command="python3 scripts/s30_xdomain.py <xdomain run>")
     return 0
 

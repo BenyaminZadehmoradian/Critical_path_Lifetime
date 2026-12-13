@@ -27,7 +27,10 @@ STUDIES = ROOT / "studies"
 # differ from the configured one; the record states the configured identifier only.
 # Studies up to S28 were implemented under claude-opus-5-5; the session model was changed to claude-fable-5-2 on
 # 2026-11-16 (studies S29 onwards). CPL_MODEL overrides it when an older study is re-run for comparison.
-MODEL = os.environ.get("CPL_MODEL", "claude-fable-5-2") + " (configured session model; Claude Code, Anthropic)"
+# review 2026-12-13 C6: no default any more; a re-run by a person (or by a session that does not set it) is
+# recorded as such instead of being attributed to a model.
+MODEL = (os.environ["CPL_MODEL"] + " (configured session model; Claude Code, Anthropic)"
+         if os.environ.get("CPL_MODEL") else "not stated (CPL_MODEL not set when the study was run)")
 
 
 def sha256(path: Path) -> str:
@@ -100,10 +103,29 @@ class Study:
     # ---- finish
     def finish(self, report_md: str, status: str = "complete", command: str | None = None):
         import numpy
-        rec = {
-            "id": self.sid, "title": self.title, "question": self.question, "status": status,
+        # review 2026-12-13 R4: a study with a missing input cannot be complete
+        missing = sorted(k for k, v in self.inputs.items() if v == "MISSING")
+        if missing and status == "complete":
+            status = "incomplete (missing inputs: " + ", ".join(missing) + ")"
+        # review 2026-12-13 R5: keep the previous record of a re-run study instead of overwriting it
+        prev_json = self.dir / "study.json"
+        run_no = 1
+        if prev_json.exists():
+            try:
+                prev = json.loads(prev_json.read_text(encoding="utf-8"))
+            except ValueError:
+                prev = {}
+            run_no = int(prev.get("run", 1)) + 1
+            hist = self.dir / "history" / f"run{run_no - 1}_{str(prev.get('finished_utc', 'unknown')).replace(':', '')}"
+            hist.mkdir(parents=True, exist_ok=True)
+            for name in ("study.json", "REPORT.md"):
+                if (self.dir / name).exists():
+                    (hist / name).write_bytes((self.dir / name).read_bytes())
+        code = git_commit()
+        rec: dict = {
+            "id": self.sid, "run": run_no, "title": self.title, "question": self.question, "status": status,
             "started_utc": self.started, "finished_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "implemented_by": MODEL, "code": git_commit(),
+            "implemented_by": MODEL, "code": code,
             "command": command or " ".join([Path(sys.argv[0]).name] + sys.argv[1:]),
             "software": {"python": platform.python_version(), "numpy": numpy.__version__, "platform": platform.platform()},
             "sources": self.sources, "inputs": self.inputs, "outputs": {},
@@ -112,7 +134,7 @@ class Study:
             rec["record_header"] = {k: v for k, v in self.extra_header}
         report = self.dir / "REPORT.md"
         header = (f"# {self.sid}: {self.title}\n\n"
-                  f"| | |\n|---|---|\n| Study | {self.sid} |\n| Status | {status} |\n"
+                  f"| | |\n|---|---|\n| Study | {self.sid} (run {run_no}) |\n| Status | {status} |\n"
                   f"| Started (UTC) | {rec['started_utc']} |\n| Finished (UTC) | {rec['finished_utc']} |\n"
                   f"| Implemented by | {MODEL} |\n| Code commit | `{rec['code']['commit'][:10]}`"
                   f"{' (uncommitted changes in src/scripts/params)' if rec['code']['dirty'] else ''} |\n"
@@ -122,10 +144,10 @@ class Study:
         tail = "\n\n## Provenance\n\nSources:\n\n" + "\n".join(f"- {s}" for s in self.sources) + \
                "\n\nInputs (SHA-256):\n\n" + "\n".join(f"- `{k}` {v[:16]}" for k, v in sorted(self.inputs.items())) + \
                "\n\nOutputs: listed with SHA-256 in `study.json`.\n"
-        report.write_text(header + report_md.strip() + tail)
+        report.write_text(header + report_md.strip() + tail, encoding="utf-8")
         self.add_output(report)
         rec["outputs"] = self.outputs
-        (self.dir / "study.json").write_text(json.dumps(rec, indent=2) + "\n")
+        (self.dir / "study.json").write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
         update_index()
         return report
 
@@ -133,7 +155,7 @@ class Study:
 def update_index():
     rows = []
     for j in sorted(STUDIES.glob("*/study.json")):
-        r = json.loads(j.read_text())
+        r = json.loads(j.read_text(encoding="utf-8"))
         rows.append([r["id"], r["title"], r["status"], r.get("finished_utc", ""), r.get("implemented_by", ""),
                      r.get("code", {}).get("commit", "")[:10], rel(j.parent / "REPORT.md")])
     with open(STUDIES / "INDEX.csv", "w", encoding="utf-8", newline="") as fh:

@@ -34,18 +34,18 @@ def out_dir(tmp_path_factory):
 
 @needs_tcl
 def test_driver_runs_without_errors(out_dir):
-    info = (out_dir / "run_info.txt").read_text()
+    info = (out_dir / "run_info.txt").read_text(encoding="utf-8")
     assert "ERROR" not in info and "done" in info
-    assert len((out_dir / "ro_chain_paths.csv").read_text().strip().splitlines()) == 1 + 4 * 3
+    assert len((out_dir / "ro_chain_paths.csv").read_text(encoding="utf-8").strip().splitlines()) == 1 + 4 * 3
     assert len(list((out_dir / "reports").glob("ro_*_*.txt"))) == 12
-    rows = (out_dir / "design_paths.csv").read_text().strip().splitlines()
+    rows = (out_dir / "design_paths.csv").read_text(encoding="utf-8").strip().splitlines()
     assert len(rows) == 1 + 3 * 3
 
 
 @needs_tcl
 def test_sites_come_from_the_device_and_avoid_masked_block(out_dir):
     import re
-    info = (out_dir / "run_info.txt").read_text()
+    info = (out_dir / "run_info.txt").read_text(encoding="utf-8")
     m = re.search(r"bases \(X Y\): near (\d+) (\d+), far (\d+) (\d+)", info)
     assert m
     x0, y0, x1, y1 = map(int, m.groups())
@@ -53,7 +53,7 @@ def test_sites_come_from_the_device_and_avoid_masked_block(out_dir):
         assert not (10 <= x <= 29 and y <= 99) and x <= 65 and y + 15 <= 149
     assert x1 > x0
     # every fixed stage was applied (placed_stages column)
-    for line in (out_dir / "ro_chain_paths.csv").read_text().splitlines()[1:]:
+    for line in (out_dir / "ro_chain_paths.csv").read_text(encoding="utf-8").splitlines()[1:]:
         mode, n, placed = line.split(",")[:3]
         assert int(placed) == (0 if mode == "free" else int(n))
 
@@ -121,9 +121,9 @@ RUN3 = LOCAL / "results_run3"
 
 
 def test_run3_placements_applied_and_no_errors():
-    info = (RUN3 / "run_info.txt").read_text()
+    info = (RUN3 / "run_info.txt").read_text(encoding="utf-8")
     assert "ERROR" not in info and "done" in info and "script_version: 2.1" in info
-    for line in (RUN3 / "ro_chain_paths.csv").read_text().splitlines()[1:]:
+    for line in (RUN3 / "ro_chain_paths.csv").read_text(encoding="utf-8").splitlines()[1:]:
         mode, n, placed = line.split(",")[:3]
         assert int(placed) == (0 if mode == "free" else int(n))
 

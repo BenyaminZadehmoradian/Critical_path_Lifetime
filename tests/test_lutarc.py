@@ -128,12 +128,12 @@ def study(tmp_path_factory):
 
 
 def test_driver(study):
-    info = (study / "run_info.txt").read_text()
+    info = (study / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done") and "ERROR" not in info and "WARNING" not in info
     rows = list(csv.DictReader(open(study / "lutarc.csv", encoding="utf-8")))
     # per part: 5 kinds x 2 site types x 2 letters; inputs 6+6+5+5+5 plus 2 sibling arcs for L5S and S5
     assert len(rows) == 2 * 4 * (6 + 6 + 5 + 5 + 2 + 5 + 2)
-    v = (study / "lutarc_xc7a35tcpg236-1.v").read_text()
+    v = (study / "lutarc_xc7a35tcpg236-1.v").read_text(encoding="utf-8")
     assert v.count("dont_touch") > 0 and "LUT2 #(.INIT(4'h6)) sib_L5S_SLICEL_A" in v
     r = next(r for r in rows if r["case"] == "L6R_SLICEM_D" and r["logical_pin"] == "I0" and r["part"].startswith("xc7"))
     assert r["bel_pin"] == "A6" and r["site_type"] == "SLICEM" and r["bel"] == "D6LUT"
@@ -193,7 +193,7 @@ def test_part_glob(tmp_path):
     script = mock + f'set argv [list full {{{tmp_path}}} xczu3eg-sbva484-*]\n' f'source {{{LOCAL / "run_lutarc.tcl"}}}\n'
     r = subprocess.run(["tclsh"], input=script, text=True, capture_output=True, timeout=300)
     assert r.returncode == 0, r.stderr[-3000:]
-    info = (tmp_path / "run_info.txt").read_text()
+    info = (tmp_path / "run_info.txt").read_text(encoding="utf-8")
     assert "parts (expanded): xczu3eg-sbva484-1-i xczu3eg-sbva484-2LV-e" in info
     rows = list(csv.DictReader(open(tmp_path / "lutarc.csv", encoding="utf-8")))
     assert {x["part"] for x in rows} == {"xczu3eg-sbva484-1-i", "xczu3eg-sbva484-2LV-e"}

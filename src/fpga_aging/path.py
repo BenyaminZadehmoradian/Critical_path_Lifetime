@@ -124,7 +124,7 @@ def solve_lifetime(
 
     if hci is None or not f_Hz:
         times = {m.name: m.time_to_drift_h(crit, T_K, V) for m in models}
-        gov = min(times, key=times.get)
+        gov = min(times, key=lambda k: times[k])
         warnings += _time_warnings(models, times[gov])
         return LifetimeResult(times[gov], gov, crit, sorted(set(warnings)))
 
@@ -137,7 +137,7 @@ def solve_lifetime(
     log_t = brentq(g, lo, hi, xtol=1e-12, rtol=1e-12)
     t = 10.0**log_t
     per = {m.name: float(m.drift_percent(t, T_K, V)) for m in models}
-    gov = min(per, key=per.get) + " + HCI"
+    gov = min(per, key=lambda k: per[k]) + " + HCI"
     warnings += _time_warnings(models, t)
     return LifetimeResult(t, gov, crit, sorted(set(warnings)))
 

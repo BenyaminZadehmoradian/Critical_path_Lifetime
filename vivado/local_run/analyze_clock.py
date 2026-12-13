@@ -87,7 +87,7 @@ def report_slacks(study: Path, design: str, kind: str, sp: dict, fam: str, bp: d
     if not f.exists():
         return []
     res = []
-    for idx, txt in R.split_reports(f.read_text()):
+    for idx, txt in R.split_reports(f.read_text(encoding="utf-8")):
         m = SLACK.search(txt)
         seg = segments(txt)
         if not m or not seg:
@@ -153,7 +153,7 @@ def main(argv=None) -> int:
     md, table = analyse(study)
     out = PV.analysis_target(study, "SUMMARY_clock.md")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(md)
+    out.write_text(md, encoding="utf-8")
     with open(out.with_name("clock_table.csv"), "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh).writerows(table)
     print(md)

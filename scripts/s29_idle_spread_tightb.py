@@ -210,7 +210,7 @@ The factor is the margin of an implementation over the median of its design and 
 """
     (ROOT / "studies").mkdir(exist_ok=True)
     findings = (HERE / "s29_findings.md")
-    st.finish((findings.read_text() + "\n" if findings.exists() else "") + body,
+    st.finish((findings.read_text(encoding="utf-8") + "\n" if findings.exists() else "") + body,
               command="python3 scripts/s29_idle_spread_tightb.py <spreadwl a35t> <spreadwl zu3eg> <tightb a35t> <tightb zu3eg>")
     return 0
 

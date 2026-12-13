@@ -240,7 +240,7 @@ Stress frequency (Fig. 103, 1.5 V):
 """
     st.cite("This study's digitiser: scripts/digitise.py")
     report = st.finish(md)
-    print(report.read_text())
+    print(report.read_text(encoding="utf-8"))
     return 0
 
 

@@ -82,10 +82,10 @@ def wl_study(tmp_path_factory):
 
 
 def test_workload_tier_labels(wl_study):
-    info = (wl_study / "run_info.txt").read_text()
+    info = (wl_study / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done") and "ERROR" not in info
     labels = {f"{d}.{w}" for d in DESIGNS for w in WLS}
-    des = (wl_study / "design_paths.csv").read_text().strip().splitlines()[1:]
+    des = (wl_study / "design_paths.csv").read_text(encoding="utf-8").strip().splitlines()[1:]
     assert {r.split(",")[0] for r in des} == labels
     for lab in labels:
         assert (wl_study / f"sim_{lab}" / "activity.saif").exists()
@@ -94,12 +94,12 @@ def test_workload_tier_labels(wl_study):
     for d in DESIGNS:
         rows = {w: [r.split(",", 1)[1] for r in des if r.startswith(f"{d}.{w},")] for w in WLS}
         assert rows["random"] == rows["constant"] == rows["idle"] and rows["random"]
-    act = (wl_study / "net_activity.csv").read_text().splitlines()
+    act = (wl_study / "net_activity.csv").read_text(encoding="utf-8").splitlines()
     assert sum(1 for l in act if ",ALL,bin" in l) == 9 * 20
 
 
 def test_workload_tier_events(wl_study):
-    ev = [json.loads(l) for l in (wl_study / "events.jsonl").read_text().splitlines()]
+    ev = [json.loads(l) for l in (wl_study / "events.jsonl").read_text(encoding="utf-8").splitlines()]
     (plan,) = [e for e in ev if e["type"] == "plan"]
     assert plan["units"] == 12 and plan["workloads"] == "random constant idle"
     ends = [e for e in ev if e["type"] == "unit_end"]
@@ -124,7 +124,7 @@ def test_real_xsim_commands(tmp_path):
     out = tmp_path / "wl"
     out.mkdir()
     _run(out, "workload", REAL_XSIM)
-    xelab = [l for l in (out / "cmds.txt").read_text().splitlines() if l.startswith("xelab")]
+    xelab = [l for l in (out / "cmds.txt").read_text(encoding="utf-8").splitlines() if l.startswith("xelab")]
     assert len(xelab) == 9
     by_tb = {}
     for l in xelab:
@@ -143,11 +143,11 @@ def test_full_tier_commands_unchanged(tmp_path):
     out = tmp_path / "full"
     out.mkdir()
     _run(out, "full", REAL_XSIM)
-    xelab = [l for l in (out / "cmds.txt").read_text().splitlines() if l.startswith("xelab")]
+    xelab = [l for l in (out / "cmds.txt").read_text(encoding="utf-8").splitlines() if l.startswith("xelab")]
     assert len(xelab) == 3 and not any("WORKLOAD=" in l for l in xelab)
     rv = [l for l in xelab if "tb_picorv32_activity" in l]
     assert len(rv) == 1 and "firmware.hex" in rv[0] and "firmware_const" not in rv[0]
-    des = (out / "design_paths.csv").read_text().strip().splitlines()[1:]
+    des = (out / "design_paths.csv").read_text(encoding="utf-8").strip().splitlines()[1:]
     assert {r.split(",")[0] for r in des} == set(DESIGNS)
 
 
@@ -157,7 +157,7 @@ def test_firmware_variants():
 
     assert F.selftest()
     for name, prog in F.VARIANTS.items():
-        words = [int(l, 16) for l in (LOCAL / "tb" / name).read_text().split()]
+        words = [int(l, 16) for l in (LOCAL / "tb" / name).read_text(encoding="utf-8").split()]
         assert words == prog, name
     assert F.PROG_IDLE == [0x0000006F]
 
@@ -180,11 +180,11 @@ def test_simulator_runs_in_its_own_dir(tmp_path):
     out = tmp_path / "wl"
     out.mkdir()
     _run(out, "workload", REAL_XSIM)
-    rows = [l.split(" ", 1) for l in (out / "cwds.txt").read_text().splitlines()]
+    rows = [l.split(" ", 1) for l in (out / "cwds.txt").read_text(encoding="utf-8").splitlines()]
     assert len(rows) == 27
     dirs = {Path(d).resolve() for _, d in rows}
     assert dirs == {(out / f"sim_{d}.{w}").resolve() for d in DESIGNS for w in WLS}
-    info = (out / "run_info.txt").read_text()
+    info = (out / "run_info.txt").read_text(encoding="utf-8")
     assert "ERROR" not in info and info.count("saif ok") == 9
 
 
@@ -195,7 +195,7 @@ def test_wrong_snapshot_is_rejected(tmp_path):
     bad = REAL_XSIM.replace('puts $fh "SCOPES_TOP: $::TOP"',
                             'puts $fh "SCOPES_TOP: [string map {CLK_HALF_PERIOD= CLK_HALF_PERIOD=9} $::TOP]"')
     _run(out, "workload", bad)
-    info = (out / "run_info.txt").read_text()
+    info = (out / "run_info.txt").read_text(encoding="utf-8")
     assert info.count("simulated snapshot is not this one") == 9 and "saif ok" not in info
 
 
@@ -205,13 +205,13 @@ def test_timing_tier(tmp_path):
     out.mkdir()
     sdf_mock = REAL_XSIM + 'set ::SDF {}\nproc write_sdf {args} { lappend ::SDF $args; close [open [lindex $args end] w] }\n'
     _run(out, "timing", sdf_mock)
-    info = (out / "run_info.txt").read_text()
+    info = (out / "run_info.txt").read_text(encoding="utf-8")
     assert "ERROR" not in info and info.count("saif ok") == 6
     assert info.count("timing simulation: 0 timing-violation messages") == 3
     labels = {f"{d}.{m}" for d in DESIGNS for m in ("func", "timing")}
-    des = (out / "design_paths.csv").read_text().strip().splitlines()[1:]
+    des = (out / "design_paths.csv").read_text(encoding="utf-8").strip().splitlines()[1:]
     assert {r.split(",")[0] for r in des} == labels
-    xelab = [l for l in (out / "cmds.txt").read_text().splitlines() if l.startswith("xelab")]
+    xelab = [l for l in (out / "cmds.txt").read_text(encoding="utf-8").splitlines() if l.startswith("xelab")]
     assert len(xelab) == 6
     tim = [l for l in xelab if "-maxdelay" in l]
     assert len(tim) == 3
@@ -222,7 +222,7 @@ def test_timing_tier(tmp_path):
         assert "unisims_ver" not in l
     for l in set(xelab) - set(tim):
         assert "unisims_ver" in l and "simprims_ver" not in l and "WORKLOAD=" not in l
-    ev = [json.loads(l) for l in (out / "events.jsonl").read_text().splitlines()]
+    ev = [json.loads(l) for l in (out / "events.jsonl").read_text(encoding="utf-8").splitlines()]
     assert next(e for e in ev if e["type"] == "plan")["units"] == 9
     assert sum(1 for e in ev if e["type"] == "timing_check") == 3
 
@@ -231,7 +231,7 @@ def _saif(path, nets, tb="tb_aes"):
     path.parent.mkdir(parents=True, exist_ok=True)
     body = "\n".join(f"   ({n} (T0 {t0}) (T1 {t1}) (TX 0) (TC {tc}))" for n, (t0, t1, tc) in nets.items())
     path.write_text(f"(SAIFILE\n(SAIFVERSION \"2.0\")\n(DIVIDER / )\n(TIMESCALE 1 ps)\n(DURATION 1000000)\n"
-                    f"(INSTANCE {tb}\n (INSTANCE dut\n  (NET\n{body}\n  )\n )\n)\n)\n")
+                    f"(INSTANCE {tb}\n (INSTANCE dut\n  (NET\n{body}\n  )\n )\n)\n)\n", encoding="utf-8")
 
 
 def test_compare_timesim(tmp_path):
@@ -240,13 +240,13 @@ def test_compare_timesim(tmp_path):
     f = {"a": (500000, 500000, 100), "b": (980000, 20000, 4)}
     _saif(tmp_path / "sim_aes.func" / "activity.saif", f)
     _saif(tmp_path / "sim_aes.timing" / "activity.saif", {"a": (499000, 501000, 400), "b": (980000, 20000, 12)})
-    (tmp_path / "sim_aes.func" / "step3_xsim.log").write_text("aes op 0 result 431a1d17 at 1\n")
+    (tmp_path / "sim_aes.func" / "step3_xsim.log").write_text("aes op 0 result 431a1d17 at 1\n", encoding="utf-8")
     (tmp_path / "sim_aes.timing" / "step3_xsim.log").write_text(
-        "aes op 0 result 431a1d17 at 1\nWARNING: Timing violation in scope x $setuphold (posedge C)\n")
+        "aes op 0 result 431a1d17 at 1\nWARNING: Timing violation in scope x $setuphold (posedge C)\n", encoding="utf-8")
     _saif(tmp_path / "sim_sha256.func" / "activity.saif", f, "tb_sha256")
     _saif(tmp_path / "sim_sha256.timing" / "activity.saif", {"a": (300000, 700000, 90), "b": (980000, 20000, 4)}, "tb_sha256")
-    (tmp_path / "sim_sha256.func" / "step3_xsim.log").write_text("sha256 op 0 digest ca18983e at 1\n")
-    (tmp_path / "sim_sha256.timing" / "step3_xsim.log").write_text("sha256 op 0 digest f986ded3 at 1\n")
+    (tmp_path / "sim_sha256.func" / "step3_xsim.log").write_text("sha256 op 0 digest ca18983e at 1\n", encoding="utf-8")
+    (tmp_path / "sim_sha256.timing" / "step3_xsim.log").write_text("sha256 op 0 digest f986ded3 at 1\n", encoding="utf-8")
     md, rows = C.analyse(tmp_path)
     r = {x["design"]: x for x in rows}
     assert r["aes"]["usable"] == 1 and r["aes"]["toggles_ratio_all"] == pytest.approx(412 / 104, abs=1e-3)
@@ -267,12 +267,12 @@ def test_new_tiers(tmp_path, tier, variants, designs):
     out = tmp_path / "t"
     out.mkdir()
     _run(out, tier, REAL_XSIM)
-    info = (out / "run_info.txt").read_text()
+    info = (out / "run_info.txt").read_text(encoding="utf-8")
     assert "ERROR" not in info and info.count("saif ok") == len(variants) * len(designs), info[-2000:]
     labels = {f"{d}.{v}" for d in designs for v in variants}
-    des = (out / "design_paths.csv").read_text().strip().splitlines()[1:]
+    des = (out / "design_paths.csv").read_text(encoding="utf-8").strip().splitlines()[1:]
     assert {r.split(",")[0] for r in des} == labels
-    xelab = [l for l in (out / "cmds.txt").read_text().splitlines() if l.startswith("xelab")]
+    xelab = [l for l in (out / "cmds.txt").read_text(encoding="utf-8").splitlines() if l.startswith("xelab")]
     assert len(xelab) == len(labels)
     if tier == "mix":
         assert sum("ACTIVE_PERCENT=10" in l for l in xelab) == 2 and sum("WORKLOAD=5" in l for l in xelab) == 6
@@ -283,7 +283,7 @@ def test_new_tiers(tmp_path, tier, variants, designs):
         assert sum("SEED=" in l for l in xelab) == 8 and not any("SEED=0" in l for l in xelab)
     if tier == "simlen":
         runs = sorted(int(x) for x in __import__("re").findall(r"run (\d+) us", "".join(
-            p.read_text() for p in out.glob("sim_aes.len*/sim.tcl"))))
+            p.read_text(encoding="utf-8") for p in out.glob("sim_aes.len*/sim.tcl"))))
         assert runs == [50, 100, 200, 400, 800]
     if tier.startswith("workload:"):
         assert any("work.tb_chacha" in l for l in xelab) and any("work.tb_blake2s" in l for l in xelab)
@@ -293,7 +293,7 @@ def test_kpaths_tier(tmp_path):
     out = tmp_path / "k"
     out.mkdir()
     _run(out, "kpaths", REAL_XSIM)
-    info = (out / "run_info.txt").read_text()
+    info = (out / "run_info.txt").read_text(encoding="utf-8")
     assert "ERROR" not in info and "reports for" in info
 
 
@@ -318,12 +318,12 @@ def test_power_tier(tmp_path):
     out = tmp_path / "p"
     out.mkdir()
     _run(out, "power", REAL_XSIM + POWER_MOCK)
-    info = (out / "run_info.txt").read_text()
+    info = (out / "run_info.txt").read_text(encoding="utf-8")
     assert "ERROR" not in info and info.count("saif ok") == 3, info[-1500:]
     rows = list(csv.DictReader(open(out / "power.csv", encoding="utf-8")))
     assert len(rows) == 3 * 2 * 3 and {r["mode"] for r in rows} == {"vectorless", "saif"}
     assert all(r["tj_C"] == "25.5" and r["total_W"] == "0.104" for r in rows)
-    plain = (out / "sim_aes.random" / "activity_plain.saif").read_text()
+    plain = (out / "sim_aes.random" / "activity_plain.saif").read_text(encoding="utf-8")
     assert "(INSTANCE tb_aes\n" in plain or "(INSTANCE  tb_aes\n" in plain
     assert (out / "reports" / "swact_aes.random_saif.txt").exists()
 
@@ -332,12 +332,12 @@ def test_clock_tier(tmp_path):
     out = tmp_path / "c"
     out.mkdir()
     _run(out, "clock", REAL_XSIM)
-    info = (out / "run_info.txt").read_text()
+    info = (out / "run_info.txt").read_text(encoding="utf-8")
     assert "ERROR" not in info and "clock source HD.CLK_SRC" in info, info[-1500:]
     for d in ("aes", "picorv32", "sha256"):
         for k in ("setup", "hold"):
             assert (out / "reports" / f"clk_{k}_{d}.random_Slow.txt".replace("_Slow", "")).exists()
-    assert len((out / "hold_paths.csv").read_text().splitlines()) > 1
+    assert len((out / "hold_paths.csv").read_text(encoding="utf-8").splitlines()) > 1
 
 
 def test_analyze_power(tmp_path):
@@ -389,8 +389,8 @@ def test_analyze_clock_math(tmp_path):
     a, b, c = (AC.seg_elements(s) for s in seg)
     assert [e["kind"] for e in a] == ["cell", "net", "net"] and [e["kind"] for e in b] == ["cell", "net"]
     (tmp_path / "reports").mkdir()
-    (tmp_path / "reports" / "clk_setup_x.txt").write_text(CLK_REPORT)
-    (tmp_path / "reports" / "clk_hold_x.txt").write_text(CLK_REPORT)
+    (tmp_path / "reports" / "clk_setup_x.txt").write_text(CLK_REPORT, encoding="utf-8")
+    (tmp_path / "reports" / "clk_hold_x.txt").write_text(CLK_REPORT, encoding="utf-8")
     res = AC.report_slacks(tmp_path, "x", "setup", {"a": 0.5}, "7s")
     (idx, slack, aged, ncommon, nclk), = res
     assert nclk == 2                                            # clk_leaf_a and clk_leaf_b after the common path

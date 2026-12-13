@@ -194,7 +194,7 @@ def analyse_run(run: Path, cfg):
         c = cfg[fam]
         res = []
         nm = na = 0
-        for idx, txt in R.split_reports(f.read_text()):
+        for idx, txt in R.split_reports(f.read_text(encoding="utf-8")):
             if (d, idx) not in slack:
                 continue
             els = AG.elements(txt)
@@ -350,7 +350,7 @@ def main(argv=None) -> int:
         if not log.exists():
             continue
         st.use(log)
-        for line in log.read_text().splitlines():
+        for line in log.read_text(encoding="utf-8").splitlines():
             c = [x.strip() for x in line.strip().strip("|").split("|")]
             if len(c) < 9 or not c[7].endswith("%") or c[0] == "design":
                 continue

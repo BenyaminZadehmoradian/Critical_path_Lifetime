@@ -54,7 +54,7 @@ def ro_table(sweep: Path) -> dict[tuple, dict]:
         m = RO_NAME.match(f.name)
         if not m:
             continue
-        luts, nets = parse_chain_report(f.read_text())
+        luts, nets = parse_chain_report(f.read_text(encoding="utf-8"))
         if not nets:
             continue
         key = tuple(m.group(k) for k in RO_FACTORS)
@@ -205,7 +205,7 @@ def analyse(sweep: Path) -> tuple[str, list[list]]:
     des = design_table(sweep) if (sweep / "design_sweep.csv").exists() else {}
     if not ro:
         raise SystemExit("no ring-oscillator reports in sweep_dir/reports")
-    info = (sweep / "run_info.txt").read_text() if (sweep / "run_info.txt").exists() else ""
+    info = (sweep / "run_info.txt").read_text(encoding="utf-8") if (sweep / "run_info.txt").exists() else ""
     p = load_yaml("path_mapping_factors.yaml")
     r_lo, r_hi = p["routing_to_lut_ratio"]["range_used"]
     run3 = p.get("vivado_sta_run3", {})

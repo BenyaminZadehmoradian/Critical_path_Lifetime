@@ -166,7 +166,7 @@ def load(run: Path):
         if d not in part or d.split(".")[-1] not in WORKLOADS:
             continue
         paths = []
-        for idx, txt in R.split_reports(f.read_text()):
+        for idx, txt in R.split_reports(f.read_text(encoding="utf-8")):
             if (d, idx) not in slack:
                 continue
             els = AG.elements(txt)

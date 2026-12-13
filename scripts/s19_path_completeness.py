@@ -132,7 +132,7 @@ workloads of a run share the implementation; runs with the same part, design, WN
             tcl.append(f"# {r[0]} {r[1]}: {r[9]} candidate endpoints (indices 0..{r[11]} of design_paths.csv)")
     tcl.append("set eps [lrange [get_property ENDPOINT_PIN [get_timing_paths -setup -max_paths 2000 -nworst 1]] 0 <last_candidate_index>]")
     tcl.append("report_timing -setup -to [get_pins $eps] -max_paths 20000 -nworst 10 -file s19_nworst10.txt")
-    (st.dir / "commands.tcl").write_text("\n".join(tcl) + "\n")
+    (st.dir / "commands.tcl").write_text("\n".join(tcl) + "\n", encoding="utf-8")
     st.add_output(st.dir / "commands.tcl")
     st.finish(rep, command="s19_path_completeness.py <runs> <registry> <plan>")
     print(rep)

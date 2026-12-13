@@ -38,7 +38,7 @@ def measured_kappa_near_nominal() -> tuple[float, tuple[float, float]]:
 @dataclass(frozen=True)
 class FactorBounds:
     k_min: float
-    k_central: float
+    k_central: float   # = kappa_max with r-ratio 1: the single-edge limit (2), not the measured 1.56 (C12)
     k_max: float
     r_min: float
     r_max: float
@@ -50,7 +50,8 @@ def factor_bounds(f_path: float | None = None, f_ro_range: tuple[float, float] |
     """Envelope of K over kappa in [1, 2] (operating-voltage range, see params), r in the
     sourced range, and the unknown RO routing share f_RO in [0, 1]. If f_path is None it is
     also left free in [0, 1]. f_ro_range overrides the RO routing share range, e.g. with
-    values estimated from Vivado (vivado/local_run/). k_central = 2: single-edge limit, path composition equal to
+    values estimated from Vivado (vivado/local_run/). k_central = 2 is NOT a measured central value: it is the
+    single-edge limit (the name is kept for compatibility, review 2026-12-13 C12), path composition equal to
     the RO; conservative with respect to kappa ~ 1.56 read from Coutet Fig. 105 at 1.10 V."""
     p = load_yaml("path_mapping_factors.yaml")
     kmin, kmax = p["edge_factor"]["range_used"]

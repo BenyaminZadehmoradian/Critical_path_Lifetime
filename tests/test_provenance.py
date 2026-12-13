@@ -116,11 +116,11 @@ def test_archive_refuses_sealed_complete_study(tmp_path):
 
     src = tmp_path / "src"
     src.mkdir()
-    (src / "run_info.txt").write_text("vivado_version: 2025.2.1\npart: p\ndone\n")
+    (src / "run_info.txt").write_text("vivado_version: 2025.2.1\npart: p\ndone\n", encoding="utf-8")
     dst = tmp_path / "results_runX"
     assert archive_run.main([str(src), str(dst), "--kind", "local", "--purpose", "t", "--commit", "HEAD"]) == 0
     assert P.read_manifest(dst)["status"] == "complete"
-    (src / "late.txt").write_text("x")
+    (src / "late.txt").write_text("x", encoding="utf-8")
     assert archive_run.main([str(src), str(dst), "--kind", "local"]) == 3
     assert not (dst / "late.txt").exists()
 
@@ -137,7 +137,7 @@ def test_analysis_of_sealed_study_writes_outside_it(tmp_path):
 
 
 def test_results_provenance_recorded():
-    prov = json.loads((ROOT / "results" / "PROVENANCE.json").read_text())
+    prov = json.loads((ROOT / "results" / "PROVENANCE.json").read_text(encoding="utf-8"))
     assert prov["producer"] == "scripts/run_simulations.py"
     for name, h in prov["outputs_sha256"].items():
         if name.endswith((".csv", ".json", ".md")):

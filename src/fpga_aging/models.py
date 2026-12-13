@@ -75,7 +75,9 @@ class BTIDrift:
 
     def voltage_factor(self, V: float) -> float:
         if self.form == "exp":
+            assert self.gamma_per_V is not None   # guaranteed by __post_init__ (narrowing for mypy, C13)
             return math.exp(self.gamma_per_V * V)
+        assert self.alpha is not None
         return V ** self.alpha
 
     def amplitude(self, T_K: float, V: float) -> float:
@@ -194,4 +196,5 @@ class LognormalBTI:
 
         t = np.asarray(t_h, dtype=float)
         z = (np.log(t) - self.ln_median_h(T_K, V)) / self.sigma
-        return norm.pdf(z) / (t * self.sigma) / norm.sf(z)
+        # in log space (review 2026-12-13 C11): pdf/sf gave 0/0 = NaN far in the tail
+        return np.exp(norm.logpdf(z) - norm.logsf(z)) / (t * self.sigma)

@@ -207,7 +207,7 @@ def analyse(study: Path, sp_override: dict | None = None):
         fam = family(part[d])
         res = []
         ns = na = 0
-        for idx, txt in R.split_reports(f.read_text()):
+        for idx, txt in R.split_reports(f.read_text(encoding="utf-8")):
             if (d, idx) not in slack:
                 continue
             els = elements(txt)

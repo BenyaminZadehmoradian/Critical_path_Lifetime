@@ -97,7 +97,7 @@ def collect(runs, sel):
                 continue
             fam = AG.family(part[d])
             sl, S = [], defaultdict(list)
-            for idx, txt in R.split_reports(f.read_text()):
+            for idx, txt in R.split_reports(f.read_text(encoding="utf-8")):
                 if (d, idx) not in slack:
                     continue
                 els = AG.elements(txt)

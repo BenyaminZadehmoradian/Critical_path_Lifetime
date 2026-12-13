@@ -34,14 +34,14 @@ def sweep_dir(tmp_path_factory):
 
 
 def test_sweep_driver_completes_and_skips_missing_part(sweep_dir):
-    info = (sweep_dir / "run_info.txt").read_text()
+    info = (sweep_dir / "run_info.txt").read_text(encoding="utf-8")
     assert "done" in info
     assert "ERROR part xc7a200tsbg484-1 not available" in info
     assert "ERROR only" not in info and "ERROR:" not in info.replace("ERROR: [Coretcl", "")
-    ro_rows = (sweep_dir / "ro_sweep.csv").read_text().strip().splitlines()[1:]
+    ro_rows = (sweep_dir / "ro_sweep.csv").read_text(encoding="utf-8").strip().splitlines()[1:]
     # part1: 2 grades x 5 variants x 3 modes x 2 n x 2 corners; part2: commercial only
     assert len(ro_rows) == 120 + 60
-    des_rows = (sweep_dir / "design_sweep.csv").read_text().strip().splitlines()[1:]
+    des_rows = (sweep_dir / "design_sweep.csv").read_text(encoding="utf-8").strip().splitlines()[1:]
     assert len(des_rows) == 3 * 13 * 2 * 3        # 3 designs x 13 runnable conditions x 2 corners x 3 paths
 
 

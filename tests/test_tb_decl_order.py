@@ -20,7 +20,7 @@ def _strip_comments(s: str) -> str:
 @pytest.mark.parametrize("path", sorted(TB.glob("*.v")), ids=lambda p: p.name)
 def test_declared_before_use(path):
     bad = []
-    for mod in re.findall(r"\bmodule\b.*?\bendmodule\b", _strip_comments(path.read_text()), flags=re.S):
+    for mod in re.findall(r"\bmodule\b.*?\bendmodule\b", _strip_comments(path.read_text(encoding="utf-8")), flags=re.S):
         bad += _check_module(mod)
     assert not bad, f"{path.name}: " + "; ".join(bad)
 

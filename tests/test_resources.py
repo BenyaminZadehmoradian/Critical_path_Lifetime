@@ -36,17 +36,17 @@ def study(tmp_path_factory):
 
 
 def test_driver_completes(study):
-    info = (study / "run_info.txt").read_text()
+    info = (study / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done")
     assert "ERROR part xc7a200tsbg484-1 not available" in info
     assert "ERROR:" not in info.replace("ERROR: [Coretcl", "") and "ERROR only" not in info
-    ro = (study / "ro_paths.csv").read_text().strip().splitlines()[1:]
+    ro = (study / "ro_paths.csv").read_text(encoding="utf-8").strip().splitlines()[1:]
     assert len(ro) == 2 * 8 * 3 * 3                  # parts x (lut1, A1..A6, dual) x placements x corners
-    des = (study / "design_paths.csv").read_text().strip().splitlines()[1:]
+    des = (study / "design_paths.csv").read_text(encoding="utf-8").strip().splitlines()[1:]
     designs = {r.split(",")[0] for r in des}
     assert len(designs) == 11 and "neorv32" in designs and "biriscv" in designs
     assert len(des) == 11 * 2 * 2 * 3               # designs x parts x corners x 3 mock paths
-    pins = (study / "pins.csv").read_text()
+    pins = (study / "pins.csv").read_text(encoding="utf-8")
     assert "SLICE_X2Y2/A6LUT/A3" in pins and "EE2BEG0" in pins
     assert "SLICE_X2Y2/AMUX,CLBLM_L_AMUX" in pins and "SLICE_X2Y2/B,CLBLM_L_B" in pins
 

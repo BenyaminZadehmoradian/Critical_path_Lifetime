@@ -57,6 +57,7 @@ def sensitivities(model: BTIDrift, crit_percent: float, T_K: float, V: float) ->
     if model.form != "exp":
         raise ValueError("analytic voltage sensitivity implemented for the exponential form only")
     a = abs(model.amplitude(T_K, V))
+    assert model.gamma_per_V is not None
     return Sensitivities(
         dlnT_dlnA=-1.0 / model.n,
         dlnT_dV_per_V=-model.gamma_per_V / model.n,

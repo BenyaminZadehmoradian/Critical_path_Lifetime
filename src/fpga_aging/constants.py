@@ -11,6 +11,11 @@ HOURS_PER_YEAR = 365.0 * 24.0
 
 SECONDS_PER_HOUR = 3600.0
 
+# Calendar year for converting field measurements dated in calendar time (field.py, Lanzieri 2024 slopes).
+# Kept apart from HOURS_PER_YEAR on purpose (review 2026-12-13 C9): the 365-day year reproduces Coutet's
+# Table 30, the field data are in calendar time.
+DAYS_PER_CALENDAR_YEAR = 365.25
+
 ZERO_CELSIUS_K = 273.15
 
 

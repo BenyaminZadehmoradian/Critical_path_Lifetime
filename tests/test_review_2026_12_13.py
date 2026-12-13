@@ -101,7 +101,7 @@ def test_c5_empty_csv_keeps_header(tmp_path):
     p = subprocess.run([sys.executable, str(ROOT / "scripts" / "lifetime_from_vivado.py"), str(f), "--tj", "70",
                         "-o", str(out)], capture_output=True, text=True)
     assert p.returncode == 0, p.stderr
-    assert out.read_text().splitlines()[0].startswith("endpoint,datapath_delay_ns,slack_ns,years_ro_mean")
+    assert out.read_text(encoding="utf-8").splitlines()[0].startswith("endpoint,datapath_delay_ns,slack_ns,years_ro_mean")
 
 
 def test_i1_installed_package_finds_params(tmp_path):
@@ -138,3 +138,22 @@ def test_r3_results_provenance_matches_current_inputs():
             assert f.exists(), rel
             assert hashlib.sha256(f.read_bytes()).hexdigest() == h, rel
     assert not prov["dirty"], "results/ were produced from uncommitted code"
+
+
+def test_c6_r4_r5_study_record(tmp_path, monkeypatch):
+    import fpga_aging.studyrec as SR
+    monkeypatch.setattr(SR, "STUDIES", tmp_path)
+    monkeypatch.setattr(SR, "update_index", lambda: None)
+    assert SR.MODEL.startswith("not stated") or "configured session model" in SR.MODEL
+    st = SR.Study("T1", "t", "title", "q?")
+    st.use(tmp_path / "does_not_exist.csv")
+    st.finish("body")
+    import json
+    rec = json.loads((tmp_path / "T1_t" / "study.json").read_text(encoding="utf-8"))
+    assert rec["run"] == 1 and rec["status"].startswith("incomplete (missing inputs")
+    st2 = SR.Study("T1", "t", "title", "q?")
+    st2.finish("body 2")
+    rec2 = json.loads((tmp_path / "T1_t" / "study.json").read_text(encoding="utf-8"))
+    assert rec2["run"] == 2 and rec2["status"] == "complete"
+    (hist,) = list((tmp_path / "T1_t" / "history").iterdir())
+    assert json.loads((hist / "study.json").read_text(encoding="utf-8"))["run"] == 1

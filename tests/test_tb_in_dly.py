@@ -31,7 +31,7 @@ def _trace(tmp, tb, tbfile, design, mon, wl, dly):
     (tmp / "mon.v").write_text(
         f'module mon; integer fh; initial fh = $fopen("{out}");\n'
         f'always @(posedge {tb}.clk) $fdisplay(fh, "%h", {{{sig}}});\n'
-        "initial begin #20000; $fclose(fh); $finish; end endmodule\n")
+        "initial begin #20000; $fclose(fh); $finish; end endmodule\n", encoding="utf-8")
     P = [f"-P{tb}.IN_DLY={dly}"]
     if wl is not None:
         P.append(f"-P{tb}.WORKLOAD={wl}")
@@ -41,7 +41,7 @@ def _trace(tmp, tb, tbfile, design, mon, wl, dly):
     subprocess.run(["iverilog", "-g2012", "-s", tb, "-s", "mon", *P, "-o", str(tmp / "a.vvp"),
                     str(LOCAL / "tb" / tbfile), str(tmp / "mon.v"), *srcs], check=True, capture_output=True)
     subprocess.run(["vvp", str(tmp / "a.vvp")], check=True, capture_output=True, timeout=300)
-    return out.read_text().splitlines()
+    return out.read_text(encoding="utf-8").splitlines()
 
 
 @ivl
@@ -54,7 +54,7 @@ def test_in_dly_cycle_equivalent(tmp_path, tb, tbfile, design, mon, wl):
 
 
 def test_timing_variant_passes_in_dly():
-    tcl = (LOCAL / "run_activity.tcl").read_text()
+    tcl = (LOCAL / "run_activity.tcl").read_text(encoding="utf-8")
     assert '-generic_top "IN_DLY=[expr {0.8 * $half}]"' in tcl
     for f in ("tb_bus_activity.v", "tb_axis_activity.v", "tb_picorv32_activity.v", "tb_serv_activity.v"):
-        assert "parameter IN_DLY = 0.0" in (LOCAL / "tb" / f).read_text(), f
+        assert "parameter IN_DLY = 0.0" in (LOCAL / "tb" / f).read_text(encoding="utf-8"), f

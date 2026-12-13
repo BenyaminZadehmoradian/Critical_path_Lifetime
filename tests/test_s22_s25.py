@@ -36,7 +36,7 @@ endmodule
 def test_lut_pins_hierarchy_escapes_constants(tmp_path):
     import s25_model_variants as S
     f = tmp_path / "netlist.v"
-    f.write_text(NETLIST)
+    f.write_text(NETLIST, encoding="utf-8")
     pins = S.lut_pins(f, "top")
     assert pins["u_and[0]_i_1"] == {"I0": "a", "O": "n1"}          # constant input dropped
     assert pins["core/g0"]["I1"] == "core/bus[3]"                     # escaped bus net, hierarchy prefix

@@ -139,7 +139,7 @@ def chain_records(study: Path, pins: dict) -> list[dict]:
         if not m:
             continue
         tag = f.name[:-4]
-        st = parse_stages(f.read_text())
+        st = parse_stages(f.read_text(encoding="utf-8"))
         idx = [i for i, s in enumerate(st) if s["ref"] and "g_stage[" in (s["out_pin"] or "")]
         if len(idx) < 2:
             continue
@@ -212,7 +212,7 @@ def design_records(study: Path, pins: dict, tab: dict) -> dict[tuple, list[dict]
             continue
         tag = f.name[:-4]
         part, corner = m.group("part"), m.group("corner")
-        for idx, txt in split_reports(f.read_text()):
+        for idx, txt in split_reports(f.read_text(encoding="utf-8")):
             st = parse_stages(txt)
             if not st:
                 continue
@@ -299,7 +299,7 @@ def lut_output_table(study: Path, pins: dict) -> dict[tuple[str, str, str], dict
         if not m:
             continue
         tag = f.name[:-4]
-        for idx, txt in split_reports(f.read_text()):
+        for idx, txt in split_reports(f.read_text(encoding="utf-8")):
             for st in parse_stages(txt):
                 if not (is_lut(st["ref"]) and st["in_pin"]):
                     continue
@@ -334,7 +334,7 @@ def lut_edge_table(study: Path) -> dict[tuple[str, str, str], dict]:
         m = DES_FILE.match(f.name)
         if not m:
             continue
-        lines = unwrap(f.read_text()).splitlines()
+        lines = unwrap(f.read_text(encoding="utf-8")).splitlines()
         for i, l in enumerate(lines):
             a = LUT_ARC.search(l)
             if not a or i == 0:
@@ -389,7 +389,7 @@ def analyse(study: Path) -> tuple[str, list[list]]:
     tab = pin_table(recs)
     ch = chain_shares(recs, tab)
     des = design_shares(design_records(study, pins, tab))
-    info = (study / "run_info.txt").read_text() if (study / "run_info.txt").exists() else ""
+    info = (study / "run_info.txt").read_text(encoding="utf-8") if (study / "run_info.txt").exists() else ""
     r_lo, r_hi = load_yaml("path_mapping_factors.yaml")["routing_to_lut_ratio"]["range_used"]
 
     L = ["# Run 5: input-pin delay separated from routing", ""]

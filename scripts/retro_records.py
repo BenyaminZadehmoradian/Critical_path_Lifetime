@@ -75,7 +75,7 @@ def manifest(run_id: str, mdir: Path | None):
     for p in ([mdir / f"{run_id}.json"] if mdir else []) + [LR / f"results_{run_id}" / "MANIFEST.json"] + \
              [LR / d / "MANIFEST.json" for d in ("results_run1", "results_run2", "results_run3", "results_run4", "results_run5", "results_run6")]:
         if p.exists():
-            m = json.loads(p.read_text())
+            m = json.loads(p.read_text(encoding="utf-8"))
             if m.get("run_id") == run_id:
                 return m, p
     return None, None

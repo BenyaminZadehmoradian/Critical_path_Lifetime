@@ -43,7 +43,7 @@ def ulm_study(tmp_path_factory):
 
 @tcl
 def test_impl_driver(impl_study):
-    info = (impl_study / "run_info.txt").read_text()
+    info = (impl_study / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done"), info[-2000:]
     assert "ERROR part xc7a200tsbg484-1 not available" in info
     bad = [l for l in info.splitlines() if "ERROR" in l and "xc7a200t" not in l]
@@ -76,7 +76,7 @@ def test_impl_analysis(impl_study):
 
 @tcl
 def test_ulm_driver_and_analysis(ulm_study, tmp_path):
-    info = (ulm_study / "run_info.txt").read_text()
+    info = (ulm_study / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-2000:]
     rows = list(csv.DictReader(open(ulm_study / "ulmro_sites.csv", encoding="utf-8")))
     assert len(rows) == 48
@@ -134,7 +134,7 @@ def test_impl_guard_tier(tmp_path):
     """tier guard: base / guard_flat / guard_aware on every design; guard_aware reuses the
     routed base netlist so every endpoint name exists (impl-2 smoke run: 102 of 300 missing)."""
     run_tcl("run_impl.tcl", ["guard", str(tmp_path), "xc7a35tcpg236-1"])
-    info = (tmp_path / "run_info.txt").read_text()
+    info = (tmp_path / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done") and "not found" not in info
     assert info.count("reuse of the routed base netlist: 1") == 11
     conds = list(csv.DictReader(open(tmp_path / "conditions.csv", encoding="utf-8")))
@@ -160,7 +160,7 @@ def test_impl_spread_tier(tmp_path):
     """tier spread: base / guard_flat / guard_aware under the default and four placer
     directives; guard_aware reuses the routed base netlist and is placed with the variant."""
     run_tcl("run_impl.tcl", ["spread:serv", str(tmp_path), "xc7a35tcpg236-1"])
-    info = (tmp_path / "run_info.txt").read_text()
+    info = (tmp_path / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-2000:]
     assert info.count("reuse of the routed base netlist: 1") == 5
     conds = list(csv.DictReader(open(tmp_path / "conditions.csv", encoding="utf-8")))

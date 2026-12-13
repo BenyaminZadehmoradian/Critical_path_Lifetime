@@ -39,7 +39,7 @@ def run_driver(driver, args):
 def check_event_log(out: Path, version: str):
     import runlog as L
 
-    lines = (out / "events.jsonl").read_text().splitlines()
+    lines = (out / "events.jsonl").read_text(encoding="utf-8").splitlines()
     ev = [json.loads(l) for l in lines]                       # every line is valid JSON
     assert len(ev) == len(lines)
     assert ev[0]["type"] == "driver_start" and ev[0]["script_version"] == version
@@ -51,8 +51,8 @@ def check_event_log(out: Path, version: str):
     assert {e["unit"] for e in ends} >= {e["unit"] for e in starts}
     assert all(e["status"] in ("ok", "error", "skipped") for e in ends)
     assert all(e["t"].endswith("Z") and len(e["t"]) == 24 for e in ev)
-    tsv = (out / "run_log.tsv").read_text().splitlines()
-    info = (out / "run_info.txt").read_text().splitlines()
+    tsv = (out / "run_log.tsv").read_text(encoding="utf-8").splitlines()
+    info = (out / "run_info.txt").read_text(encoding="utf-8").splitlines()
     assert len(tsv) == len(info)                               # every log line, with its time
     assert all(len(l.split("\t")) == 3 for l in tsv)
     assert [l.split("\t")[2] for l in tsv] == [l.replace("\t", " ") for l in info]
@@ -91,7 +91,7 @@ def test_tcl_json_escaping(tmp_path):
               'log "ERROR something"\nlog "WARNING w"\nlog_close\n')
     r = subprocess.run(["tclsh"], input=script, text=True, capture_output=True)
     assert r.returncode == 0, r.stderr
-    ev = [json.loads(l) for l in (tmp_path / "events.jsonl").read_text().splitlines()]
+    ev = [json.loads(l) for l in (tmp_path / "events.jsonl").read_text(encoding="utf-8").splitlines()]
     assert ev[0]["message"] == 'a "quoted" \\ back\tslash\nnew'
     assert ev[0]["n"] == 3 and ev[0]["f"] == -1.5e-3 and ev[0]["s"] == "1.2.3" and ev[0]["nan"] == "NaN"
     assert [e["type"] for e in ev[1:]] == ["error", "warning", "driver_end"]
@@ -162,7 +162,7 @@ def test_start_run_logging(tmp_path, monkeypatch, mode, rc, status):
                    "--runs-dir", str(runs), "--parts", "p", "--sample-s", "0.2"])
     assert code == rc
     d = next(runs.iterdir())
-    m = json.loads((d / "MANIFEST.json").read_text())
+    m = json.loads((d / "MANIFEST.json").read_text(encoding="utf-8"))
     assert m["status"] == status
     types = [e["type"] for e in L.read_events(d)]
     assert types[:2] == ["launcher_start", "vivado_start"]

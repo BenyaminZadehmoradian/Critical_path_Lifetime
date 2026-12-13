@@ -62,7 +62,7 @@ def static_share(run: Path, cfg) -> dict:
         c = cfg[fam]
         dfun, ffun = c["cases"]["v2_activity"]
         best = None
-        for idx, txt in R.split_reports(f.read_text()):
+        for idx, txt in R.split_reports(f.read_text(encoding="utf-8")):
             if (d, idx) not in slack:
                 continue
             els = AG.elements(txt)

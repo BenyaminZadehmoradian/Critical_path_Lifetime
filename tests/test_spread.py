@@ -38,8 +38,8 @@ def test_labels_and_periods(spread):
         t = [r for r in per if r["design"] == d and r["impl"] == "tight"]
         # mocked WNS 0.25 ns stays above 2 % of the period: all four passes, period lowered each time
         assert len(t) == 4 and all(float(a["period_ns"]) > float(b["period_ns"]) for a, b in zip(t, t[1:]))
-    assert (spread / "run_info.txt").read_text().rstrip().endswith("done")
-    log = (spread / "run_info.txt").read_text()
+    assert (spread / "run_info.txt").read_text(encoding="utf-8").rstrip().endswith("done")
+    log = (spread / "run_info.txt").read_text(encoding="utf-8")
     assert "tight pass 4" in log and "WLDrivenBlockPlacement pass 2" in log
 
 

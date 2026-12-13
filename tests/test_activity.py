@@ -32,19 +32,19 @@ def study(tmp_path_factory):
 
 
 def test_driver_completes(study):
-    info = (study / "run_info.txt").read_text()
+    info = (study / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done")
     assert "ERROR" not in info and "failed" not in info
     assert "saif ok" in info
-    des = (study / "design_paths.csv").read_text().strip().splitlines()[1:]
+    des = (study / "design_paths.csv").read_text(encoding="utf-8").strip().splitlines()[1:]
     assert {r.split(",")[0] for r in des} == {"picorv32", "aes", "sha256"}
     for d in ("aes", "picorv32", "sha256"):
         assert (study / f"sim_{d}" / "activity.saif").exists()
         assert (study / f"sim_{d}" / "netlist.v").exists()
-    act = (study / "net_activity.csv").read_text().splitlines()
+    act = (study / "net_activity.csv").read_text(encoding="utf-8").splitlines()
     assert act[0].startswith("design,path_index,net,fanout,type,static_probability")
     assert sum(1 for l in act if ",ALL,bin" in l) == 3 * 20
-    arcs = (study / "arcs.csv").read_text()
+    arcs = (study / "arcs.csv").read_text(encoding="utf-8")
     assert "aes,0,lut0,LUT6,SLICE_X2Y2,A6LUT,1,lut0/I2,SLICE_X2Y2/A6LUT/A3" in arcs
     assert "aes,0,lut1,LUT6,SLICE_X2Y2,B6LUT,0,lut1/I0,SLICE_X2Y2/B6LUT/A6" in arcs
 
@@ -52,7 +52,7 @@ def test_driver_completes(study):
 def test_analysis_recovers_truth(study):
     import analyze_activity as A
 
-    saif = (study / "sim_aes" / "activity.saif").read_text()
+    saif = (study / "sim_aes" / "activity.saif").read_text(encoding="utf-8")
     assert "\\allnet\\[7\\]" in saif                     # escaped identifiers as xsim writes them
     paths, hist = A.load_activity(study)
     info = A.apply_saif(study, paths)
@@ -96,7 +96,7 @@ def test_firmware_encoder_selftest():
     import make_picorv32_firmware as F
 
     assert F.selftest()
-    words = [int(l, 16) for l in (LOCAL / "tb" / "firmware.hex").read_text().split()]
+    words = [int(l, 16) for l in (LOCAL / "tb" / "firmware.hex").read_text(encoding="utf-8").split()]
     assert words == F.PROG
 
 
@@ -110,7 +110,7 @@ def test_parse_saif_xsim_generic_top_name(tmp_path):
     f.write_text("(SAIFILE (TIMESCALE 1 ps) (DURATION 1000)\n"
                  "(INSTANCE tb_aes\\(CLK_HALF_PERIOD\\=4\\.948\\)\n"
                  " (NET (clk (T0 500) (T1 500) (TC 20)))\n"
-                 " (INSTANCE dut (NET (core/x\\[0\\] (T0 900) (T1 100) (TC 3))))))\n")
+                 " (INSTANCE dut (NET (core/x\\[0\\] (T0 900) (T1 100) (TC 3))))))\n", encoding="utf-8")
     nets, dur = a.parse_saif(f, strip="tb_aes/dut")
     assert set(nets) == {"core/x[0]"}
     assert nets["core/x[0]"] == (900.0, 100.0, 3.0)

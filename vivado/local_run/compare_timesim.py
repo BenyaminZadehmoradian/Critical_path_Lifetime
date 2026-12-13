@@ -103,7 +103,7 @@ def main(argv=None) -> int:
     out_md = P.analysis_target(study, "SUMMARY_timesim.md")
     out_csv = P.analysis_target(study, "timesim_check.csv")
     out_md.parent.mkdir(parents=True, exist_ok=True)
-    out_md.write_text(md)
+    out_md.write_text(md, encoding="utf-8")
     with open(out_csv, "w", encoding="utf-8", newline="") as fh:
         if rows:
             w = csv.DictWriter(fh, fieldnames=list(rows[0]))

@@ -24,7 +24,7 @@ R_LO, R_HI = 0.4737, 0.6667
 
 @pytest.fixture(scope="module")
 def data():
-    return A.ro_table(RUN4), A.design_table(RUN4), (RUN4 / "run_info.txt").read_text()
+    return A.ro_table(RUN4), A.design_table(RUN4), (RUN4 / "run_info.txt").read_text(encoding="utf-8")
 
 
 @pytest.fixture(scope="module")

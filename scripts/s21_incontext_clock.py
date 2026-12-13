@@ -74,7 +74,7 @@ def analyse(run: Path):
             if f is None:
                 continue
             res = []
-            for idx, txt in R.split_reports(f.read_text()):
+            for idx, txt in R.split_reports(f.read_text(encoding="utf-8")):
                 m = C.SLACK.search(txt)
                 seg = C.segments(txt)
                 if not m or not seg:

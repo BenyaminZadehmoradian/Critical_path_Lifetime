@@ -117,7 +117,7 @@ def aged_wns_with_saif(krun: Path, klabel: str, saif, fam, c, kmax=None):
     slack = {int(r["path_index"]): float(r["slack_ns"]) for r in endpoints(krun, klabel)}
     rep = krun / "reports" / f"des_{klabel}_Slow.txt"
     res, nm, na = [], 0, 0
-    for idx, txt in R.split_reports(rep.read_text()):
+    for idx, txt in R.split_reports(rep.read_text(encoding="utf-8")):
         if idx not in slack or (kmax is not None and idx >= kmax):
             continue
         els = AG.elements(txt)
@@ -228,7 +228,7 @@ def part23(cfg, st):
             dclk = c["act"][0](0.5) * (c["act"][1](fclk, 0.5) if fam == "7s" else 1.0)
             a_clk = c["aL"] * dclk
             worst = {k: None for k in ("fresh_slack", "a_no_data_ageing", "b_best_edge", "c_s21_bound")}
-            for idx, txt in R.split_reports(f.read_text()):
+            for idx, txt in R.split_reports(f.read_text(encoding="utf-8")):
                 m = C.SLACK.search(txt)
                 seg = C.segments(txt)
                 if not m or not seg:
@@ -258,7 +258,7 @@ def part23(cfg, st):
                 if ff is None:
                     continue
                 cpr, rem = [], []
-                for idx, txt in R.split_reports(ff.read_text()):
+                for idx, txt in R.split_reports(ff.read_text(encoding="utf-8")):
                     pm = PESS.search(txt)
                     seg = C.segments(txt)
                     if not pm or not seg:

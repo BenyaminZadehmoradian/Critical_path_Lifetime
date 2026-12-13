@@ -64,7 +64,7 @@ def report_example():
         "bti_plus_hci": {"years": comb.t_fail_years, "warnings": comb.warnings},
         "dc0_dc1_crossover_V_at_70C": vx,
     }
-    (OUT / "report_example.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
+    (OUT / "report_example.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
     return res
 
 

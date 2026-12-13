@@ -65,7 +65,7 @@ def site_period(r: dict, corner: str):
 def analyse(study: Path, pattern: Path | None):
     rows = list(csv.DictReader(open(study / "ulmro_sites.csv", encoding="utf-8")))
     L = [f"# Ulm ring oscillator: Vivado delay per slice ({study.name})", ""]
-    info = (study / "run_info.txt").read_text() if (study / "run_info.txt").exists() else ""
+    info = (study / "run_info.txt").read_text(encoding="utf-8") if (study / "run_info.txt").exists() else ""
     errs = [l.strip() for l in info.splitlines() if "ERROR" in l]
     if errs:
         L += ["**Errors in run_info.txt:**", *[f"- `{e}`" for e in errs[:40]], ""]

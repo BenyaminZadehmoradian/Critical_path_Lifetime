@@ -91,7 +91,7 @@ def _children() -> dict[int, list[int]]:
         if not d.name.isdigit():
             continue
         try:
-            stat = (d / "stat").read_text()
+            stat = (d / "stat").read_text(encoding="utf-8")
             ppid = int(stat[stat.rindex(")") + 2:].split()[1])
         except (OSError, ValueError):
             continue

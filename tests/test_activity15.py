@@ -46,7 +46,7 @@ def deepq(tmp_path_factory):
 
 @tcl
 def test_deepq_exports(deepq):
-    info = (deepq / "run_info.txt").read_text()
+    info = (deepq / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-1500:]
     assert "script_version: activity-16" in info
     labels = {r["design"] for r in csv.DictReader(open(deepq / "design_paths.csv", encoding="utf-8"))}
@@ -58,10 +58,10 @@ def test_deepq_exports(deepq):
     for i in impls:
         for s in ("rise", "fall", "nworst"):
             f = deepq / "reports" / f"deep_{s}_{i}.txt"
-            assert f.exists() and "#### path 0" in f.read_text()
+            assert f.exists() and "#### path 0" in f.read_text(encoding="utf-8")
     nets = list(csv.DictReader(open(deepq / "deep_nets.csv", encoding="utf-8")))
     assert nets and all(r["segments"] for r in nets)
-    assert (deepq / "deep_luts.csv").read_text().startswith("impl,cell,ref,init,site,bel,inputs,output_net")
+    assert (deepq / "deep_luts.csv").read_text(encoding="utf-8").startswith("impl,cell,ref,init,site,bel,inputs,output_net")
     assert "deep (aes.Default" in info and "all_registers -data_pins" in info
 
 
@@ -89,11 +89,11 @@ proc report_switching_activity {args} {
 @tcl
 def test_tightx(tmp_path):
     out = _run(tmp_path / "tx", "tightx:aes", REAL_XSIM + PWR_MOCK)
-    info = (out / "run_info.txt").read_text()
+    info = (out / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-1500:]
     labels = {r["design"] for r in csv.DictReader(open(out / "design_paths.csv", encoding="utf-8"))}
     assert labels == {f"aes.tightb.{w}.{PART}" for w in ("random", "idle", "timing")}
-    cmds = (out / "cmds.txt").read_text()
+    cmds = (out / "cmds.txt").read_text(encoding="utf-8")
     assert "-maxdelay" in cmds and "simprims_ver" in cmds          # the timing simulation
     pw = list(csv.DictReader(open(out / "power.csv", encoding="utf-8")))
     # power for the two functional simulations only, vectorless and SAIF, three ambients
@@ -104,15 +104,15 @@ def test_tightx(tmp_path):
 @tcl
 def test_clktree(tmp_path):
     out = _run(tmp_path / "ck", "clktree:aes,serv", REAL_XSIM)
-    info = (out / "run_info.txt").read_text()
+    info = (out / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-1500:]
     labels = {r["design"] for r in csv.DictReader(open(out / "design_paths.csv", encoding="utf-8"))}
     assert labels == {f"{d}.ck.{w}.{PART}" for d in ("aes", "serv") for w in ("random", "idle")}
-    cmds = (out / "cmds.txt").read_text()
+    cmds = (out / "cmds.txt").read_text(encoding="utf-8")
     assert "ck_tb_bus_activity.v" in cmds and "ck_tb_serv_activity.v" in cmds
-    tbs = (out / f"sim_aes.ck.random.{PART}" / "ck_tb_bus_activity.v").read_text()
+    tbs = (out / f"sim_aes.ck.random.{PART}" / "ck_tb_bus_activity.v").read_text(encoding="utf-8")
     assert "ck_aes dut (" in tbs and "\n    aes dut (" not in tbs and "sha256 dut (" in tbs
-    tbs = (out / f"sim_serv.ck.idle.{PART}" / "ck_tb_serv_activity.v").read_text()
+    tbs = (out / f"sim_serv.ck.idle.{PART}" / "ck_tb_serv_activity.v").read_text(encoding="utf-8")
     assert "ck_serv_synth_wrapper dut (" in tbs
     assert "firmware_idle.hex" in cmds                                # serv takes the FIRMWARE generic
     for d in ("aes", "serv"):
@@ -126,23 +126,23 @@ def test_clktree(tmp_path):
 @tcl
 def test_dhry(tmp_path):
     out = _run(tmp_path / "dh", "dhry", REAL_XSIM)
-    info = (out / "run_info.txt").read_text()
+    info = (out / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-1500:]
     labels = {r["design"] for r in csv.DictReader(open(out / "design_paths.csv", encoding="utf-8"))}
     assert labels == {f"picorv32.{i}.dhry.{PART}" for i in SPREAD + ("tightb",)}
-    cmds = (out / "cmds.txt").read_text()
+    cmds = (out / "cmds.txt").read_text(encoding="utf-8")
     assert "firmware_dhry.hex" in cmds and "MEM_AW=15" in cmds
-    assert "run 2000 us" in (out / f"sim_picorv32.Default.dhry.{PART}" / "sim.tcl").read_text()
+    assert "run 2000 us" in (out / f"sim_picorv32.Default.dhry.{PART}" / "sim.tcl").read_text(encoding="utf-8")
 
 
 @tcl
 def test_deep_design_list(tmp_path):
     out = _run(tmp_path / "dd", "tightb:serv,xgmii_tx", REAL_XSIM)
-    info = (out / "run_info.txt").read_text()
+    info = (out / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done") and "ERROR" not in info, info[-1500:]
     labels = {r["design"] for r in csv.DictReader(open(out / "design_paths.csv", encoding="utf-8"))}
     assert labels == {f"{d}.tightb.{w}.{PART}" for d in ("serv", "xgmii_tx") for w in ("random", "idle")}
-    cmds = (out / "cmds.txt").read_text()
+    cmds = (out / "cmds.txt").read_text(encoding="utf-8")
     assert "work.tb_xgmii_tx" in cmds and "WORKLOAD=2" in cmds and "work.tb_serv_activity" in cmds
 
 
@@ -160,7 +160,7 @@ def test_xdomain_spread(tmp_path):
 def test_wrappers_up_to_date():
     import make_ck_wrappers as W
     for name, text in W.generate().items():
-        assert (LOCAL / "designs_clk" / name).read_text() == text, name
+        assert (LOCAL / "designs_clk" / name).read_text(encoding="utf-8") == text, name
 
 
 @ivl
@@ -171,7 +171,7 @@ def test_wrappers_up_to_date():
 def test_wrapper_elaborates_and_runs(tmp_path, d, top, tb, tbmod):
     """The wrapper has the ports of the design: the testbench with '<top> dut' replaced elaborates and runs."""
     import re
-    t = (LOCAL / "tb" / tb).read_text()
+    t = (LOCAL / "tb" / tb).read_text(encoding="utf-8")
     t, n = re.subn(r"\b%s(\s+)dut\b" % top, r"ck_%s\1dut" % top, t)
     assert n == 1
     (tmp_path / "tb.v").write_text(t)

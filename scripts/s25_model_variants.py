@@ -241,7 +241,7 @@ def main(argv=None) -> int:
                 "f_r_state": lambda els, sps, rts, bp: ageing(els, sps, rts, bp, fam, c["d"], c["f"], c["g"], c["f_ro"], c["r"], r_of=r_state),
             }
             res = defaultdict(list)
-            reps = R.split_reports(f.read_text())
+            reps = R.split_reports(f.read_text(encoding="utf-8"))
             parsed = []
             for idx, txt in reps:
                 if (dname, idx) not in slack:

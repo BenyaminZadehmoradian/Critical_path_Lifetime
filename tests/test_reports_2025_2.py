@@ -20,7 +20,7 @@ def test_clock_report_segments():
     import analyze_clock as C
     import analyze_resources as R
 
-    txt = (DATA / "clk_hold_7s_sample.txt").read_text()
+    txt = (DATA / "clk_hold_7s_sample.txt").read_text(encoding="utf-8")
     reps = R.split_reports(txt)
     assert len(reps) == 2
     a, b, c = C.segments(reps[0][1])

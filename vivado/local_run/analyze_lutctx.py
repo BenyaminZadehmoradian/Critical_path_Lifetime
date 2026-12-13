@@ -146,7 +146,7 @@ def main(argv=None) -> int:
     out_md = P.analysis_target(study, "SUMMARY_lutctx.md")
     out_csv = P.analysis_target(study, "lutctx_selectors.csv")
     out_md.parent.mkdir(parents=True, exist_ok=True)
-    out_md.write_text(md)
+    out_md.write_text(md, encoding="utf-8")
     with open(out_csv, "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh).writerows(table)
     print(md)

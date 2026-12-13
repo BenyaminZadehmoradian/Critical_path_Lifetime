@@ -97,11 +97,11 @@ def wrapper(top: str, plist, clk: str) -> str:
 def generate():
     out = {}
     for d, top, f, clk in TOPS:
-        out[f"ck_{top}.v"] = wrapper(top, ports((D / d / f).read_text(), top), clk)
+        out[f"ck_{top}.v"] = wrapper(top, ports((D / d / f).read_text(encoding="utf-8"), top), clk)
     return out
 
 
 if __name__ == "__main__":
     for name, text in generate().items():
-        (HERE / name).write_text(text)
+        (HERE / name).write_text(text, encoding="utf-8")
         print(name, text.count("\n"), "lines")

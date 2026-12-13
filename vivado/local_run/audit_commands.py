@@ -198,10 +198,10 @@ def xsim_check(cmd_opts: dict[str, set[str]]) -> dict[str, dict]:
     """Same check inside xsim (the simulator's own Tcl and help), on an empty snapshot."""
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
-        (td / "t.v").write_text("module audit_top; endmodule\n")
+        (td / "t.v").write_text("module audit_top; endmodule\n", encoding="utf-8")
         tin, tout, chk = td / "in.tsv", td / "out.tsv", td / "check.tcl"
-        tin.write_text("".join(f"{c}\t{' '.join(sorted(o))}\n" for c, o in sorted(cmd_opts.items())))
-        chk.write_text(CHECKER + f"\naudit {{{tin}}} {{{tout}}}\nquit\n")
+        tin.write_text("".join(f"{c}\t{' '.join(sorted(o))}\n" for c, o in sorted(cmd_opts.items())), encoding="utf-8")
+        chk.write_text(CHECKER + f"\naudit {{{tin}}} {{{tout}}}\nquit\n", encoding="utf-8")
         for c in (["xvlog", "t.v"], ["xelab", "audit_top", "-s", "audit_snap"]):
             subprocess.run(c, cwd=td, capture_output=True, text=True)
         return _run_checker(["xsim", "audit_snap", "-tclbatch", str(chk)], tin, tout, chk, td)
@@ -211,8 +211,8 @@ def vivado_check(cmd_opts: dict[str, set[str]]) -> dict[str, dict]:
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         tin, tout, chk = td / "in.tsv", td / "out.tsv", td / "check.tcl"
-        tin.write_text("".join(f"{c}\t{' '.join(sorted(o))}\n" for c, o in sorted(cmd_opts.items())))
-        chk.write_text(CHECKER + "\naudit [lindex $argv 0] [lindex $argv 1]\n")
+        tin.write_text("".join(f"{c}\t{' '.join(sorted(o))}\n" for c, o in sorted(cmd_opts.items())), encoding="utf-8")
+        chk.write_text(CHECKER + "\naudit [lindex $argv 0] [lindex $argv 1]\n", encoding="utf-8")
         res = _run_checker(["vivado", "-mode", "batch", "-nojournal", "-nolog", "-source", str(chk),
                             "-tclargs", str(tin), str(tout)], tin, tout, chk, td)
         missing = sorted(c for c, v in res.items() if v["cls"] == "no_help")
@@ -226,7 +226,7 @@ def dash_help(cmds: list[str], cmd_opts: dict[str, set[str]], td: Path) -> dict[
     command accepts and which prints the command's usage (same option list as its UG835 entry).
     The text goes to Vivado's stdout, so it is read from there between markers."""
     script = td / "dash_help.tcl"
-    script.write_text("".join(f'puts "@@BEGIN {c}"\ncatch {{{c} -help}}\nputs "@@END {c}"\n' for c in cmds))
+    script.write_text("".join(f'puts "@@BEGIN {c}"\ncatch {{{c} -help}}\nputs "@@END {c}"\n' for c in cmds), encoding="utf-8")
     r = subprocess.run(["vivado", "-mode", "batch", "-nojournal", "-nolog", "-source", str(script)],
                        capture_output=True, text=True, cwd=td)
     out = {}

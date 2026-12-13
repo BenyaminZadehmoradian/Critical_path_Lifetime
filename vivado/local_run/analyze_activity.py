@@ -243,7 +243,7 @@ def arc_classes(study: Path) -> dict[str, dict]:
     for rpt in sorted((study / "reports").glob("des_*_Slow.txt")):
         design = rpt.name[4:-9]
         rows = []
-        for i, chunk in enumerate(rpt.read_text().split("#### path ")[1:]):
+        for i, chunk in enumerate(rpt.read_text(encoding="utf-8").split("#### path ")[1:]):
             idx = int(chunk.split("\n", 1)[0])
             for m in ARC_RE.finditer(chunk):
                 ref, pin, delay, edge, cell = m.groups()
@@ -295,7 +295,7 @@ def arc_pins(study: Path) -> tuple[dict[str, dict], list[list]]:
         design = rpt.name[4:-9]
         groups = defaultdict(list)
         logical = defaultdict(set)
-        for chunk in rpt.read_text().split("#### path ")[1:]:
+        for chunk in rpt.read_text(encoding="utf-8").split("#### path ")[1:]:
             idx = int(chunk.split("\n", 1)[0])
             hits = [(m.group(3), m.group(5), m.group(6), m.group(8)) for m in ARC_RE_USP.finditer(chunk)]
             if not hits:      # 7 series: the BEL comes from arcs.csv
@@ -325,7 +325,7 @@ def fmt(x, nd=3):
 
 
 def analyse(study: Path) -> tuple[str, list[list]]:
-    info = (study / "run_info.txt").read_text() if (study / "run_info.txt").exists() else ""
+    info = (study / "run_info.txt").read_text(encoding="utf-8") if (study / "run_info.txt").exists() else ""
     errs = [l.strip() for l in info.splitlines() if "ERROR" in l or "failed" in l]
     paths, hist = load_activity(study)
     saif_info = apply_saif(study, paths)
@@ -403,7 +403,7 @@ def main(argv=None) -> int:
     out_md = P.analysis_target(study, "SUMMARY_activity.md")
     out_csv = P.analysis_target(study, "activity_table.csv")
     out_md.parent.mkdir(parents=True, exist_ok=True)
-    out_md.write_text(md)
+    out_md.write_text(md, encoding="utf-8")
     with open(out_csv, "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh).writerows(table)
     print(md)

@@ -48,7 +48,7 @@ def study_rows(study: Path) -> list[dict]:
         share = defaultdict(float)
         total = 0.0
         res = []
-        for idx, txt in R.split_reports(f.read_text()):
+        for idx, txt in R.split_reports(f.read_text(encoding="utf-8")):
             if (d, idx) not in slack:
                 continue
             els = G.elements(txt)

@@ -88,7 +88,7 @@ def ro_shares(out_dir: Path) -> dict[str, dict]:
         m = re.match(r"ro_(.+)_(\d+)\.txt$", f.name)
         if not m:
             continue
-        luts, nets = parse_chain_report(f.read_text())
+        luts, nets = parse_chain_report(f.read_text(encoding="utf-8"))
         if not nets:
             continue
         d = out.setdefault(m.group(1), {"lut": [], "net": [], "n_values": []})
@@ -162,7 +162,7 @@ def analyse(out_dir: Path) -> str:
         raise SystemExit("no ring-oscillator reports found in out_dir/reports")
     reg = ro_regression(out_dir / "ro_chain_paths.csv") if (out_dir / "ro_chain_paths.csv").exists() else {}
     des = design_shares(out_dir / "design_paths.csv") if (out_dir / "design_paths.csv").exists() else {}
-    info = (out_dir / "run_info.txt").read_text() if (out_dir / "run_info.txt").exists() else ""
+    info = (out_dir / "run_info.txt").read_text(encoding="utf-8") if (out_dir / "run_info.txt").exists() else ""
     m1 = required_delay_margin_percent(load_device("artix7").bti_models("exp"), 20,
                                        celsius_to_kelvin(100), 1.05)
     q = lambda a, p: float(np.quantile(a, p))  # noqa: E731

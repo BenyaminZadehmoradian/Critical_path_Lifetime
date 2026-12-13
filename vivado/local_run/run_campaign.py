@@ -106,7 +106,7 @@ def installed_parts(parts: list[str], log) -> dict[str, bool]:
     subprocess.run(cmd, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     res = {p: False for p in parts}
     if out.exists():
-        for line in out.read_text().splitlines():
+        for line in out.read_text(encoding="utf-8").splitlines():
             t = line.split()
             if len(t) == 2 and t[0] in res:
                 res[t[0]] = t[1] == "1"
@@ -122,7 +122,7 @@ def measured_hours() -> dict[str, float]:
     out = {}
     for f in sorted((HERE / "runs").glob("CAMPAIGN_*.json")):
         try:
-            rec = json.loads(f.read_text())
+            rec = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
         for s in rec.get("studies", []):
@@ -159,7 +159,7 @@ def run_study(label, kind, parts, purpose, tier, log, analyses=None, tag="campai
         for script in (analyses or ANALYSES[kind]):
             r = subprocess.run([sys.executable, str(HERE / script), str(sd)], cwd=ROOT, capture_output=True, text=True)
             ana.append({"script": script, "rc": r.returncode, "tail": (r.stdout + r.stderr)[-600:]})
-            (sd.parent / f"{run_id}.{script}.log").write_text(r.stdout + r.stderr)
+            (sd.parent / f"{run_id}.{script}.log").write_text(r.stdout + r.stderr, encoding="utf-8")
     h = (time.time() - t0) / 3600
     log(f"end   {label}: run {run_id} status {status} rc {rc} {h:.1f} h; analyses "
         + ", ".join(f"{a['script']} rc {a['rc']}" for a in ana))
@@ -249,14 +249,14 @@ def main(argv=None) -> int:
                 record["studies"].append(f.result())
             except Exception as e:  # noqa: BLE001
                 log(f"ERROR {e}")
-            (HERE / "runs" / f"CAMPAIGN_{stamp}.json").write_text(json.dumps(record, indent=2))
+            (HERE / "runs" / f"CAMPAIGN_{stamp}.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
     md = [f"# Campaign {stamp} ({a.tier})", "", "| study | kind | run id | status | hours | analyses |", "|---|---|---|---|---|---|"]
     for s in record.get("smoke", []) + sorted(record["studies"], key=lambda s: s["label"]):
         md.append(f"| {s['label']} | {s['kind']} | {s['run_id']} | {s['status']} | {s['hours']} | "
                   + ", ".join(f"{x['script']}:{x['rc']}" for x in s["analyses"]) + " |")
     for s in record["skipped"]:
         md.append(f"| {s['label']} | – | – | skipped: {s['reason']} | – | – |")
-    (HERE / "runs" / f"CAMPAIGN_{stamp}.md").write_text("\n".join(md) + "\n")
+    (HERE / "runs" / f"CAMPAIGN_{stamp}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     log(f"campaign done: runs/CAMPAIGN_{stamp}.md")
     print("\n".join(md))
     return 0
@@ -310,14 +310,14 @@ def run_plan(a) -> int:
                 record["studies"].append(f.result())
             except Exception as e:  # noqa: BLE001
                 log(f"ERROR {e}")
-            (HERE / "runs" / f"PLAN_{stamp}.json").write_text(json.dumps(record, indent=2))
+            (HERE / "runs" / f"PLAN_{stamp}.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
     md = [f"# Plan 2026-10-24, run {stamp}", "", "| study | kind | run id | status | hours | analyses |", "|---|---|---|---|---|---|"]
     for s in sorted(record["studies"], key=lambda s: s["label"]):
         md.append(f"| {s['label']} | {s['kind']} | {s['run_id']} | {s['status']} | {s['hours']} | "
                   + ", ".join(f"{x['script']}:{x['rc']}" for x in s["analyses"]) + " |")
     for s in record["skipped"]:
         md.append(f"| {s['label']} | – | – | skipped: {s['reason']} | – | – |")
-    (HERE / "runs" / f"PLAN_{stamp}.md").write_text("\n".join(md) + "\n")
+    (HERE / "runs" / f"PLAN_{stamp}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     log(f"plan done: runs/PLAN_{stamp}.md")
     print("\n".join(md))
     return 0

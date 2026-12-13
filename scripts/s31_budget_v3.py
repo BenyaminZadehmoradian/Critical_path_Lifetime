@@ -79,7 +79,7 @@ def collect_16(runs):
             if d not in part:
                 continue
             sl, SA, SB = [], {th: [] for th in THR}, {th: [] for th in THR}
-            for idx, txt in R.split_reports(f.read_text()):
+            for idx, txt in R.split_reports(f.read_text(encoding="utf-8")):
                 if (d, idx) not in slack:
                     continue
                 els = AG.elements(txt)
@@ -338,7 +338,7 @@ Implementation, per design (sobol_impl_per_design.csv):
 
 {md(["family", "amplitude", "design", "workload", "implementations", "P5", "P50", "P95", "P95 x pop"], [b for b in band if b[1] in ("empirical_lab_weighted", "loguniform_S14")])}
 """
-    st.finish((findings.read_text() + "\n" if findings.exists() else "") + body,
+    st.finish((findings.read_text(encoding="utf-8") + "\n" if findings.exists() else "") + body,
               command=f"python3 scripts/s31_budget_v3.py <spreadwl a35t> <spreadwl zu3eg> <tightb a35t> <tightb zu3eg> {N}")
     return 0
 

@@ -164,7 +164,7 @@ def main(argv=None) -> int:
     md, pt, vt = analyse(study)
     out = PV.analysis_target(study, "SUMMARY_power.md")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(md)
+    out.write_text(md, encoding="utf-8")
     for name, t in (("power_table.csv", pt), ("vectorless_table.csv", vt)):
         with open(out.with_name(name), "w", encoding="utf-8", newline="") as fh:
             csv.writer(fh).writerows(t)

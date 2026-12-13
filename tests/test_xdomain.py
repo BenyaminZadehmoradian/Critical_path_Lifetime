@@ -32,12 +32,12 @@ proc get_cells {args} {
 
 
 def _run(out, driver, parts, tier="full"):
-    rep = SAMPLE.read_text().split("#### path 1")[0].split("#### path 0\n", 1)[1]
+    rep = SAMPLE.read_text(encoding="utf-8").split("#### path 1")[0].split("#### path 0\n", 1)[1]
     script = (MOCK + PROPS + "set ::REPORT {" + rep.replace("{", "(").replace("}", ")") + "}\n"
               f"set argv [list {tier} {{{out}}} {parts}]\nset argc 3\nsource {{{LOCAL / driver}}}\n")
     r = subprocess.run(["tclsh"], input=script, text=True, capture_output=True, timeout=120, cwd=ROOT)
     assert r.returncode == 0, r.stderr[-2000:]
-    assert (out / "run_info.txt").read_text().rstrip().endswith("done")
+    assert (out / "run_info.txt").read_text(encoding="utf-8").rstrip().endswith("done")
     return out
 
 
@@ -51,7 +51,7 @@ def test_xdomain_driver(tmp_path):
                 assert (out / "reports" / f"xd_{k}_{g}.{part}.txt").exists()
     props = list(csv.DictReader(open(out / "path_props.csv", encoding="utf-8")))
     assert len(props) == 2 * 4 * 2 * 2 and all(r["clock_pessimism"] == "-0.042" for r in props)
-    assert "clock-capable pin" in (out / "run_info.txt").read_text()
+    assert "clock-capable pin" in (out / "run_info.txt").read_text(encoding="utf-8")
 
 
 def test_incontext_exports_path_props(tmp_path):
@@ -63,7 +63,7 @@ def test_incontext_exports_path_props(tmp_path):
 
 def test_xdomain_fixes_of_run_20261029():
     """xdomain-1 failed: no registers on xc7a35t (PRIMITIVE_GROUP filter) and DRC PLIO-9 on xczu3eg (N-side GC pin)."""
-    drv = (LOCAL / "run_xdomain.tcl").read_text()
+    drv = (LOCAL / "run_xdomain.tcl").read_text(encoding="utf-8")
     assert 'REF_NAME =~ FD* && NAME =~ *${prefix}*_reg*' in drv and "PRIMITIVE_GROUP == REGISTER" not in drv
-    lib = (LOCAL / "lib_incontext.tcl").read_text()
+    lib = (LOCAL / "lib_incontext.tcl").read_text(encoding="utf-8")
     assert "IS_MASTER == 1 && PIN_FUNC =~ *_GC_*" in lib and "IS_MASTER == 1 && PIN_FUNC =~ *HDGC*" in lib

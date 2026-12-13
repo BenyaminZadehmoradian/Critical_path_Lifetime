@@ -47,16 +47,16 @@ proc report_timing {args} { return $::REPORT }
 
 
 def test_nworst_driver_and_analysis(tmp_path):
-    rep = SAMPLE.read_text().split("#### path 1")[0].split("#### path 0\n", 1)[1]
+    rep = SAMPLE.read_text(encoding="utf-8").split("#### path 1")[0].split("#### path 0\n", 1)[1]
     out = tmp_path / "run"
     script = (MOCK + "set ::REPORT {" + rep.replace("{", "(").replace("}", ")") + "}\n"
               f"set argv [list full {{{out}}} xc7a35tcpg236-1]\nset argc 3\nsource {{{LOCAL / 'run_nworst.tcl'}}}\n")
     r = subprocess.run(["tclsh"], input=script, text=True, capture_output=True, timeout=120, cwd=ROOT)
     assert r.returncode == 0, r.stderr[-2000:]
-    rows = (out / "nworst_paths.csv").read_text().strip().splitlines()
+    rows = (out / "nworst_paths.csv").read_text(encoding="utf-8").strip().splitlines()
     assert len(rows) == 1 + 3 * 2 * 3                            # 3 designs x 2 endpoints x 3 paths
-    assert (out / "reports" / "nworst_aes.xc7a35tcpg236-1.txt").read_text().count("#### path 1.2") == 1
-    assert (out / "run_info.txt").read_text().rstrip().endswith("done")
+    assert (out / "reports" / "nworst_aes.xc7a35tcpg236-1.txt").read_text(encoding="utf-8").count("#### path 1.2") == 1
+    assert (out / "run_info.txt").read_text(encoding="utf-8").rstrip().endswith("done")
     import s19b_nworst as S
     s19 = [{"design": "aes", "family": "7s", "model": m, "wns_ns": "0.347", "aged_wns_ns": "-0.072"}
            for m in ("v2_bound", "v1_static")]

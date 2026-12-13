@@ -49,14 +49,14 @@ def tightb(tmp_path_factory):
 
 
 def test_spreadwl_labels(spreadwl):
-    info = (spreadwl / "run_info.txt").read_text()
+    info = (spreadwl / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done") and "ERROR" not in info
     labels = {r["design"] for r in csv.DictReader(open(spreadwl / "design_paths.csv", encoding="utf-8"))}
     assert labels == {f"aes.{i}.{w}.{PART}" for i in DIRS for w in ("random", "idle")}
     for lab in labels:
         assert (spreadwl / f"sim_{lab}" / "activity.saif").exists()
     # idle simulations pass WORKLOAD=2 to xelab
-    cmds = (spreadwl / "cmds.txt").read_text()
+    cmds = (spreadwl / "cmds.txt").read_text(encoding="utf-8")
     assert "WORKLOAD=2" in cmds
 
 
@@ -64,7 +64,7 @@ def test_snapshot_check_at_default_half_period(spreadwl):
     # 'tight' stops at pass 1 (P = 10 ns, half period 5.0 = testbench default, not printed by xsim);
     # the check must accept it (activity-13 rejected it)
     per = [r for r in csv.DictReader(open(spreadwl / "periods.csv", encoding="utf-8")) if r["impl"] == "tight"]
-    info = (spreadwl / "run_info.txt").read_text()
+    info = (spreadwl / "run_info.txt").read_text(encoding="utf-8")
     assert "snapshot is not this one" not in info
     assert len(per) == 1 and float(per[0]["period_ns"]) == 10.0
     # the xsim scope of that simulation carries no CLK_HALF_PERIOD, and its SAIF was accepted
@@ -75,7 +75,7 @@ def test_snapshot_check_at_default_half_period(spreadwl):
 
 
 def test_tightb_search(tightb):
-    info = (tightb / "run_info.txt").read_text()
+    info = (tightb / "run_info.txt").read_text(encoding="utf-8")
     assert info.rstrip().endswith("done") and "ERROR" not in info
     per = [(float(r["period_ns"]), float(r["wns_ns"])) for r in csv.DictReader(open(tightb / "periods.csv", encoding="utf-8"))]
     P = [p for p, _ in per]

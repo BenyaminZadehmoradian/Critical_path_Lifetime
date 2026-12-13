@@ -49,7 +49,7 @@ def load(study: Path) -> list[dict]:
 
 def analyse(study: Path) -> tuple[str, list[list]]:
     rows = load(study)
-    info = (study / "run_info.txt").read_text() if (study / "run_info.txt").exists() else ""
+    info = (study / "run_info.txt").read_text(encoding="utf-8") if (study / "run_info.txt").exists() else ""
     errs = [l.strip() for l in info.splitlines() if "ERROR" in l or "WARNING" in l]
     lines = [f"# LUT arc experiment ({study.name})", ""]
     if errs:
@@ -137,7 +137,7 @@ def main(argv=None) -> int:
     out_md = P.analysis_target(study, "SUMMARY_lutarc.md")
     out_csv = P.analysis_target(study, "lutarc_table.csv")
     out_md.parent.mkdir(parents=True, exist_ok=True)
-    out_md.write_text(md)
+    out_md.write_text(md, encoding="utf-8")
     with open(out_csv, "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh).writerows(table)
     print(md)

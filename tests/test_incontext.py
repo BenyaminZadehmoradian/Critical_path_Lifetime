@@ -42,16 +42,16 @@ proc get_cells {args} { if {[string match "*BUFGCE\"*" $args] && [string match "
 
 
 def test_incontext_driver_and_analysis(tmp_path):
-    rep = SAMPLE.read_text().split("#### path 1")[0].split("#### path 0\n", 1)[1]
+    rep = SAMPLE.read_text(encoding="utf-8").split("#### path 1")[0].split("#### path 0\n", 1)[1]
     out = tmp_path / "run"
     script = (MOCK + "set ::REPORT {" + rep.replace("{", "(").replace("}", ")") + "}\n"
               f"set argv [list full {{{out}}} xc7a35tcpg236-1]\nset argc 3\nsource {{{LOCAL / 'run_incontext.tcl'}}}\n")
     r = subprocess.run(["tclsh"], input=script, text=True, capture_output=True, timeout=120, cwd=ROOT)
     assert r.returncode == 0, r.stderr[-2000:]
-    rows = (out / "timing_summary.csv").read_text().strip().splitlines()
+    rows = (out / "timing_summary.csv").read_text(encoding="utf-8").strip().splitlines()
     assert len(rows) == 1 + 4                                    # aes, sha256 x bufg, bufgce
     assert (out / "reports" / "clk_hold_aes.bufgce.xc7a35tcpg236-1.txt").exists()
-    assert (out / "run_info.txt").read_text().rstrip().endswith("done")
+    assert (out / "run_info.txt").read_text(encoding="utf-8").rstrip().endswith("done")
     import s21_incontext_clock as S
     res = S.analyse(out)
     assert len(res) == 8                                         # 4 labels x setup, hold
@@ -65,7 +65,7 @@ def test_legacy_report_names_checked_by_device(tmp_path):
     import s21_incontext_clock as S
     rep = tmp_path / "reports"
     rep.mkdir()
-    (rep / "clk_hold_aes.bufg.txt").write_text("| Design            : ic_aes\n| Device            : xczu3eg-sbva484\n")
+    (rep / "clk_hold_aes.bufg.txt").write_text("| Design            : ic_aes\n| Device            : xczu3eg-sbva484\n", encoding="utf-8")
     a = {"design": "aes", "variant": "bufg", "part": "xc7a35tcpg236-1"}
     z = {"design": "aes", "variant": "bufg", "part": "xczu3eg-sbva484-1-i"}
     assert S.report_for(tmp_path, "hold", a) is None

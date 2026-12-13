@@ -12,6 +12,7 @@ import math
 from dataclasses import dataclass
 
 from .params import load_yaml
+from .constants import DAYS_PER_CALENDAR_YEAR
 
 
 def implied_cumulative_drift(delta: float, dt: float, t1: float, n: float) -> float:
@@ -45,7 +46,7 @@ def xfel_checks() -> list[FieldCheck]:
         if "median_shift_percent" in inc:
             delta = abs(inc["median_shift_percent"])
         else:
-            rate_per_year = abs(inc["median_slope_hz_per_2h"]) * 12 * 365.25 / (inc["mean_frequency_mhz"] * 1e6)
+            rate_per_year = abs(inc["median_slope_hz_per_2h"]) * 12 * DAYS_PER_CALENDAR_YEAR / (inc["mean_frequency_mhz"] * 1e6)
             delta = 100.0 * rate_per_year * inc["dt_years"]
         dt = inc["dt_years"]
         t1s = inc["t1_years"]
