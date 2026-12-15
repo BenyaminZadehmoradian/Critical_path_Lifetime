@@ -22,7 +22,8 @@ meets (S29: at 16 nm that period is 6-35 % shorter than the two-pass one).
 
 - S27 is superseded by S31 (16 nm band, implementation share "28 %").
 - Timing-simulation agreement (C11, "0.08 pp"): withdrawn; the runs had testbench stimulus inside the setup/hold
-  window (docs/review_2026-11-18/TIMING_SIM_STIMULUS.md). Re-run pending (`run_2026-11-18.sh timingfix`).
+  window (docs/review_2026-11-18/TIMING_SIM_STIMULUS.md). The re-run (2026-12-14) is clean for 10 of 19
+  simulations; the claim stays withdrawn.
 - README before 2026-12-13 reported model v1 only.
 
 ## Model v1 (command-line tools, results/)
@@ -43,7 +44,7 @@ Known limits:
 | Item | State |
 |---|---|
 | Vivado runs V4-V14 (deep, clktree, tightx, dhry, xdomain spread, 8 further parts) | finished 2026-12-10; analysis to do |
-| Timing simulations with the stimulus fix (`timingfix`) | to run |
+| Timing simulations with the stimulus fix (`timingfix`) | run 2026-12-14: 10 of 19 simulations clean; input-window measurement and the internal hold case (sha256 a_reg) open (TIMING_SIM_STIMULUS.md) |
 | Re-run of the 15 studies recorded with uncommitted code (R1) | to do, on a clean tree, with run-relative input paths |
 | Model v2 into the library with its own CLI (C8, C15) | planned |
 | Literature analyses (recovery, Cohen comparison, population form, HCI) | waiting for PDFs: Igarashi 2021 and 2015, Parihar 2026, Kishita 2026, Mukhopadhyay 2023, Sun 2023 |

@@ -62,3 +62,49 @@ violation count of every timing simulation.
 
 `bash vivado/local_run/run_2026-11-18.sh timingfix`: tier timing (C11) and tier tightx on both parts. Then
 C11 and the tightx comparison are redone. The paper sentence stays out until then.
+
+## Result of the timingfix runs (2026-12-14)
+
+Runs:
+- 20261214T091251Z_activity_timing_infix: tier timing, two-pass period. Only xc7a35t ran: the timing tier takes
+  its first part.
+- 20261214T100533Z_activity_tightx_infix_a35t and 20261214T131905Z_activity_tightx_infix_zu3eg: tier tightx,
+  shortest met period.
+
+All three runs finished. "violation detected" messages, before -> after (IN_DLY = 0.4 period):
+
+| design | timing a35t | tightx a35t | tightx zu3eg |
+|---|---|---|---|
+| aes | 160 -> **0** | 206 -> **0** | 3,334 -> 1,492 |
+| picorv32 | 115,172 -> 686 | 22,226 -> 9,704 | 1,712 -> 20,088 |
+| sha256 | 2,369 -> 2,369 | 38 -> **0** | 17,505 -> **0** |
+| sha512 | - | 3 -> 484 | 5,513 -> **0** |
+| serv | - | 9,152 -> 60 | 165 -> 165 |
+| xgmii_tx | - | 33 -> **0** | 1,688 -> 1,671 (3,186 $width on R) |
+| chacha | - | 0 -> **0** | 1 -> **0** |
+| blake2s | - | 0 -> **0** | 2 -> 1 |
+
+Clean after the fix: 10 of 19 simulations.
+
+Two different causes remain:
+1. **Input paths of the out-of-context implementations.** These paths are unconstrained, and their delay relative to
+   the register clock differs by design and part:
+   - aes on xczu3eg: CE of `key_reg` arrives 18-41 ps inside the setup window with the stimulus at 0.4 period;
+     at 0.5 period it failed as well.
+   - picorv32 on xc7a35t: at 0 the change came inside the hold window.
+   - A single fixed delay cannot place every design inside its window. The window has to be measured per design
+     with static timing: `set_input_delay` on the routed design for analysis only, setup and hold slack from the
+     inputs.
+2. **Internal registers at the two-pass period** (sha256 `core/a_reg` on xc7a35t, 2,369 messages unchanged; part
+   of picorv32). The data change arrives 0-259 ps after the clock edge against a 262 ps hold limit. The register
+   is internal, so the stimulus cannot cause it.
+   - Candidate cause: the timing simulation uses the maximum SDF delays (`-maxdelay`, as Vivado's own
+     post-implementation flow does) on a clock that is not buffered (out-of-context, no BUFG), so clock skew
+     under maximum delays exceeds the short data paths.
+   - Not yet checked.
+
+Status: the timing-simulation comparison is valid only for the clean simulations above. The paper claim stays
+withdrawn. Next steps:
+- measure the input window per design with static timing (cause 1);
+- for cause 2, compare `report_timing -hold` of `core/a_reg` with the simulated arrival, then simulate with
+  the clock buffer (tier clktree netlists) or with -mindelay for the hold check.
