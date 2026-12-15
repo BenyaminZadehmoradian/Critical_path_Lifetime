@@ -13,6 +13,7 @@ from this page, this page holds.
 | 95th percentile, mean device, running | 6.4-8.2 % (5 amplitude distributions) | 2.2 % (design median), 3.9 % largest | S31 |
 | x population factor (90 % of devices), largest design | 9.0-11.4 % (idle 12.5 %) | 5.1 % (idle 7.0 %) | S31 |
 | Without Coutet's 1.0 V points | P95 10.7 % | - | S31 |
+| Other parts and grades (S33): same node, margin / reference part | 0.97-1.01 (bound and running, medians) | 0.98-1.01 | S33 |
 | Largest total Sobol index | amplitude 0.94-0.97 | amplitude 0.59; implementation 0.50-0.57 in AES and picorv32 only | S31 |
 
 Margins are in % of the fresh critical delay P - WNS of one implementation, not of the shortest period the design
@@ -43,7 +44,7 @@ Known limits:
 
 | Item | State |
 |---|---|
-| Vivado runs V4-V14 (deep, clktree, tightx, dhry, xdomain spread, 8 further parts) | finished 2026-12-10; analysis to do |
+| Vivado runs V4-V14 (deep, clktree, tightx, dhry, xdomain spread, 8 further parts) | finished 2026-12-10; V14 analysed (S33); V4-V13 to do |
 | Timing simulations with the stimulus fix (`timingfix`) | run 2026-12-14: 10 of 19 simulations clean; input-window measurement and the internal hold case (sha256 a_reg) open (TIMING_SIM_STIMULUS.md) |
 | Re-run of the 15 studies recorded with uncommitted code (R1) | to do, on a clean tree, with run-relative input paths |
 | Model v2 into the library with its own CLI (C8, C15) | planned |

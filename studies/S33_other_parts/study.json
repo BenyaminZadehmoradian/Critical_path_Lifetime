@@ -1,0 +1,69 @@
+{
+  "id": "S33",
+  "run": 3,
+  "title": "Margin on further parts and speed grades",
+  "question": "Does the end-of-life margin in % of the critical delay of the shortest-period implementation change with the speed grade, the die size or the family within each node, when the ageing constants of the node are kept?",
+  "status": "complete",
+  "started_utc": "2026-12-15T09:42:42+00:00",
+  "finished_utc": "2026-12-15T09:44:48+00:00",
+  "implemented_by": "claude-opus-5-5 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "12ddf26d811a074e8fa75ab62402c76a9d894668",
+    "dirty": false
+  },
+  "command": "python3 scripts/s33_other_parts.py <20261210T010955Z_activity_tightb_xc7a35tcpg236-2> <20261210T032121Z_activity_tightb_xc7a35tcpg236-3> <20261210T054242Z_activity_tightb_xc7a100tcsg324-1> <20261210T074801Z_activity_tightb_xc7k70tfbg484-1> <20261210T100718Z_activity_tightb_xczu3eg-sbva484-2-e> <20261210T141329Z_activity_tightb_xczu7ev-ffvc1156-2-e> <20261210T184629Z_activity_tightb_xcku3p-ffva676-1-e> <20261210T232155Z_activity_tightb_xcau10p-sbvb484-1-e>",
+  "software": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "Vivado runs 20261210T010955Z_activity_tightb_xc7a35tcpg236-2, 20261210T032121Z_activity_tightb_xc7a35tcpg236-3, 20261210T054242Z_activity_tightb_xc7a100tcsg324-1, 20261210T074801Z_activity_tightb_xc7k70tfbg484-1, 20261210T100718Z_activity_tightb_xczu3eg-sbva484-2-e, 20261210T141329Z_activity_tightb_xczu7ev-ffvc1156-2-e, 20261210T184629Z_activity_tightb_xcku3p-ffva676-1-e, 20261210T232155Z_activity_tightb_xcau10p-sbvb484-1-e (run_activity.tcl activity-15, tier tightb)",
+    "Studies S15, S22, S29; docs/review_2026-11-18/SIMULATION_PLAN.md item V14"
+  ],
+  "inputs": {
+    "scripts/s33_other_parts.py": "37deb46cc4ec3ed9df24241577bcce3dbe4391ccc981c3639ee0569174480d21",
+    "scripts/s15_element_model_v2.py": "a160d0ac1c8579287ee52caa87f65771328e09d809820a491fda23c76f1ca840",
+    "scripts/s29_idle_spread_tightb.py": "4884a8d4389de797be4d37dee854a2ad8bfeba3187104acb59b690f3a60fbe7e",
+    "params/element_model_v2.yaml": "3d9db0653a9ff53e1734a0bc90b456aba05f183919a3baff29c25fa334f9d4c7",
+    "studies/S29_idle_spread_tightb/implementations.csv": "a6fe85a41bad710586c01da515dcb26f5579499f9f67cabbd8bc3a116ba0d899",
+    "vivado/local_run/runs/20261210T010955Z_activity_tightb_xc7a35tcpg236-2/net_activity.csv": "61ed69520a7c7d27087a08ea5a5158cbb7d8d89eb49c744060ac0cab6e6c9d0b",
+    "vivado/local_run/runs/20261210T010955Z_activity_tightb_xc7a35tcpg236-2/design_paths.csv": "8d4fe50634b9c0b374468138b0474205441e0c7612b978aa1b46bafcc1cdaeba",
+    "vivado/local_run/runs/20261210T010955Z_activity_tightb_xc7a35tcpg236-2/arcs.csv": "369e2ee4a99a465054a4c0bc68fab8aa48152f64a0ddeb75a2fda59a2d40c0fc",
+    "vivado/local_run/runs/20261210T010955Z_activity_tightb_xc7a35tcpg236-2/periods.csv": "21837d5cd82e1bbf5efc4a87fb5c63c408a10fcc6feb53ac6f45aac5a0a0d544",
+    "vivado/local_run/runs/20261210T032121Z_activity_tightb_xc7a35tcpg236-3/net_activity.csv": "95420342e8de7d8933d96485e56529f62e1dd9c742c1ad34773b13b1278705e1",
+    "vivado/local_run/runs/20261210T032121Z_activity_tightb_xc7a35tcpg236-3/design_paths.csv": "5e9e98d89b9a76903b48995b96bb9b74516a136b0ced706c74d88891d56004c9",
+    "vivado/local_run/runs/20261210T032121Z_activity_tightb_xc7a35tcpg236-3/arcs.csv": "edf5251a2ca75be76712dc9edf48b9e92c3d70147bd239ca0c749f87dffda122",
+    "vivado/local_run/runs/20261210T032121Z_activity_tightb_xc7a35tcpg236-3/periods.csv": "3d19564ba32fff6dfbfe7428839df5c5e01133d2c468cfb5f61656515fbadda9",
+    "vivado/local_run/runs/20261210T054242Z_activity_tightb_xc7a100tcsg324-1/net_activity.csv": "edc117cbfb02ff6e940889822d2f93b22469f2f0448a0dd1e5e8f4d670a95f47",
+    "vivado/local_run/runs/20261210T054242Z_activity_tightb_xc7a100tcsg324-1/design_paths.csv": "a24e06569f0205f9a7604a1d0644eec824ceaaad26fd49efeac046984a8ddb65",
+    "vivado/local_run/runs/20261210T054242Z_activity_tightb_xc7a100tcsg324-1/arcs.csv": "a4a50b719d5132e534f075f20aff772df14345b535fc7d467e3fc42f510af107",
+    "vivado/local_run/runs/20261210T054242Z_activity_tightb_xc7a100tcsg324-1/periods.csv": "9f7d9e7dac9ecaff3bd57c7b3706d9239a35c54446cba283200b8e78b9e5e542",
+    "vivado/local_run/runs/20261210T074801Z_activity_tightb_xc7k70tfbg484-1/net_activity.csv": "a135184ceba81d74664512ddade978b6b9905516cd3fae2968602728e69d9eb1",
+    "vivado/local_run/runs/20261210T074801Z_activity_tightb_xc7k70tfbg484-1/design_paths.csv": "cf125567f1f8da52679711f369e0f1a1213e69817defe4c0e16833a2333c83b8",
+    "vivado/local_run/runs/20261210T074801Z_activity_tightb_xc7k70tfbg484-1/arcs.csv": "3bca136437cb6bc655aafd76b3eaccdaa33ff7f7887f3cb0c207000048d7c771",
+    "vivado/local_run/runs/20261210T074801Z_activity_tightb_xc7k70tfbg484-1/periods.csv": "e2a3f3b2724bb28aa82d056e776926a8f3bd2cbe6f6d3ddcc6fbd6eecb9c8a1f",
+    "vivado/local_run/runs/20261210T100718Z_activity_tightb_xczu3eg-sbva484-2-e/net_activity.csv": "ae4aa1c7c8c457b97b88691dd19bbdf26805dc207e17234de050396627af33a3",
+    "vivado/local_run/runs/20261210T100718Z_activity_tightb_xczu3eg-sbva484-2-e/design_paths.csv": "8a121e5c909211e63bfa6a634d7898759db75d579e5d4a212c1718617cfe6b7c",
+    "vivado/local_run/runs/20261210T100718Z_activity_tightb_xczu3eg-sbva484-2-e/arcs.csv": "7191c2c69a81e03b30f38ebbe12d9d076526122cf0b6e32d19c1dd4791eabb93",
+    "vivado/local_run/runs/20261210T100718Z_activity_tightb_xczu3eg-sbva484-2-e/periods.csv": "f7600c03fa0b34b8af3d18036c63a201655209f1e8417834d151614fc3c76e3f",
+    "vivado/local_run/runs/20261210T141329Z_activity_tightb_xczu7ev-ffvc1156-2-e/net_activity.csv": "32fbc21366477c32d746faf424d80083c5223434102837580f099da37d322006",
+    "vivado/local_run/runs/20261210T141329Z_activity_tightb_xczu7ev-ffvc1156-2-e/design_paths.csv": "da9e9fdcea96cde2a875a1444139c63f5250df8592690f3ca192c4ce5b44dd7d",
+    "vivado/local_run/runs/20261210T141329Z_activity_tightb_xczu7ev-ffvc1156-2-e/arcs.csv": "0b32944e95630d758985526a3ac1e8aacd284f69bea2d5f22929f06d776a900a",
+    "vivado/local_run/runs/20261210T141329Z_activity_tightb_xczu7ev-ffvc1156-2-e/periods.csv": "a75ca71187e1c64be7a9cde05aec705332cdcd4933082db1e0ae6701a454e3f7",
+    "vivado/local_run/runs/20261210T184629Z_activity_tightb_xcku3p-ffva676-1-e/net_activity.csv": "6d9ca75d440bb5dd26b3e2c1aae1819bdc0cedb725cea824cb2f1376ed2f7548",
+    "vivado/local_run/runs/20261210T184629Z_activity_tightb_xcku3p-ffva676-1-e/design_paths.csv": "c40ac604f87f365ae74127c3ca470c14d1b2eb737eaff69b0b3ee55770118bd4",
+    "vivado/local_run/runs/20261210T184629Z_activity_tightb_xcku3p-ffva676-1-e/arcs.csv": "38c0bfd972633ad1d62c269cfc54ea8f99880e81ce9ec71618eadba3cb59a770",
+    "vivado/local_run/runs/20261210T184629Z_activity_tightb_xcku3p-ffva676-1-e/periods.csv": "0e20b7139cca9b2c9d780cea0d4f2df593219b28aea7b3ade88adb546c4cc77e",
+    "vivado/local_run/runs/20261210T232155Z_activity_tightb_xcau10p-sbvb484-1-e/net_activity.csv": "f14e49d9bff42013676870e854b69f1be4a093d71e18a1e5c87195579cbee66b",
+    "vivado/local_run/runs/20261210T232155Z_activity_tightb_xcau10p-sbvb484-1-e/design_paths.csv": "41f57ca2ede3bc7d7deedce59e972f258087030b38951b49def2be10c67c6cc2",
+    "vivado/local_run/runs/20261210T232155Z_activity_tightb_xcau10p-sbvb484-1-e/arcs.csv": "0774a019e69122eec465403c90b197cb783363f96949e729b917706c850ca916",
+    "vivado/local_run/runs/20261210T232155Z_activity_tightb_xcau10p-sbvb484-1-e/periods.csv": "76567d7c52ed146942871b2eb98a4859c8b512957dc763f4729d605567585542"
+  },
+  "outputs": {
+    "studies/S33_other_parts/parts.csv": "9575d954d25c146106e0aeaf0f256b1c8e4ce2bb267347d1cabc2b1980b3baf7",
+    "studies/S33_other_parts/summary.csv": "fb8614564a60c99bad12eeec9cb567471c1ff23fe10f3e4234e50a92dfb5ed7a",
+    "studies/S33_other_parts/node_spread.csv": "1b23b88b83ef1eb6e5970b933e65a598490408627f38f83003e8db77da7a2f35",
+    "studies/S33_other_parts/REPORT.md": "bd52a316a665c33a48552c1fb5bd3f4031aab4e51269d898d6f30fba83ec29a8"
+  }
+}

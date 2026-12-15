@@ -44,6 +44,7 @@ S2,"dynamic-stress weight models (WP224, Sobas, Naouss) on the activity studies"
 S30,Free-running and long-disabled gated clock domains with crossing paths,complete,2026-11-18T18:28:58+00:00,"claude-fable-5-2 (configured session model; Claude Code, Anthropic)",9f0a123002,studies/S30_xdomain_gated_clock/REPORT.md
 S31,"Uncertainty budget v3 (implementation as a sampled choice, kappa tied to the horizon)",complete,2026-11-18T18:34:40+00:00,"claude-fable-5-2 (configured session model; Claude Code, Anthropic)",9f0a123002,studies/S31_budget_v3/REPORT.md
 S32,Path completeness of the S29 implementations,complete,2026-11-18T18:32:05+00:00,"claude-fable-5-2 (configured session model; Claude Code, Anthropic)",9f0a123002,studies/S32_completeness_v3/REPORT.md
+S33,Margin on further parts and speed grades,complete,2026-12-15T09:44:48+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",12ddf26d81,studies/S33_other_parts/REPORT.md
 S3,"mixed active/idle profiles, simulated",complete,2026-10-27T11:08:16+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",18037ee318,studies/S3_mixed_profiles/REPORT.md
 S4,"idle-time mitigation (input toggling, keep-alive)",complete,2026-10-27T11:08:16+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",18037ee318,studies/S4_idle_mitigation/REPORT.md
 S5,"activity on sha512, chacha, blake2s",complete,2026-10-27T11:08:16+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",18037ee318,studies/S5_six_designs/REPORT.md

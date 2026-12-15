@@ -1,0 +1,153 @@
+part,what,node,design,workload,period_ns,wns_ns,wns_pct_of_period,critical_delay_ns,saif_matched_share,bound_pct_crit,activity_pct_crit,bound_over_reference,activity_over_reference,critical_delay_over_reference
+xc7a35tcpg236-1,reference (S29),7s,aes,random,10.0,0.104,1.04,9.896,1.0,4.569,4.001,,,
+xc7a35tcpg236-1,reference (S29),7s,aes,idle,10.0,0.104,1.04,9.896,1.0,4.569,4.148,,,
+xc7a35tcpg236-1,reference (S29),7s,sha256,random,12.411,0.107,0.86,12.304,1.0,4.913,3.498,,,
+xc7a35tcpg236-1,reference (S29),7s,sha256,idle,12.411,0.107,0.86,12.304,1.0,4.913,4.55,,,
+xc7a35tcpg236-1,reference (S29),7s,sha512,random,14.31,0.163,1.14,14.147,1.0,4.917,3.558,,,
+xc7a35tcpg236-1,reference (S29),7s,sha512,idle,14.31,0.163,1.14,14.147,1.0,4.917,4.675,,,
+xc7a35tcpg236-1,reference (S29),7s,chacha,random,14.051,0.057,0.41,13.994,1.0,4.887,4.293,,,
+xc7a35tcpg236-1,reference (S29),7s,chacha,idle,14.051,0.057,0.41,13.994,1.0,4.887,4.593,,,
+xc7a35tcpg236-1,reference (S29),7s,blake2s,random,17.023,0.084,0.49,16.939,1.0,4.771,3.638,,,
+xc7a35tcpg236-1,reference (S29),7s,blake2s,idle,17.023,0.084,0.49,16.939,1.0,4.771,4.532,,,
+xc7a35tcpg236-1,reference (S29),7s,picorv32,random,5.127,0.092,1.79,5.035,0.9921,4.903,4.386,,,
+xc7a35tcpg236-1,reference (S29),7s,picorv32,idle,5.127,0.092,1.79,5.035,0.9921,4.903,4.725,,,
+xc7a100tcsg324-1,"Artix-7, larger die",7s,aes,random,9.875,0.114,1.15,9.761,1.0,4.574,3.992,1.001,0.998,0.986
+xc7a100tcsg324-1,"Artix-7, larger die",7s,aes,idle,9.875,0.114,1.15,9.761,1.0,4.574,4.408,1.001,1.063,0.986
+xc7a100tcsg324-1,"Artix-7, larger die",7s,sha256,random,12.224,0.123,1.01,12.101,1.0,4.924,3.489,1.002,0.998,0.984
+xc7a100tcsg324-1,"Artix-7, larger die",7s,sha256,idle,12.224,0.123,1.01,12.101,1.0,4.924,4.657,1.002,1.023,0.984
+xc7a100tcsg324-1,"Artix-7, larger die",7s,sha512,random,13.652,0.034,0.25,13.618,1.0,5.005,3.599,1.018,1.012,0.963
+xc7a100tcsg324-1,"Artix-7, larger die",7s,sha512,idle,13.652,0.034,0.25,13.618,1.0,5.005,4.695,1.018,1.004,0.963
+xc7a100tcsg324-1,"Artix-7, larger die",7s,chacha,random,13.761,0.223,1.62,13.538,1.0,5.048,4.479,1.033,1.043,0.967
+xc7a100tcsg324-1,"Artix-7, larger die",7s,chacha,idle,13.761,0.223,1.62,13.538,1.0,5.048,4.729,1.033,1.03,0.967
+xc7a100tcsg324-1,"Artix-7, larger die",7s,blake2s,random,16.644,0.102,0.61,16.542,1.0,4.822,3.657,1.011,1.005,0.977
+xc7a100tcsg324-1,"Artix-7, larger die",7s,blake2s,idle,16.644,0.102,0.61,16.542,1.0,4.822,4.591,1.011,1.013,0.977
+xc7a100tcsg324-1,"Artix-7, larger die",7s,picorv32,random,5.316,0.077,1.45,5.239,0.9952,4.723,4.246,0.963,0.968,1.041
+xc7a100tcsg324-1,"Artix-7, larger die",7s,picorv32,idle,5.316,0.077,1.45,5.239,0.9952,4.723,4.002,0.963,0.847,1.041
+xc7a100tcsg324-1,"Artix-7, larger die",7s,serv,random,5.212,0.018,0.35,5.194,1.0,4.577,4.086,,,
+xc7a100tcsg324-1,"Artix-7, larger die",7s,serv,idle,5.212,0.018,0.35,5.194,1.0,4.577,3.782,,,
+xc7a100tcsg324-1,"Artix-7, larger die",7s,xgmii_tx,random,6.029,0.087,1.44,5.942,1.0,4.433,3.087,,,
+xc7a100tcsg324-1,"Artix-7, larger die",7s,xgmii_tx,idle,6.029,0.087,1.44,5.942,1.0,4.433,4.021,,,
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,aes,random,8.891,0.082,0.92,8.809,1.0,4.511,3.83,0.987,0.957,0.89
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,aes,idle,8.891,0.082,0.92,8.809,1.0,4.511,4.293,0.987,1.035,0.89
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,sha256,random,10.0,0.1,1.0,9.9,1.0,4.913,3.473,1.0,0.993,0.805
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,sha256,idle,10.0,0.1,1.0,9.9,1.0,4.913,4.735,1.0,1.041,0.805
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,sha512,random,11.516,0.067,0.58,11.449,1.0,4.985,3.588,1.014,1.008,0.809
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,sha512,idle,11.516,0.067,0.58,11.449,1.0,4.985,4.739,1.014,1.014,0.809
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,chacha,random,11.574,0.024,0.21,11.55,1.0,5.027,4.342,1.029,1.011,0.825
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,chacha,idle,11.574,0.024,0.21,11.55,1.0,5.027,4.698,1.029,1.023,0.825
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,blake2s,random,13.507,0.043,0.32,13.464,1.0,4.809,3.658,1.008,1.006,0.795
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,blake2s,idle,13.507,0.043,0.32,13.464,1.0,4.809,4.634,1.008,1.023,0.795
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,picorv32,random,4.244,0.014,0.33,4.23,0.9803,4.729,3.915,0.965,0.893,0.84
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,picorv32,idle,4.244,0.014,0.33,4.23,0.9803,4.729,4.558,0.965,0.965,0.84
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,serv,random,4.63,0.066,1.43,4.564,1.0,4.411,3.793,,,
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,serv,idle,4.63,0.066,1.43,4.564,1.0,4.411,3.913,,,
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,xgmii_tx,random,4.562,0.042,0.92,4.52,1.0,4.44,3.147,,,
+xc7a35tcpg236-2,"Artix-7, same die, grade -2",7s,xgmii_tx,idle,4.562,0.042,0.92,4.52,1.0,4.44,3.664,,,
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,aes,random,7.042,0.02,0.28,7.022,1.0,4.665,3.948,1.021,0.987,0.71
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,aes,idle,7.042,0.02,0.28,7.022,1.0,4.665,4.33,1.021,1.044,0.71
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,sha256,random,8.895,0.071,0.8,8.824,1.0,4.943,3.503,1.006,1.001,0.717
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,sha256,idle,8.895,0.071,0.8,8.824,1.0,4.943,4.751,1.006,1.044,0.717
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,sha512,random,10.228,0.063,0.62,10.165,1.0,4.882,3.536,0.993,0.994,0.719
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,sha512,idle,10.228,0.063,0.62,10.165,1.0,4.882,4.565,0.993,0.977,0.719
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,chacha,random,10.242,0.156,1.52,10.086,1.0,5.076,4.5,1.039,1.048,0.721
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,chacha,idle,10.242,0.156,1.52,10.086,1.0,5.076,4.755,1.039,1.035,0.721
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,blake2s,random,11.965,0.082,0.69,11.883,1.0,4.837,3.695,1.014,1.016,0.702
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,blake2s,idle,11.965,0.082,0.69,11.883,1.0,4.837,4.599,1.014,1.015,0.702
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,picorv32,random,3.88,0.052,1.34,3.828,0.9834,4.68,4.333,0.955,0.988,0.76
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,picorv32,idle,3.88,0.052,1.34,3.828,0.9834,4.68,4.279,0.955,0.906,0.76
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,serv,random,3.864,0.015,0.39,3.849,1.0,4.564,3.956,,,
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,serv,idle,3.864,0.015,0.39,3.849,1.0,4.564,3.864,,,
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,xgmii_tx,random,4.112,0.056,1.36,4.056,1.0,5.187,3.497,,,
+xc7a35tcpg236-3,"Artix-7, same die, grade -3",7s,xgmii_tx,idle,4.112,0.056,1.36,4.056,1.0,5.187,4.623,,,
+xc7k70tfbg484-1,Kintex-7,7s,aes,random,6.691,0.032,0.48,6.659,1.0,4.422,3.913,0.968,0.978,0.673
+xc7k70tfbg484-1,Kintex-7,7s,aes,idle,6.691,0.032,0.48,6.659,1.0,4.422,4.135,0.968,0.997,0.673
+xc7k70tfbg484-1,Kintex-7,7s,sha256,random,8.425,0.012,0.14,8.413,1.0,4.793,3.392,0.975,0.97,0.684
+xc7k70tfbg484-1,Kintex-7,7s,sha256,idle,8.425,0.012,0.14,8.413,1.0,4.793,4.538,0.975,0.997,0.684
+xc7k70tfbg484-1,Kintex-7,7s,sha512,random,10.0,0.001,0.01,9.999,1.0,4.771,3.417,0.97,0.96,0.707
+xc7k70tfbg484-1,Kintex-7,7s,sha512,idle,10.0,0.001,0.01,9.999,1.0,4.771,4.484,0.97,0.959,0.707
+xc7k70tfbg484-1,Kintex-7,7s,chacha,random,9.704,0.188,1.94,9.516,1.0,4.764,4.079,0.975,0.95,0.68
+xc7k70tfbg484-1,Kintex-7,7s,chacha,idle,9.704,0.188,1.94,9.516,1.0,4.764,4.463,0.975,0.972,0.68
+xc7k70tfbg484-1,Kintex-7,7s,blake2s,random,11.119,0.115,1.03,11.004,1.0,4.625,3.521,0.969,0.968,0.65
+xc7k70tfbg484-1,Kintex-7,7s,blake2s,idle,11.119,0.115,1.03,11.004,1.0,4.625,4.458,0.969,0.984,0.65
+xc7k70tfbg484-1,Kintex-7,7s,picorv32,random,3.494,0.004,0.11,3.49,0.9946,5.036,4.294,1.027,0.979,0.693
+xc7k70tfbg484-1,Kintex-7,7s,picorv32,idle,3.494,0.004,0.11,3.49,0.9946,5.036,4.654,1.027,0.985,0.693
+xc7k70tfbg484-1,Kintex-7,7s,serv,random,3.687,0.008,0.22,3.679,1.0,4.017,3.314,,,
+xc7k70tfbg484-1,Kintex-7,7s,serv,idle,3.687,0.008,0.22,3.679,1.0,4.017,3.811,,,
+xc7k70tfbg484-1,Kintex-7,7s,xgmii_tx,random,3.713,0.018,0.48,3.695,1.0,4.843,3.222,,,
+xc7k70tfbg484-1,Kintex-7,7s,xgmii_tx,idle,3.713,0.018,0.48,3.695,1.0,4.843,4.362,,,
+xczu3eg-sbva484-1-i,reference (S29),usp,aes,random,3.315,0.071,2.14,3.244,1.0,3.062,1.64,,,
+xczu3eg-sbva484-1-i,reference (S29),usp,aes,idle,3.315,0.071,2.14,3.244,1.0,3.062,3.062,,,
+xczu3eg-sbva484-1-i,reference (S29),usp,sha256,random,4.776,0.039,0.82,4.737,1.0,3.132,0.916,,,
+xczu3eg-sbva484-1-i,reference (S29),usp,sha256,idle,4.776,0.039,0.82,4.737,1.0,3.132,3.132,,,
+xczu3eg-sbva484-1-i,reference (S29),usp,sha512,random,5.508,0.057,1.03,5.451,1.0,3.18,0.963,,,
+xczu3eg-sbva484-1-i,reference (S29),usp,sha512,idle,5.508,0.057,1.03,5.451,1.0,3.18,3.138,,,
+xczu3eg-sbva484-1-i,reference (S29),usp,chacha,random,5.383,0.07,1.3,5.313,1.0,3.133,1.365,,,
+xczu3eg-sbva484-1-i,reference (S29),usp,chacha,idle,5.383,0.07,1.3,5.313,1.0,3.133,3.062,,,
+xczu3eg-sbva484-1-i,reference (S29),usp,blake2s,random,6.732,0.033,0.49,6.699,1.0,2.98,0.968,,,
+xczu3eg-sbva484-1-i,reference (S29),usp,blake2s,idle,6.732,0.033,0.49,6.699,1.0,2.98,2.942,,,
+xczu3eg-sbva484-1-i,reference (S29),usp,picorv32,random,1.651,0.009,0.55,1.642,0.9336,2.823,2.32,,,
+xczu3eg-sbva484-1-i,reference (S29),usp,picorv32,idle,1.651,0.009,0.55,1.642,0.9336,2.823,2.823,,,
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,aes,random,3.412,0.003,0.09,3.409,1.0,2.723,1.028,0.889,0.627,1.051
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,aes,idle,3.412,0.003,0.09,3.409,1.0,2.723,2.723,0.889,0.889,1.051
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,sha256,random,5.351,0.153,2.86,5.198,1.0,3.083,0.879,0.984,0.96,1.097
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,sha256,idle,5.351,0.153,2.86,5.198,1.0,3.083,3.07,0.984,0.98,1.097
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,sha512,random,5.522,0.094,1.7,5.428,1.0,3.106,0.897,0.977,0.932,0.996
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,sha512,idle,5.522,0.094,1.7,5.428,1.0,3.106,3.068,0.977,0.978,0.996
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,chacha,random,5.305,0.082,1.55,5.223,1.0,3.12,1.353,0.996,0.991,0.983
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,chacha,idle,5.305,0.082,1.55,5.223,1.0,3.12,3.048,0.996,0.995,0.983
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,blake2s,random,7.006,0.068,0.97,6.938,1.0,3.016,1.014,1.012,1.047,1.036
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,blake2s,idle,7.006,0.068,0.97,6.938,1.0,3.016,2.984,1.012,1.014,1.036
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,picorv32,random,1.754,0.018,1.03,1.736,0.9791,2.745,2.745,0.972,1.183,1.057
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,picorv32,idle,1.754,0.018,1.03,1.736,0.9791,2.745,2.745,0.972,0.972,1.057
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,serv,random,2.192,0.412,18.8,1.78,1.0,2.936,1.281,,,
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,serv,idle,2.192,0.412,18.8,1.78,1.0,2.936,2.627,,,
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,xgmii_tx,random,1.833,0.004,0.22,1.829,1.0,3.266,0.932,,,
+xcau10p-sbvb484-1-e,Artix UltraScale+,usp,xgmii_tx,idle,1.833,0.004,0.22,1.829,1.0,3.266,3.019,,,
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,aes,random,3.307,0.031,0.94,3.276,1.0,2.954,1.298,0.965,0.791,1.01
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,aes,idle,3.307,0.031,0.94,3.276,1.0,2.954,2.813,0.965,0.919,1.01
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,sha256,random,4.734,0.089,1.88,4.645,1.0,3.142,0.942,1.003,1.028,0.981
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,sha256,idle,4.734,0.089,1.88,4.645,1.0,3.142,3.082,1.003,0.984,0.981
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,sha512,random,5.289,0.055,1.04,5.234,1.0,3.147,0.965,0.99,1.003,0.96
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,sha512,idle,5.289,0.055,1.04,5.234,1.0,3.147,3.077,0.99,0.981,0.96
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,chacha,random,5.057,0.069,1.36,4.988,1.0,3.186,1.391,1.017,1.019,0.939
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,chacha,idle,5.057,0.069,1.36,4.988,1.0,3.186,3.117,1.017,1.018,0.939
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,blake2s,random,7.003,0.101,1.44,6.902,1.0,3.049,1.015,1.023,1.048,1.03
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,blake2s,idle,7.003,0.101,1.44,6.902,1.0,3.049,3.007,1.023,1.022,1.03
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,picorv32,random,1.728,0.074,4.28,1.654,0.9266,3.058,1.992,1.083,0.859,1.007
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,picorv32,idle,1.728,0.074,4.28,1.654,0.9266,3.058,3.058,1.083,1.083,1.007
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,serv,random,1.688,0.017,1.01,1.671,1.0,2.828,1.63,,,
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,serv,idle,1.688,0.017,1.01,1.671,1.0,2.828,2.713,,,
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,xgmii_tx,random,1.893,0.004,0.21,1.889,1.0,2.901,0.988,,,
+xcku3p-ffva676-1-e,Kintex UltraScale+,usp,xgmii_tx,idle,1.893,0.004,0.21,1.889,1.0,2.901,2.835,,,
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,aes,random,3.037,0.187,6.16,2.85,1.0,2.938,1.437,0.959,0.876,0.879
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,aes,idle,3.037,0.187,6.16,2.85,1.0,2.938,2.786,0.959,0.91,0.879
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,sha256,random,3.885,0.02,0.51,3.865,1.0,3.016,0.893,0.963,0.975,0.816
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,sha256,idle,3.885,0.02,0.51,3.865,1.0,3.016,3.007,0.963,0.96,0.816
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,sha512,random,4.703,0.033,0.7,4.67,1.0,3.155,0.959,0.992,0.995,0.857
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,sha512,idle,4.703,0.033,0.7,4.67,1.0,3.155,3.023,0.992,0.963,0.857
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,chacha,random,4.264,0.072,1.69,4.192,1.0,3.14,1.394,1.002,1.021,0.789
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,chacha,idle,4.264,0.072,1.69,4.192,1.0,3.14,3.099,1.002,1.012,0.789
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,blake2s,random,5.602,0.073,1.3,5.529,1.0,3.049,1.034,1.023,1.069,0.825
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,blake2s,idle,5.602,0.073,1.3,5.529,1.0,3.049,3.009,1.023,1.023,0.825
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,picorv32,random,1.526,0.075,4.91,1.451,0.9017,3.149,2.236,1.116,0.964,0.884
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,picorv32,idle,1.526,0.075,4.91,1.451,0.9017,3.149,2.956,1.116,1.047,0.884
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,serv,random,1.454,0.006,0.41,1.448,1.0,2.762,1.632,,,
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,serv,idle,1.454,0.006,0.41,1.448,1.0,2.762,2.728,,,
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,xgmii_tx,random,1.593,0.009,0.56,1.584,1.0,3.002,0.998,,,
+xczu3eg-sbva484-2-e,"Zynq US+, same die, grade -2",usp,xgmii_tx,idle,1.593,0.009,0.56,1.584,1.0,3.002,2.967,,,
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,aes,random,2.912,0.078,2.68,2.834,1.0,2.946,1.65,0.962,1.006,0.874
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,aes,idle,2.912,0.078,2.68,2.834,1.0,2.946,2.946,0.962,0.962,0.874
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,sha256,random,3.782,0.022,0.58,3.76,1.0,3.098,0.904,0.989,0.987,0.794
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,sha256,idle,3.782,0.022,0.58,3.76,1.0,3.098,3.006,0.989,0.96,0.794
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,sha512,random,4.462,0.105,2.35,4.357,1.0,3.15,0.935,0.991,0.971,0.799
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,sha512,idle,4.462,0.105,2.35,4.357,1.0,3.15,3.089,0.991,0.984,0.799
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,chacha,random,4.492,0.042,0.93,4.45,1.0,3.131,1.39,0.999,1.019,0.838
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,chacha,idle,4.492,0.042,0.93,4.45,1.0,3.131,3.084,0.999,1.007,0.838
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,blake2s,random,5.778,0.088,1.52,5.69,1.0,3.063,1.022,1.028,1.056,0.849
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,blake2s,idle,5.778,0.088,1.52,5.69,1.0,3.063,3.063,1.028,1.041,0.849
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,picorv32,random,1.468,0.024,1.63,1.444,0.9553,3.272,2.335,1.159,1.007,0.879
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,picorv32,idle,1.468,0.024,1.63,1.444,0.9553,3.272,2.927,1.159,1.037,0.879
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,serv,random,1.52,0.006,0.39,1.514,1.0,2.739,2.195,,,
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,serv,idle,1.52,0.006,0.39,1.514,1.0,2.739,2.393,,,
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,xgmii_tx,random,1.697,0.006,0.35,1.691,1.0,2.728,0.933,,,
+xczu7ev-ffvc1156-2-e,"Zynq US+, larger die, grade -2",usp,xgmii_tx,idle,1.697,0.006,0.35,1.691,1.0,2.728,2.322,,,
