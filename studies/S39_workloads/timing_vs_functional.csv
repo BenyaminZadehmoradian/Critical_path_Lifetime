@@ -1,0 +1,10 @@
+part,design,active_nets_also_active_in_sdf,transitions_sdf_over_functional,margin_functional_pct,margin_sdf_pct,difference_pp,margin_functional_no_F_pct,margin_sdf_no_F_pct,difference_no_F_pp,largest_toggle_rate_on_paths_sdf_Mtps,hci_pct_of_bti,status
+xc7a35tcpg236-1,aes,1.0,4.305,4.001,3.959,-0.042,4.001,4.003,0.002,179.8,0.19,usable
+xc7a35tcpg236-1,sha256,0.011,0.022,3.498,4.55,1.052,3.498,4.55,1.052,0.0,0.0,design not running: excluded
+xc7a35tcpg236-1,xgmii_tx,0.999,7.673,3.107,2.676,-0.431,3.132,3.13,-0.002,4062.4,0.78,usable
+xc7a35tcpg236-1,chacha,1.0,12.232,4.293,4.017,-0.276,4.293,4.293,0.0,893.2,0.39,usable
+xc7a35tcpg236-1,blake2s,0.998,32.972,3.638,3.132,-0.506,3.638,3.638,0.0,2928.0,0.67,usable
+xczu3eg-sbva484-1-i,sha256,0.011,0.022,0.916,3.132,2.216,0.916,3.132,2.216,0.0,,design not running: excluded
+xczu3eg-sbva484-1-i,sha512,0.01,0.015,0.963,3.138,2.175,0.963,3.138,2.175,0.0,,design not running: excluded
+xczu3eg-sbva484-1-i,chacha,1.0,9.633,1.365,1.364,-0.001,1.365,1.364,-0.001,1852.1,,usable
+xczu3eg-sbva484-1-i,blake2s,0.998,19.135,0.968,0.971,0.003,0.968,0.971,0.003,3855.9,,one message

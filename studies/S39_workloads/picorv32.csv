@@ -1,0 +1,15 @@
+part,impl,random_direct_pct,random_pct,dhrystone_pct,alias_effect_pp,dhrystone_minus_random_pp
+xc7a35tcpg236-1,Default,4.375,4.375,4.507,0.0,0.132
+xc7a35tcpg236-1,Explore,4.216,4.216,4.247,0.0,0.031
+xc7a35tcpg236-1,ExtraTimingOpt,4.053,4.053,4.244,0.0,0.191
+xc7a35tcpg236-1,ExtraNetDelay_high,3.042,3.042,3.033,0.0,-0.009
+xc7a35tcpg236-1,WLDrivenBlockPlacement,4.135,4.135,4.133,0.0,-0.002
+xc7a35tcpg236-1,tight,4.393,4.393,4.403,0.0,0.01
+xc7a35tcpg236-1,tightb,4.386,4.386,4.587,0.0,0.201
+xczu3eg-sbva484-1-i,Default,1.117,1.117,1.116,0.0,-0.001
+xczu3eg-sbva484-1-i,Explore,1.117,1.117,1.116,0.0,-0.001
+xczu3eg-sbva484-1-i,ExtraTimingOpt,2.42,2.42,1.959,0.0,-0.461
+xczu3eg-sbva484-1-i,ExtraNetDelay_high,2.124,2.124,2.133,0.0,0.009
+xczu3eg-sbva484-1-i,WLDrivenBlockPlacement,1.83,1.83,1.539,0.0,-0.291
+xczu3eg-sbva484-1-i,tight,1.882,1.882,1.664,0.0,-0.218
+xczu3eg-sbva484-1-i,tightb,2.32,2.034,2.318,-0.286,0.284

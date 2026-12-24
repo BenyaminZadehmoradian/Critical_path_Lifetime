@@ -1,0 +1,15 @@
+part,design,activity,implementations,median_margin_pct,min_pct,max_pct,median_bound_pct,smallest_matched_share
+xc7a35tcpg236-1,picorv32,random_direct,7,4.216,3.042,4.393,4.793,0.9638
+xc7a35tcpg236-1,picorv32,random,7,4.216,3.042,4.393,4.793,1.0
+xc7a35tcpg236-1,picorv32,dhrystone,7,4.247,3.033,4.587,4.793,1.0
+xc7a35tcpg236-1,serv,random,7,3.658,3.459,3.848,4.308,1.0
+xc7a35tcpg236-1,serv,idle,7,3.78,3.611,4.011,4.308,1.0
+xc7a35tcpg236-1,xgmii_tx,random,7,3.144,2.969,3.389,4.437,1.0
+xc7a35tcpg236-1,xgmii_tx,idle,7,3.848,3.696,4.23,4.437,1.0
+xczu3eg-sbva484-1-i,picorv32,random_direct,7,1.882,1.117,2.42,2.823,0.9497
+xczu3eg-sbva484-1-i,picorv32,random,7,1.882,1.117,2.42,2.823,1.0
+xczu3eg-sbva484-1-i,picorv32,dhrystone,7,1.664,1.116,2.318,2.823,1.0
+xczu3eg-sbva484-1-i,serv,random,7,1.674,1.477,2.038,2.844,1.0
+xczu3eg-sbva484-1-i,serv,idle,7,2.707,2.532,2.86,2.844,1.0
+xczu3eg-sbva484-1-i,xgmii_tx,random,7,1.715,0.885,2.321,2.649,1.0
+xczu3eg-sbva484-1-i,xgmii_tx,idle,7,2.371,2.265,2.819,2.649,1.0

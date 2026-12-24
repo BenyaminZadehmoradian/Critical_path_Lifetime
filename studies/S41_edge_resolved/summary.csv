@@ -1,0 +1,7 @@
+part,case,implementations,median_worst_edge_pct,median_edge_resolved_pct,min_edge_resolved_pct,max_edge_resolved_pct,median_difference_pp,min_difference_pp,max_difference_pp,median_relative_difference_pct
+xc7a35tcpg236-1,bound,56,4.79,4.771,3.724,5.039,-0.008,-0.172,-0.001,-0.2
+xc7a35tcpg236-1,random,56,3.663,3.469,2.91,4.412,-0.082,-1.028,-0.001,-2.3
+xc7a35tcpg236-1,idle,14,3.782,3.646,3.291,3.922,-0.154,-0.494,-0.001,-4.0
+xczu3eg-sbva484-1-i,bound,56,2.988,2.977,2.371,3.18,-0.008,-0.164,0.0,-0.3
+xczu3eg-sbva484-1-i,random,56,1.339,1.117,0.806,2.321,0.0,-0.853,0.0,0.0
+xczu3eg-sbva484-1-i,idle,14,2.585,2.551,1.907,2.86,0.0,-0.867,0.0,0.0

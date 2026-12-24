@@ -1,0 +1,40 @@
+{
+  "id": "S40",
+  "run": 1,
+  "title": "Junction temperature rise of the eight designs at their shortest period",
+  "question": "Does self-heating at the shortest period change the assumed 100 degC junction temperature or the margin?",
+  "status": "complete",
+  "started_utc": "2026-12-24T16:36:10+00:00",
+  "finished_utc": "2026-12-24T16:36:10+00:00",
+  "implemented_by": "claude-opus-5-6 (configured session model; Claude Code, Anthropic)",
+  "code": {
+    "commit": "35059cd00eba005712d342a6812c876928cf47cb",
+    "dirty": false
+  },
+  "command": "python3 scripts/s40_power_tj.py <20261122T032450Z_activity_tightx_a35t> <20261208T181946Z_activity_tightx_picorv32_a35t> <20261209T070612Z_activity_tightx_zu3eg>",
+  "software": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    "AMD UG907 (report_power, junction temperature); study S8 (two-pass periods); Coutet 2020 Eq. (103); Sobas thesis"
+  ],
+  "inputs": {
+    "scripts/s40_power_tj.py": "770e0e07a979206b7960d14e64095079cfe71d35060c0a099e6b1b6e0e185001",
+    "params/coutet2020_artix7_28nm.yaml": "2694720e58ad4fe31371d64592fd797e5f3582e17250a4f068ed20c65b4ae6db",
+    "params/sobas2023_zynqusp_16nm.yaml": "8b2ed16c67564e18ff4cc7adc16e29c8356ab55f0236280eb4a329daf0092cc5",
+    "vivado/local_run/runs/20261122T032450Z_activity_tightx_a35t/power.csv": "787b3ff9832b5e6e5e53191cebf45dd00fccf85d9f8c84b4409e5769f5bb4f58",
+    "vivado/local_run/runs/20261122T032450Z_activity_tightx_a35t/periods.csv": "ce8591b47cad5d820e8d930e3f27672a93b5781452bdc259ae54b71153f6c635",
+    "vivado/local_run/runs/20261208T181946Z_activity_tightx_picorv32_a35t/power.csv": "0ef2a82179c2f82b875705038d25db196133e703840d3dd25eca2119be3a4c61",
+    "vivado/local_run/runs/20261208T181946Z_activity_tightx_picorv32_a35t/periods.csv": "cf35a2c457ec37b5e96ff56948cfb7f66d31601bfc40b0d6a1ff323cbb4424cd",
+    "vivado/local_run/runs/20261209T070612Z_activity_tightx_zu3eg/power.csv": "ee467bad747895972be93f00bb0bc7051c52be32a2b03b514c3b4c5134195716",
+    "vivado/local_run/runs/20261209T070612Z_activity_tightx_zu3eg/periods.csv": "4ef5a97ec29ef7a137f092ac1772a0859aae7e2d215f294ddd65585e88a16441"
+  },
+  "outputs": {
+    "studies/S40_power_tj/power.csv": "77c624fb0e7b3e09e3a7ea9ab3d74cf92ef9d63cb9b158c471f126afe1e15c37",
+    "studies/S40_power_tj/summary.csv": "a5565b906f680a6b3b282a1af73d75f32ffc399ebe904e9246a35bad455570a5",
+    "studies/S40_power_tj/drift_sensitivity.csv": "54046294393171b73c3302835461319283128b372652f80c172c9d99ca5627f7",
+    "studies/S40_power_tj/REPORT.md": "0322e10345a72b770b7e99b9a365ae9bbee105014b11ddb62e2246e162fc12a8"
+  }
+}
