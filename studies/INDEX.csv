@@ -47,6 +47,7 @@ S32,Path completeness of the S29 implementations,complete,2026-11-18T18:32:05+00
 S33,Margin on further parts and speed grades,complete,2026-12-15T09:44:48+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",12ddf26d81,studies/S33_other_parts/REPORT.md
 S34,Path completeness over the deep rise/fall/nworst endpoint lists,complete,2026-12-24T15:29:17+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",514d32513f,studies/S34_deep_completeness/REPORT.md
 S35,Element-model ageing of all deep nworst paths,complete,2026-12-24T15:41:36+00:00,"claude-opus-5-6 (configured session model; Claude Code, Anthropic)",49c7d9a8cd,studies/S35_nworst_ageing/REPORT.md
+S36,Margin with the LUT stressed by its input nets instead of its output net,complete,2026-12-24T15:46:35+00:00,"claude-opus-5-6 (configured session model; Claude Code, Anthropic)",d54a964384,studies/S36_lut_input_stress/REPORT.md
 S3,"mixed active/idle profiles, simulated",complete,2026-10-27T11:08:16+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",18037ee318,studies/S3_mixed_profiles/REPORT.md
 S4,"idle-time mitigation (input toggling, keep-alive)",complete,2026-10-27T11:08:16+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",18037ee318,studies/S4_idle_mitigation/REPORT.md
 S5,"activity on sha512, chacha, blake2s",complete,2026-10-27T11:08:16+00:00,"claude-opus-5-5 (configured session model; Claude Code, Anthropic)",18037ee318,studies/S5_six_designs/REPORT.md

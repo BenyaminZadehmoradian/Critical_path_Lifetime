@@ -1,0 +1,9 @@
+part,lut_duty_from,implementations,median_margin_pct,min_pct,max_pct,median_change_pp,min_change_pp,max_change_pp,median_change_rel_pct,min_change_rel_pct,max_change_rel_pct
+xc7a35tcpg236-1,output,56,3.663,2.969,4.414,0.0,0.0,0.0,0.0,0.0,0.0
+xc7a35tcpg236-1,path_input,56,3.639,2.968,4.453,-0.007,-0.076,0.096,-0.2,-2.1,2.3
+xc7a35tcpg236-1,best_pin,56,3.619,2.963,4.34,-0.038,-0.166,-0.004,-1.1,-4.4,-0.1
+xc7a35tcpg236-1,worst_pin,56,3.742,3.042,4.495,0.066,0.0,0.165,1.9,0.0,3.9
+xczu3eg-sbva484-1-i,output,56,1.339,0.806,2.42,0.0,0.0,0.0,0.0,0.0,0.0
+xczu3eg-sbva484-1-i,path_input,56,1.319,0.786,2.382,-0.009,-0.205,0.233,-0.9,-10.7,12.4
+xczu3eg-sbva484-1-i,best_pin,56,1.221,0.775,2.321,-0.069,-0.386,0.0,-4.7,-22.1,0.0
+xczu3eg-sbva484-1-i,worst_pin,56,1.365,0.873,2.57,0.101,0.0,0.48,8.4,0.0,41.8
