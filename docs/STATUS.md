@@ -52,3 +52,8 @@ Known limits:
 | Licence, authors, AI-use statement, CITATION.cff (D6, P6, I8) | owner's decision |
 | Raw Vivado data archive, Git LFS (R2, R7) | owner's decision |
 | Paper PDF | not rebuilt until the owner asks |
+
+
+## S34 deep completeness (2026-12-24)
+
+Rise and fall slacks identical in all deep lists. One-path-per-endpoint lists complete except the two aes cases of S32 (≤ +0.23 pp). nworst lists close, but the Lorenz bound cannot exclude second paths to reported endpoints: up to +1.81 pp (28 nm) and +1.97 pp (16 nm) of the critical delay, activity case. Open work: age the nworst paths with the element model. See studies/S34_deep_completeness.
