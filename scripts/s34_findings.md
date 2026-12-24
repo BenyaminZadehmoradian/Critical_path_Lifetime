@@ -14,5 +14,9 @@ Data: V4/V5 deep runs `20261120T111536Z_activity_deep_a35t`, `20261122T100058Z_a
    activity 27/41 open (≤ +1.97 pp). These are upper bounds (every element at the largest duty).
 4. serv and xgmii_tx (14 implementations per part) have no S29 margins and are not tested (unmatched.csv).
 
-Next: age the nworst paths themselves with the element model (deep_nworst_*.txt reports) to turn the
+Correction (2026-12-24, S35): "closes" in item 3 refers to endpoints outside the list; an endpoint with 10 listed
+paths can have further ones. S35 aged all listed paths: only picorv32 Default (+0.19 pp) and serv ExtraNetDelay_high
+(+0.09 pp) change, both 28 nm.
+
+Next (done in S35): age the nworst paths themselves with the element model (deep_nworst_*.txt reports) to turn the
 open bound into a measured margin change.

@@ -1,6 +1,6 @@
 # Status of the project (single source of truth for current claims)
 
-Updated 2026-12-13. Older documents in docs/ and docs/review_*/ are records of their date; where they differ
+Updated 2026-12-24. Older documents in docs/ and docs/review_*/ are records of their date; where they differ
 from this page, this page holds.
 
 ## Current numbers (model v2, paper)
@@ -44,7 +44,7 @@ Known limits:
 
 | Item | State |
 |---|---|
-| Vivado runs V4-V14 (deep, clktree, tightx, dhry, xdomain spread, 8 further parts) | finished 2026-12-10; V14 analysed (S33); V4-V13 to do |
+| Vivado runs V4-V14 (deep, clktree, tightx, dhry, xdomain spread, 8 further parts) | finished 2026-12-10; V14 analysed (S33), V4/V5 deep paths analysed (S34, S35); V6-V13 to do |
 | Timing simulations with the stimulus fix (`timingfix`) | run 2026-12-14: 10 of 19 simulations clean; input-window measurement and the internal hold case (sha256 a_reg) open (TIMING_SIM_STIMULUS.md) |
 | Re-run of the 15 studies recorded with uncommitted code (R1) | to do, on a clean tree, with run-relative input paths |
 | Model v2 into the library with its own CLI (C8, C15) | planned |
@@ -56,4 +56,8 @@ Known limits:
 
 ## S34 deep completeness (2026-12-24)
 
-Rise and fall slacks identical in all deep lists. One-path-per-endpoint lists complete except the two aes cases of S32 (≤ +0.23 pp). nworst lists close, but the Lorenz bound cannot exclude second paths to reported endpoints: up to +1.81 pp (28 nm) and +1.97 pp (16 nm) of the critical delay, activity case. Open work: age the nworst paths with the element model. See studies/S34_deep_completeness.
+Rise and fall slacks identical in all deep lists. One-path-per-endpoint lists complete except the two aes cases of S32 (≤ +0.23 pp). nworst lists close, but the Lorenz bound cannot exclude second paths to reported endpoints: up to +1.81 pp (28 nm) and +1.97 pp (16 nm) of the critical delay, activity case. Resolved by S35. "Close" refers to endpoints outside the list, not to an 11th path to a listed endpoint.
+
+## S35 ageing of all nworst paths (2026-12-24)
+
+All listed paths (up to 2000 per implementation, 10 per endpoint) of 112 implementations aged with model v2. S29 is reproduced in 84 of 84. Two implementations change, both 28 nm, activity: picorv32 Default 4.18 -> 4.38 %, serv ExtraNetDelay_high 3.71 -> 3.81 %. Bound case and 16 nm unchanged; medians unchanged. Recombining the reported arcs adds at most 0.005 pp. Not excluded: a path through an arc absent from all 2000 listed paths. See scripts/s35_findings.md.
