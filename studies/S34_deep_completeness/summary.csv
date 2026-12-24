@@ -1,0 +1,13 @@
+part,set,case,implementations,complete,open,largest_candidates_beyond_100,largest_new_endpoints,largest_possible_margin_increase_pp,open_cases
+xc7a35tcpg236-1,rise,bound,42,42,0,0,0,0.0,
+xc7a35tcpg236-1,rise,activity,42,40,2,23,23,0.2295,aes.Default aes.ExtraTimingOpt
+xc7a35tcpg236-1,fall,bound,42,42,0,0,0,0.0,
+xc7a35tcpg236-1,fall,activity,42,40,2,23,23,0.2295,aes.Default aes.ExtraTimingOpt
+xc7a35tcpg236-1,nworst,bound,42,35,7,528,53,1.3556,aes.Default aes.Explore aes.ExtraTimingOpt aes.WLDrivenBlockPlacement blake2s.Explore blake2s.WLDrivenBlockPlacement chacha.ExtraTimingOpt
+xc7a35tcpg236-1,nworst,activity,42,14,28,1106,112,1.8116,aes.Default aes.Explore aes.ExtraNetDelay_high aes.ExtraTimingOpt aes.WLDrivenBlockPlacement aes.tight aes.tightb blake2s.Default blake2s.Explore blake2s.ExtraNetDelay_high blake2s.ExtraTimingOpt blake2s.WLDrivenBlockPlacement blake2s.tight blake2s.tightb chacha.Explore chacha.ExtraNetDelay_high chacha.ExtraTimingOpt chacha.WLDrivenBlockPlacement sha256.Explore sha256.ExtraNetDelay_high sha256.ExtraTimingOpt sha256.WLDrivenBlockPlacement sha512.Default sha512.Explore sha512.ExtraNetDelay_high sha512.ExtraTimingOpt sha512.WLDrivenBlockPlacement sha512.tight
+xczu3eg-sbva484-1-i,rise,bound,41,41,0,0,0,0.0,
+xczu3eg-sbva484-1-i,rise,activity,41,41,0,0,0,0.0,
+xczu3eg-sbva484-1-i,fall,bound,41,41,0,0,0,0.0,
+xczu3eg-sbva484-1-i,fall,activity,41,41,0,0,0,0.0,
+xczu3eg-sbva484-1-i,nworst,bound,41,41,0,0,0,0.0,
+xczu3eg-sbva484-1-i,nworst,activity,41,14,27,382,43,1.9695,aes.Default aes.Explore aes.ExtraNetDelay_high aes.ExtraTimingOpt aes.WLDrivenBlockPlacement aes.tight aes.tightb blake2s.Default blake2s.Explore blake2s.ExtraNetDelay_high blake2s.ExtraTimingOpt blake2s.WLDrivenBlockPlacement blake2s.tight chacha.Default chacha.Explore chacha.ExtraNetDelay_high chacha.ExtraTimingOpt chacha.tight chacha.tightb sha256.ExtraTimingOpt sha512.Default sha512.Explore sha512.ExtraNetDelay_high sha512.ExtraTimingOpt sha512.WLDrivenBlockPlacement sha512.tight sha512.tightb
