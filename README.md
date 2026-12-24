@@ -9,7 +9,7 @@ is traced to a page, table and equation of a published source.
 **Current state of every claim: [`docs/STATUS.md`](docs/STATUS.md).** The repository holds two models:
 
 * **model v1** (the command-line tools below, `results/`): RO-mean drift times an edge factor K on the whole path;
-* **model v2** (the paper, studies S15 onwards): the duty-dependent drift of each timing element of the routed design
+* **model v2** (the paper, studies S15 onwards; tool `fpga-aging-margin`): the duty-dependent drift of each timing element of the routed design
   from Vivado's static timing and simulated activity (`scripts/s15_element_model_v2.py`, `params/element_model_v2.yaml`).
 
 ## Repository layout
@@ -20,9 +20,9 @@ params/       Model parameters as YAML, each value with source page/table/equati
   coutet2020_artix7_28nm.yaml     Artix-7 28 nm: BTI (DC0/DC1, 2 voltage forms), HCI, statistics
   sobas2023_zynqusp_16nm.yaml     Zynq UltraScale+ 16 nm: BTI (DC0/DC1)
   naouss2016_cyclone3_65nm.yaml   Cyclone III 65 nm: per-LUT NBTI (research only)
-src/fpga_aging/   Python implementation of the published equations; cli.py (the two tools below)
+src/fpga_aging/   Python implementation of the published equations; cli.py (the three tools below); element.py (model v2)
 scripts/      estimate_lifetime.py (one path), lifetime_from_vivado.py (many paths), run_simulations.py,
-              s13_*.py ... s32_*.py (one script per study), make_paper_v3_figures.py (paper figures),
+              s13_*.py ... s41_*.py (one script per study), make_paper_v3_figures.py (paper figures),
               make_book_figures.py, fetch_sources.sh
 vivado/       export_timing_paths.tcl — exports the worst setup paths to CSV
               local_run/ — Vivado studies, one isolated folder + MANIFEST.json each (RUNS.md)
@@ -52,7 +52,23 @@ A path with zero or negative slack is reported as already failing; every answer 
 of the parameter ranges, including how far the lifetime lies beyond the longest stress time of the
 data (11,650 h at 28 nm, 8,000 h at 16 nm): the lifetimes are extrapolations, not measurements.
 
-## Using your own Vivado design (Artix-7)
+## End-of-life margin of your own design (model v2)
+
+In Vivado, with the routed design open:
+```tcl
+source vivado/export_element_report.tcl
+export_element_report timing.txt lut_pins.csv 2000 10
+```
+Then:
+```bash
+fpga-aging-margin timing.txt --part xc7a35tcpg236-1 --lut-pins lut_pins.csv                                   # bound, no activity needed
+fpga-aging-margin timing.txt --part xc7a35tcpg236-1 --lut-pins lut_pins.csv --saif activity.saif --strip tb/dut
+```
+Example (four paths of `tests/data`): bound 4.3 %, meaning that a design with a critical delay of 10 ns needs 0.43 ns of slack when new.
+Conditions are fixed: 20 years, Tj 100 °C, data-sheet supply, mean device. Parts: 7 series and UltraScale+. The SAIF must come from the
+simulation of the routed netlist. The export script uses commands that ran in the studies but has not itself been run in Vivado yet.
+
+## Lifetime of single paths (model v1, Artix-7)
 
 In Vivado, with the routed design open:
 ```tcl

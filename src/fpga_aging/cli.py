@@ -1,4 +1,4 @@
-"""Command-line tools (installed as fpga-aging-path and fpga-aging-vivado; scripts/ keeps thin wrappers).
+"""Command-line tools (installed as fpga-aging-path, fpga-aging-vivado and fpga-aging-margin; scripts/ keeps thin wrappers).
 
 Review 2026-12-13 I1: the tools lived only in scripts/ and reached the package through sys.path.
 """
@@ -8,7 +8,9 @@ import csv
 import math
 
 from . import HOURS_PER_YEAR, TimingPath, celsius_to_kelvin, load_device, solve_lifetime
+from .element import ElementModel
 from .params import DEVICE_FILES, default_delay_factor
+from .vivado_report import parse_timing_report, read_saif
 
 ESTIMATE_DOC = """Estimate the time to zero slack for one timing path.
 
@@ -223,6 +225,52 @@ def vivado_main(argv=None):
     return res
 
 
+MARGIN_DOC = """End-of-life BTI margin of a routed design with the element model v2 (fixed conditions: 20 years, Tj 100 degC, data-sheet supply).
+
+    fpga-aging-margin timing.txt --part xc7a35tcpg236-1 --lut-pins lut_pins.csv --saif activity.saif --strip tb/dut
+
+timing.txt and lut_pins.csv: vivado/export_element_report.tcl. Without --saif only the activity-independent bound is given.
+The margin is (WNS - aged WNS) / (requirement - WNS) over the reported paths, for the mean device. It does not contain the
+spread between devices and data sets (study S31) nor gated clock domains (S38)."""
+
+
+def margin_main(argv=None):
+    ap = argparse.ArgumentParser(description=MARGIN_DOC, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("report", help="text of report_timing (setup)")
+    ap.add_argument("--part", required=True, help="e.g. xc7a35tcpg236-1 or xczu3eg-sbva484-1-i")
+    ap.add_argument("--lut-pins", help="CSV pin,bel_pin (7 series; without it every LUT input is taken as the slowest pin)")
+    ap.add_argument("--saif", help="activity of the routed netlist")
+    ap.add_argument("--strip", help="instance path of the design in the SAIF, e.g. tb/dut (required with --saif)")
+    a = ap.parse_args(argv)
+    if a.saif and not a.strip:
+        ap.error("--saif needs --strip")
+    try:
+        model = ElementModel(a.part)
+        with open(a.report, encoding="utf-8") as fh:
+            paths = parse_timing_report(fh.read())
+        pins = None
+        if a.lut_pins:
+            with open(a.lut_pins, newline="", encoding="utf-8") as fh:
+                pins = {r["pin"]: r["bel_pin"].rsplit("/", 1)[-1] for r in csv.DictReader(fh)}
+        out = {"bound": model.margin(paths, None, pins)}
+        if a.saif:
+            with open(a.saif, encoding="utf-8", errors="replace") as fh:
+                out["activity"] = model.margin(paths, read_saif(fh, a.strip), pins)
+    except (ValueError, KeyError, OSError) as e:
+        ap.error(str(e))
+    b = out["bound"]
+    print(f"{len(paths)} paths, {a.part}; fresh WNS {b.wns:.3f} ns, critical delay {b.critical_delay:.3f} ns; 20 years, 100 °C")
+    for name, r in out.items():
+        print(f"  {name:8s} margin {r.margin_pct:.2f} % of the critical delay, aged WNS {r.aged_wns:.3f} ns, "
+              f"worst aged path {paths[r.worst_index].destination}")
+    if "activity" in out:
+        m = out["activity"].matched_share
+        print(f"  path nets with activity: {100 * m:.1f} %" + ("  WARNING: below 90 %, check --strip" if m < 0.9 else ""))
+    if model.family == "f28" and pins is None:
+        print("  note: no --lut-pins, every LUT input counted as the slowest pin (margin on the high side)")
+    return out
+
+
 def estimate_entry() -> int:
     """Console-script entry: the result object must not reach sys.exit."""
     estimate_main()
@@ -231,4 +279,9 @@ def estimate_entry() -> int:
 
 def vivado_entry() -> int:
     vivado_main()
+    return 0
+
+
+def margin_entry() -> int:
+    margin_main()
     return 0

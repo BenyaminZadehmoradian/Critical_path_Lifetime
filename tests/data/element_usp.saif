@@ -1,0 +1,53 @@
+(SAIFILE
+   (SAIFVERSION "2.0")
+   (DIRECTION "backward")
+   (DESIGN )
+   (DATE "Sun Nov 22 11:22:26 2026")
+   (VENDOR "Xilinx, Inc")
+   (PROGRAM_NAME "Vivado Simulator")
+   (VERSION "2020.2")
+   (DIVIDER /)
+   (TIMESCALE  1 ps)
+   (DURATION  50000000)
+   (INSTANCE  tb_aes\(CLK_HALF_PERIOD\=3\.248\)
+      (INSTANCE  dut
+         (INSTANCE  core
+            (INSTANCE  enc_block
+               (NET 
+                  (g0_b0_i_15_n_0 (T0 47518428) (T1 2481472) (TX 100) (TZ 0) (TB 0) (TC 1145))
+                  (g0_b0_i_16_n_0 (T0 47518428) (T1 2481472) (TX 100) (TZ 0) (TB 0) (TC 764))
+                  (g0_b0_i_18_n_0 (T0 40083568) (T1 9916332) (TX 100) (TZ 0) (TB 0) (TC 763))
+                  (g0_b0_i_1__3_n_0 (T0 41252848) (T1 8747052) (TX 100) (TZ 0) (TB 0) (TC 1771))
+                  (g0_b0_i_1__5_n_0 (T0 41353724) (T1 8646176) (TX 100) (TZ 0) (TB 0) (TC 1711))
+                  (g0_b0_i_7__0_n_0 (T0 43900156) (T1 6099744) (TX 100) (TZ 0) (TB 0) (TC 1407))
+                  (g0_b0_i_7__1_n_0 (T0 43932636) (T1 6067264) (TX 100) (TZ 0) (TB 0) (TC 1341))
+                  (g0_b0_i_7_n_0 (T0 43880668) (T1 6119232) (TX 100) (TZ 0) (TB 0) (TC 1390))
+                  (ready_new_0 (T0 49798524) (T1 201376) (TX 100) (TZ 0) (TB 0) (TC 62))
+                  (round_ctr_inc (T0 47317052) (T1 2682848) (TX 100) (TZ 0) (TB 0) (TC 826))
+                  (sel\[0\] (T0 41382768) (T1 8617132) (TX 100) (TZ 0) (TB 0) (TC 1814))
+               )
+            )
+            (INSTANCE  keymem
+               (NET 
+                  (key_mem_new\[52\] (T0 47174140) (T1 2825760) (TX 100) (TZ 0) (TB 0) (TC 705))
+                  (key_mem_new\[94\] (T0 47446972) (T1 2552928) (TX 100) (TZ 0) (TB 0) (TC 713))
+                  (key_mem_new\[110\] (T0 47466460) (T1 2533440) (TX 100) (TZ 0) (TB 0) (TC 726))
+                  (new_sboxw\[6\] (T0 8483776) (T1 41516124) (TX 100) (TZ 0) (TB 0) (TC 2191))
+                  (new_sboxw\[12\] (T0 41291824) (T1 8708076) (TX 100) (TZ 0) (TB 0) (TC 2195))
+                  (new_sboxw\[22\] (T0 8643116) (T1 41356784) (TX 100) (TZ 0) (TB 0) (TC 2208))
+                  (\\prev_key1_reg\[110\]_i_2_n_0\  (T0 27822368) (T1 22177532) (TX 100) (TZ 0) (TB 0) (TC 2317))
+                  (\\prev_key1_reg\[52\]_i_2_n_0\  (T0 27020112) (T1 22979788) (TX 100) (TZ 0) (TB 0) (TC 2316))
+                  (\\prev_key1_reg\[94\]_i_2_n_0\  (T0 25584684) (T1 24415216) (TX 100) (TZ 0) (TB 0) (TC 2357))
+               )
+            )
+            (INSTANCE  sbox_inst
+               (NET 
+                  (\\block_w2_reg\[12\]_i_3__0_2\  (T0 40970460) (T1 9029440) (TX 100) (TZ 0) (TB 0) (TC 1905))
+                  (\\block_w2_reg\[22\]_i_3__0_2\  (T0 7941548) (T1 42058352) (TX 100) (TZ 0) (TB 0) (TC 1802))
+                  (\\block_w2_reg\[6\]_i_3__0_1\  (T0 41863472) (T1 8136428) (TX 100) (TZ 0) (TB 0) (TC 1828))
+               )
+            )
+         )
+      )
+   )
+)

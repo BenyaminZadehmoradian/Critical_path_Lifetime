@@ -84,7 +84,7 @@ All three runs finished. "violation detected" messages, before -> after (IN_DLY 
 | chacha | - | 0 -> **0** | 1 -> **0** |
 | blake2s | - | 0 -> **0** | 2 -> 1 |
 
-Clean after the fix: 10 of 19 simulations.
+Clean after the fix: 9 of 19 simulations (corrected 2026-12-24; "10" was a miscount).
 
 Two different causes remain:
 1. **Input paths of the out-of-context implementations.** These paths are unconstrained, and their delay relative to
@@ -108,3 +108,12 @@ withdrawn. Next steps:
 - measure the input window per design with static timing (cause 1);
 - for cause 2, compare `report_timing -hold` of `core/a_reg` with the simulated arrival, then simulate with
   the clock buffer (tier clktree netlists) or with -mindelay for the hold check.
+
+## Correction and analysis (2026-12-24, claude-opus-5-6, study S39)
+
+"No violation message" does not mean that the simulation is valid. In three of the nine clean simulations the design does not run: sha256 on
+both parts and sha512 on xczu3eg (tier tightx). About 99 % of the nets that toggle in the functional simulation stay constant. The cause is
+not known. The clean aes simulation of tier timing was not checked, because its data were not needed.
+
+Usable: aes, xgmii_tx, chacha and blake2s on xc7a35t, chacha on xczu3eg; blake2s on xczu3eg has one message. The comparison with the
+functional simulation is in studies/S39_workloads. The old figure (0.08 pp) stays withdrawn.

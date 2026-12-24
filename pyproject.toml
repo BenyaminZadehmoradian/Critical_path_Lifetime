@@ -17,6 +17,7 @@ dev = ["pytest>=8", "cairosvg", "ruff", "mypy"]
 [project.scripts]
 fpga-aging-path = "fpga_aging.cli:estimate_entry"
 fpga-aging-vivado = "fpga_aging.cli:vivado_entry"
+fpga-aging-margin = "fpga_aging.cli:margin_entry"
 
 [tool.setuptools.packages.find]
 where = ["src"]
