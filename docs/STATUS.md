@@ -56,6 +56,7 @@ Known limits:
 | Licence, authors, AI-use statement, CITATION.cff (D6, P6, I8) | owner's decision |
 | Raw Vivado data archive, Git LFS (R2, R7) | owner's decision |
 | Paper PDF | not rebuilt until the owner asks |
+| Persian book (book/) | brought up to S41 on 2026-12-24: new chapters 23-31 (model v2 and all checks) and 36 (every study in one line); chapters 14-22 carry a note where a number is superseded; tests/test_book.py checks its tables against the study CSV files |
 
 
 ## S34 deep completeness (2026-12-24)

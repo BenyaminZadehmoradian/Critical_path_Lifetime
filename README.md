@@ -31,7 +31,7 @@ tests/        pytest suite: numbers printed in the sources, the tools, the Vivad
               (pytest -rs lists them)
 results/      Simulation outputs (CSV, JSON, PNG), SUMMARY.md, PROVENANCE.json (code + hashes)
 studies/      one folder per study (REPORT.md, CSV, study.json with input/output hashes); INDEX.csv
-book/         tutorial in Persian (26 chapters, Markdown): [book/](book/)
+book/         the whole project explained from zero, in Persian (36 chapters, Markdown; chapter 36 lists every study): [book/](book/)
 docs/         STATUS.md (current claims), VERIFICATION.md (source audit), review_*/ (reviews, in date order),
               figures/methodology_flow.{svg,png}
 sources/      Download manifest and SHA-256 of the primary-source PDFs

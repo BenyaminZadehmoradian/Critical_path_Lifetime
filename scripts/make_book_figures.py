@@ -26,7 +26,7 @@ from fpga_aging.params import load_yaml  # noqa: E402
 BLUE, ORANGE, AQUA, RED, INK, INK2, MUTED, GRID = "#2a78d6", "#eb6834", "#1baf7a", "#c0392b", "#0b0b0b", "#52514e", "#8a8984", "#e4e3df"
 plt.rcParams.update({"font.family": "DejaVu Sans", "figure.dpi": 150, "savefig.dpi": 170, "axes.grid": True,
                      "grid.color": GRID, "axes.spines.top": False, "axes.spines.right": False,
-                     "axes.edgecolor": MUTED, "legend.frameon": False, "font.size": 10, "axes.unicode_minus": False})
+                     "axes.edgecolor": MUTED, "legend.frameon": False, "font.size": 10, "axes.unicode_minus": False, "axes.axisbelow": True})
 KB = 8.617333262e-5
 
 
@@ -457,10 +457,189 @@ def campaign_spread():
     save(fig, "f22_campaign_spread.png")
 
 
+# ---------------------------------------------------------------- chapters 23-31 (element model v2, studies S13-S41)
+ST = ROOT / "studies"
+P28, P16 = "xc7a35tcpg236-1", "xczu3eg-sbva484-1-i"
+TITLES = ((P28, "28 nm (Artix-7)"), (P16, "16 nm (Zynq UltraScale+)"))
+
+
+def rd(path):
+    with open(ST / path, encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def duty_edges():
+    """S41 edge_factors.csv: drift of each edge against the duty, relative to the static RO mean."""
+    rows = rd("S41_edge_resolved/edge_factors.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.9))
+    for ax, fam, title in zip(axes, ("7s", "usp"), ("28 nm (Coutet, 5 measured duties)", "16 nm (Sobas & Marc, fitted model)")):
+        r = [q for q in rows if q["family"] == fam]
+        x, up, dn = ([float(q[k]) for q in r] for k in ("duty", "D_rise", "D_fall"))
+        mk = "o" if fam == "7s" else ""
+        ax.plot(x, up, color=BLUE, marker=mk, label="rising edge")
+        ax.plot(x, dn, color=ORANGE, marker=mk, label="falling edge")
+        ax.plot(x, [(a + b) / 2 for a, b in zip(up, dn)], color=MUTED, ls="--", label="mean of the two edges")
+        ax.axhline(0, color=INK2, lw=0.8)
+        ax.set_xlabel("share of the time at logic 1 (duty)")
+        ax.set_ylabel("slow-down / static RO mean")
+        ax.set_title(title)
+        ax.legend(fontsize=8)
+    save(fig, "f23_duty_edges.png")
+
+
+# aged worst path of serv, Default implementation, xc7a35t (S35 run): element, delay ns, ageing ps (table of chapter 24)
+EXAMPLE = [("FF", 0.456, 19.86), ("net 1", 0.958, 33.77), ("LUT 1", 0.124, 5.65), ("net 2", 0.822, 31.70), ("LUT 2", 0.124, 6.61),
+           ("net 3", 0.497, 15.10), ("LUT 3", 0.124, 6.59), ("net 4", 0.423, 14.20), ("LUT 4", 0.124, 6.47), ("net 5", 0.451, 13.41),
+           ("LUT 5", 0.124, 7.29), ("net 6", 0.611, 22.03), ("LUT 6", 0.124, 7.29), ("net 7", 0.538, 18.04)]
+
+
+def example_path():
+    fig, ax = plt.subplots(figsize=(8.6, 3.6))
+    x = np.arange(len(EXAMPLE))
+    ax.bar(x, [e[2] for e in EXAMPLE], color=[AQUA if e[0].startswith("net") else BLUE for e in EXAMPLE], width=0.7)
+    for i, e in enumerate(EXAMPLE):
+        ax.text(i, e[2] + 0.6, f"{e[2]:.1f}", ha="center", fontsize=8, color=INK2)
+    ax.set_xticks(x)
+    ax.set_xticklabels([e[0] for e in EXAMPLE], rotation=45, fontsize=8)
+    ax.set_ylabel("added delay after 20 years (ps)")
+    ax.set_title(f"One real path, element by element: {sum(e[2] for e in EXAMPLE):.0f} ps in total")
+    ax.legend(handles=[mp.Patch(color=BLUE, label="logic (flip-flop, LUT)"), mp.Patch(color=AQUA, label="net (wire + switches)")], fontsize=8)
+    save(fig, "f24_example_path.png")
+
+
+def eight_designs():
+    rows = rd("S41_edge_resolved/per_design.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.9), sharey=True)
+    for ax, (part, title) in zip(axes, TITLES):
+        v = {(r["design"], r["case"]): float(r["median_worst_edge_pct"]) for r in rows if r["part"] == part}
+        ds = sorted({d for d, _ in v})
+        x = np.arange(len(ds))
+        ax.bar(x - 0.2, [v[(d, "bound")] for d in ds], 0.38, color=ORANGE, label="bound (no activity known)")
+        ax.bar(x + 0.2, [v[(d, "random")] for d in ds], 0.38, color=BLUE, label="running workload")
+        ax.set_xticks(x)
+        ax.set_xticklabels(ds, rotation=45, fontsize=8)
+        ax.set_title(title)
+        ax.set_ylabel("margin (% of critical delay)")
+        ax.set_ylim(0, 6.2)
+        ax.legend(fontsize=8, loc="upper right")
+    save(fig, "f25_eight_designs.png")
+
+
+def overtake():
+    """Conceptual: a path that is second today can be the worst after ageing."""
+    t = np.linspace(0, 20, 200)
+    grow = (t / 20) ** 0.262
+    fig, ax = plt.subplots(figsize=(7, 3.4))
+    ax.plot(t, 100 - 60 * grow, color=BLUE, label="path A: worst today, toggling nets")
+    ax.plot(t, 115 - 95 * grow, color=ORANGE, label="path B: second today, static nets")
+    ax.axhline(0, color=INK2, lw=0.8)
+    ax.set_xlabel("years")
+    ax.set_ylabel("slack (ps)")
+    ax.set_ylim(-5, 125)
+    ax.set_title("Two paths change places (conceptual)")
+    ax.legend(fontsize=8)
+    save(fig, "f26_overtake.png")
+
+
+def implementation_spread():
+    rows = [r for r in rd("S29_idle_spread_tightb/implementations.csv") if r["workload"] == "random" and r["activity_pct_crit"]]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.9), sharey=True)
+    for ax, (part, title) in zip(axes, TITLES):
+        ds = sorted({r["design"] for r in rows if r["part"] == part})
+        for i, d in enumerate(ds):
+            v = [float(r["activity_pct_crit"]) for r in rows if r["part"] == part and r["design"] == d]
+            ax.plot([i] * len(v), v, "o", color=BLUE, alpha=0.55, ms=6)
+            ax.plot([i - 0.25, i + 0.25], [np.median(v)] * 2, color=ORANGE, lw=2)
+        ax.set_xticks(range(len(ds)))
+        ax.set_xticklabels(ds, rotation=45, fontsize=8)
+        ax.set_ylim(0, 5)
+        ax.set_title(title)
+        ax.set_ylabel("margin, running (% of critical delay)")
+    axes[1].plot([], [], "o", color=BLUE, alpha=0.55, label="one implementation")
+    axes[1].plot([], [], color=ORANGE, lw=2, label="median of the design")
+    axes[1].legend(fontsize=8)
+    save(fig, "f27_implementation_spread.png")
+
+
+def edge_followed():
+    rows = rd("S41_edge_resolved/per_design.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.9), sharey=True)
+    for ax, (part, title) in zip(axes, TITLES):
+        q = sorted((r for r in rows if r["part"] == part and r["case"] == "random"), key=lambda r: r["design"])
+        x = np.arange(len(q))
+        ax.bar(x - 0.2, [float(r["median_worst_edge_pct"]) for r in q], 0.38, color=ORANGE, label="worst edge everywhere (used)")
+        ax.bar(x + 0.2, [float(r["median_edge_resolved_pct"]) for r in q], 0.38, color=AQUA, label="one edge followed (S41)")
+        ax.set_xticks(x)
+        ax.set_xticklabels([r["design"] for r in q], rotation=45, fontsize=8)
+        ax.set_ylim(0, 5.4)
+        ax.set_title(title)
+        ax.set_ylabel("margin, running (% of critical delay)")
+        ax.legend(fontsize=8, loc="upper right")
+    save(fig, "f28_edge_followed.png")
+
+
+def final_band():
+    rows = rd("S31_budget_v3/band_summary.csv")
+    names = {"loguniform_near_nominal": "28 nm, log-uniform", "lognormal_near_nominal": "28 nm, lognormal",
+             "empirical_lab_weighted": "28 nm, laboratories equal", "empirical_lab_weighted_plus_ebrahimi_lower_bound": "28 nm, same + path data",
+             "loguniform_S16_old": "28 nm, all outside data", "lognormal_near_nominal_without_coutet_1V": "28 nm, without 1.0 V points",
+             "loguniform_S14": "16 nm"}
+    q = [r for r in rows if r["workload"] == "random"]
+    fig, ax = plt.subplots(figsize=(8.6, 3.9))
+    for i, r in enumerate(q[::-1]):
+        lo, mid, hi = (float(r[k]) for k in ("median_p5_crit", "median_p50_crit", "median_p95_crit"))
+        c = AQUA if r["family"] == "usp" else BLUE
+        ax.plot([lo, hi], [i, i], color=c, lw=7, alpha=0.45, solid_capstyle="butt")
+        ax.plot(mid, i, "o", color=c)
+        ax.text(hi + 0.15, i, f"{lo:.1f} - {hi:.1f} %", va="center", fontsize=8, color=INK2)
+    ax.axvline(10, color=RED, ls="--", lw=1)
+    ax.text(10.05, len(q) - 0.45, "10 % rule", color=RED, fontsize=8)
+    ax.set_yticks(range(len(q)))
+    ax.set_yticklabels([names[r["amplitude_case"]] for r in q[::-1]], fontsize=8)
+    ax.set_xlim(0, 12.8)
+    ax.set_xlabel("margin of the mean device, running workload (% of critical delay): 5th, 50th, 95th percentile")
+    save(fig, "f29_final_band.png")
+
+
+def sobol_bars():
+    rows = rd("S31_budget_v3/sobol_summary.csv")
+    lab = {"s": "drift amplitude", "years": "10 or 20 years", "duty_table": "duty table", "duty_model": "duty model", "impl": "implementation",
+           "kappa_u": "edge factor", "V": "supply voltage", "freq": "frequency factor", "threshold": "static threshold", "r": "wire / logic ratio",
+           "f_RO": "wire share of the RO"}
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.7))
+    for ax, (case, title) in zip(axes, (("loguniform_near_nominal", "28 nm"), ("loguniform_S14", "16 nm"))):
+        q = sorted((r for r in rows if r["amplitude_case"] == case and r["workload"] == "random"), key=lambda r: float(r["median_ST"]))
+        ax.barh([lab[r["input"]] for r in q], [float(r["median_ST"]) for r in q], color=BLUE)
+        for i, r in enumerate(q):
+            ax.text(float(r["median_ST"]) + 0.01, i, f"{float(r['median_ST']):.2f}", va="center", fontsize=8, color=INK2)
+        ax.set_xlim(0, 1.1)
+        ax.set_title(f"{title}: total Sobol index")
+        ax.tick_params(axis="y", labelsize=8)
+    save(fig, "f30_sobol.png")
+
+
+def workloads():
+    rows = rd("S39_workloads/picorv32.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.7), sharey=True)
+    for ax, (part, title) in zip(axes, TITLES):
+        q = [r for r in rows if r["part"] == part]
+        x = np.arange(len(q))
+        ax.bar(x - 0.2, [float(r["random_pct"]) for r in q], 0.38, color=BLUE, label="random test firmware")
+        ax.bar(x + 0.2, [float(r["dhrystone_pct"]) for r in q], 0.38, color=ORANGE, label="Dhrystone program")
+        ax.set_xticks(x)
+        ax.set_xticklabels([r["impl"] for r in q], rotation=40, ha="right", fontsize=7)
+        ax.set_title(f"picorv32, {title}")
+        ax.set_ylabel("margin (% of critical delay)")
+        ax.set_ylim(0, 5.8)
+        ax.legend(fontsize=8)
+    save(fig, "f31_dhrystone.png")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for fn in (digital_signal, inverter_delay, clock, timing_path, slack, fpga_grid, ring_oscillator, power_law,
                arrhenius, coutet_drift, margin_bars, kappa, rho_curve, pin_delays, aged_activity, oparu_columns,
-               concept_bti, dc_stress, campaign_settings, campaign_guard, campaign_families, campaign_spread):
+               concept_bti, dc_stress, campaign_settings, campaign_guard, campaign_families, campaign_spread,
+               duty_edges, example_path, eight_designs, overtake, implementation_spread, edge_followed, final_band, sobol_bars, workloads):
         fn()
     print("written:", *sorted(p.name for p in OUT.glob("*.png")))

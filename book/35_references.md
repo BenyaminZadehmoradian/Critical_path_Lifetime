@@ -1,8 +1,8 @@
-# فصل ۲۶: منابع
+# فصل ۳۵: منابع
 
 این فصل همه‌ی منبع‌هایی را فهرست می‌کند که کتاب و پروژه از آن‌ها عدد، روش یا داده گرفته‌اند. منبع‌ها گروه‌بندی شده‌اند و زیر هر کدام یک سطر می‌گوید **چه چیزی به پروژه داد**. شناسه‌ی DOI (یک نشانی دائمی برای مقاله‌های علمی) هر جا موجود بوده آمده است؛ با گذاشتن `https://doi.org/` پیش از آن، مقاله پیدا می‌شود. فهرست کامل با قالب استاندارد در فایل `paper/references.bib` مخزن است.
 
-## ۲۶-۱ مدل‌های اصلی پیری ۲۸ و ۱۶ نانومتری
+## ۳۵-۱ مدل‌های اصلی پیری ۲۸ و ۱۶ نانومتری
 
 - **J. Coutet**, *Étude de la fiabilité et des mécanismes de dégradation dans les composants numériques de dernière génération*, پایان‌نامه‌ی دکتری، ۲۰۲۰.
   مدل اصلی کتاب: معادله‌ی رانش BTI با جمله‌های ولتاژ و دما (معادله‌ی ۱۰۳، جدول‌های ۲۶ و ۲۷)، مدل HCI (معادله‌ی ۱۱۵)، مدل آماری (جدول‌های ۲۹ و ۳۰)، و شکل ۱۰۵ که ضریب لبه κ از آن خوانده شد (فصل‌های ۹، ۱۱، ۱۲، ۱۵).
@@ -15,7 +15,7 @@
 - **J. Sobas, F. Marc**, "Extrapolation of the degradation on FinFET FPGA: Comparison between 20,000 h of measurement and model", *Microelectronics Reliability*, 2026. DOI: 10.1016/j.microrel.2026.116048
   نشان داد برازش‌های کوتاه‌مدت پیری را در برون‌یابی بیش‌برآورد می‌کنند (فصل‌های ۱۳ و ۱۹).
 
-## ۲۶-۲ مدل‌های سطح LUT و اندازه‌گیری‌های دیگر روی FPGA
+## ۳۵-۲ مدل‌های سطح LUT و اندازه‌گیری‌های دیگر روی FPGA
 
 - **M. Naouss, F. Marc**, "Modelling Delay Degradation due to NBTI in FPGA Look-Up Tables", *FPL*, 2016. DOI: 10.1109/FPL.2016.7577328 — مدل LUT به LUT با لبه‌های جدا و چرخه‌ی کار (فصل ۱۳).
 - **M. Naouss**, پایان‌نامه‌ی دکتری، ۲۰۱۶ — شرایط آزمایش و ضرایب مدل بالا در آن بازبینی شد.
@@ -31,14 +31,14 @@
 - **E. Bender, J. B. Bernstein, A. Bensoussan**, *Microelectronics Reliability*, 2020. DOI: 10.1016/j.microrel.2020.113809 — آزمون عمر چنددمایی روی FinFET (فصل ۱۳).
 - **A. Amouri و همکاران**, *FPL*, 2014. DOI: 10.1109/FPL.2014.6927390؛ **S. Kiamehr و همکاران**, *FPT*, 2011. DOI: 10.1109/FPT.2011.6132704؛ **H. Dogan و همکاران**, *DFT*, 2014. DOI: 10.1109/DFT.2014.6962099 — داده‌های بازیابی در فناوری‌های دیگر (فصل ۱۹).
 
-## ۲۶-۳ پیری بلندمدت بیرون از FPGA
+## ۳۵-۳ پیری بلندمدت بیرون از FPGA
 
 - **S. Mahapatra و همکاران**, "Universality of NBTI – From devices to circuits and products", *IRPS*, 2014. DOI: 10.1109/IRPS.2014.6860615 — مسیرهای تمام‌دوره تقریباً یک‌به‌یک با RO، مسیرهای نیم‌دوره و ساعت تا سه برابر (فصل ۱۵).
 - **X. Wang و همکاران**, *IEEE TVLSI*, 2015. DOI: 10.1109/TVLSI.2014.2307589 — پایه‌ی اندازه‌گیری‌شده‌ی r < ۱ در BTI و r > ۱ در HCI (فصل ۱۵).
 - **K. Kobayashi و همکاران**, *IRPS*, 2023. DOI: 10.1109/IRPS48203.2023.10117873؛ **T. Kishita و همکاران**, *IRPS*, 2025. DOI: 10.1109/IRPS48204.2025.10982758؛ **P.-F. Lu, K. A. Jenkins**, *IRPS*, 2013. DOI: 10.1109/IRPS.2013.6532003 — بازه‌ی نمای زمانی در اندازه‌گیری‌های بلندمدت (فصل ۱۹).
 - **A. Kerber و همکاران**, *IEEE TDMR*, 2020. DOI: 10.1109/TDMR.2020.2981010 — انرژی فعال‌سازی ۰٫۱۷ الکترون‌ولت برای BTI متناوب (فصل ۱۹).
 
-## ۲۶-۴ تخمین پیری در سطح طراحی (کارهای پیشین نزدیک)
+## ۳۵-۴ تخمین پیری در سطح طراحی (کارهای پیشین نزدیک)
 
 - **M. Ebrahimi, Z. Navabi**, *IEEE TCAD*, 2020. DOI: 10.1109/TCAD.2019.2953174؛ و **M. Ebrahimi و همکاران**, *DATE*, 2016. DOI: 10.3850/9783981537079_0801 — نزدیک‌ترین کار پیشین: مدل اندازه‌گیری‌شده روی مسیرهای Artix-7 (فصل‌های ۱ و ۲۴).
 - **M. Ebrahimi, R. Sadeghi, Z. Navabi**, *IEEE Trans. Computers*, 2020. DOI: 10.1109/TC.2020.2974955 — نسبت لبه‌ها در سیم‌کشی شبیه‌سازی‌شده (فصل ۱۵).
@@ -49,7 +49,7 @@
 - **Z. Ghaderi و همکاران** (SENSIBle), *IEEE Trans. Computers*, 2017. DOI: 10.1109/TC.2016.2622688؛ **Nogueira و همکاران**, *SBCCI*, 2025. DOI: 10.1109/SBCCI66862.2025.11218640 — حسگرهای مهلت برای آزمایش تک‌برد (فصل ۲۱).
 - **H. Yu, Q. Xu, P. H. W. Leong**, *FPT*, 2010. DOI: 10.1109/FPT.2010.5681770 — تغییرات فرایند در FPGA.
 
-## ۲۶-۵ داده‌های میدانی و داده‌های منتشرشده
+## ۳۵-۵ داده‌های میدانی و داده‌های منتشرشده
 
 - **L. Lanzieri و همکاران**, "Studying the Degradation of Propagation Delay on FPGAs at the European XFEL", arXiv:2407.06643, 2024؛ و "Switching Frequency as FPGA Monitor…", arXiv:2412.15720, 2024 — داده‌ی میدانی ۲۹۸ تراشه‌ی Virtex-6 (فصل ۲۰).
 - **L. Lanzieri و همکاران**, داده‌ی خام XFEL، figshare، DOI: 10.6084/m9.figshare.29950100.v1 و 10.6084/m9.figshare.29949176.v1 — بازتولید −۰٫۰۴۹۶٪ تا رقم چهارم (فصل ۲۰).
@@ -58,7 +58,7 @@
 - **Herkle, Mandry, Becker, Ortmanns**, "In-depth Analysis and Enhancements of RO-PUFs with a Partial Reconfiguration Framework on Xilinx Zynq-7000 SoC FPGAs", *HOST*, 2019؛ داده: OPARU، DOI: 10.18725/OPARU-14107 (CC BY 4.0)؛ کد: github.com/IFM-Ulm/ro-pr-fw (commit b091f03) — ۱۹ برد Zybo × ۳۸۰۰ نوسان‌ساز و الگوی ثابت ستون‌ها (فصل‌های ۲۰ و ۲۲).
 - **A. Maiti و همکاران**, HOST 2010؛ داده: github.com/patrickschaumont/ropuf_host2010 — پراکندگی ۹۰ نانومتری برای مقایسه (فصل ۲۰).
 
-## ۲۶-۶ اسناد فروشنده‌ها
+## ۳۵-۶ اسناد فروشنده‌ها
 
 - **AMD/Xilinx, UG116**, *Device Reliability Report*، ویرایش ۱۰٫۲۰، ۲۰۲۵ — نتایج HTOL: ۴۳۲ تراشه‌ی XC7Z020، ۷۷۸٬۰۰۰ ساعت، ۱۲ FIT؛ ۱۸۰ تراشه‌ی XCZU3EG (فصل ۱۴).
 - **AMD/Xilinx, DS181**, *Artix-7 FPGAs Data Sheet: DC and AC Switching Characteristics*، نسخه‌ی ۱٫۲۷ — حدود دما و ولتاژ (فصل ۱۴).
@@ -71,7 +71,7 @@
 - **Altera**, *2025 Reliability Monitoring Report*, 2026 — هدف عمر مفید ۱۰۰٬۰۰۰ ساعت؛ تعریف خرابی HTOL (فصل ۱۴).
 - اختراع‌ها: **Altera** US 8,977,998 B1 (2015) و US 12,216,150 B2 (2025)؛ **Xilinx** US 7,979,834 B1 (2011) — روش‌های فروشنده برای حاشیه‌ی پایان عمر (فصل ۱۴).
 
-## ۲۶-۷ کدها، پایگاه‌های داده و ابزارها
+## ۳۵-۷ کدها، پایگاه‌های داده و ابزارها
 
 - **f4pga/prjxray-db** (commit 0a0added، مجوز CC0) — مدل زمان‌بندی خود Vivado برای ۷-series؛ نشان داد تأخیر پایه روی پایه‌ی اسلایس ذخیره می‌شود (فصل ۱۷).
 - **f4pga/prjuray-db** و **Xilinx/RapidWright** — مدل‌های مشتق از Vivado برای UltraScale+ (فصل ۲۰).
@@ -82,9 +82,20 @@
 - **C. X. Wolf**, *PicoRV32*، github.com/YosysHQ/picorv32؛ **J. Strömbergson**، هسته‌های AES و SHA-256 (secworks) — طراحی‌های آزمون (فصل‌های ۱۶ تا ۱۸)، به‌همراه هسته‌های متن‌باز دیگر در `vivado/local_run/designs/`.
 - **NIST, CODATA** — مقدار ثابت بولتزمن بر حسب الکترون‌ولت بر کلوین (فصل ۱۰).
 
-## ۲۶-۸ اسناد خود پروژه
+### منابع فصل‌های ۲۳ تا ۳۱
+
+- **D. Lorenz و همکاران**, "Aging analysis at gate and macro cell level", *ICCAD*, 2010. DOI: 10.1109/ICCAD.2010.5654309 — کران پیری مسیرها (فصل ۲۶).
+- **M. Ebrahimi, Z. Navabi**, "Selecting Representative Critical Paths for Sensor Placement Provides Early FPGA Aging Information", *IEEE TCAD*, 2020. DOI: 10.1109/TCAD.2019.2953174 — پیری اندازه‌گیری‌شده‌ی مسیر واقعی (فصل ۳۰).
+- **A. Saltelli و همکاران**, *Computer Physics Communications*, 2010. DOI: 10.1016/j.cpc.2009.09.018؛ **M. J. W. Jansen**, همان مجله، 1999. DOI: 10.1016/S0010-4655(98)00154-4 — محاسبه‌ی شاخص سوبول (فصل ۳۰).
+- **F. Ramadan و همکاران**, "The impact of asymmetric transistor aging on clock tree design considerations", *IEEE Access*, 2024. DOI: 10.1109/ACCESS.2024.3506059 — چرا ساعت خاموش‌شونده بدترین حالت است (فصل ۲۷).
+- **AMD, WP517** v1.0، 2019 (مبنای ۱۰ سال)؛ **Altera, AN 950**، 2026 (۱۱٫۴ سال)؛ **AEC-Q100** Rev J، 2023 (مأموریت خودرو) — فصل ۳۰.
+- **AMD, DS925** v1.30 — ولتاژ ZU3EG (فصل ۲۳)؛ **UG907** — توان، دما و فعالیت حدسی (فصل‌های ۲۵ و ۲۹)؛ **UG906** — بدبینی ساعت (فصل ۲۷).
+
+## ۳۵-۸ اسناد خود پروژه
 
 - `paper/main.tex` — مقاله‌ی انگلیسی پروژه که این کتاب نسخه‌ی آموزشی و کامل‌تر آن است.
 - `docs/CODE_AND_DATA.md` — برای هر مقاله: آیا کد یا داده منتشر شده، کجا، با چه مجوز.
 - `docs/RELATED_CODE_REVIEW_2026-10.md` — بازبینی خط‌به‌خط کدها و داده‌های کارهای مرتبط.
 - `vivado/local_run/RUNS.md` — فهرست همه‌ی اجراهای Vivado، موفق و ناموفق.
+- `docs/STATUS.md` — وضعیت امروز هر ادعا و هر عدد.
+- `studies/INDEX.csv` — فهرست مطالعه‌ها (شرح ساده در فصل ۳۶).
