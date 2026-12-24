@@ -1,0 +1,5 @@
+part,case,implementations,median_margin_100_pct,median_margin_all_pct,implementations_increased,largest_increase_pp,compared_with_s29,min_difference_to_s29_pp,max_difference_to_s29_pp,complete,open,largest_remaining_bound_pp,largest_graph_fresh_wns_error_ps,median_margin_graph_pct,implementations_increased_by_graph,largest_graph_increase_pp,largest_graph_increase_net_of_fresh_error_pp
+xc7a35tcpg236-1,bound,56,4.79,4.79,0,0.0,42,0.0,0.0,7,49,1.944,1.0,4.79,6,0.02,0.0
+xc7a35tcpg236-1,activity,56,3.663,3.663,2,0.192,42,-0.0,0.192,6,50,3.133,1.0,3.663,6,0.02,0.0
+xczu3eg-sbva484-1-i,bound,56,2.988,2.988,0,0.0,42,0.0,0.0,7,49,1.696,3.0,2.988,5,0.167,0.0
+xczu3eg-sbva484-1-i,activity,56,1.339,1.339,0,0.0,42,0.0,0.0,4,52,3.52,3.0,1.339,5,0.167,0.005
