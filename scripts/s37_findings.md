@@ -19,6 +19,6 @@ branches, SAIF for random and idle, 100 worst setup and hold paths with expanded
    instead of 41.7 ps). S26's statement that matching by name adds at most 3.7 ps considered the clock pessimism only and is
    too small. The S21 / S26 conclusion (no hold violation) is confirmed here with the corrected rule on 16 pairs; their numbers are not
    used any more. S30 compares two differently named clock nets; its crossing paths are not affected by this rule beyond the common
-   trunk, but this has not been recomputed.
+   trunk. Recomputed in S38: its same-domain hold values were up to 9.2 ps too favourable, the crossing values hold.
 
 Limits: slow-corner coefficients on fast-corner delays; clock buffers and clock routing take the logic and routing coefficients.

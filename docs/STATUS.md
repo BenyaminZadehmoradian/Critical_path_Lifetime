@@ -24,6 +24,7 @@ meets (S29: at 16 nm that period is 6-35 % shorter than the two-pass one).
 - S27 is superseded by S31 (16 nm band, implementation share "28 %").
 - S21 and S26 clock and hold numbers: superseded by S37. They dropped clock elements by net name, which also drops unshared branches of
   one clock net (up to 6.3 ps of hold loss). The conclusion (no hold violation) holds.
+- S30 (gated clocks): superseded by S38 (same name rule, one implementation per part). Same-domain hold loss is up to 9.4 ps, not 0.
 - Timing-simulation agreement (C11, "0.08 pp"): withdrawn; the runs had testbench stimulus inside the setup/hold
   window (docs/review_2026-11-18/TIMING_SIM_STIMULUS.md). The re-run (2026-12-14) is clean for 10 of 19
   simulations; the claim stays withdrawn.
@@ -46,7 +47,7 @@ Known limits:
 
 | Item | State |
 |---|---|
-| Vivado runs V4-V14 (deep, clktree, tightx, dhry, xdomain spread, 8 further parts) | finished 2026-12-10; V14 analysed (S33), V4/V5 deep paths analysed (S34, S35), V6 LUT inputs analysed (S36), V8 clock tree analysed (S37); V7, V9-V13 to do |
+| Vivado runs V4-V14 (deep, clktree, tightx, dhry, xdomain spread, 8 further parts) | finished 2026-12-10; V14 analysed (S33), V4/V5 deep paths analysed (S34, S35), V6 LUT inputs analysed (S36), V8 clock tree analysed (S37); V9 gated clocks analysed (S38); V7, V10-V13 to do |
 | Timing simulations with the stimulus fix (`timingfix`) | run 2026-12-14: 10 of 19 simulations clean; input-window measurement and the internal hold case (sha256 a_reg) open (TIMING_SIM_STIMULUS.md) |
 | Re-run of the 15 studies recorded with uncommitted code (R1) | to do, on a clean tree, with run-relative input paths |
 | Model v2 into the library with its own CLI (C8, C15) | planned |
@@ -74,5 +75,11 @@ is not affected. This choice is not part of the S31 uncertainty budget. See scri
 
 Eight designs per part at the shortest period with a routed clock tree and SAIF. Clock-tree ageing changes the setup margin by at most
 0.06 pp (28 nm) and 0.07 pp (16 nm). Hold is met in all 16 pairs and five data-path cases; smallest aged slack 20.8 ps (28 nm) and 12.7 ps
-(16 nm), both sha512. S30 (gated clocks) uses the older name rule for the common trunk and is to be recomputed. See
+(16 nm), both sha512. S30 (gated clocks) used the same name rule and is replaced by S38. See
 scripts/s37_findings.md.
+
+## S38 gated clock domains (2026-12-24)
+
+Twelve implementations of ic_xdomain. No hold violation. Hold loss of free -> gated crossings with the gate held disabled: 20-31 ps (28 nm),
+11-26 ps (16 nm). Critical paths from a disabled gated domain to a free one raise the bound margin to at most 5.8 % (28 nm) and 3.6 % (16 nm);
+the 4.8 / 3.0 % of the single-clock designs do not cover them. See scripts/s38_findings.md.
