@@ -1,0 +1,13 @@
+part,impl,period_ns,wns_ps,margin_enabled_pct,worst_group_enabled,margin_disabled_pct,worst_group_disabled,margin_free_fresh_pct,worst_group_free_fresh,disabled_minus_enabled_pp,free_fresh_minus_enabled_pp
+xc7a35tcpg236-1,Default,5.076,462.0,4.863,fa_fa,4.863,fa_fa,4.814,fa_fa,0.0,-0.049
+xc7a35tcpg236-1,Explore,5.076,462.0,4.863,fa_fa,4.863,fa_fa,4.814,fa_fa,0.0,-0.049
+xc7a35tcpg236-1,ExtraNetDelay_high,5.194,637.0,4.602,gb_fa,5.157,gb_fa,5.806,gb_fa,0.555,1.204
+xc7a35tcpg236-1,ExtraTimingOpt,5.579,837.0,4.743,gb_fa,5.27,gb_fa,5.905,gb_fa,0.527,1.162
+xc7a35tcpg236-1,WLDrivenBlockPlacement,5.098,536.0,4.822,fa_fa,5.0,gb_fa,5.647,gb_fa,0.178,0.825
+xc7a35tcpg236-1,tightb,3.966,43.0,5.124,gb_fa,5.802,gb_fa,6.533,gb_fa,0.678,1.409
+xczu3eg-sbva484-1-i,Default,3.381,1152.0,2.988,fa_fa,2.988,fa_fa,2.956,fa_fa,0.0,-0.032
+xczu3eg-sbva484-1-i,Explore,3.381,1152.0,2.988,fa_fa,2.988,fa_fa,2.956,fa_fa,0.0,-0.032
+xczu3eg-sbva484-1-i,ExtraNetDelay_high,3.097,1088.0,2.743,gb_fa,3.609,gb_fa,3.888,gb_fa,0.866,1.145
+xczu3eg-sbva484-1-i,ExtraTimingOpt,2.451,526.0,2.977,fa_fa,2.977,fa_fa,2.935,fa_fa,0.0,-0.042
+xczu3eg-sbva484-1-i,WLDrivenBlockPlacement,3.055,885.0,2.968,fa_fa,2.968,fa_fa,2.935,fa_fa,0.0,-0.033
+xczu3eg-sbva484-1-i,tightb,1.681,120.0,3.062,gb_gb,3.177,gb_gb,3.177,gb_gb,0.115,0.115
